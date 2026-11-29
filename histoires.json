@@ -290,5 +290,14 @@
     "fichier": "/histoires/32-la-cabane-de-couvertures.html",
     "couleur": "#FDE7E4",
     "objet": "cabanegeante"
+  },
+  {
+    "numero": 33,
+    "titre": "Poupou et la balle magique",
+    "resume": "BOIIING ! Papi Hamid a dit « tout doucement »… mais Poupou lance la balle magique de toutes ses forces ! Un cochon à moustache de lait, un canard jongleur, des salades qui volent, une grange qui fait PATATRA… Que va dire Papi Hamid ?",
+    "date": "2026-11-29",
+    "fichier": "/histoires/33-la-balle-magique.html",
+    "couleur": "#FFE3E0",
+    "objet": "balle"
   }
 ]

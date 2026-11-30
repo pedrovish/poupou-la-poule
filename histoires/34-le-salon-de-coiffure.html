@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et le salon de coiffure</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w);
+// une ombre douce sous quelque chose
+const ombre = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx * 0.12}" fill="#000" opacity=".12"/>`;
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+// une petite étoile de choc
+const choc = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -26 L7 -9 L25 -12 L12 2 L22 18 L4 11 L-6 26 L-8 8 L-26 6 L-11 -5 L-18 -22 L-3 -11Z" fill="#FFD43B" stroke="#E39A1C" stroke-width="3" stroke-linejoin="round"/>`;
+// des points d'interrogation
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// le panneau « Salon de Poupou »
+const salon = (x, y, w) => u('panneau', x, y, w) +
+  `<text x="${x + w / 2}" y="${y + 0.3 * w}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${0.15 * w}" fill="#B8304C">Salon</text>` +
+  `<text x="${x + w / 2}" y="${y + 0.45 * w}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${0.12 * w}" fill="#6B3A1E">de Poupou</text>`;
+// Poupou (ou Poupou-oups) qui tient la brosse ou le peigne devant elle
+const coiffeuse = (id, x, y, w, outil = 'brosse', flip = false) => u(id, x, y, w, { flip }) +
+  (flip ? u(outil, x - 0.12 * w, y + 0.4 * w, 0.5 * w, { rot: 30, flip: true }) : u(outil, x + 0.62 * w, y + 0.4 * w, 0.5 * w, { rot: -30 }));
+// Caramel, roi des cochons, avec sa couronne de pinces à linge
+const caramelRoi = (x, y, w, o = {}) => u('caramelsurpris', x, y, w, o) + u('couronnepinces', x, y, w, o);
+// Marguerite avec sa tresse (la queue est à gauche, ou à droite si flip)
+const margueriteTresse = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('margueritetresse', x, y, w, o);
+// Flocon tout gonflé, avec la brosse (et le peigne) coincés dans la laine
+const flocon = (x, y, w, peigne = true) =>
+  u('brosse', x + 0.3 * w, y - 0.02 * w, 0.5 * w, { rot: -62 }) +
+  (peigne ? u('peigne', x + 0.08 * w, y + 0.06 * w, 0.4 * w, { rot: 55 }) : '') +
+  u('moutonbouffant', x, y, w);
+// des étincelles de laine qui crépitent
+const crepite = (x, y) => `<g stroke="#FFC21A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M${x} ${y} l10 -12 l-8 -6 l12 -14 M${x + 60} ${y - 30} l12 -8 l-6 -8 l14 -8 M${x - 40} ${y - 40} l-4 -14 l-8 2 l-4 -16"/></g>`;
+// un ruban qui relie la tresse de Marguerite à la barrière
+const attache = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.max(y1, y2) + 30} ${x2} ${y2}" fill="none" stroke="#B8304C" stroke-width="9" stroke-linecap="round"/>` +
+  `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.max(y1, y2) + 30} ${x2} ${y2}" fill="none" stroke="#FF5C7A" stroke-width="5" stroke-linecap="round"/>`;
+// des rubans et des pinces qui volent partout
+const volent = pts => pts.map(([id, x, y, w, r]) => u(id, x, y, w, { rot: r })).join('');
+// le sapin tout décoré avec les rubans
+const sapinDeco = (x, y, w) => u('sapin', x, y, w) +
+  u('ruban', x + 0.25 * w, y + 0.36 * w, 0.5 * w, { rot: 12 }) +
+  u('rubanjaune', x + 0.14 * w, y + 0.62 * w, 0.72 * w, { rot: -10 }) +
+  u('rubanbleu', x + 0.08 * w, y + 0.9 * w, 0.84 * w, { rot: 8 }) +
+  u('noeud', x + 0.18 * w, y + 0.5 * w, 0.2 * w) + u('noeud', x + 0.62 * w, y + 0.78 * w, 0.2 * w) + u('noeud', x + 0.4 * w, y + 1.02 * w, 0.2 * w) +
+  u('pince', x + 0.3 * w, y + 0.74 * w, 0.05 * w, { rot: 20 }) + u('pincebleue', x + 0.7 * w, y + 0.5 * w, 0.05 * w, { rot: -20 }) +
+  u('etoile', x + 0.37 * w, y - 0.05 * w, 0.26 * w);
+
+lancerHistoire({
+  numero: 34,
+  titre: "Poupou et le salon de coiffure",
+  morale: "Pour être beau, pas besoin de six pinces à linge : un grand sourire suffit ! Et quand on fait une bêtise, on dit pardon et on aide à réparer.",
+  couverture: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 620, 40, 120) +
+    salon(20, 200, 190) +
+    flocon(560, 230, 210, false) + crepite(620, 230) +
+    caramelRoi(230, 330, 190) +
+    coiffeuse('poupou', 420, 340, 150) +
+    margueriteTresse('margueritesurprise', 600, 370, 190) +
+    u('coincoinpompon', 180, 450, 90) +
+    volent([['ruban', 300, 260, 70, -20], ['rubanbleu', 470, 250, 60, 25], ['pince', 400, 270, 14, -30]]) +
+    titre('FRISS ! FRISS !', 400, 130, 66, '#E8553E', -5),
+  fin: () => decor('coucher', u('soleil', 620, 250, 140)) + u('nuage', 30, 40, 110) +
+    `<path d="M40 120 Q400 200 760 110" fill="none" stroke="#6B3A1E" stroke-width="3"/>` +
+    [80, 180, 280, 380, 480, 580, 680].map((x, k) => u(['lampion', 'lampionjaune', 'lampionbleu'][k % 3], x, 120 + Math.sin(k) * 14, 40)).join('') +
+    sapinDeco(310, 170, 180) +
+    margueriteTresse('marguerite', 540, 300, 230) +
+    u('caramel', 20, 360, 170) + u('caramelmeche', 20, 360, 170) +
+    papi('hamid', 160, 220, 120) + u('hamidnoeuds', 160, 220, 120) +
+    u('poupou', 290, 390, 120) + u('noeud', 400, 380, 46) +
+    u('coincoin', 470, 450, 76) +
+    bulle(110, 50, 'On est tous beaux !', 260) + coeurs(250, 370),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 560, 30, 130) +
+        u('grange', 20, 130, 230) +
+        papi('hamid', 450, 200, 130, { flip: true }) + u('peigne', 440, 270, 60, { rot: -20 }) +
+        bulle(520, 80, 'Soyez sages !', 200) +
+        titre('FRISS ! FRISS !', 600, 450, 34, '#3F8EDB', -6) +
+        ombre(330, 482, 80) + u('boitecoiffure', 260, 384, 150) +
+        u('poupou', 160, 370, 130) + u('coeur', 230, 340, 30, { rot: -12 }),
+      texte: "Ce soir, c’est la <b>fête de Noël</b> du village ! Papi Hamid se fait tout beau : il peigne sa moustache, <b>FRISS, FRISS</b>. « Je vais chercher le sapin. Soyez sages ! » Poupou regarde la jolie boîte de Papi : un <b>peigne</b>, une <b>brosse</b>, des <b>rubans</b>, des <b>pinces à linge</b>…"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 40, 140) +
+        salon(60, 200, 210) +
+        u('boitecoiffure', 290, 430, 120) +
+        coiffeuse('poupou', 330, 330, 160) +
+        bulle(380, 210, 'Pas de ciseaux !', 210) +
+        u('caramel', 560, 360, 170, { flip: true }) + u('coincoin', 520, 450, 80, { flip: true }) +
+        quoi(680, 330, .8),
+      texte: "Poupou a une idée : « Je vais ouvrir un <b>salon de coiffure</b> ! Tout le monde sera beau pour la fête ! » Elle installe un panneau : <b>Salon de Poupou</b>. « Pas de ciseaux : ça, c’est pour les grands. Mais j’ai tout le reste ! » Caramel et Coin-Coin se regardent… Oh oh…"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 30, 110) +
+        salon(600, 210, 170) +
+        caramelRoi(240, 320, 230) +
+        coiffeuse('poupou', 50, 360, 150, 'peigne') +
+        volent([['pince', 520, 250, 16, 30], ['pincebleue', 545, 300, 16, -20]]) +
+        titre('Un seul cheveu ?!', 300, 130, 44, '#E8553E', -5) +
+        bulle(420, 200, 'Ça tire un peu…', 210) +
+        titre('Le roi !', 140, 290, 36, '#B36BD9', -8),
+      texte: "Premier client : <b>Caramel</b>. Mais Caramel n’a qu’<b>UN</b> seul petit cheveu sur la tête ! FRISS, FRISS… Poupou met un ruban. Puis une pince à linge. Puis deux, trois… <b>six pinces</b> ! « Voilà ! Tu es le <b>roi des cochons</b> ! » « Euh… ça tire un peu… »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        coiffeuse('poupou', 90, 350, 150) +
+        u('coincoinpompon', 330, 280, 180) +
+        u('plume', 300, 250, 20, { rot: -40 }) + u('plume', 520, 270, 20, { rot: 40 }) + u('plume', 500, 380, 18, { rot: 70 }) +
+        titre('FROTTE ! FROTTE !', 220, 200, 40, '#3F8EDB', -6) + titre('PFOUF !', 450, 150, 60, '#E8553E', 8) +
+        caramelRoi(560, 360, 190, { flip: true }) + titre('Hi hi !', 640, 330, 32, '#FF8FAB', 8) +
+        bulle(380, 470, 'Coin ? Je suis un pompon !', 330),
+      texte: "Coin-Coin veut être <b>tout doux</b>. Alors Poupou brosse ses plumes… à l’envers ! <b>FROTTE, FROTTE, FROTTE… PFOUF</b> ! Coin-Coin devient une grosse boule jaune toute ronde. « Coin ? Je suis un <b>pompon</b> avec des pattes ! » Caramel rit si fort que sa couronne fait clic-clac."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 40, 120) +
+        flocon(300, 240, 290) + crepite(330, 250) + crepite(560, 300) +
+        titre('CRIC ! CRAC !', 640, 210, 44, '#E39A1C', 8) +
+        u('poupououps', 80, 360, 150) +
+        bulle(30, 250, 'Ma brosse a disparu !', 280) +
+        u('coincoinpompon', 640, 440, 90, { flip: true }),
+      texte: "Puis c’est <b>Flocon</b>, le petit mouton. FRISS, FRISS… sa laine gonfle, gonfle, gonfle… <b>CRIC, CRAC</b> ! Et la brosse disparaît dedans ! Poupou essaie de la reprendre avec le peigne… et le peigne reste <b>coincé</b> aussi ! « Oh oh… »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('barriere', 20, 330, 260) +
+        margueriteTresse('marguerite', 330, 220, 260) +
+        attache(356, 378, 270, 382) +
+        titre('Zzz…', 560, 180, 40, '#3F8EDB', -6) +
+        u('poupou', 150, 380, 120) + u('rubanjaune', 240, 400, 60, { rot: -20 }) +
+        bulle(60, 200, 'Bien attachée !', 200),
+      texte: "Marguerite fait la sieste, debout près de la barrière. Poupou lui fait une jolie <b>tresse</b> avec un gros nœud rose. Et pour que la tresse tienne bien… elle l’attache avec un ruban… <b>à la barrière</b> ! Oh oh…"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        u('barriere', 140, 330, 260, { rot: -12 }) +
+        margueriteTresse('margueritesurprise', 450, 230, 260) +
+        attache(476, 383, 395, 360) +
+        u('boitecoiffure', 40, 420, 130, { rot: -40 }) +
+        volent([['ruban', 80, 250, 80, -30], ['rubanbleu', 200, 200, 70, 20], ['rubanjaune', 330, 250, 70, -10], ['pince', 160, 300, 16, 40], ['pincebleue', 60, 340, 16, -50]]) +
+        titre('CLAC ! CLAC ! CLAC !', 400, 140, 48, '#E8553E', -5) +
+        bulle(540, 140, 'Meuh ?!', 120) +
+        u('poupououps', 650, 400, 120, { flip: true }),
+      texte: "Marguerite se réveille : « Meuh ! Je vais me regarder dans la flaque ! » Elle avance… et la barrière la <b>suit</b> ! <b>CLAC, CLAC, CLAC</b> ! La barrière cogne la boîte de Papi… et les rubans et les pinces s’envolent <b>partout</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('bottefoin', 270, 300, 240) +
+        flocon(40, 270, 200, true) +
+        u('barriere', 215, 385, 230, { rot: 20 }) +
+        caramelRoi(330, 230, 170, { rot: 170 }) +
+        margueriteTresse('margueritesurprise', 520, 250, 250) +
+        u('coincoinpompon', 440, 420, 90) +
+        volent([['ruban', 260, 280, 70, 40], ['rubanbleu', 500, 470, 70, -10], ['rubanjaune', 60, 470, 70, 15], ['pince', 300, 200, 14, -20], ['pincebleue', 680, 240, 14, 30]]) +
+        choc(300, 330, .9) + choc(520, 410, .8) + choc(180, 300, .7) +
+        titre('PATATRA !', 400, 130, 64, '#E8553E', -6),
+      texte: "Marguerite court, la barrière saute, Caramel tombe dessus, Coin-Coin roule comme une balle, Flocon court avec sa brosse sur le dos… et <b>PATATRA</b> ! Tout le monde atterrit dans le gros tas de foin. Caramel a les <b>pattes en l’air</b> et sa couronne à l’envers !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 40, 120) +
+        u('poupou', 290, 290, 200) + u('poupourubans', 290, 290, 200) +
+        titre('TADAAA !', 390, 150, 64, '#B36BD9', -5) +
+        bulle(480, 220, 'Je suis belle ?', 200) +
+        caramelRoi(20, 350, 180) + titre('Hi hi !', 120, 320, 30, '#FF8FAB', -8) +
+        u('coincoinpompon', 560, 420, 100, { flip: true }) +
+        u('boitecoiffure', 700, 460, 90, { rot: 15 }),
+      texte: "« Et moi ? Moi aussi, je dois être belle pour la fête ! » Poupou met <b>tous</b> les rubans qui restent, des pinces sur la queue, un nœud sur la crête… et même une étoile ! <b>TADAAA</b> ! On dirait un <b>sapin de Noël à plumes</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('sapin', 580, 230, 130, { rot: 40 }) + titre('BOUM !', 690, 230, 40, '#E39A1C', 10) +
+        papi('hamidsurpris', 430, 170, 140) + surprise(470, 145) +
+        quoi(620, 170) +
+        margueriteTresse('margueritesurprise', 20, 260, 220) + u('barriere', 20, 380, 180, { rot: -8 }) +
+        caramelRoi(190, 370, 150) +
+        u('poupou', 330, 410, 110) + u('poupourubans', 330, 410, 110) +
+        flocon(640, 390, 150, false) +
+        u('coincoinpompon', 520, 460, 76) +
+        bulle(300, 70, 'Mais… c’est quoi ce carnaval ?', 380),
+      texte: "Et voilà Papi Hamid qui revient avec le sapin… <b>BOUM</b> ! Il le laisse tomber. Une vache avec une barrière, un cochon-roi, un canard-pompon, un mouton à brosse, une poule-sapin… Papi ouvre de grands yeux : « Mais… c’est quoi, ce <b>carnaval</b> ? »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        u('barriere', 500, 330, 280) +
+        papi('hamid', 520, 200, 120) +
+        u('mouton', 20, 330, 190) +
+        coiffeuse('poupououps', 220, 360, 140) + bulle(180, 230, 'Pardon, Papi…', 200) +
+        u('coincoin', 400, 440, 80) + u('caramel', 380, 300, 150, { flip: true }) +
+        ombre(440, 520, 60) + u('boitecoiffure', 640, 450, 120) +
+        coeurs(470, 300),
+      texte: "Poupou baisse la tête : « <b>Pardon</b>, Papi… J’ai pris tes affaires sans demander, et j’ai coiffé tout le monde n’importe comment. » Puis elle aide à <b>réparer</b> : elle détache Marguerite, enlève les pinces de Caramel, sort tout doucement la brosse de la laine de Flocon… et Papi remet la barrière."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 600, 30, 120) +
+        sapinDeco(300, 160, 170) +
+        papi('hamid', 520, 200, 125) + u('hamidnoeuds', 520, 200, 125) + bulle(520, 70, 'Ho ho ho !', 170) +
+        u('poupou', 160, 380, 130) + u('noeud', 222, 368, 40) + coeurs(110, 360) +
+        margueriteTresse('marguerite', 600, 360, 190) +
+        u('caramel', 10, 350, 160) + u('caramelmeche', 10, 350, 160) +
+        u('coincoin', 470, 450, 72),
+      texte: "Papi regarde tous les rubans… et il éclate de rire : « Ho ho ho ! Ils sont parfaits pour décorer le <b>sapin</b> ! » Alors tout le monde accroche les rubans et les pinces sur les branches. Et pour finir, Poupou met <b>deux petits nœuds</b> sur la moustache de Papi. Toute la ferme rit aux éclats !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

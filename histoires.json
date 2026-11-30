@@ -299,5 +299,14 @@
     "fichier": "/histoires/33-la-balle-magique.html",
     "couleur": "#FFE3E0",
     "objet": "balle"
+  },
+  {
+    "numero": 34,
+    "titre": "Poupou et le salon de coiffure",
+    "resume": "FRISS ! FRISS ! Poupou ouvre un salon de coiffure avec le peigne et les rubans de Papi Hamid… Un cochon-roi à pinces à linge, un canard-pompon, un mouton qui avale la brosse, une vache qui promène la barrière… Que va dire Papi Hamid ?",
+    "date": "2026-11-30",
+    "fichier": "/histoires/34-le-salon-de-coiffure.html",
+    "couleur": "#F3E3FB",
+    "objet": "boitecoiffure"
   }
 ]

@@ -52,7 +52,9 @@
     grosseboule: 1, boulepaille: 1, boulepois: 1, pfouf: 160 / 240, hamidneige: 256 / 160, caramelneige: 180 / 220, coincoinneige: 1,
     drappendu: 170 / 200, couettependue: 180 / 220, nappe: 130 / 200, couette: 140 / 240, pattesboue: 140 / 240, couettesale: 140 / 240, couverturevache: 120 / 200,
     coincoindrap: 1, petitecabane: 160 / 220, cabanegeante: 320 / 400, cabaneboue: 320 / 400, cabaneyeux: 320 / 400, cabanefesses: 320 / 400, cabanepattes: 320 / 400, tasdraps: 170 / 420,
-    balle: 1, poupoulance: 1, caramelsurpris: 180 / 220, margueritesurprise: 240 / 300, pailles: 60 / 160
+    balle: 1, poupoulance: 1, caramelsurpris: 180 / 220, margueritesurprise: 240 / 300, pailles: 60 / 160,
+    peigne: 50 / 140, brosse: 70 / 170, pince: 3, pincebleue: 3, ruban: 0.5, rubanbleu: 0.5, rubanjaune: 0.5, panneau: 0.9,
+    coincoinpompon: 1, margueritetresse: 240 / 300, caramelmeche: 180 / 220, couronnepinces: 180 / 220, poupourubans: 1, hamidnoeuds: 256 / 160, boitecoiffure: 120 / 170
   };
 
   /* u(id, x, y, largeur, {flip, rot, op}) — place un dessin de la planche dans la scène 800×560 */

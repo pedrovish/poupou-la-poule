@@ -2771,4 +2771,109 @@
     <path d="M14 42 L48 26 M88 52 L120 39 M112 23 L146 30"/>
   </g>
 </symbol>
+<!-- histoire 34 : le salon de coiffure -->
+<symbol id="peigne" viewBox="0 0 140 50">
+  <path d="M14 20 L14 42 M22 20 L22 42 M30 20 L30 42 M38 20 L38 42 M46 20 L46 42 M54 20 L54 42 M62 20 L62 42 M70 20 L70 42 M78 20 L78 42 M86 20 L86 42 M94 20 L94 42 M102 20 L102 42 M110 20 L110 42 M118 20 L118 42 M126 20 L126 42 " stroke="#1F6F7A" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M14 20 L14 42 M22 20 L22 42 M30 20 L30 42 M38 20 L38 42 M46 20 L46 42 M54 20 L54 42 M62 20 L62 42 M70 20 L70 42 M78 20 L78 42 M86 20 L86 42 M94 20 L94 42 M102 20 L102 42 M110 20 L110 42 M118 20 L118 42 M126 20 L126 42 " stroke="#5CCAD9" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="6" y="6" width="128" height="18" rx="9" fill="#3FB6C8" stroke="#1F6F7A" stroke-width="3.5"/>
+  <path d="M16 12 H70" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+</symbol>
+<symbol id="brosse" viewBox="0 0 170 70">
+  <rect x="84" y="25" width="80" height="20" rx="10" fill="#FF8FAB" stroke="#9A3B55" stroke-width="3.5"/>
+  <path d="M100 31 H150" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <ellipse cx="50" cy="35" rx="45" ry="30" fill="#FF8FAB" stroke="#9A3B55" stroke-width="4"/>
+  <ellipse cx="50" cy="35" rx="34" ry="20" fill="#FFE3EA" stroke="#9A3B55" stroke-width="2.5"/>
+  <g fill="#6B3A1E"><circle cx="26" cy="30" r="2.6"/><circle cx="26" cy="38" r="2.6"/><circle cx="35" cy="22" r="2.6"/><circle cx="35" cy="30" r="2.6"/><circle cx="35" cy="38" r="2.6"/><circle cx="35" cy="46" r="2.6"/><circle cx="44" cy="22" r="2.6"/><circle cx="44" cy="30" r="2.6"/><circle cx="44" cy="38" r="2.6"/><circle cx="44" cy="46" r="2.6"/><circle cx="53" cy="22" r="2.6"/><circle cx="53" cy="30" r="2.6"/><circle cx="53" cy="38" r="2.6"/><circle cx="53" cy="46" r="2.6"/><circle cx="62" cy="22" r="2.6"/><circle cx="62" cy="30" r="2.6"/><circle cx="62" cy="38" r="2.6"/><circle cx="62" cy="46" r="2.6"/><circle cx="71" cy="30" r="2.6"/><circle cx="71" cy="38" r="2.6"/><circle cx="71" cy="46" r="2.6"/></g>
+</symbol>
+<symbol id="pince" viewBox="0 0 30 90">
+  <rect x="3" y="4" width="11" height="82" rx="5" fill="#F0C98E" stroke="#8A5A2B" stroke-width="3"/>
+  <rect x="16" y="4" width="11" height="82" rx="5" fill="#F0C98E" stroke="#8A5A2B" stroke-width="3"/>
+  <circle cx="15" cy="42" r="7" fill="none" stroke="#8C98A4" stroke-width="3.5"/>
+  <path d="M7 10 V30" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+</symbol>
+<symbol id="pincebleue" viewBox="0 0 30 90">
+  <rect x="3" y="4" width="11" height="82" rx="5" fill="#7CC4F2" stroke="#1F5F94" stroke-width="3"/>
+  <rect x="16" y="4" width="11" height="82" rx="5" fill="#7CC4F2" stroke="#1F5F94" stroke-width="3"/>
+  <circle cx="15" cy="42" r="7" fill="none" stroke="#8C98A4" stroke-width="3.5"/>
+  <path d="M7 10 V30" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+</symbol>
+<symbol id="ruban" viewBox="0 0 120 60">
+  <path d="M8 30 C26 6 40 54 60 30 C80 6 94 54 112 30" fill="none" stroke="#B8304C" stroke-width="15" stroke-linecap="round"/>
+  <path d="M8 30 C26 6 40 54 60 30 C80 6 94 54 112 30" fill="none" stroke="#FF5C7A" stroke-width="9" stroke-linecap="round"/>
+  <path d="M22 18 C28 14 32 16 36 22 M74 18 C80 14 84 16 88 22" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+</symbol>
+<symbol id="rubanbleu" viewBox="0 0 120 60">
+  <path d="M8 30 C26 6 40 54 60 30 C80 6 94 54 112 30" fill="none" stroke="#1F4F85" stroke-width="15" stroke-linecap="round"/>
+  <path d="M8 30 C26 6 40 54 60 30 C80 6 94 54 112 30" fill="none" stroke="#5AA6EE" stroke-width="9" stroke-linecap="round"/>
+  <path d="M22 18 C28 14 32 16 36 22 M74 18 C80 14 84 16 88 22" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+</symbol>
+<symbol id="rubanjaune" viewBox="0 0 120 60">
+  <path d="M8 30 C26 6 40 54 60 30 C80 6 94 54 112 30" fill="none" stroke="#C9930A" stroke-width="15" stroke-linecap="round"/>
+  <path d="M8 30 C26 6 40 54 60 30 C80 6 94 54 112 30" fill="none" stroke="#FFD43B" stroke-width="9" stroke-linecap="round"/>
+  <path d="M22 18 C28 14 32 16 36 22 M74 18 C80 14 84 16 88 22" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+</symbol>
+<symbol id="panneau" viewBox="0 0 200 180">
+  <g fill="#B97A45" stroke="#6B3A1E" stroke-width="3.5"><rect x="30" y="70" width="16" height="106" rx="5"/><rect x="154" y="70" width="16" height="106" rx="5"/></g>
+  <rect x="6" y="8" width="188" height="100" rx="16" fill="#F5D7A1" stroke="#6B3A1E" stroke-width="4"/>
+  <rect x="16" y="18" width="168" height="80" rx="10" fill="none" stroke="#E0B676" stroke-width="3"/>
+  <g fill="#8A5A2B"><circle cx="38" cy="16" r="3"/><circle cx="162" cy="16" r="3"/></g>
+  <path d="M28 88 c-6 -6 -1 -12 4 -8 c5 -4 10 2 4 8 l-4 4z" fill="#FF8FAB" stroke="#B8304C" stroke-width="1.5"/>
+  <path d="M168 88 c-6 -6 -1 -12 4 -8 c5 -4 10 2 4 8 l-4 4z" fill="#FF8FAB" stroke="#B8304C" stroke-width="1.5"/>
+</symbol>
+<symbol id="coincoinpompon" viewBox="0 0 120 120">
+  <path d="M44 100 L38 116 L52 116Z M70 100 L66 116 L80 116Z" fill="#FF9F1C" stroke="#B36B00" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M106.0 62.0 Q103.0 68.6 95.9 70.1 Q101.2 74.7 100.7 81.7 Q94.9 86.4 87.7 84.6 Q90.0 91.1 86.1 96.8 Q78.9 98.6 73.1 93.8 Q71.9 100.8 65.5 104.0 Q58.5 102.4 55.5 95.8 Q51.1 101.6 43.7 101.6 Q38.4 97.0 39.0 90.0 Q32.3 93.4 25.6 90.1 Q23.3 83.5 27.2 77.8 Q19.9 77.9 15.3 72.1 Q16.6 65.1 23.0 62.0 Q16.6 58.9 15.3 51.9 Q19.9 46.1 27.2 46.2 Q23.3 40.5 25.6 33.9 Q32.3 30.6 39.0 34.0 Q38.4 27.0 43.7 22.4 Q51.1 22.4 55.5 28.2 Q58.5 21.6 65.5 20.0 Q71.9 23.2 73.1 30.2 Q78.9 25.4 86.1 27.2 Q90.0 32.9 87.7 39.4 Q94.9 37.6 100.7 42.3 Q101.2 49.3 95.9 53.9 Q103.0 55.4 106.0 62.0 Z" fill="#FFE14D" stroke="#B38F00" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M88.0 62.0 l8.0 0.0 M81.4 78.7 l6.1 5.2 M64.8 87.6 l1.4 7.9 M45.9 84.4 l-4.0 6.9 M33.6 70.7 l-7.5 2.7 M33.8 52.9 l-7.5 -2.8 M46.3 39.3 l-3.9 -7.0 M65.2 36.5 l1.5 -7.9 M81.7 45.6 l6.2 -5.1 " stroke="#E8BE1E" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M56 22 Q52 6 62 10 Q60 16 64 22" fill="#FFE14D" stroke="#B38F00" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M94 58 Q114 56 113 64 Q110 70 94 68Z" fill="#FF9F1C" stroke="#B36B00" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="68" cy="50" r="10" fill="#fff" stroke="#2B1B10" stroke-width="2.5"/><circle cx="70" cy="50" r="5" fill="#2B1B10"/><circle cx="71.5" cy="48.5" r="1.8" fill="#fff"/>
+  <circle cx="88" cy="48" r="9" fill="#fff" stroke="#2B1B10" stroke-width="2.5"/><circle cx="90" cy="48" r="4.5" fill="#2B1B10"/><circle cx="91.5" cy="46.5" r="1.6" fill="#fff"/>
+  <circle cx="72" cy="70" r="6" fill="#FF9FB0" opacity=".75"/>
+  <ellipse cx="84" cy="78" rx="5" ry="6" fill="#8A3B20"/>
+</symbol>
+<symbol id="margueritetresse" viewBox="0 0 300 240">
+  <g fill="#4A4A4A" stroke="#1E1E1E" stroke-width="2.5"><ellipse cx="40.5" cy="115.5" rx="8.5" ry="11.5" transform="rotate(186 40.5 115.5)"/><ellipse cx="34.9" cy="123.2" rx="8.5" ry="11.5" transform="rotate(244 34.9 123.2)"/><ellipse cx="31.1" cy="131.5" rx="8.5" ry="11.5" transform="rotate(164 31.1 131.5)"/><ellipse cx="28.7" cy="140.2" rx="8.5" ry="11.5" transform="rotate(226 28.7 140.2)"/><ellipse cx="27.6" cy="148.8" rx="8.5" ry="11.5" transform="rotate(148 27.6 148.8)"/><ellipse cx="27.4" cy="157.0" rx="8.5" ry="11.5" transform="rotate(212 27.4 157.0)"/><ellipse cx="28.1" cy="164.6" rx="8.5" ry="11.5" transform="rotate(137 28.1 164.6)"/><ellipse cx="29.3" cy="171.2" rx="8.5" ry="11.5" transform="rotate(202 29.3 171.2)"/></g>
+  <path d="M30 182 C18 188 22 204 32 202 C42 204 44 188 30 182Z" fill="#3A3A3A"/>
+  <use href="#noeud" x="4" y="160" width="52" height="35"/>
+  <use href="#noeud" x="220" y="16" width="48" height="32" transform="rotate(-20 244 34)"/>
+</symbol>
+<symbol id="caramelmeche" viewBox="0 0 220 180">
+  <path d="M168 42 C160 22 186 14 184 30 C182 40 168 34 174 24" fill="none" stroke="#8A3B52" stroke-width="3.5" stroke-linecap="round"/>
+  <use href="#noeud" x="160" y="10" width="34" height="23" transform="rotate(10 177 21)"/>
+</symbol>
+<symbol id="couronnepinces" viewBox="0 0 220 180">
+  <use href="#pince" x="128.4" y="20.0" width="14" height="42" transform="rotate(-60 135.4 60.0)"/><use href="#pincebleue" x="138.4" y="8.5" width="14" height="42" transform="rotate(-38 145.4 48.5)"/><use href="#pince" x="152.0" y="1.5" width="14" height="42" transform="rotate(-16 159.0 41.5)"/><use href="#pincebleue" x="167.2" y="0.2" width="14" height="42" transform="rotate(6 174.2 40.2)"/><use href="#pince" x="181.8" y="4.7" width="14" height="42" transform="rotate(28 188.8 44.7)"/><use href="#pincebleue" x="193.6" y="14.3" width="14" height="42" transform="rotate(50 200.6 54.3)"/>
+  <path d="M168 42 C160 22 186 14 184 30 C182 40 168 34 174 24" fill="none" stroke="#8A3B52" stroke-width="3.5" stroke-linecap="round"/>
+  <use href="#noeud" x="154" y="8" width="42" height="28" transform="rotate(10 175 22)"/>
+  <use href="#pince" x="140" y="6" width="12" height="36" transform="rotate(-10 146 24)"/>
+  <use href="#pincebleue" x="196" y="2" width="12" height="36" transform="rotate(12 202 20)"/>
+</symbol>
+<symbol id="poupourubans" viewBox="0 0 200 200">
+  <path d="M46 102 Q100 138 158 104" fill="none" stroke="#B8304C" stroke-width="11" stroke-linecap="round"/>
+  <path d="M46 102 Q100 138 158 104" fill="none" stroke="#FF5C7A" stroke-width="6" stroke-linecap="round"/>
+  <path d="M48 134 Q100 168 154 134" fill="none" stroke="#C9930A" stroke-width="11" stroke-linecap="round"/>
+  <path d="M48 134 Q100 168 154 134" fill="none" stroke="#FFD43B" stroke-width="6" stroke-linecap="round"/>
+  <g fill="#5AA6EE" stroke="#1F4F85" stroke-width="2.5"><circle cx="70" cy="118" r="6"/><circle cx="120" cy="124" r="6"/><circle cx="90" cy="152" r="6"/></g>
+  <g fill="#FF5C7A" stroke="#B8304C" stroke-width="2.5"><circle cx="100" cy="128" r="5"/><circle cx="136" cy="150" r="5"/><circle cx="64" cy="146" r="5"/></g>
+  <use href="#pince" x="24" y="28" width="12" height="36" transform="rotate(-30 30 46)"/>
+  <use href="#pincebleue" x="6" y="58" width="12" height="36" transform="rotate(-55 12 76)"/>
+  <use href="#pince" x="50" y="18" width="12" height="36" transform="rotate(-12 56 36)"/>
+  <use href="#noeud" x="124" y="14" width="54" height="36" transform="rotate(-8 151 32)"/>
+  <use href="#etoile" x="134" y="-6" width="30" height="30"/>
+</symbol>
+<symbol id="hamidnoeuds" viewBox="0 0 160 256">
+  <path d="M60 80 Q46 84 44 72 M100 80 Q114 84 116 72" fill="none" stroke="#9A9A9A" stroke-width="3" stroke-linecap="round"/>
+  <use href="#noeud" x="24" y="60" width="36" height="24" transform="rotate(-15 42 72)"/>
+  <use href="#noeud" x="100" y="60" width="36" height="24" transform="rotate(15 118 72)"/>
+</symbol>
+<symbol id="boitecoiffure" viewBox="0 0 170 120">
+  <path d="M30 40 C20 10 50 0 56 30" fill="none" stroke="#FF5C7A" stroke-width="7" stroke-linecap="round"/>
+  <path d="M110 40 C120 6 150 14 136 40" fill="none" stroke="#5AA6EE" stroke-width="7" stroke-linecap="round"/>
+  <use href="#pince" x="70" y="4" width="14" height="42" transform="rotate(-10 77 25)"/>
+  <use href="#pincebleue" x="88" y="6" width="14" height="42" transform="rotate(12 95 27)"/>
+  <rect x="10" y="38" width="150" height="76" rx="12" fill="#B36BD9" stroke="#5E2A7A" stroke-width="4"/>
+  <rect x="10" y="38" width="150" height="20" rx="8" fill="#C98AE6" stroke="#5E2A7A" stroke-width="3.5"/>
+  <path d="M128 80 C92 100 80 52 44 76" fill="none" stroke="#FFD43B" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#fff"><circle cx="30" cy="96" r="4"/><circle cx="140" cy="100" r="4"/><circle cx="80" cy="102" r="3"/></g>
+</symbol>
 </svg>

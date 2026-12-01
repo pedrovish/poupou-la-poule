@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et le calendrier de l’Avent</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w);
+// une ombre douce sous quelque chose
+const ombre = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx * 0.12}" fill="#000" opacity=".12"/>`;
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+// une petite étoile de choc
+const choc = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -26 L7 -9 L25 -12 L12 2 L22 18 L4 11 L-6 26 L-8 8 L-26 6 L-11 -5 L-18 -22 L-3 -11Z" fill="#FFD43B" stroke="#E39A1C" stroke-width="3" stroke-linejoin="round"/>`;
+// des points d'interrogation
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// le grand calendrier de l'Avent, posé par terre avec son ombre
+const calendrier = (x, y, w, ouvert = false) => ombre(x + w / 2, y + 1.24 * w, w * 0.5) + u(ouvert ? 'calendrierouvert' : 'calendrier', x, y, w);
+// des chocolats qui volent : [x, y, taille, rotation]
+const chocos = pts => pts.map(([x, y, w, r], k) => u(['choco', 'chocorouge', 'chocovert'][k % 3], x, y, w, { rot: r || 0 })).join('');
+// des petits traits de mouvement
+const file = (x, y) => `<g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M${x} ${y} h-46 M${x - 10} ${y + 24} h-60 M${x} ${y + 48} h-40"/></g>`;
+// Poupou (ou une autre Poupou) toute pleine de chocolat
+const poupouChoco = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('poupouchoco', x, y, w, o);
+const margueriteChoco = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('margueritechoco', x, y, w, o);
+const caramelChoco = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('caramelchoco', x, y, w, o);
+const coincoinChoco = (x, y, w, o = {}) => u('coincoin', x, y, w, o) + u('coincoinchoco', x, y, w, o);
+const flocon = (x, y, w, o = {}) => u('mouton', x, y, w, o) + u('moutonpattes', x, y, w, o);
+// la chaleur qui monte
+const chaud = (x, y) => `<g fill="none" stroke="#FF8C5A" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M${x} ${y} q-8 -12 0 -24 q8 -12 0 -24"/><path d="M${x + 30} ${y - 6} q-8 -12 0 -24 q8 -12 0 -24"/><path d="M${x + 60} ${y} q-8 -12 0 -24 q8 -12 0 -24"/></g>`;
+
+lancerHistoire({
+  numero: 35,
+  titre: "Poupou et le calendrier de l’Avent",
+  morale: "Les bonnes choses, c’est encore meilleur quand on sait les attendre… et quand on les partage ! Et quand on fait une bêtise, on dit pardon et on aide à réparer.",
+  couverture: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 620, 40, 120) +
+    calendrier(30, 170, 170, true) +
+    margueriteChoco('margueritesurprise', 520, 200, 260) +
+    caramelChoco('caramel', 200, 370, 160) +
+    u('poupou', 340, 290, 200) + u('poupoujoues', 340, 290, 200) +
+    coincoinChoco(560, 440, 90) +
+    chocos([[230, 230, 34, -20], [300, 190, 30, 10], [520, 160, 34, 0], [470, 250, 28, 20], [210, 320, 26], [620, 300, 30, -10]]) +
+    titre('CLIC ! CLIC ! CLIC !', 400, 125, 62, '#E8553E', -5),
+  fin: () => decor('coucher', u('soleil', 650, 200, 110)) + u('nuage', 30, 40, 110) +
+    `<path d="M40 120 Q400 200 760 110" fill="none" stroke="#6B3A1E" stroke-width="3"/>` +
+    [80, 180, 280, 380, 480, 580, 680].map((x, k) => u(['lampion', 'lampionjaune', 'lampionbleu'][k % 3], x, 120 + Math.sin(k) * 14, 40)).join('') +
+    calendrier(320, 190, 150) + u('mandarine', 370, 150, 50) +
+    u('marguerite', 540, 320, 220) +
+    u('caramel', 20, 370, 160) +
+    papi('hamid', 180, 210, 115) +
+    u('poupou', 290, 400, 110) + u('choco', 390, 440, 26) +
+    u('coincoin', 470, 455, 72) +
+    bulle(80, 70, 'À demain, porte n°2 !', 280) + coeurs(250, 380),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 560, 30, 130) +
+        u('grange', 10, 120, 240) +
+        calendrier(270, 190, 150) +
+        papi('hamid', 540, 190, 120) + u('brouette', 600, 320, 170) +
+        bulle(440, 70, 'Une porte par jour !', 260) +
+        u('poupou', 140, 380, 120) + u('coeur', 230, 350, 30, { rot: -12 }),
+      texte: "C’est le <b>1er décembre</b> ! Papi Hamid apporte un grand <b>calendrier de l’Avent</b> en bois. Il y a <b>24 petites portes</b>, et derrière chaque porte… un chocolat ! « Une porte par jour, jusqu’à Noël. Aujourd’hui, c’est la porte <b>numéro 1</b>. Je vais au marché. Soyez sages ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('grange', 560, 130, 230) +
+        calendrier(300, 170, 170, true) +
+        u('poupououps', 90, 360, 150) + u('choco', 240, 380, 30) +
+        chocos([[260, 200, 34, -20], [500, 180, 32, 15], [490, 290, 30, -10], [250, 300, 28, 30], [530, 380, 30], [470, 430, 26, 10]]) +
+        titre('CLIC !', 140, 170, 46, '#E8553E', -10) + titre('CLIC !', 650, 120, 46, '#3F8EDB', 8) + titre('CLIC !', 640, 420, 46, '#B36BD9', -6) +
+        titre('Oh oh…', 160, 300, 36, '#6B3A1E', -6),
+      texte: "Poupou ouvre la porte n°1 : un petit chocolat tout rond, dans du papier doré. Miam ! « Et derrière la porte 2 ? <b>Juste pour regarder</b>… » <b>CLIC</b> ! Et la 3, et la 4… <b>CLIC ! CLIC ! CLIC !</b> Oh oh… Les <b>24 portes</b> sont ouvertes !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 40, 120) +
+        calendrier(20, 180, 130, true) +
+        ombre(370, 494, 90) +
+        u('poupou', 260, 300, 200) + u('poupoujoues', 260, 300, 200) +
+        chocos([[290, 400, 26, 10], [320, 420, 24, -10]]) +
+        u('choco', 445, 420, 30) + titre('PLOP !', 470, 480, 36, '#E8553E', 8) +
+        u('caramel', 530, 340, 210, { flip: true }) + quoi(720, 330, .8) +
+        bulle(480, 250, 'Tu as des chocolats ?', 300) +
+        bulle(370, 150, 'Mmmff… non !', 210),
+      texte: "Vingt-quatre chocolats ! Poupou en cache dans son foulard, sous ses ailes… et même dans ses <b>joues</b>, toutes rondes comme deux pommes. Caramel arrive en reniflant : « Tu as des chocolats ? » « Mmmff… Non ! » Et <b>PLOP</b>, un chocolat tombe de son bec."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('poulailler', 20, 170, 220) +
+        u('poupou', 300, 250, 200) + u('nidchocos', 270, 368, 260) +
+        chaud(345, 240) + titre('Tout chaud… tout mou…', 400, 120, 40, '#E39A1C', -4) +
+        bulle(490, 220, 'Je couve !', 160) +
+        u('caramel', 600, 360, 170, { flip: true }) + u('coincoin', 560, 450, 80, { flip: true }) +
+        quoi(700, 340, .8),
+      texte: "Puis Poupou a une idée de poule : « Je vais <b>couver</b> les chocolats ! Ils vont faire des petits <b>poussins en chocolat</b> ! » Elle s’assoit dessus, toute fière. Une minute… deux minutes… Ça fait tout chaud. Tout mou… Oh oh…"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 40, 120) +
+        u('flaquechoco', 150, 445, 330) + chocos([[200, 450, 24, 40], [380, 470, 22, -30]]) +
+        poupouChoco('poupououps', 250, 270, 190) +
+        titre('SPLATCH !', 330, 160, 70, '#7A4422', -6) +
+        u('coincoin', 580, 400, 110, { rot: 160 }) + titre('Ha ha ha !', 640, 360, 34, '#E39A1C', 8) +
+        bulle(480, 230, 'Une poule au chocolat !', 300),
+      texte: "Poupou se lève : pas de poussins… mais <b>SPLATCH</b> ! Une grosse flaque de chocolat fondu ! Et Poupou a les <b>fesses toutes marron</b>. Coin-Coin rit si fort qu’il tombe sur le dos : « Coin ! Une <b>poule au chocolat</b> ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('barriere', 500, 330, 280) +
+        margueriteChoco('margueritesurprise', 300, 210, 300) +
+        poupouChoco('poupou', 215, 330, 160, { flip: true }) +
+        titre('FROTTE ! FROTTE !', 210, 250, 40, '#3F8EDB', -6) +
+        bulle(430, 70, 'Meuh ? Je suis marron !', 290) +
+        u('flaquechoco', 20, 470, 160),
+      texte: "« Vite, je dois m’essuyer ! » Poupou voit Marguerite, toute blanche et toute douce. <b>FROTTE, FROTTE, FROTTE</b> ! Marguerite se retourne : « Meuh ? Mes taches sont devenues <b>marron</b> ! Je suis une <b>vache au chocolat</b> ? »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        u('barriere', 20, 330, 240) + u('flaquechoco', 60, 360, 70) +
+        margueriteChoco('marguerite', 520, 200, 260, { flip: true }) +
+        u('flaquechoco', 190, 440, 330) +
+        caramelChoco('caramel', 250, 290, 220) +
+        poupouChoco('poupououps', 40, 380, 120) +
+        titre('SLURP !', 130, 250, 42, '#FF5C7A', -8) + titre('SLURP !', 400, 170, 42, '#FF5C7A', 6) + titre('SLURP !', 640, 160, 42, '#FF5C7A', -4) +
+        titre('SPLATCH !', 380, 545, 50, '#7A4422', -3),
+      texte: "Caramel renifle : ça sent le chocolat ! <b>SLURP</b>, il lèche la vache. <b>SLURP</b>, il lèche la barrière. <b>SLURP</b>, il lèche Poupou ! Et puis… il glisse dans la flaque. <b>SPLATCH</b> ! Voilà Caramel avec une grosse <b>moustache de chocolat</b>."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 620, 50, 110) +
+        u('planches', 20, 440, 200) +
+        u('traceschoco', 10, 470, 220) +
+        flocon(230, 290, 250) +
+        u('traceschoco', 470, 470, 150) +
+        coincoinChoco(620, 420, 100) +
+        titre('FLIC ! FLAC !', 610, 360, 44, '#7A4422', 6) +
+        bulle(220, 160, 'Bêê ? Qui m’a marché dessus ?', 380),
+      texte: "Coin-Coin marche dans le chocolat. <b>FLIC, FLAC, FLIC, FLAC</b> ! Il laisse des petites pattes partout : sur la paille, sur les planches… et même sur le dos de <b>Flocon</b> qui faisait la sieste ! « Bêê ? Qui m’a marché dessus ? »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        margueriteChoco('marguerite', 10, 240, 230) +
+        caramelChoco('caramel', 230, 350, 160) +
+        coincoinChoco(400, 440, 70) +
+        file(510, 340) +
+        poupouChoco('poupourit', 520, 290, 180) +
+        u('mesange', 540, 268, 68) + u('mesange', 610, 300, 60, { flip: true }) + u('rougegorge', 600, 236, 64) +
+        titre('TOC ! TOC ! TOC !', 610, 200, 40, '#3F8EDB', 6) +
+        bulle(190, 110, 'Hi hi ! Ça chatouille !', 300),
+      texte: "Alors les mésanges et Pépin le rouge-gorge arrivent : « Des miettes de chocolat ! » <b>TOC, TOC, TOC</b>, ils picorent les plumes de Poupou. « Hi hi hi ! Ça chatouille ! » Poupou court partout en riant… et toute la ferme court derrière elle !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        calendrier(20, 170, 120, true) +
+        papi('hamidsurpris', 560, 190, 140, { flip: true }) + surprise(600, 160) +
+        u('panier', 470, 420, 110, { rot: -35 }) +
+        u('mandarine', 430, 470, 36) + u('mandarine', 590, 490, 34) + u('mandarine', 700, 460, 32) + u('mandarine', 520, 380, 30) +
+        choc(520, 300, .9) + titre('BOUM !', 470, 250, 50, '#E39A1C', -8) +
+        caramelChoco('caramelsurpris', 150, 360, 160) +
+        poupouChoco('poupououps', 330, 330, 150) + titre('HIC !', 330, 320, 44, '#B36BD9', -12) +
+        u('choco', 410, 470, 28) + titre('PLOC', 450, 530, 30, '#E8553E', 6) +
+        bulle(380, 70, 'Les 24 portes ?!', 230),
+      texte: "Et <b>BOUM</b> ! Ils foncent tous dans Papi Hamid, qui rentre du marché. Les mandarines roulent partout. Papi ouvre de grands yeux : « Une vache au chocolat ? Un cochon à moustache ? Et… les <b>24 portes</b> ouvertes ?! » « Euh… c’est… <b>HIC</b> ! » Et <b>PLOC</b>, un dernier chocolat tombe du foulard de Poupou."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        u('marguerite', 330, 210, 270) + u('margueritechoco', 330, 210, 270, { op: .35 }) +
+        papi('hamid', 610, 200, 120) + u('brosse', 560, 300, 80, { rot: -30 }) +
+        u('caramel', 30, 370, 170) + u('bassine', 10, 430, 220) + u('mousse', 30, 390, 180) +
+        u('poupououps', 220, 370, 130) + u('brosse', 280, 455, 60, { rot: -30 }) +
+        bulle(180, 260, 'Pardon, Papi…', 200) +
+        titre('FROTTE ! FROTTE !', 470, 150, 38, '#3F8EDB', -5) + coeurs(700, 420),
+      texte: "Poupou baisse la tête : « <b>Pardon</b>, Papi. Je n’ai pas su attendre… » Puis elle aide à <b>réparer</b>. Avec Papi, elle lave Marguerite, FROTTE, FROTTE. Elle frotte Caramel dans la grande bassine, essuie les pattes de Coin-Coin, le dos de Flocon… et elle ramasse tous les papiers dorés."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 600, 30, 120) +
+        calendrier(330, 150, 130) +
+        u('marguerite', 10, 250, 240) + u('choco', 220, 300, 22) +
+        papi('hamid', 560, 190, 125) + bulle(570, 100, 'Ho ho ho !', 170) +
+        u('caramel', 200, 370, 150) + u('choco', 350, 390, 22) +
+        u('poupourit', 400, 380, 120) + u('choco', 510, 400, 22) +
+        u('coincoin', 520, 450, 70) + u('mouton', 640, 400, 150) +
+        titre('Demain : UNE seule porte !', 300, 80, 38, '#E8553E', -3) + coeurs(80, 420),
+      texte: "Papi regarde sa ferme toute propre… et il éclate de rire : « Une vache au chocolat ! Ça, je n’avais <b>jamais</b> vu ! » Il coupe le dernier chocolat en tout petits morceaux : <b>un pour chacun</b>. « Et demain ? » demande Poupou. « Demain, on ouvre <b>UNE</b> seule porte ! » Et tout le monde rit."
+    }
+  ]
+});
+</script>
+</body>
+</html>

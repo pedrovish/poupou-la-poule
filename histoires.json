@@ -308,5 +308,14 @@
     "fichier": "/histoires/34-le-salon-de-coiffure.html",
     "couleur": "#F3E3FB",
     "objet": "boitecoiffure"
+  },
+  {
+    "numero": 35,
+    "titre": "Poupou et le calendrier de l’Avent",
+    "resume": "CLIC ! CLIC ! CLIC ! Poupou ne peut pas attendre Noël et ouvre les 24 portes du calendrier de l’Avent d’un coup ! Une poule qui couve des chocolats, une vache au chocolat, un cochon à moustache, un mouton à pattes de canard… Que va dire Papi Hamid ?",
+    "date": "2026-12-01",
+    "fichier": "/histoires/35-le-calendrier-de-l-avent.html",
+    "couleur": "#FBE6D4",
+    "objet": "calendrier"
   }
 ]

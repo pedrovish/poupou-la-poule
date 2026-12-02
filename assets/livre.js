@@ -56,7 +56,8 @@
     peigne: 50 / 140, brosse: 70 / 170, pince: 3, pincebleue: 3, ruban: 0.5, rubanbleu: 0.5, rubanjaune: 0.5, panneau: 0.9,
     coincoinpompon: 1, margueritetresse: 240 / 300, caramelmeche: 180 / 220, couronnepinces: 180 / 220, poupourubans: 1, hamidnoeuds: 256 / 160, boitecoiffure: 120 / 170,
     calendrier: 300 / 240, calendrierouvert: 300 / 240, choco: 1, chocorouge: 1, chocovert: 1, chocos: 90 / 160, mandarine: 1, flaquechoco: 0.25,
-    poupouchoco: 1, poupoujoues: 1, poupourit: 1, nidchocos: 80 / 200, margueritechoco: 240 / 300, caramelchoco: 180 / 220, coincoinchoco: 1, traceschoco: 60 / 300, moutonpattes: 170 / 200
+    poupouchoco: 1, poupoujoues: 1, poupourit: 1, nidchocos: 80 / 200, margueritechoco: 240 / 300, caramelchoco: 180 / 220, coincoinchoco: 1, traceschoco: 60 / 300, moutonpattes: 170 / 200,
+    patate: 0.7, sacpatates: 1.2, bois: 0.7, boislinge: 0.7, bonnetpoupou: 1, caramelnez: 180 / 220, grelot: 1, traineau: 130 / 240, caramelcroc: 180 / 240
   };
 
   /* u(id, x, y, largeur, {flip, rot, op}) — place un dessin de la planche dans la scène 800×560 */

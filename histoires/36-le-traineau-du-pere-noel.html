@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et le traîneau du Père Noël</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w);
+// une ombre douce sous quelque chose
+const ombre = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx * 0.12}" fill="#000" opacity=".12"/>`;
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+// une petite étoile de choc
+const choc = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -26 L7 -9 L25 -12 L12 2 L22 18 L4 11 L-6 26 L-8 8 L-26 6 L-11 -5 L-18 -22 L-3 -11Z" fill="#FFD43B" stroke="#E39A1C" stroke-width="3" stroke-linejoin="round"/>`;
+// des points d'interrogation
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// Marguerite-renne : les deux grandes branches posées sur ses cornes (avec le linge, si linge: true)
+const renne = (id, x, y, w, o = {}) => {
+  const s = w / 300;
+  return u(id, x, y, w, o) + u(o.linge ? 'boislinge' : 'bois', o.flip ? x + (46 - 100) * s : x + (254 - 100) * s, y + (34 - 136) * s, 200 * s, { flip: o.flip });
+};
+// Poupou avec la chaussette rouge de Papi en guise de bonnet
+const mereNoel = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('bonnetpoupou', x, y, w, o);
+// Caramel, le renne au nez rouge (une petite pomme sur le groin)
+const caramelNez = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('caramelnez', x, y, w, o);
+// Coin-Coin le lutin, une chaussette sur la tête
+const lutin = (x, y, w, o = {}) => u('coincoin', x, y, w, o) + u('coincoinchaussette', x, y, w, o);
+// le traîneau (la brouette décorée), avec son ombre
+const traineau = (x, y, w, o = {}) => ombre(x + w * 0.55, y + w * 0.53, w * 0.42) + u('traineau', x, y, w, o);
+// des pommes de terre qui volent : [x, y, taille, rotation]
+const patates = pts => pts.map(([x, y, w, r]) => u('patate', x, y, w, { rot: r || 0 })).join('');
+// une corde entre deux points
+const corde = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.max(y1, y2) + 24} ${x2} ${y2}" fill="none" stroke="#C9813E" stroke-width="6" stroke-linecap="round"/>`;
+// des petits traits de mouvement
+const file = (x, y) => `<g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M${x} ${y} h-46 M${x - 10} ${y + 24} h-60 M${x} ${y + 48} h-40"/></g>`;
+// des brins de paille qui volent
+const pailles = pts => pts.map(([x, y, r]) => `<path d="M${x} ${y} l34 0" transform="rotate(${r} ${x + 17} ${y})" stroke="#E8C34A" stroke-width="5" stroke-linecap="round"/>`).join('');
+// un nuage de rêve
+const reve = (x, y, w, h, contenu) =>
+  `<g fill="#fff" stroke="#9BB8D3" stroke-width="3"><circle cx="${x - 70}" cy="${y + h / 2 + 40}" r="9"/><circle cx="${x - 40}" cy="${y + h / 2 + 18}" r="14"/>` +
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2.2}"/></g>` + contenu;
+
+lancerHistoire({
+  numero: 36,
+  titre: "Poupou et le traîneau du Père Noël",
+  morale: "Pour aider, c’est encore mieux de demander d’abord ! Et quand on fait une bêtise, on dit pardon, on aide à réparer… et on rit ensemble.",
+  couverture: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 620, 30, 120) +
+    corde(268, 400, 470, 330) +
+    traineau(40, 340, 250) + u('sacpatates', 100, 270, 80) + u('sacpatates', 170, 280, 70) +
+    renne('marguerite', 450, 230, 280) +
+    caramelNez('caramel', 290, 380, 170) +
+    mereNoel('poupou', 40, 400, 140) +
+    lutin(620, 450, 90) +
+    patates([[330, 300, 40, -20], [420, 230, 34, 30]]) +
+    titre('HO HO HO !', 400, 130, 70, '#E8553E', -5),
+  fin: () => decor('coucher', u('soleil', 650, 200, 110)) + u('nuage', 30, 40, 110) +
+    u('sapin', 600, 170, 150) + u('guirlande', 560, 250, 220, { rot: 8 }) + u('etoile', 650, 150, 50) +
+    u('marguerite', 20, 260, 220) +
+    papi('hamid', 230, 210, 115) +
+    u('soupe', 350, 360, 110) + `<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M380 350 q-8 -12 0 -24 q8 -12 0 -24 M420 345 q-8 -12 0 -24 q8 -12 0 -24"/></g>` +
+    caramelNez('caramel', 470, 380, 150) +
+    mereNoel('poupou', 200, 400, 120) +
+    lutin(120, 460, 74) +
+    bulle(80, 80, 'Bonne nuit, mes petits rennes !', 380) + coeurs(700, 420),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        u('grange', 560, 130, 230) +
+        papi('hamid', 420, 200, 125, { flip: true }) +
+        bulle(470, 110, 'Ho ho ho !', 170) +
+        reve(20, 60, 200, 110, u('traineau', 40, 75, 110) + u('bois', 150, 70, 60) + u('etoile', 120, 70, 26)) +
+        u('marguerite', 10, 250, 220) +
+        u('caramel', 190, 370, 150) +
+        u('poupou', 330, 390, 120) + u('coeur', 330, 360, 28, { rot: -12 }) +
+        u('coincoin', 450, 460, 70),
+      texte: "Bientôt <b>Noël</b> ! Papi Hamid raconte : « Le Père Noël a un grand <b>traîneau</b>, tiré par des <b>rennes</b>. Et il apporte des <b>cadeaux</b> à tout le monde ! » Puis il part chercher les décorations au fond de la grange. « Soyez sages ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('cordelinge', 450, 190, 330) + u('chemise', 500, 210, 80) + u('calecon', 620, 212, 80) +
+        traineau(220, 360, 240) + u('sacpatates', 290, 290, 80) + u('carotte', 370, 330, 90, { rot: -30 }) +
+        u('chaussette', 430, 260, 30, { rot: 40 }) + u('chaussette', 560, 300, 30, { rot: -30 }) + u('carotte', 470, 210, 80, { rot: 20 }) +
+        u('patate', 230, 250, 44, { rot: -20 }) +
+        titre('HOP !', 240, 220, 44, '#E8553E', -10) + titre('HOP !', 520, 180, 44, '#3F8EDB', 8) + titre('HOP !', 640, 380, 44, '#B36BD9', -6) +
+        mereNoel('poupou', 30, 330, 170) +
+        bulle(60, 70, 'Je suis la Mère Noël !', 280),
+      texte: "Poupou a une idée : « On va <b>aider le Père Noël</b> ! » Elle met une <b>chaussette rouge</b> de Papi sur sa tête : voilà son bonnet ! La brouette devient un traîneau. Et les cadeaux ? <b>HOP</b>, les pommes de terre ! <b>HOP</b>, les carottes ! <b>HOP</b>, les chaussettes de Papi qui sèchent sur le fil !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 50, 110) +
+        u('arbre', 600, 140, 190) +
+        renne('margueritesurprise', 330, 230, 280) +
+        choc(600, 230, 1.1) + titre('TOC !', 690, 130, 54, '#E8553E', 10) +
+        u('feuille', 700, 400, 30, { rot: 30 }) + u('feuille', 760, 330, 26, { rot: -40 }) +
+        mereNoel('poupou', 80, 360, 160) +
+        bulle(140, 80, 'Meuh ? Je suis un renne ?', 320),
+      texte: "Il faut des rennes ! Poupou pose deux grandes <b>branches</b> sur la tête de Marguerite. « Voilà tes <b>bois</b> ! » « Meuh ? Je suis un renne ? » Mais les bois sont si grands que Marguerite se cogne partout. <b>TOC</b>, dans l’arbre ! <b>TOC</b>, dans la barrière !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('barriere', 20, 330, 220) +
+        u('panier', 80, 420, 120) +
+        mereNoel('poupou', 200, 340, 150) + u('pomme', 345, 390, 40) +
+        u('caramel', 390, 330, 220) + u('caramelcroc', 390, 330, 240) +
+        titre('CROC !', 470, 180, 50, '#E8553E', -10) + titre('CROC !', 620, 150, 46, '#3F8EDB', 8) + titre('CROC !', 720, 260, 42, '#B36BD9', 14) +
+        bulle(160, 250, 'Encore une pomme ?!', 270),
+      texte: "Caramel sera le renne au <b>nez rouge</b>. Poupou pose une petite pomme rouge sur son groin… <b>CROC</b> ! Caramel l’a mangée. Une autre pomme… <b>CROC</b> ! Et encore une… <b>CROC</b> ! « Miam ! J’adore être un renne ! » Il ne reste qu’<b>une seule</b> pomme dans le panier. Oh oh…"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 40, 120) +
+        renne('margueritesurprise', 380, 220, 280) +
+        choc(395, 380, .9) + titre('BOING !', 360, 320, 50, '#B36BD9', -8) +
+        lutin(250, 400, 120, { rot: -14 }) + file(240, 420) +
+        caramelNez('caramel', 30, 360, 170) +
+        bulle(110, 80, 'Coin ? Il fait tout noir !', 300),
+      texte: "« Et moi ? » demande Coin-Coin. « Toi, tu seras le <b>lutin</b> ! » Poupou lui met une chaussette de Papi sur la tête. Elle tombe sur ses yeux ! Coin-Coin ne voit plus rien. Il court tout droit… <b>BOING</b> ! Dans les fesses de Marguerite. Et Caramel ? Il louche sur la dernière pomme, posée sur son nez."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('cailloux', 300, 480, 90) + u('cailloux', 120, 500, 70) +
+        corde(250, 360, 470, 340) +
+        traineau(40, 300, 240, { rot: -12 }) +
+        renne('marguerite', 460, 260, 240) + file(470, 330) +
+        patates([[90, 190, 44, -30], [180, 150, 40, 20], [250, 210, 38, 60], [140, 250, 34, -10]]) +
+        titre('BADABOUM !', 200, 110, 54, '#E39A1C', -6) +
+        caramelNez('caramelsurpris', 280, 380, 150) + titre('PLOC !', 340, 360, 36, '#E8553E', 8) + u('patate', 330, 370, 30, { rot: 20 }) +
+        lutin(40, 450, 80) + u('grelot', 120, 440, 34, { rot: 20 }) + titre('DRING !', 70, 440, 30, '#3F8EDB', -8) +
+        mereNoel('poupou', 690, 420, 100),
+      texte: "« En route, mes rennes ! » Marguerite tire le traîneau. Caramel pousse. Coin-Coin fait <b>DRING, DRING</b> avec les grelots. Mais la brouette saute sur les cailloux… <b>BADABOUM</b> ! Les pommes de terre volent partout ! <b>PLOC</b>, sur la tête de Caramel !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        u('buisson', 20, 380, 180) + u('herissondort', 50, 410, 160) + u('patate', 100, 380, 50, { rot: -15 }) +
+        titre('SCRONCH !', 130, 330, 40, '#E39A1C', -6) +
+        mereNoel('poupou', 250, 350, 140) +
+        u('mouton', 420, 300, 200) + u('chaussette', 560, 270, 36, { rot: 30 }) +
+        bulle(390, 200, 'Bêê… Merci ?', 190) +
+        u('carotte', 620, 470, 150, { rot: -5 }) + u('escargot', 650, 440, 70, { flip: true }) + quoi(730, 420, .7),
+      texte: "Poupou distribue les cadeaux. Pour Pic-Pic qui dort : une pomme de terre… <b>SCRONCH</b>, elle reste piquée sur ses piquants ! Pour Flocon : une chaussette, qu’il met sur son oreille. « Bêê… Merci ? » Et pour Lili l’escargote : une carotte trois fois plus grande qu’elle !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('cordelinge', 20, 190, 300, { rot: 6 }) +
+        renne('margueritesurprise', 360, 230, 290, { linge: true }) + file(380, 330) +
+        titre('ZIP !', 220, 170, 56, '#E8553E', -8) +
+        lutin(150, 440, 90) + titre('Ha ha ha !', 120, 430, 30, '#E39A1C', -6) +
+        bulle(30, 70, 'Un renne-sapin de Noël !', 310) +
+        mereNoel('poupououps', 260, 380, 120),
+      texte: "Soudain, les bois de Marguerite s’accrochent au <b>fil à linge</b>. <b>ZIP</b> ! Elle repart avec le <b>caleçon à pois</b> de Papi, sa chemise et ses chaussettes, accrochés partout ! Coin-Coin a soulevé sa chaussette pour voir : « Ha ha ! Un renne-<b>sapin de Noël</b> ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        u('grange', 560, 120, 230) +
+        u('bottefoin', 300, 300, 200) + u('bottefoin', 160, 340, 190) + u('bottefoin', 420, 350, 200) +
+        u('bois', 330, 230, 150, { rot: 8 }) +
+        u('traineau', 40, 400, 180, { rot: 170 }) +
+        caramelNez('caramel', 480, 430, 120, { rot: -30 }) +
+        mereNoel('poupououps', 260, 400, 110, { rot: 20 }) +
+        u('coincoin', 600, 430, 70, { rot: 150 }) + u('chaussette', 680, 420, 30, { rot: 60 }) +
+        patates([[120, 380, 36, 10], [660, 500, 40, -20], [420, 500, 30, 40]]) +
+        pailles([[160, 250, -30], [250, 200, 20], [520, 230, -60], [600, 300, 30], [140, 330, 70], [450, 180, 10]]) +
+        titre('PATATRA !', 400, 130, 66, '#E8553E', -4) + titre('POUF !', 160, 200, 40, '#E39A1C', -12),
+      texte: "Marguerite ne voit plus rien sous la chemise. Elle court tout droit… vers la grange ! Le traîneau suit, Caramel suit, Coin-Coin suit, Poupou suit… Et <b>PATATRA</b> ! Tout le monde plonge dans le gros tas de foin. <b>POUF</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('grange', 20, 120, 230) +
+        papi('hamidsurpris', 230, 200, 135) + surprise(270, 170) + u('guirlande', 90, 450, 150, { rot: 12 }) +
+        renne('marguerite', 560, 240, 240, { linge: true, flip: true }) +
+        u('bottefoin', 640, 430, 120) +
+        mereNoel('poupououps', 380, 400, 120) +
+        patates([[380, 510, 38, 10], [120, 480, 34, -20], [660, 500, 36, 30]]) +
+        bulle(250, 80, 'Mon caleçon ?! Mes patates ?!', 360) +
+        bulle(360, 320, 'Ho… ho… ho ?', 180),
+      texte: "Papi Hamid sort de la grange avec sa guirlande. Il ouvre de <b>grands yeux</b> : « Une vache avec mon <b>caleçon</b> ? Mes pommes de terre dans le foin ? Et ma <b>chaussette</b> sur ta tête ?! » Poupou répond tout bas : « Ho… ho… ho ? »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        u('cordelinge', 430, 190, 340) + u('chemise', 470, 210, 80) + u('calecon', 580, 212, 80) + u('chaussette', 680, 210, 30) + u('chaussette', 720, 210, 30) +
+        papi('hamid', 620, 230, 110) +
+        u('marguerite', 300, 250, 230) + u('bois', 490, 440, 110, { rot: 80 }) +
+        u('brouette', 40, 380, 200) + u('sacpatates', 100, 320, 80) +
+        u('poupououps', 220, 390, 120) + u('patate', 330, 470, 36) +
+        u('caramel', 40, 420, 120, { flip: true }) +
+        bulle(170, 280, 'Pardon, Papi…', 200) + coeurs(380, 200),
+      texte: "Poupou baisse la tête : « <b>Pardon</b>, Papi. Je voulais aider le Père Noël… mais j’ai pris tes affaires <b>sans demander</b>. » Puis elle aide à <b>réparer</b>. Elle ramasse les pommes de terre une par une, rend les chaussettes, enlève les bois de Marguerite. Et Papi raccroche son caleçon."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 600, 30, 120) +
+        u('sapin', 330, 150, 140) + u('guirlande', 300, 240, 200, { rot: 6 }) + u('etoile', 375, 130, 50) +
+        u('marguerite', 10, 250, 230) +
+        papi('hamid', 560, 200, 125) + bulle(560, 100, 'Ho ho ho !', 170) +
+        caramelNez('caramel', 210, 380, 140) +
+        u('poupourit', 380, 380, 120) + u('bonnetpoupou', 380, 380, 120) +
+        u('coincoin', 510, 450, 70) + u('mouton', 620, 400, 150) +
+        titre('Les plus drôles des rennes !', 330, 80, 36, '#E8553E', -3) + coeurs(100, 450),
+      texte: "Papi regarde son renne en caleçon… et il éclate de rire : « Le Père Noël a de beaux rennes. Mais moi, j’ai les plus <b>drôles</b> du monde ! » Ce soir, les pommes de terre feront une bonne <b>soupe</b>. Et Caramel ? Il garde sa pomme sur le nez… jusqu’au dessert. Et tout le monde rit !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

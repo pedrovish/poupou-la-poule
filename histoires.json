@@ -317,5 +317,14 @@
     "fichier": "/histoires/35-le-calendrier-de-l-avent.html",
     "couleur": "#FBE6D4",
     "objet": "calendrier"
+  },
+  {
+    "numero": 36,
+    "titre": "Poupou et le traîneau du Père Noël",
+    "resume": "HO HO HO ! Poupou veut aider le Père Noël : la brouette devient un traîneau, et les animaux deviennent des rennes ! Une vache avec des branches sur la tête, un cochon qui croque son nez rouge, un canard-lutin dans une chaussette, un renne en caleçon… Que va dire Papi Hamid ?",
+    "date": "2026-12-02",
+    "fichier": "/histoires/36-le-traineau-du-pere-noel.html",
+    "couleur": "#E2F2E0",
+    "objet": "traineau"
   }
 ]

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et la ferme à l’envers</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w);
+// une ombre douce sous quelque chose
+const ombre = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx * 0.12}" fill="#000" opacity=".12"/>`;
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+// une petite étoile de choc
+const choc = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -26 L7 -9 L25 -12 L12 2 L22 18 L4 11 L-6 26 L-8 8 L-26 6 L-11 -5 L-18 -22 L-3 -11Z" fill="#FFD43B" stroke="#E39A1C" stroke-width="3" stroke-linejoin="round"/>`;
+// des points d'interrogation
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// tourner tout un groupe autour d'un point
+const tourne = (svg, a, cx, cy) => `<g transform="rotate(${a} ${cx} ${cy})">${svg}</g>`;
+// des petits traits de mouvement
+const file = (x, y) => `<g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M${x} ${y} h-46 M${x - 10} ${y + 24} h-60 M${x} ${y + 48} h-40"/></g>`;
+// des brins de paille qui volent : [x, y, rotation]
+const pailles = pts => pts.map(([x, y, r]) => `<path d="M${x} ${y} l34 0" transform="rotate(${r} ${x + 17} ${y})" stroke="#E8C34A" stroke-width="5" stroke-linecap="round"/>`).join('');
+// des gouttes de boue : [x, y, rayon]
+const boue = pts => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#8B5A2B" stroke="#5A3518" stroke-width="2"/>`).join('');
+// des gouttes d'eau : [x, y]
+const gouttes = pts => pts.map(([x, y]) => `<path d="M${x} ${y} q-7 14 0 17 q7 -3 0 -17Z" fill="#8FD3FF" stroke="#3F8EDB" stroke-width="2.5"/>`).join('');
+// de l'herbe qui pousse
+const herbe = (x, y) => `<g fill="none" stroke="#4E9A3A" stroke-width="4" stroke-linecap="round"><path d="M${x} ${y} q-4 -16 -10 -24 M${x + 6} ${y} q0 -18 4 -28 M${x + 12} ${y} q4 -14 12 -20"/></g>`;
+// des betteraves qui volent : [x, y, taille, rotation]
+const betteraves = pts => pts.map(([x, y, w, r]) => u('betterave', x, y, w, { rot: r || 0 })).join('');
+
+// Poupou qui fait la vache (une marguerite sur la tête, de l'herbe dans le bec)
+const poupouVache = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('poupouvache', x, y, w, o);
+// Coin-Coin qui fait le cochon (plein de boue)
+const canardBoue = (x, y, w, o = {}) => u('coincoin', x, y, w, o) + u('coincoinboue', x, y, w, o);
+// Caramel qui fait la poule (le nid collé aux fesses, un œuf sur la tête)
+const cochonNid = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('caramelnid', x, y, w, o);
+// Marguerite qui fait le canard, assise dans la grande bassine
+const vacheBassine = (id, x, y, w, o = {}) => {
+  const s = w / 300, bw = 230 * s;
+  return u(id, x, y, w, o) + u('bassinedevant', o.flip ? x + 30 * s : x + 40 * s, y + 150 * s - 0.13 * bw, bw, { flip: o.flip });
+};
+
+lancerHistoire({
+  numero: 37,
+  titre: "Poupou et la ferme à l’envers",
+  morale: "C’est rigolo de jouer à être quelqu’un d’autre… mais le plus chouette, c’est d’être soi-même ! Et quand on fait une bêtise, on dit pardon, on aide à réparer… et on rit ensemble.",
+  couverture: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 620, 30, 120) +
+    u('eclabousse', 470, 250, 300) +
+    vacheBassine('margueritesurprise', 470, 210, 290) +
+    cochonNid('caramel', 30, 330, 190) +
+    poupouVache('poupou', 250, 320, 200) +
+    canardBoue(660, 440, 100) +
+    titre('LE JOUR À L’ENVERS !', 400, 120, 58, '#E8553E', -4) +
+    titre('MEUH ?', 380, 300, 32, '#3F8EDB', -8) + titre('COCORICO !', 620, 200, 30, '#B36BD9', 6) +
+    titre('COIN !', 120, 320, 32, '#E39A1C', -8) + titre('GROIN !', 600, 520, 28, '#E8553E', 8),
+  fin: () => decor('coucher', u('soleil', 650, 200, 110)) + u('nuage', 30, 40, 110) +
+    u('poulailler', 20, 150, 220) +
+    u('perchoir', 250, 340, 200) + u('poupou', 290, 252, 110) + u('poupoudort', 290, 252, 110) + titre('z', 420, 260, 26, '#3F8EDB') + titre('z', 440, 235, 20, '#3F8EDB') +
+    u('nid', 40, 400, 110) +
+    papi('hamid', 470, 200, 110) +
+    u('marguerite', 570, 290, 210) +
+    u('caramel', 440, 420, 140) +
+    u('coincoin', 200, 470, 70) + u('coincoindort', 200, 470, 70) +
+    bulle(240, 90, 'Bonne nuit… cocori-meuh !', 340) + coeurs(700, 440),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 330, 30, 100) +
+        u('grange', 560, 130, 230) +
+        papi('hamid', 610, 220, 120, { flip: true }) + u('panier', 560, 340, 80) +
+        bulle(440, 130, 'Soyez sages !', 190) +
+        u('marguerite', 20, 250, 230) +
+        u('caramel', 220, 370, 150) +
+        u('poupou', 380, 390, 130) + titre('Pfff…', 450, 380, 30, '#B36BD9', -6) +
+        u('coincoin', 520, 470, 70),
+      texte: "Ce matin, Papi Hamid part au <b>marché</b>. « Soyez sages, mes petits ! Je reviens pour le goûter. » Poupou soupire : « Pfff… Tous les jours, c’est pareil ! Moi, je fais <b>cot cot</b>. Marguerite fait <b>meuh</b>. Caramel fait <b>groin</b>. Et Coin-Coin fait… <b>coin</b>. »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 40, 120) +
+        titre('LE JOUR', 400, 100, 56, '#E8553E', -4) + titre('À L’ENVERS !', 400, 160, 56, '#3F8EDB', 3) +
+        u('poupou', 310, 300, 180) + u('etoile', 420, 240, 44, { rot: 12 }) + u('etoile', 290, 260, 30, { rot: -12 }) +
+        u('marguerite', 20, 270, 230) + quoi(140, 260) +
+        u('caramel', 560, 370, 170) + quoi(660, 350) +
+        u('coincoin', 520, 460, 70) + titre('Hein ?!', 470, 450, 30, '#E39A1C', -8),
+      texte: "Soudain, Poupou a une idée <b>farfelue</b> : « Aujourd’hui, c’est le <b>jour à l’envers</b> ! Marguerite, tu fais le canard. Caramel, tu fais la poule. Coin-Coin, tu fais le cochon. Et moi… je fais la <b>vache</b> ! » « Hein ?! » disent les amis."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('fleur', 60, 470, 30) + u('fleur', 700, 470, 30) + u('fleur', 250, 500, 26) +
+        herbe(520, 500) + herbe(600, 520) + herbe(200, 520) + herbe(420, 530) +
+        poupouVache('poupou', 300, 320, 180) +
+        bulle(220, 200, 'Meuuuh… piou ?', 210) +
+        titre('CROUNCH !', 520, 200, 40, '#4CAF50', 8) +
+        u('marguerite', 540, 250, 230, { flip: true }) + titre('Hi hi !', 660, 230, 30, '#E8553E', 6) +
+        u('caramel', 30, 370, 160) + titre('Ha ha !', 100, 360, 30, '#E39A1C', -8),
+      texte: "Poupou se met une <b>marguerite</b> sur la tête. « Meuuuh ! » Mais sa petite voix fait : « Meuh… <b>piou</b> ? » Puis elle mange de l’herbe, comme une vraie vache. <b>CROUNCH</b>… « Beurk ! Ça pique et ça chatouille le bec ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        u('flaqueboue', 200, 440, 360) +
+        boue([[250, 400, 10], [300, 340, 8], [520, 360, 9], [560, 420, 7], [210, 430, 6], [440, 300, 7]]) +
+        canardBoue(330, 320, 130, { rot: -10 }) + file(320, 340) +
+        titre('SPLATCH !', 400, 220, 66, '#8B5A2B', -5) +
+        u('caramelsurpris', 580, 360, 180, { flip: true }) + bulle(560, 260, 'Ma flaque !', 170) +
+        poupouVache('poupou', 30, 380, 140),
+      texte: "Coin-Coin fait le cochon : « Groin ! Groin ! » Et que font les cochons ? Ils se roulent dans la <b>boue</b> ! Coin-Coin saute dans la flaque de Caramel. <b>SPLATCH</b> ! Le petit caneton jaune ressort tout <b>marron</b>, des pattes jusqu’au bec."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('poulailler', 520, 140, 250) +
+        pailles([[180, 300, -30], [260, 260, 20], [420, 290, -60], [460, 360, 30], [150, 380, 70]]) +
+        cochonNid('caramelsurpris', 240, 320, 220) +
+        titre('POC !', 450, 300, 46, '#E8553E', 10) +
+        bulle(60, 170, 'Cot cot… codette ?', 250) +
+        poupouVache('poupou', 30, 380, 140) +
+        canardBoue(560, 450, 90, { flip: true }),
+      texte: "Caramel fait la poule. Il s’assoit dans un <b>nid</b> du poulailler et pousse très fort : « Cot cot… <b>hmmmmm</b> ! » Pas d’œuf. Il se relève… et le nid reste <b>collé à ses fesses</b> ! Un œuf saute en l’air et atterrit sur sa tête. <b>POC</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        u('poulailler', 20, 140, 230) +
+        u('perchoircasse', 260, 310, 300) +
+        cochonNid('caramelsurpris', 300, 250, 190, { rot: 18 }) +
+        choc(560, 420, .9) +
+        pailles([[260, 240, -30], [560, 260, 20], [600, 340, 60], [230, 330, 10], [520, 200, -20], [340, 210, 40]]) +
+        titre('CRAC !', 640, 200, 54, '#E8553E', 8) + titre('PATATRA !', 400, 120, 64, '#E39A1C', -4) +
+        poupouVache('poupououps', 600, 390, 130, { flip: true }) +
+        canardBoue(150, 460, 80),
+      texte: "Les poules dorment sur le <b>perchoir</b>. Alors Caramel veut dormir sur le perchoir, lui aussi ! Il monte dessus, tout doucement… Mais un cochon, c’est bien plus lourd qu’une poule ! <b>CRAC</b> ! <b>PATATRA</b> ! De la paille partout !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('eclabousse', 260, 250, 300) +
+        vacheBassine('margueritesurprise', 250, 200, 300) +
+        u('eclabousse', 90, 370, 150, { rot: -20 }) + u('eclabousse', 580, 370, 150, { rot: 20 }) +
+        gouttes([[120, 300], [700, 300], [180, 250], [640, 240]]) +
+        titre('SPLASH !', 400, 120, 64, '#3F8EDB', -4) +
+        cochonNid('caramel', 20, 390, 150) + gouttes([[60, 380], [130, 370]]) +
+        poupouVache('poupououps', 650, 400, 120, { flip: true }) +
+        bulle(30, 200, 'Coin ? Coin ?', 180),
+      texte: "Et Marguerite fait le canard. « Coin ? Coin ? » Les canards, ça nage… Alors elle s’assoit dans la grande <b>bassine</b> d’eau de Papi. <b>SPLASH</b> ! L’eau saute partout ! Caramel est trempé. Et Marguerite ? Elle est <b>coincée</b> dans la bassine !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        u('mouton', 620, 220, 140) + titre('Bê… coin ?', 690, 210, 28, '#B36BD9', 6) +
+        vacheBassine('marguerite', 10, 220, 250) + titre('COCORICO ?', 140, 200, 34, '#E8553E', -6) +
+        cochonNid('caramel', 290, 360, 170) + titre('COIN ?', 380, 340, 36, '#E39A1C', 6) +
+        canardBoue(470, 460, 80) + titre('MEUH ?', 490, 450, 32, '#3F8EDB', -6) +
+        poupouVache('poupou', 590, 370, 150) + titre('GROIN ?', 680, 360, 32, '#4CAF50', 8) +
+        titre('Qui est qui ?!', 400, 110, 56, '#3F8EDB', -3),
+      texte: "« Maintenant, on chante ! » dit Poupou. Marguerite fait : « <b>Cocorico</b> ? » Caramel fait : « <b>Coin</b> ? » Coin-Coin fait : « <b>Meuh</b> ? » Et Poupou fait : « <b>Groin</b> ? » Même Flocon s’y met : « Bê… coin ? » Plus personne ne sait qui est qui !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 620, 50, 100) +
+        tourne(u('brouette', 520, 360, 230), -20, 635, 420) +
+        betteraves([[520, 230, 50, -30], [620, 200, 46, 20], [700, 280, 44, 60], [460, 300, 40, -10], [740, 400, 40, 30]]) +
+        vacheBassine('margueritesurprise', 30, 230, 250, { flip: true }) + titre('CLONG !', 140, 210, 34, '#5B6B77', -8) +
+        cochonNid('caramelsurpris', 330, 330, 170, { flip: true, rot: -20 }) +
+        canardBoue(470, 300, 80, { rot: 150 }) +
+        poupouVache('poupououps', 250, 400, 120, { flip: true, rot: 30 }) +
+        choc(560, 420, 1.1) +
+        titre('BADABOUM !', 400, 120, 66, '#E8553E', -4),
+      texte: "« Et le jour à l’envers, on marche à <b>reculons</b> ! » Tout le monde marche en arrière. Marguerite avance avec sa bassine : <b>CLONG, CLONG</b>. Mais personne ne voit où il va… Et <b>BADABOUM</b> ! Dans la brouette de <b>betteraves</b> de Papi ! Les betteraves roulent partout."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        papi('hamidsurpris', 330, 190, 135) + surprise(370, 160) + u('panier', 440, 330, 70) +
+        bulle(170, 70, 'Je me suis trompé de ferme ?!', 400) +
+        vacheBassine('marguerite', 0, 230, 240) + titre('COCORICO !', 120, 220, 32, '#E8553E', -6) +
+        cochonNid('caramel', 610, 360, 170, { flip: true }) + titre('COIN !', 690, 350, 36, '#E39A1C', 6) +
+        canardBoue(230, 450, 80) + titre('GROIN !', 270, 440, 30, '#4CAF50', -8) +
+        poupouVache('poupou', 470, 410, 110) + titre('MEUH !', 520, 410, 30, '#3F8EDB', 8) +
+        betteraves([[720, 470, 40, 20], [180, 500, 36, -30], [420, 500, 34, 50]]),
+      texte: "Papi Hamid rentre du marché. « Bonjour, mes animaux ! » « <b>COCORICO</b> ! » dit la vache dans la bassine. « <b>COIN</b> ! » dit le cochon au nid. « <b>GROIN</b> ! » dit le canard tout marron. « <b>MEUH</b> ! » dit la poule à fleur. Papi ouvre de <b>grands yeux</b> : « Je me suis trompé de ferme ?! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('perchoir', 20, 290, 210) + u('nid', 60, 248, 120) +
+        papi('hamid', 230, 200, 120) +
+        u('marguerite', 560, 200, 200) +
+        u('coincoin', 585, 362, 90) + u('bulles', 650, 290, 90) + u('bassinedevant', 530, 380, 200) +
+        u('poupououps', 360, 390, 120) + u('betterave', 470, 440, 44, { rot: 15 }) +
+        u('caramel', 60, 420, 130) +
+        bulle(380, 300, 'Pardon, Papi…', 190) + coeurs(470, 250),
+      texte: "Poupou baisse la tête : « <b>Pardon</b>, Papi. J’ai voulu jouer au jour à l’envers… et j’ai mis toute la ferme à l’envers ! » Puis elle aide à <b>réparer</b>. Elle ramasse les betteraves, rend le nid aux poules et frotte Coin-Coin dans la bassine. Papi répare le perchoir."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 600, 30, 120) +
+        u('marguerite', 10, 250, 230) +
+        u('hamid', 330, 200, 130) + u('chapeau', 342, 192, 105, { rot: 180 }) + bulle(450, 120, 'Bêêêê !', 150) +
+        u('caramel', 520, 380, 160) +
+        u('poupourit', 230, 390, 130) +
+        u('coincoin', 470, 470, 70) +
+        titre('Ha ha ha !', 400, 80, 50, '#E8553E', -3) + coeurs(700, 300) + coeurs(80, 470),
+      texte: "Papi Hamid éclate de rire. Il met son chapeau <b>à l’envers</b> et fait : « <b>Bêêêê</b> ! » Tout le monde rit aux éclats ! Poupou glousse : « Cot cot codette ! C’est rigolo d’être une vache… mais je préfère être <b>Poupou</b> ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

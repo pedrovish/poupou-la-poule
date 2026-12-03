@@ -326,5 +326,14 @@
     "fichier": "/histoires/36-le-traineau-du-pere-noel.html",
     "couleur": "#E2F2E0",
     "objet": "traineau"
+  },
+  {
+    "numero": 37,
+    "titre": "Poupou et la ferme à l’envers",
+    "resume": "MEUH… PIOU ? Pendant que Papi Hamid est au marché, Poupou invente le jour à l’envers : chacun fait un autre animal ! Un canard tout marron, un cochon avec un nid collé aux fesses, une vache coincée dans la bassine, une poule qui mange de l’herbe… Que va dire Papi Hamid ?",
+    "date": "2026-12-03",
+    "fichier": "/histoires/37-la-ferme-a-l-envers.html",
+    "couleur": "#FFF1D6",
+    "objet": "nid"
   }
 ]

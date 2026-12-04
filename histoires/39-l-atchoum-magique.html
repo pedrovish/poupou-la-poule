@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paillette et l’atchoum magique</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/chadia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// une petite étoile scintillante à 4 branches
+const brille = (x, y, r = 10, c = '#FFD43B') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+// un nuage de paillettes (pseudo-hasard, toujours le même dessin)
+const COUL = ['#FF6F9A', '#FFD43B', '#8FC8FF', '#B88DF0', '#8FE0B0', '#FFB36B'];
+const paillettes = (x, y, l, h, n = 30) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const px = x + (i * 53) % l, py = y + (i * 37) % h, c = COUL[i % COUL.length];
+    s += i % 4 ? `<circle cx="${px}" cy="${py}" r="${3 + i % 3}" fill="${c}"/>` : brille(px, py, 9, c);
+  }
+  return s;
+};
+// un jet de paillettes en éventail depuis le nez (x, y) vers la droite
+const jet = (x, y, k = 1) => {
+  let s = '';
+  for (let i = 0; i < 34; i++) {
+    const a = (-0.7 + (i % 9) * 0.17), d = (30 + (i * 29) % 190) * k;
+    const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, c = COUL[i % COUL.length];
+    s += i % 5 ? `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${3 + i % 4}" fill="${c}"/>` : brille(px, py, 10, c);
+  }
+  return s;
+};
+// des guimauves qui tombent : [x, y, rotation]
+const guimauves = pts => pts.map(([x, y, r]) => u('guimauve', x, y, 40, { rot: r })).join('');
+// des flocons qui tombent : [x, y, taille]
+const flocons = pts => pts.map(([x, y, w]) => u('flocon', x, y, w)).join('');
+const neigeTombe = () => flocons([[60, 70, 30], [170, 150, 22], [260, 60, 26], [360, 180, 20], [450, 90, 30], [540, 170, 22], [640, 60, 28], [730, 160, 24], [110, 250, 20], [690, 250, 20]]) +
+  brille(120, 110, 8, '#fff') + brille(400, 130, 9, '#FFF6C8') + brille(600, 120, 8, '#fff') + brille(310, 250, 7, '#FFF6C8') + brille(760, 90, 7, '#fff');
+// la neige posée sur les collines
+const solNeige = () => '<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F2F8FF"/>' +
+  '<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#DDEBF7"/>';
+// une bulle magique transparente
+const bulleMagique = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#CFEFFF" opacity=".35" stroke="#8FC8FF" stroke-width="4"/>` +
+  `<path d="M${cx - r * 0.6} ${cy - r * 0.45} Q${cx - r * 0.45} ${cy - r * 0.75} ${cx - r * 0.1} ${cy - r * 0.8}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>` +
+  `<circle cx="${cx + r * 0.55}" cy="${cy - r * 0.55}" r="${r * 0.08}" fill="#fff"/>`;
+// des petits arcs-en-ciel de hoquet
+const miniArc = (x, y, w) => [['#FF6F9A', 0], ['#FFD43B', 1], ['#8FE0B0', 2], ['#8FC8FF', 3]].map(([c, i]) =>
+  `<path d="M${x + i * 6} ${y} A${w / 2 - i * 6} ${w / 2 - i * 6} 0 0 1 ${x + w - i * 6} ${y}" fill="none" stroke="${c}" stroke-width="6"/>`).join('');
+const zzz = (x, y) => titre('Z', x, y, 30, '#8E5BD0') + titre('z', x + 26, y - 26, 24, '#8E5BD0') + titre('z', x + 46, y - 48, 18, '#8E5BD0');
+const notes = (x, y) => u('note', x, y, 30, { rot: -10 }) + u('note', x + 40, y - 30, 24, { rot: 12 });
+
+lancerHistoire({
+  numero: 39,
+  titre: "Paillette et l’atchoum magique",
+  sous: 'Une histoire magique pour Chadia',
+  morale: "Quand on est enrhumé, ce n’est pas grave : on se repose, on se mouche… et on éternue dans son coude ! Et les vrais amis sont là pour prendre soin de nous.",
+  couverture: () => decor('jour') + u('nuage', 30, 30, 110) +
+    u('chateau', 620, 200, 140) +
+    u('nuagedoudouhic', 520, 30, 200) +
+    u('pailletteatchoum', 40, 240, 260) + jet(272, 336, 1.1) +
+    u('poupou', 500, 380, 120, { flip: true }) + paillettes(505, 385, 110, 110, 12) +
+    titre('ATCHOUM !', 330, 120, 76, '#E8553E', -5),
+  fin: () => decor('nuit', u('lune', 640, 40, 80)) + solNeige() + neigeTombe() +
+    u('chateau', 20, 150, 170) +
+    u('licorneneige', 600, 250, 140) +
+    u('pailletterecharpe', 220, 250, 250) +
+    u('poupourit', 440, 380, 120, { flip: true }) +
+    bulle(250, 150, 'Bonne nuit, Paillette !', 300) + coeurs(470, 300),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuagedoudou', 560, 20, 200) + u('nuage', 340, 40, 100) +
+        u('chateau', 20, 196, 140) +
+        u('arcenciel', 190, 190, 300) +
+        u('poupou', 400, 370, 110) + titre('WIIIZZ !', 330, 150, 48, '#B36BD9', -8) +
+        u('paillette', 540, 280, 230, { flip: true }) + paillettes(520, 250, 260, 60, 8) +
+        bulle(520, 180, 'Coucou, Poupou !', 240),
+      texte: "Tout là-haut, derrière l’arc-en-ciel, il y a le <b>pays des Nuages-Doux</b>. C’est là que vit <b>Paillette</b>, une petite licorne blanche à la crinière arc-en-ciel. Ce matin, Poupou arrive en glissant sur l’arc-en-ciel : <b>WIIIZZ</b> ! « Coucou, Paillette ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 40, 40, 110) +
+        u('nuagedoudou', 440, 50, 280) + bulle(620, 230, 'Bonjour !', 140) +
+        u('paillette', 90, 250, 250) +
+        titre('gratouille…', 420, 300, 32, '#E8553E', -8) + titre('gratouille…', 440, 345, 26, '#E8553E', 6) +
+        u('poupou', 560, 380, 110, { flip: true }) + quoi(530, 380, .8),
+      texte: "« Ce soir, c’est la <b>fête de l’hiver</b> ! » dit Paillette. « Et c’est moi qui fais tomber la <b>première neige</b> : je touche <b>Doudou le nuage</b> avec ma corne, et hop ! » Mais tout à coup… le nez de Paillette la <b>chatouille</b>. Gratouille, gratouille…"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 560, 40, 120) +
+        u('pailletteatchoum', 30, 250, 260) + jet(262, 346, 1.3) +
+        u('poupou', 560, 370, 130, { flip: true }) + paillettes(565, 375, 120, 120, 16) +
+        titre('A… a… ATCHOUM !', 330, 110, 60, '#E8553E', -4) +
+        titre('Cot… CHOUM !', 640, 330, 34, '#B36BD9', 6),
+      texte: "« A… a… <b>ATCHOUM</b> ! » <b>PFOUF</b> ! Un gros nuage de <b>paillettes</b> sort du nez de Paillette. Poupou brille de la crête jusqu’aux pattes. Ça lui chatouille le bec… « Cot… cot… <b>COT-CHOUM</b> ! » Oh oh… Paillette est <b>enrhumée</b> !"
+    },
+    {
+      scene: () => decor('jour') +
+        u('nuagedoudou', 300, 40, 300) +
+        u('pailletteatchoum', 120, 250, 250) + paillettes(300, 230, 120, 40, 8) +
+        guimauves([[320, 250, -20], [420, 280, 30], [520, 240, 10], [600, 300, -30], [470, 340, 15], [380, 360, -10], [660, 230, 25], [560, 400, -15]]) +
+        u('poupou', 600, 390, 120, { flip: true }) + u('guimauve', 600, 420, 34, { rot: 10 }) +
+        titre('PLOC ! PLOC !', 190, 140, 42, '#E8553E', -6) +
+        bulle(600, 320, 'Miam !', 110),
+      texte: "Doudou le nuage descend tout bas. Paillette pose sa corne sur lui… « ATCHOUM ! » <b>PLOC, PLOC, PLOC</b> ! Il ne tombe pas de la neige… il tombe des <b>guimauves roses</b> ! Poupou en attrape une. « Miam ! C’est très bon… mais ce n’est pas de la neige ! »"
+    },
+    {
+      scene: () => decor('jour') +
+        u('nuagedoudouhic', 280, 40, 300) +
+        miniArc(180, 110, 90) + miniArc(620, 90, 80) + miniArc(560, 250, 60) +
+        titre('HIC !', 230, 70, 40, '#B36BD9', -10) + titre('HIC !', 660, 60, 36, '#B36BD9', 10) +
+        u('paillette', 60, 260, 240) + quoi(300, 270, .8) +
+        u('guimauve', 330, 470, 36, { rot: 20 }) + u('guimauve', 120, 480, 34, { rot: -15 }) +
+        u('poupourit', 470, 370, 130, { rot: -25 }) + titre('Ha ha ha !', 620, 380, 40, '#E8553E', 5),
+      texte: "Paillette essaie encore. « A… ATCHOUM ! » Oh oh… Doudou devient tout <b>rose à pois</b>, et il a le <b>hoquet</b> ! « HIC ! » Un petit arc-en-ciel. « HIC ! » Encore un arc-en-ciel ! Poupou rit si fort qu’elle en tombe sur les fesses."
+    },
+    {
+      scene: () => decor('jour') +
+        u('nuagedoudouhic', 560, 20, 210) +
+        u('pailletteatchoum', 30, 260, 240) + jet(244, 348, .7) +
+        bulleMagique(470, 300, 100) + u('poupou', 410, 240, 120, { rot: 15 }) +
+        titre('ATCHOUUUM !', 280, 110, 54, '#E8553E', -5) +
+        bulle(560, 160, 'Je flotte !', 160) +
+        titre('POP ?', 640, 430, 34, '#3F8EDB', 8),
+      texte: "Troisième essai… « ATCHOUUUM ! » Cette fois, une grosse <b>bulle magique</b> attrape Poupou ! Elle flotte tout doucement, comme un poisson dans un bocal. « Cot ! Je suis une <b>poule-ballon</b> ! » Paillette souffle tout doux : <b>POP</b> ! Poupou se pose sur l’herbe, sans bobo."
+    },
+    {
+      scene: () => decor('pluie') + u('nuage', 60, 40, 130) + u('nuage', 560, 50, 130) +
+        u('nuagedoudouhic', 300, 30, 200, { op: .9 }) +
+        u('poupou', 170, 380, 120) +
+        u('paillettetriste', 330, 260, 250, { flip: true }) +
+        u('guimauve', 80, 470, 36, { rot: 15 }) + u('guimauve', 640, 480, 36, { rot: -20 }) +
+        coeurs(262, 300),
+      texte: "Paillette baisse la tête. Une grosse larme roule sur sa joue. « Je suis une licorne toute <b>ratée</b>… Il n’y aura pas de neige pour la fête. » Poupou lui fait un câlin. « Mais non ! Tu n’es pas ratée, tu es juste <b>enrhumée</b>. Et ça, ça se soigne ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 40, 40, 110) +
+        u('nuagedoudouhic', 520, 30, 220) + titre('HIC !', 500, 60, 34, '#B36BD9', -8) +
+        u('pailletteecharpe', 300, 250, 260) +
+        u('mouchoir', 520, 300, 70, { rot: 10 }) +
+        titre('PROUUUT !', 650, 290, 44, '#E8553E', 6) +
+        u('poupou', 110, 380, 120) +
+        bulle(60, 290, 'Souffle fort !', 180),
+      texte: "Poupou enroule sa grande <b>écharpe</b> autour du cou de Paillette. Puis elle lui tend un <b>mouchoir</b>. « Allez, souffle fort ! » <b>PROUUUT</b> ! Paillette se mouche comme une trompette. Doudou le nuage sursaute : « HIC ! » Tout le monde rit."
+    },
+    {
+      scene: () => decor('coucher', u('soleil', 620, 200, 110)) +
+        u('nuagedoudou', 120, 300, 380) +
+        u('paillettedort', 200, 210, 260) + zzz(450, 220) +
+        u('poupou', 580, 380, 110, { flip: true }) + notes(560, 340),
+      texte: "« Quand on est enrhumé, il faut se <b>reposer</b> », dit Poupou. Doudou le nuage se fait tout mou, comme un gros lit. Paillette se couche dessus, bien au chaud dans l’écharpe. Poupou chante une berceuse : « Dodo, la licorne… » <b>Zzz… zzz…</b>"
+    },
+    {
+      scene: () => decor('nuit', u('lune', 660, 50, 70)) + neigeTombe() +
+        '<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#E6F1FB" opacity=".55"/>' +
+        u('nuagedoudou', 300, 110, 280) +
+        u('paillette', 140, 250, 250) + brille(326, 246, 22) + brille(350, 226, 10, '#fff') +
+        titre('TING !', 200, 200, 44, '#E39A1C', -8) +
+        u('poupourit', 560, 380, 120, { flip: true }) + bulle(560, 300, 'Hourra !', 130),
+      texte: "Le soir, Paillette se réveille. Plus de chatouille dans le nez ! Elle pose doucement sa corne sur Doudou… <b>TING</b> ! Des <b>flocons</b> tout blancs tombent du ciel, et chacun brille comme une petite étoile. La <b>première neige</b> ! « Hourra ! » crie Poupou."
+    },
+    {
+      scene: () => decor('nuit', u('lune', 660, 40, 70)) + solNeige() + neigeTombe() +
+        u('chateau', 20, 150, 160) +
+        u('licorneneige', 600, 250, 140) +
+        u('pailletterecharpe', 210, 260, 240) +
+        u('poupourit', 470, 390, 110) +
+        u('guimauve', 450, 480, 36, { rot: -10 }) + u('guimauve', 500, 486, 36, { rot: 12 }) +
+        titre('Ha ha ha !', 400, 110, 50, '#E8553E', -3),
+      texte: "Pour la fête, les deux amies font une <b>licorne de neige</b>, avec une corne dorée et une crinière de laine. Et tout le monde goûte les guimauves roses ! « Merci, Poupou ! » dit Paillette. « Et la prochaine fois, éternue dans ton <b>coude</b> ! » Ha ha ha !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

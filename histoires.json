@@ -384,6 +384,19 @@
     "enfant": "chadia"
   },
   {
+    "numero": 39,
+    "titre": "Paillette et l’atchoum magique",
+    "resume": "A… a… ATCHOUM ! Paillette, la petite licorne, doit faire tomber la première neige… mais elle est enrhumée ! Une pluie de guimauves, un nuage qui a le hoquet, une poule dans une bulle… Poupou va-t-elle la soigner à temps ?",
+    "date": "2026-12-04",
+    "fichier": "/histoires/39-l-atchoum-magique.html",
+    "couleur": "#FBE3F1",
+    "objet": "nuagedoudou",
+    "heros": "paillette",
+    "planche": "/assets/enfants/chadia.svg",
+    "neige": true,
+    "enfant": "chadia"
+  },
+  {
     "enfant": "bahia",
     "numero": 1,
     "titre": "Mimi et le doudou caché",

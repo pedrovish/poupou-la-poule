@@ -11,7 +11,9 @@ Elle aime : **Poupou la poule**, les **licornes**, les **sirènes**, les **princ
 10 à 12 pages, 2 à 4 phrases courtes par page, vocabulaire de 5 ans. Humour : situations absurdes, onomatopées (SPLATCH, PATATRA, BLOUP…), répétitions comiques. Les histoires magiques gardent de l'humour (une licorne qui éternue des paillettes, une sirène qui a le hoquet en bulles…) et une petite aventure.
 
 ## Personnages magiques (à compléter quand on les crée)
-_(aucun pour l'instant)_
+- **Paillette** (`paillette`, `pailletteatchoum`, `paillettetriste`, `pailletterit`, `pailletteecharpe`, `pailletterecharpe` avec l’écharpe rouge, `paillettedort` couchée) : petite licorne blanche à la crinière arc-en-ciel et à la corne dorée, gentille et un peu maladroite ; c’est elle qui fait tomber la première neige en touchant Doudou avec sa corne. Elle vit au **pays des Nuages-Doux**, près du château rose (`chateau`) (n°39).
+- **Doudou le nuage** (`nuagedoudou`, `nuagedoudouhic` rose à pois quand il a le hoquet) : gros nuage tout doux et souriant, qui sert parfois de lit (n°39).
+Autres dessins de la planche : `guimauve`, `guimauveblanche`, `mouchoir`, `licorneneige` (licorne de neige).
 
 ## Monde de Poupou
 ## Personnages (garder leur caractère d'une histoire à l'autre)

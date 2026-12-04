@@ -335,5 +335,14 @@
     "fichier": "/histoires/37-la-ferme-a-l-envers.html",
     "couleur": "#FFF1D6",
     "objet": "nid"
+  },
+  {
+    "numero": 38,
+    "titre": "Poupou et le pot de colle",
+    "resume": "SPLOTCH ! Papi Hamid a dit « n’y touche pas »… mais Poupou trempe son aile dans le pot de colle ! Une poule-boîte aux lettres, un cochon avec un tabouret collé aux fesses, un petit train de copains collés, un monstre de foin… Que va dire Papi Hamid ?",
+    "date": "2026-12-04",
+    "fichier": "/histoires/38-le-pot-de-colle.html",
+    "couleur": "#E6F0FB",
+    "objet": "potcolle"
   }
 ]

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et le pot de colle</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w);
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+// une petite étoile de choc
+const choc = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -26 L7 -9 L25 -12 L12 2 L22 18 L4 11 L-6 26 L-8 8 L-26 6 L-11 -5 L-18 -22 L-3 -11Z" fill="#FFD43B" stroke="#E39A1C" stroke-width="3" stroke-linejoin="round"/>`;
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// des petits traits de mouvement
+const file = (x, y) => `<g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M${x} ${y} h-46 M${x - 10} ${y + 24} h-60 M${x} ${y + 48} h-40"/></g>`;
+// des brins de paille qui volent : [x, y, rotation]
+const pailles = pts => pts.map(([x, y, r]) => `<path d="M${x} ${y} l34 0" transform="rotate(${r} ${x + 17} ${y})" stroke="#E8C34A" stroke-width="5" stroke-linecap="round"/>`).join('');
+// des pâtés de colle blanche qui coulent : [x, y, taille]
+const colle = pts => pts.map(([x, y, r]) =>
+  `<path d="M${x - r} ${y} C${x - r} ${y - r * 1.1} ${x + r} ${y - r * 1.1} ${x + r} ${y} L${x + r * 0.5} ${y + r * 1.1} Q${x + r * 0.25} ${y + r * 1.5} ${x} ${y + r * 1.1} L${x - r * 0.2} ${y + r * 0.6} Q${x - r * 0.7} ${y + r * 0.7} ${x - r} ${y}Z" fill="#FDFEFF" stroke="#A9BFD3" stroke-width="2.5" stroke-linejoin="round"/>` +
+  `<ellipse cx="${x - r * 0.3}" cy="${y - r * 0.35}" rx="${r * 0.35}" ry="${r * 0.15}" fill="#E4F0FA"/>`).join('');
+// des fils de colle qui s'étirent entre deux points
+const fil = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + 14} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+// des cartes de Noël qui volent : [x, y, taille, rotation, bleue ?]
+const cartes = pts => pts.map(([x, y, w, r, b]) => u(b ? 'cartebleue' : 'cartenoel', x, y, w, { rot: r || 0 })).join('');
+// une petite mouche qui vole
+const mouche = (x, y) => `<g><ellipse cx="${x - 6}" cy="${y - 9}" rx="8" ry="5" fill="#E8F6FF" stroke="#7FB8E0" stroke-width="2" transform="rotate(-30 ${x - 6} ${y - 9})"/><ellipse cx="${x + 5}" cy="${y - 10}" rx="8" ry="5" fill="#E8F6FF" stroke="#7FB8E0" stroke-width="2" transform="rotate(30 ${x + 5} ${y - 10})"/><ellipse cx="${x}" cy="${y}" rx="9" ry="7" fill="#3A3A3A"/><circle cx="${x + 7}" cy="${y - 2}" r="2.5" fill="#fff"/><path d="M${x - 40} ${y + 10} q10 -14 20 0 q10 14 18 -4" fill="none" stroke="#3A3A3A" stroke-width="2" stroke-dasharray="4 4"/></g>`;
+// Poupou toute collée, couverte de cartes
+const poupouColle = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('poupoucolle', x, y, w, o);
+// Coin-Coin tout collé
+const canardColle = (x, y, w, o = {}) => u('coincoin', x, y, w, o) + u('coincoincolle', x, y, w, o);
+// Caramel avec le tabouret collé aux fesses
+const cochonTab = (id, x, y, w, o = {}) => {
+  const s = w / 220, sw = 0.42 * w, sh = sw * 100 / 120;
+  const cx = x + 36 * s - sh / 2, cy = y + 112 * s;
+  return u(id, x, y, w, o) + u('tabouret', cx - sw / 2, cy - sh / 2, sw, { rot: 90 + (o.rot || 0) }) + colle([[x + 32 * s, y + 96 * s, 9 * s * 1.6], [x + 34 * s, y + 132 * s, 7 * s * 1.6]]);
+};
+
+// le petit train des copains collés, de gauche à droite, posé sur le sol g
+// o : { flocon, poupou: id | false, canard, caramel: id, marg: id | false, k }
+const train = (x, g, k, o = {}) => {
+  const Pw = 130 * k, Cw = 90 * k, W = 180 * k, Mw = 230 * k, Fw = 120 * k;
+  let s = '', px = x;
+  if (o.flocon) {
+    s += u(o.flocon === true ? 'mouton' : o.flocon, x, g - 0.8 * Fw, Fw);
+    px = x + 0.72 * Fw;
+  }
+  const cx = o.poupou === false ? x : px + 0.78 * Pw;
+  const legs = cx + 0.92 * Cw, kx = legs + 0.186 * W;
+  const nezX = kx + 0.97 * W, nezY = g - 0.36 * W;
+  if (o.marg) {
+    const mx = nezX + 12 * k - 0.1 * Mw;
+    s += u(o.marg, mx, g - 0.753 * Mw, Mw);
+    const qx = mx + 0.1 * Mw, qy = g - 0.15 * Mw;
+    s += `<path d="M${qx} ${qy} Q${(qx + nezX) / 2 + 6 * k} ${qy + 10 * k} ${nezX + 4 * k} ${nezY}" fill="none" stroke="#333" stroke-width="${5 * k}" stroke-linecap="round"/>`;
+  }
+  s += cochonTab(o.caramel || 'caramel', kx, g - 0.764 * W, W);
+  if (o.marg) s += colle([[nezX + 4 * k, nezY - 2 * k, 13 * k]]);
+  s += canardColle(cx, g - 0.95 * Cw, Cw) + colle([[legs - 2 * k, g - 0.5 * Cw, 11 * k]]);
+  if (o.poupou !== false) {
+    s += poupouColle(o.poupou || 'poupou', px, g - 0.985 * Pw, Pw) + colle([[cx + 0.1 * Cw, g - 0.42 * Cw, 11 * k]]);
+    if (o.flocon) s += colle([[px + 0.08 * Pw, g - 0.55 * Pw, 12 * k]]);
+  }
+  return s;
+};
+
+lancerHistoire({
+  numero: 38,
+  titre: "Poupou et le pot de colle",
+  morale: "Quand un grand dit « n’y touche pas », c’est qu’il y a une bonne raison ! Et quand on fait une bêtise, on dit pardon, on aide à réparer… et on reste des amis collés-serrés.",
+  couverture: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 640, 30, 110) +
+    u('sapin', 690, 220, 90) +
+    u('flaquecolle', 150, 470, 420) +
+    train(40, 500, 1.15, { poupou: 'poupououps', caramel: 'caramelsurpris', marg: 'margueritesurprise' }) +
+    u('potcolle', 30, 470, 70, { rot: -70 }) +
+    cartes([[260, 220, 60, -20], [470, 190, 56, 18, 1], [120, 250, 50, 10, 1], [600, 210, 48, -14]]) +
+    titre('ÇA COLLE !', 400, 120, 72, '#3F8EDB', -4) +
+    titre('SCRITCH !', 330, 330, 34, '#E8553E', -8),
+  fin: () => decor('coucher', u('soleil', 670, 150, 90)) + u('nuage', 30, 40, 110) +
+    u('grange', 20, 140, 220) +
+    u('table', 260, 330, 260) + u('potcolle', 300, 300, 46) +
+    u('cartenoel', 360, 320, 70, { rot: -8 }) + u('cartebleue', 430, 318, 70, { rot: 8 }) +
+    papi('hamid', 535, 200, 105) +
+    u('marguerite', 630, 360, 165, { flip: true }) +
+    u('caramel', 70, 410, 140) +
+    u('poupou', 250, 420, 110) +
+    u('coincoin', 380, 470, 70) +
+    u('mouton', 470, 430, 110) +
+    bulle(240, 120, 'Joyeux Noël, les amis !', 330) + coeurs(620, 150),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 640, 30, 90) +
+        u('grange', 20, 130, 230) + u('sapin', 270, 230, 90) +
+        u('table', 330, 300, 280) +
+        u('potcolle', 390, 228, 70) +
+        cartes([[470, 290, 64, -8], [540, 286, 60, 10, 1], [430, 300, 40, 18]]) +
+        papi('hamid', 620, 200, 120, { flip: true }) +
+        bulle(480, 100, 'N’y touche pas !', 220) +
+        u('poupou', 240, 400, 120) + quoi(330, 400, .8),
+      texte: "C’est bientôt <b>Noël</b>. Papi Hamid fabrique des <b>cartes</b> pour tous les amis de la ferme. Sur la table, il y a un gros <b>pot de colle</b>. « Attention, Poupou ! Cette colle colle <b>très, très fort</b>. N’y touche pas ! Je vais chercher des timbres au village. »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 640, 60, 100) +
+        u('table', 400, 300, 330) +
+        u('potcolle', 480, 190, 110) +
+        u('poupou', 130, 250, 220) +
+        colle([[245, 385, 20], [222, 365, 15], [268, 366, 12]]) + fil(262, 380, 500, 245) + fil(250, 395, 495, 262) +
+        titre('SPLOTCH !', 560, 160, 60, '#3F8EDB', 6) +
+        titre('Juste un tout petit peu…', 300, 100, 36, '#B36BD9', -4),
+      texte: "Poupou regarde le pot. « Ça colle très fort… <b>vraiment</b> ? Juste un tout petit peu, pour voir… » Elle trempe le bout de son aile dedans. <b>SPLOTCH</b> ! Son aile ressort toute <b>blanche</b> et toute <b>collante</b>. « Hi hi, ça fait des fils ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + vent(560, 60, .8) +
+        u('table', 500, 330, 260) + u('potcolle', 580, 258, 70) +
+        poupouColle('poupououps', 240, 250, 230) +
+        cartes([[110, 180, 70, -30], [520, 180, 64, 24, 1], [160, 330, 56, 40, 1], [440, 140, 50, -10]]) +
+        titre('FLIP FLAP !', 400, 110, 60, '#E8553E', -4) +
+        titre('Oh oh…', 150, 460, 40, '#B36BD9', -6),
+      texte: "Poupou secoue son aile : <b>FLIP FLAP</b> ! Ça ne part pas. Elle secoue plus fort, et les cartes de Papi s’envolent… et se collent <b>partout</b> sur elle ! Une sur l’aile, une sur la tête, une sur la queue. « Oh oh… Je suis une <b>boîte aux lettres</b> ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('table', 20, 300, 240) + u('potcolle', 250, 380, 70, { rot: 90 }) +
+        u('flaquecolle', 280, 440, 320) +
+        poupouColle('poupououps', 90, 380, 120) +
+        u('tabouret', 560, 410, 110) +
+        u('caramelsurpris', 380, 330, 190, { rot: -14 }) + file(380, 380) +
+        titre('GLOUGLOU…', 200, 150, 44, '#5B6B77', -6) + titre('ZIOUUU !', 520, 140, 56, '#E8553E', 6) +
+        choc(700, 400, .9) + titre('BOUM !', 720, 360, 40, '#E39A1C', 8),
+      texte: "Avec son aile collante, Poupou fait tomber le pot. <b>GLOUGLOU</b>… Une grande flaque de colle coule par terre. Caramel arrive en courant : « Je viens t’aider ! » Mais il glisse sur la flaque. <b>ZIOUUU</b> ! Et il tombe assis sur le tabouret de Papi. <b>BOUM</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        u('flaquecolle', 40, 460, 260) +
+        train(300, 480, 1.25, { poupou: false, caramel: 'caramelsurpris' }) +
+        titre('TOC ! TOC !', 600, 160, 48, '#8B5A2B', 6) +
+        bulle(220, 270, 'Ho hisse !', 160) + titre('SCRITCH !', 380, 530, 34, '#E8553E', -4) +
+        poupouColle('poupou', 60, 340, 140),
+      texte: "Caramel se relève… et le tabouret reste <b>collé à ses fesses</b> ! <b>TOC, TOC</b>, fait le tabouret quand il marche. Coin-Coin veut l’aider : « Ho hisse ! » Il tire de toutes ses forces. <b>SCRITCH</b> ! Les pattes de Coin-Coin sont collées au tabouret, elles aussi !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('sapin', 690, 220, 90) +
+        u('flaquecolle', 20, 470, 200) +
+        train(150, 490, 1.25, {}) +
+        titre('TCHOU ! TCHOU !', 400, 140, 60, '#3F8EDB', -4) + quoi(110, 360, .8),
+      texte: "Poupou attrape Coin-Coin par l’aile pour le tirer. Mais son aile est pleine de colle… <b>SCRITCH</b> ! Maintenant, ils sont trois, collés à la file : un cochon, un tabouret, un canard et une poule. « On est un <b>petit train</b> ! <b>TCHOU, TCHOU</b> ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        train(40, 500, 1.18, { poupou: 'poupououps', caramel: 'caramelsurpris', marg: 'margueritesurprise' }) +
+        titre('FLIC !', 470, 330, 40, '#E8553E', -8) +
+        titre('MEUUUH !', 620, 200, 56, '#B36BD9', 6) + mouche(560, 270) +
+        surprise(690, 250),
+      texte: "Marguerite arrive. « Meuh ? Qu’est-ce que c’est que ce drôle de train ? » Une mouche l’embête. Elle donne un coup de queue : <b>FLIC</b> ! Et sa queue se colle sur le <b>nez</b> de Caramel ! « <b>MEUUUH</b> ! » Marguerite part au trot… et tire tout le monde derrière elle !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 640, 50, 100) +
+        u('barriere', 0, 330, 200) +
+        train(10, 510, 1.02, { flocon: true, marg: 'marguerite' }) +
+        u('chapeau', 420, 362, 76, { rot: -20 }) + u('feuille', 400, 440, 40, { rot: 30 }) + u('betterave', 520, 440, 40, { rot: 50 }) +
+        u('feuillerouge', 250, 420, 34) + u('balai', 500, 330, 34, { rot: 78 }) +
+        titre('Bêêê ?!', 70, 390, 34, '#B36BD9', -8) +
+        file(120, 250) + titre('SCRITCH ! SCRITCH !', 400, 130, 50, '#E8553E', -3),
+      texte: "Le train collé traverse toute la ferme. Tout ce qu’il touche se colle dessus : <b>SCRITCH</b> ! Des feuilles, une betterave, le balai… et même le <b>chapeau</b> de Papi ! Flocon le mouton se retrouve collé tout au bout du train. « Bêêê ?! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        u('grange', 560, 130, 230) +
+        u('monstrefoin', 240, 220, 320) +
+        pailles([[180, 220, -30], [580, 240, 20], [620, 320, 60], [150, 330, 10], [520, 180, -20], [260, 160, 40], [460, 160, -50], [200, 420, 70]]) +
+        titre('FLOUMPF !', 400, 120, 70, '#E39A1C', -4),
+      texte: "« Attention ! Le tas de <b>foin</b> ! » crie Poupou. Trop tard ! <b>FLOUMPF</b> ! Tout le train plonge dedans. Quand il ressort, il n’y a plus de vache, plus de cochon, plus de canard, plus de poule… Il y a un grand <b>monstre de foin</b> avec plein de pattes !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        papi('hamidsurpris', 600, 200, 135, { flip: true }) + surprise(640, 170) +
+        bulle(380, 90, 'Un monstre de foin ?!', 290) +
+        u('monstrefoin', 120, 240, 300) +
+        titre('Meuh-cot-coin…', 260, 210, 34, '#B36BD9', -6) + titre('…groin-bê !', 330, 250, 30, '#E8553E', 4) +
+        pailles([[100, 400, 20], [440, 420, -30], [470, 330, 50]]),
+      texte: "Papi Hamid revient du village. Il ouvre de <b>grands yeux</b> : « Oh ! Un <b>monstre de foin</b> ?! » Le monstre fait : « Meuh-cot-coin-groin-bê ! » Puis une petite voix sort du foin : « C’est <b>nous</b>, Papi… On est tout collés ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        papi('hamid', 20, 200, 120) +
+        u('marguerite', 540, 220, 220) +
+        u('coincoin', 210, 370, 80) + u('bassine', 160, 410, 180) +
+        '<ellipse cx="250" cy="435" rx="68" ry="12" fill="#BFE3F7"/>' + u('bulles', 180, 340, 90) + u('bulles', 260, 360, 70) +
+        u('poupououps', 350, 390, 120, { flip: true }) +
+        u('caramel', 560, 410, 160) + u('bulles', 600, 350, 80) +
+        u('tabouret', 470, 470, 60, { rot: 20 }) + u('cartenoel', 720, 340, 56, { rot: 10 }) +
+        bulle(320, 290, 'Pardon, Papi…', 190) + coeurs(520, 250),
+      texte: "Poupou baisse la tête : « <b>Pardon</b>, Papi. Je voulais juste voir si ça collait très fort… Et ça colle <b>TRÈS</b> fort ! » Heureusement, la colle blanche part avec de l’<b>eau tiède</b> et du savon. Poupou aide à frotter tout le monde, puis elle ramasse le foin et décolle les cartes."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 600, 30, 120) +
+        u('table', 260, 330, 280) + u('potcolle', 300, 260, 60) +
+        u('cartenoel', 370, 300, 80, { rot: -6 }) + u('cartebleue', 460, 300, 80, { rot: 6 }) +
+        papi('hamid', 560, 200, 120) +
+        u('marguerite', 10, 260, 220) +
+        u('poupourit', 190, 420, 120) +
+        u('caramel', 610, 420, 140) +
+        u('coincoin', 350, 470, 70) + u('mouton', 440, 430, 110) +
+        titre('Ha ha ha !', 400, 90, 56, '#E8553E', -3) + coeurs(720, 330),
+      texte: "Papi Hamid éclate de rire : « Vous êtes vraiment des amis… <b>collés-serrés</b> ! » Tout le monde rit aux éclats. Puis ils refont les cartes <b>ensemble</b>. Cette fois, Poupou met juste une toute petite goutte de colle, avec le pinceau. « Et je garde mes plumes bien propres ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

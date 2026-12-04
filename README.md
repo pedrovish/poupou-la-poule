@@ -1,24 +1,32 @@
-# Les aventures de Poupou la poule
+# Les histoires du soir
 
-Site statique (Vercel, projet `poupou-la-poule`, équipe `bcherradi-4474s-projects`).
-Une histoire illustrée par jour pour une petite fille de 5 ans, en français.
+Site statique (Vercel, projet `poupou-la-poule`, équipe `bcherradi-4474s-projects`), republié à chaque push sur `main`.
+**Une bande dessinée illustrée par jour et par enfant**, en français, adaptée à l'âge et aux goûts de chacun.
+
+| Enfant | Âge | Héros / univers | Profil (règles détaillées) |
+|---|---|---|---|
+| Chadia | 5 ans | Poupou la poule (bêtises drôles), licornes, sirènes, princesses | `profils/chadia.md` |
+| Bahia | 2 ans et demi | Mimi la petite chatte et ses amis les animaux, personnages « dessin animé » originaux | `profils/bahia.md` |
+| Axel | 2 ans | Loulou le petit loup, voitures, requin, baleine — début triste, fin heureuse, un peu de darija | `profils/axel.md` |
+| Neil | 6 ans | Pablo le phoque footballeur, foot, banquise | `profils/neil.md` |
+| Lina | 9 ans | Mila la lapine dessinatrice, crayons magiques, lapins | `profils/lina.md` |
+| Yazan | 1 an et demi | Nono le petit ourson, toutes petites histoires | `profils/yazan.md` |
+
+**Avant d'écrire une histoire, lire ce README ET le profil de l'enfant** (le profil a la priorité pour l'âge, la longueur, les personnages et les thèmes).
+On ne se limite pas aux thèmes cités : on peut ajouter des thèmes voisins qui plairont à l'enfant (voir le profil).
 
 ## Fichiers
-- `index.html` — la bibliothèque ; lit `histoires.json` (ne pas modifier pour ajouter une histoire).
-- `histoires.json` — liste des histoires : `numero, titre, resume, date (AAAA-MM-JJ), fichier, couleur (fond de vignette), objet (id d'un dessin affiché sur la vignette, optionnel), nuit (true pour une vignette de nuit, optionnel)`.
-- `histoires/NN-slug.html` — une page par histoire (copier la structure de `01-le-chapeau-envole.html`).
-- `assets/personnages.svg` — planche de dessins (symboles SVG). On peut y AJOUTER de nouveaux symboles, jamais en retirer ni modifier ceux qui existent.
+- `index.html` — l'accueil : un coin par enfant (`/?enfant=axel` = la bibliothèque d'Axel). Lit `enfants.json` et `histoires.json` ; ne pas le modifier pour ajouter une histoire.
+- `enfants.json` — les enfants : `id, prenom, age, titre, description, couleur, accent, heros (id du dessin), planche (fichier SVG du héros)`.
+- `histoires.json` — toutes les histoires. Champs : `enfant (id), numero (numérotation propre à chaque enfant), titre, resume, date (AAAA-MM-JJ), fichier, couleur (fond de vignette), objet (id d'un dessin sur la vignette), planche (fichier SVG de l'enfant, optionnel), planche_objet (si l'objet vient d'une autre planche), nuit / neige / mer (true pour le sol de la vignette, optionnel)`.
+- Fichiers des histoires : Chadia → `histoires/NN-slug.html` (suite de la série Poupou, n°39, 40…) ; autres enfants → `histoires/<enfant>/NN-slug.html` (NN sur 2 chiffres, numérotation propre à l'enfant).
+- Planches de dessins : `assets/personnages.svg` (la ferme de Poupou : utilisable par TOUS les enfants) et une planche par enfant `assets/enfants/<enfant>.svg` déclarée par `assets/enfants/<enfant>.js`.
+  On peut AJOUTER des symboles à une planche (et leur ratio hauteur/largeur dans le `.js` de l'enfant, ou dans `RATIO` de `assets/livre.js` pour `personnages.svg`), jamais modifier ni retirer ceux qui existent.
 - `assets/livre.js` — moteur du livre (ne pas casser l'API ci-dessous). `assets/style.css`, `assets/favicon.svg`.
 
-## Personnages (garder leur caractère d'une histoire à l'autre)
-- **Poupou** (`poupou`) : petite poule rousse au foulard bleu à pois, très curieuse, courageuse, gentille.
-- **Caramel** (`caramel`) : petit cochon rose avec une tache caramel, gourmand et plein d'idées.
-- **Marguerite** (`marguerite`) : la vache, douce et un peu rêveuse, une marguerite sur la tête. Dit « Meuh ».
-- **Coin-Coin** (`coincoin`) : le caneton jaune, petit, rigolo, bon nageur.
-- **Papi Hamid** (`hamid`) : le fermier, moustache grise, salopette bleue, très gentil. Son chapeau : `chapeau`.
-Décor disponible : `grange, soleil, nuage, arbre, fleur, mare, barriere, graines, coeur, etoile, lune, luciole, lanterne, buisson, citrouille, citrouillesourire, feuille, feuillerouge, tasfeuilles, arbreautomne, brouette, soupe, cabane, bottefoin, pomme, parapluie, salade, arcenciel, flaque, panier, pelote, touffe, flocon, betterave, bassine, tricot, gateau, part, oeuf, seau, sacfarine, saladier, four, guirlande, vieilarbre, branche, note, gland, tasglands, carte, pousse, mangeoire, arbrenu (arbre d’hiver givré), planches, bonhommenu / bonhommedeux / bonhommevisage / bonhommeneige (bonhomme de neige, étape par étape), bouleneige, carotte, cailloux, brindilles, chocolat`.
-Amis récurrents : **Lumi** (`luciole`), la petite luciole (histoire n°2) ; **Pic-Pic** (`herisson`, `herissondort`), le petit hérisson (n°4) ; **Lili** (`escargot`), la petite escargote à la coquille rose (n°5) ; **Flocon** (`mouton`), le petit mouton timide et tout bouclé (n°6) ; **Noisette** (`souris`), la petite souris maligne au foulard vert (n°7) ; **Plume** (`hibou`, `hibouchante`, `hiboutriste`), le petit hibou tout rond qui fait « pouêt » (n°8) ; **Pirouette** (`ecureuil`, `ecureuiltriste`), le petit écureuil tête en l’air au nœud jaune (n°9) ; **Pépin** (`rougegorge`, `rougegorgefroid`, `rougegorgechante`), le petit rouge-gorge, et ses amies les mésanges (`mesange`) (n°11).
-Tous les animaux regardent vers la droite ; `{flip:true}` les retourne.
+## Style des dessins (commun à tous)
+Dessins vectoriels SVG faits main, mignons, style livre d'enfant : contours bruns arrondis (`stroke-linejoin="round"`, `stroke-linecap="round"`), couleurs douces et vives, joues roses, grands yeux ronds avec un reflet blanc. Tous les personnages regardent vers la droite (`{flip:true}` les retourne). Chaque symbole a son propre `viewBox`, sans débordement (un symbole est rogné à son viewBox). Pour une expression (triste, surpris, rit…) ou un accessoire, créer une variante ou un calque superposable de même viewBox.
+**Jamais de personnage existant de dessin animé, de film ou de marque** (droits d'auteur) : uniquement des personnages originaux, « dans l'esprit » de ce que l'enfant aime.
 
 ## API de dessin (scène 800×560, sol vers y≈380)
 - `decor(moment, derriere)` — moment : `'jour' | 'coucher' | 'nuit' | 'pluie'` ; `derriere` = SVG dessiné derrière les collines (soleil couchant, lune basse).
@@ -26,12 +34,14 @@ Tous les animaux regardent vers la droite ; `{flip:true}` les retourne.
 - `vent(x, y, echelle)`, `confettis(n)`, `bulle(x, y, 'Texte', largeur)` ; on peut aussi concaténer du SVG brut.
 - `lancerHistoire({numero, titre, morale, couverture: () => svg, fin: () => svg (optionnel, sinon coucher de soleil), pages: [{scene: () => svg, texte: "..."}]})`.
 
-## Règles d'écriture (demande du papa, à partir de l'histoire n°14)
-- **Poupou fait des bêtises et c'est drôle.** Chaque histoire part d'une bêtise de Poupou (curiosité, gourmandise, idée farfelue, envie d'aider qui tourne mal) qui entraîne une suite de catastrophes rigolotes en cascade, chaque page un peu plus folle que la précédente.
-- Humour pour 5 ans : situations absurdes, onomatopées (SPLATCH, PATATRA, BLOUP…), répétitions comiques (« Oh oh… »), objets à l'envers, déguisements ratés, animaux tout surpris, Papi Hamid qui découvre le désordre avec de grands yeux. Les dessins montrent la bêtise (taches, plumes partout, objets renversés) et les expressions surprises.
-- Les bêtises restent gentilles et sans danger réel : pas de bêtise imitable dangereuse (feu, prises électriques, médicaments, se cacher d'un adulte, grimper très haut, s'approcher de l'eau seule). Personne n'est méchant ni puni durement.
-- À la fin, Poupou reconnaît sa bêtise, dit pardon et aide à réparer ; tout le monde rit ensemble. Morale douce et légère.
-- **Un peu plus long** : 10 à 12 pages, 2 à 4 phrases courtes par page, vocabulaire de 5 ans, dialogues entre « ».
-- Varier les bêtises d'une histoire à l'autre (ne pas répéter une intrigue de histoires.json) ; saisons, météo et amis de la planche (Caramel, Marguerite, Coin-Coin, Lumi, Papi Hamid…).
-- Mots importants en `<b>`. Apostrophes typographiques (’).
-- Vérifier le rendu de chaque page avant de publier.
+- `ajouterPlanche('/assets/enfants/axel.svg', {loulou: 1.1, voiture: 0.6})` — déclare les dessins d'une planche d'enfant ; à appeler (via le script `assets/enfants/<enfant>.js`) avant de dessiner. `u()` sait alors où trouver chaque dessin.
+- Dans `lancerHistoire`, ajouter pour les nouveaux enfants : `enfant: 'axel', prenom: 'Axel', sous: 'Une histoire de Loulou le petit loup'` (le bouton maison et la fin renvoient vers la bibliothèque de l'enfant).
+
+## Structure d'une page d'histoire
+Copier la structure de la dernière histoire **du même enfant** (sinon `histoires/38-le-pot-de-colle.html`) : `<script src="/assets/livre.js">`, puis pour un enfant autre que Chadia `<script src="/assets/enfants/<enfant>.js">`, puis le script de l'histoire (petites fonctions utilitaires `titre`, `bulle`… puis `lancerHistoire({…})`), une couverture, une scène dessinée par page, une fin.
+
+## Règles communes
+- Toujours bienveillant : personne n'est méchant ni puni durement, jamais de vraie peur ni de violence ; rien de dangereux à imiter (feu, électricité, médicaments, se cacher d'un adulte, grimper très haut, aller seul près de l'eau, traverser la route seul…).
+- Français simple et correct, apostrophes typographiques (’), dialogues entre « », mots importants en `<b>`.
+- Ne pas répéter une intrigue déjà racontée pour le même enfant (lire `histoires.json` et les deux dernières histoires de l'enfant).
+- Les dessins montrent ce que dit le texte, avec des expressions claires. Vérifier le rendu de chaque page (capture Playwright) : personnages qui ne se chevauchent pas mal, ne sortent pas du cadre, ne flottent pas dans le ciel ; aucune erreur console.

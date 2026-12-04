@@ -1,0 +1,25 @@
+# Profil de Bahia — 2 ans et demi
+
+Elle aime : les **animaux** et les **personnages de dessins animés**. On n’utilise JAMAIS de personnage existant (dessin animé, film, marque) : uniquement des personnages **originaux** dans cet esprit (grosses têtes, grands yeux, couleurs vives, un détail distinctif).
+Thèmes voisins bienvenus : comptines et refrains, couleurs, formes, compter jusqu’à 3 ou 5, bébés animaux, la ferme (amis de Poupou dans `assets/personnages.svg`), la jungle, la mer, le bain, le dodo et la sieste, les câlins, l’anniversaire, la pluie et les flaques, le goûter, la musique, cache-cache.
+
+## Longueur et ton
+- **6 à 8 pages**, **1 à 2 phrases très courtes** par page (mots simples, présent, « Mimi », pas de pronoms ambigus).
+- Répétitions et refrains (« Bobo, tu as vu… ? » « Ouaf ! Non ! »), bruits d’animaux, onomatopées douces (hop, plouf, miaou, ron ron).
+- Une petite émotion simple (triste, surprise, impatiente) **résolue tendrement**, une pointe d’humour visuel que l’enfant peut repérer (ex. le doudou caché sur la tête). Jamais de peur, jamais de méchant.
+- **Un grand personnage bien lisible par page**, peu d’éléments, fond simple. Texte écrit en grand dans la scène seulement pour 1 à 3 mots.
+- Finir sur un câlin, un rire ou un dodo.
+
+## Fichiers
+- Histoires : `histoires/bahia/NN-slug.html`, `<script src="/assets/enfants/bahia.js">` après `livre.js`, dans `lancerHistoire` : `enfant: 'bahia', prenom: 'Bahia', sous: 'Une histoire de Mimi la petite chatte'`.
+- Planche : `assets/enfants/bahia.svg` (ratios dans `assets/enfants/bahia.js`). Astuce : une fonction `mimi(id, x, sol, largeur, {doudou, flip})` pose Mimi sur le sol (voir l’histoire n°1).
+
+## Personnages (planche de Bahia)
+- **Mimi** la petite chatte (héroïne) — crème à taches orange, nœud rose sur l’oreille, grands yeux ; curieuse, câline, fait « miaou » et « ron ron ». Symboles : `mimi` (sourit), `mimitriste` (larme), `mimirit` (yeux fermés, bouche ouverte), `mimidort` (endormie), `mimisurprise` (bouche en O). viewBox 200×200.
+- **Doudou** — le petit lapin en peluche bleu de Mimi, cœur rose sur le ventre. Symbole `doudou` (100×120).
+- **Bobo** le petit chien — beige à oreilles marron tombantes, collier bleu à médaille jaune ; joyeux, fait « ouaf ! ». Symboles : `bobo`, `boborit` (200×180).
+- Objets : `couffin` (panier-lit de Mimi, 220×110), `couverture` (couverture jaune à pois roses, 200×90).
+- Amis de la ferme utilisables (planche `personnages.svg`) : Coin-Coin, Marguerite la vache, Caramel le cochon, Flocon le mouton, Pic-Pic le hérisson, Lili l’escargote, lapin, souris…
+
+## Histoires
+1. Mimi et le doudou caché — Mimi cherche son doudou partout… il est sur sa tête !

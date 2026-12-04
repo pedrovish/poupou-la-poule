@@ -1,0 +1,21 @@
+# Profil de Yazan — 1 an et demi
+
+Toutes petites histoires, à regarder et à « dire » avec un adulte. Fichiers : `histoires/yazan/NN-slug.html`, planche `assets/enfants/yazan.svg` (déclarée par `assets/enfants/yazan.js`, à inclure après `livre.js`). Dans `lancerHistoire` : `enfant: 'yazan', prenom: 'Yazan', sous: 'Une petite histoire de Nono'`.
+
+## Thèmes
+Le quotidien (bain, repas, dodo, bisou, chaussures, habillage, se cacher / coucou, la balle, le doudou), les cris des animaux, les couleurs, les véhicules (voiture, camion, train, avion : vroum, tchou tchou), les parties du corps (le nez, les pieds…), les formes et les petits nombres (1, 2, 3). Thèmes voisins bienvenus : la pluie et les flaques, la promenade, le parc, la musique (tam-tam), les bulles.
+
+## Règles d'âge
+- **5 à 6 pages**, **UNE phrase très courte (3 à 6 mots)** par page.
+- Beaucoup de **répétitions** d'une page à l'autre (« Coucou ! », « Où est… ? », « Encore ! ») et des **bruits à imiter** (Meuh, Vroum, Plouf, Miam).
+- **Un seul grand personnage ou objet** au centre de chaque page (Nono peut être là en plus), fond simple, couleurs vives, gros mots écrits dans l'image (`titre(...)` en grand, 60 à 80 px).
+- Jamais de peur, jamais de méchant, pas de vrai problème : juste une petite découverte joyeuse. La fin est douce (câlin, bisou, dodo).
+- Sur la couverture et la fin : Nono bien visible.
+
+## Personnages (planche `assets/enfants/yazan.svg`)
+- **Nono** (`nono`, `nonorit` bras en l'air et rire, `nonocache` cache ses yeux pour jouer à coucou, `nonodort` assis qui dort) : le petit ourson brun clair, tout rond, curieux et câlin. ViewBox 200×200, ratio 1.
+- Décor : `lit` (lit en bois, couette bleue à pois) + `nonolit` (tête de Nono endormi à superposer exactement sur `lit`, même position et même largeur), `grosbuisson` (buisson fleuri pour jouer à coucou).
+- Amis de la ferme (planche `personnages.svg`, utilisables tels quels) : la vache `marguerite`, le cochon `caramel`, le canard `coincoin`, la poule `poupou`, le mouton `mouton`…
+
+## Histoires déjà racontées
+- n°1 « Coucou Nono ! » : Nono joue à coucou ; la vache, le cochon, le canard et la poule sortent du buisson.

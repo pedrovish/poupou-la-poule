@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et le voleur de couleurs</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// le filtre qui enlève les couleurs
+const FILTRE = `<defs><filter id="gris"><feColorMatrix type="saturate" values="0.04"/></filter></defs>`;
+const gris = svg => `<g filter="url(#gris)">${svg}</g>`;
+// des traces de gribouillis sur le sol : [x, y]
+const traces = pts => pts.map(([x, y]) => `<path d="M${x} ${y} q6 -12 12 0 q6 12 12 0 q6 -12 12 0" fill="none" stroke="#5E5E5E" stroke-width="4" stroke-linecap="round"/>`).join('');
+// des taches de couleur qui volent : [x, y, couleur, rayon]
+const taches = pts => pts.map(([x, y, c, r]) => `<circle cx="${x}" cy="${y}" r="${r || 9}" fill="${c}" stroke="#fff" stroke-width="2.5"/>`).join('');
+// un ruban de couleur courbe
+const ruban = (x1, y1, x2, y2, c, h = 80) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - h} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" opacity=".9"/>`;
+
+// le grenier de Mamie Lavande
+const grenier = () => `<rect width="800" height="560" fill="#E9CFA4"/>` +
+  `<g stroke="#D4B07E" stroke-width="3">${Array.from({ length: 9 }, (_, i) => `<path d="M${i * 100 + 20} 0 V430"/>`).join('')}</g>` +
+  `<path d="M0 0 L400 0 L0 260Z M800 0 L400 0 L800 260Z" fill="#B98A5A" opacity=".55"/>` +
+  `<path d="M0 250 L400 -10 L800 250" fill="none" stroke="#8B5A2B" stroke-width="22" stroke-linejoin="round"/>` +
+  `<path d="M0 250 L400 -10 L800 250" fill="none" stroke="#A8743F" stroke-width="12" stroke-linejoin="round"/>` +
+  `<circle cx="400" cy="130" r="62" fill="#BFE3F7" stroke="#8B5A2B" stroke-width="10"/><path d="M400 68 V192 M338 130 H462" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<path d="M372 190 L250 430 L560 430 L428 190Z" fill="#FFF6D6" opacity=".35"/>` +
+  `<rect y="420" width="800" height="140" fill="#B98A5A"/><g stroke="#9C7045" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M120 420 v40 M380 460 v45 M640 420 v40 M240 505 v55 M560 505 v55"/></g>` +
+  `<g fill="#FFF6D6" opacity=".8"><circle cx="300" cy="300" r="2.5"/><circle cx="350" cy="260" r="2"/><circle cx="460" cy="320" r="2.5"/><circle cx="420" cy="240" r="2"/><circle cx="500" cy="380" r="2"/></g>`;
+// le salon de Mamie, le soir
+const salon = () => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` +
+  `<rect x="540" y="60" width="180" height="160" rx="10" fill="#2B3A70" stroke="#8B5A2B" stroke-width="10"/><path d="M630 60 V220 M540 140 H720" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<circle cx="680" cy="100" r="20" fill="#FFF6C8"/><circle cx="672" cy="96" r="20" fill="#2B3A70"/><g fill="#FFF6C8"><circle cx="575" cy="95" r="2.5"/><circle cx="600" cy="180" r="2"/><circle cx="700" cy="185" r="2.5"/></g>` +
+  `<rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M160 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="60" y="440" width="260" height="70" rx="35" fill="#D9475E" opacity=".35"/>`;
+// la forêt (avec ou sans couleurs)
+const arbres = () => u('arbreautomne', 20, 150, 200) + u('arbre', 600, 160, 180) + u('arbre', 470, 230, 110) + u('buisson', 230, 330, 130) + u('buisson', 640, 360, 120);
+const fleurs = pts => pts.map(([x, y, w]) => u('fleur', x, y, w || 30)).join('');
+const lesFleurs = () => fleurs([[90, 440], [150, 470, 26], [330, 480], [560, 450, 26], [700, 480], [430, 500, 24], [250, 500, 26]]);
+
+lancerHistoire({
+  numero: 1,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et le voleur de couleurs",
+  morale: "Les couleurs, ça ne se vole pas : ça se partage ! Et quand on fait une bêtise, on la répare ensemble.<br><br><b>🎨 Défi dessin pour Lina :</b> invente ton propre Gribouille ! Fais un gros gribouillis au crayon noir, trouve où mettre ses yeux, puis colorie-le… sans crayon vert : mélange le bleu et le jaune !",
+  couverture: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 620, 40, 120) +
+    u('arcenciel', 200, 150, 400, { op: .55 }) +
+    u('crayons', 40, 380, 190) +
+    u('miladessine', 230, 240, 190) +
+    u('gribouillecouleurs', 470, 300, 220) +
+    etincelles([[420, 260, 1.2], [600, 260], [190, 330, .8], [700, 360, .9], [470, 470, .7]]) +
+    titre('Le voleur de couleurs', 400, 110, 54, '#8E5BD0', -3),
+  fin: () => decor('coucher', u('soleil', 520, 250, 110)) + arbres() + lesFleurs() +
+    u('mamie', 40, 260, 150) +
+    u('milarit', 200, 290, 140) +
+    u('gribouillecouleurs', 340, 360, 150) +
+    u('tilou', 500, 340, 120) +
+    u('zelie', 620, 410, 140) +
+    coeurs(400, 320) + etincelles([[300, 230, .8], [520, 250, .9], [700, 300, .7]]),
+  pages: [
+    {
+      scene: () => grenier() +
+        u('malle', 470, 330, 230) + u('crayons', 520, 250, 140) +
+        etincelles([[510, 250, .9], [670, 240, 1], [600, 210, .7], [700, 290, .6]]) +
+        u('milasurprise', 300, 250, 160) + surprise(390, 250) +
+        u('tilou', 100, 320, 120) + quoi(180, 320, .8),
+      texte: "Pendant les vacances, Mila passe la journée chez <b>Mamie Lavande</b>, avec son petit frère <b>Tilou</b>. Mila ne se sépare jamais de son carnet de croquis : elle dessine tout ce qu’elle voit, les nuages, les fourmis, et même les chaussettes de Tilou. Ce matin-là, il pleut. « Montez donc au <b>grenier</b>, dit Mamie. Il est plein de trésors. » Au fond d’une vieille malle violette, Mila trouve une boîte en bois. Sur l’étiquette, on peut lire : « Crayons magiques — à n’utiliser que pour faire du bien. »"
+    },
+    {
+      scene: () => grenier() +
+        u('carnet', 290, 330, 230) + etincelles([[300, 330, 1.1], [520, 320], [410, 300, .8], [360, 470, .7]]) +
+        u('carotte', 470, 455, 110, { rot: -10 }) + titre('POP !', 420, 270, 56, '#FF9F1C', -6) +
+        u('milasurprise', 100, 250, 160) +
+        u('tilou', 600, 320, 120, { flip: true }) + titre('Crunch !', 650, 300, 34, '#E8553E', 8),
+      texte: "Mila choisit le crayon orange et dessine une carotte, bien droite, avec ses fanes toutes frisées. Soudain, la page se met à briller… <b>POP !</b> Une vraie carotte roule sur le plancher ! Tilou l’attrape et croque dedans : « Crunch ! Elle est délicieuse ! » Mila n’en revient pas. Elle se frotte les yeux, regarde son carnet, puis la carotte. Ses dessins prennent <b>vie</b> !"
+    },
+    {
+      scene: () => grenier() +
+        u('mamie', 40, 250, 160) +
+        u('miladessine', 230, 260, 160) +
+        u('papillon', 380, 110, 70, { rot: -15 }) + etincelles([[370, 190, .8], [470, 120, .7]]) +
+        // le conseil de l'ombre : une boule éclairée d'en haut à gauche
+        `<g><rect x="520" y="250" width="240" height="200" rx="20" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>` +
+        `<defs><radialGradient id="boule" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFE38A"/><stop offset=".6" stop-color="#F2A65A"/><stop offset="1" stop-color="#B3611E"/></radialGradient></defs>` +
+        `<ellipse cx="660" cy="410" rx="56" ry="12" fill="#000" opacity=".2"/><circle cx="640" cy="350" r="55" fill="url(#boule)" stroke="#6B3A1E" stroke-width="3"/>` +
+        `<circle cx="560" cy="282" r="16" fill="#FFD43B" stroke="#E39A1C" stroke-width="3"/><path d="M576 296 l18 18" stroke="#E39A1C" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6"/>` +
+        `<text x="640" y="440" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="20" fill="#6B3A1E">lumière → ombre</text></g>`,
+      texte: "Mamie Lavande monte l’escalier en souriant. « Ah ! Tu as trouvé mes vieux crayons. Quand j’étais petite, je dessinais avec eux. » Mila veut dessiner un papillon, mais il reste tout plat sur la page. « Ajoute une <b>ombre</b>, conseille Mamie. Regarde d’où vient la lumière, et colorie un peu plus foncé du côté opposé. Un dessin avec une ombre a l’air bien plus vrai. » Mila ajoute une ombre bleue sous les ailes… et le papillon s’envole par la lucarne !"
+    },
+    {
+      scene: () => grenier() +
+        u('carnet', 140, 380, 220) +
+        u('gribouille', 380, 150, 180, { rot: -12 }) + `<g stroke="#5E5E5E" stroke-width="5" stroke-linecap="round" opacity=".6"><path d="M330 330 l-30 30 M350 350 l-30 30 M310 300 l-30 30"/></g>` +
+        titre('SCRIBOUILLE !', 400, 400, 52, '#5E5E5E', -4) + titre('Hi hi hi !', 600, 140, 34, '#5E5E5E', 8) +
+        u('tilououps', 20, 260, 140) +
+        u('milasurprise', 590, 260, 160, { flip: true }) + surprise(620, 260),
+      texte: "« À moi ! » crie Tilou. Il attrape le crayon <b>noir</b> et, sans réfléchir, il fait un énorme gribouillis : des boucles, des ronds, des zigzags dans tous les sens. La page se met à trembler. <b>SCRIBOUILLE !</b> Une drôle de boule de traits saute hors du carnet, cligne de ses grands yeux ronds… et file par la lucarne en ricanant : « Hi hi hi ! » « Oups… », souffle Tilou, tout penaud."
+    },
+    {
+      scene: () => FILTRE + decor('jour') + u('nuage', 300, 40, 130) +
+        gris(arbres() + lesFleurs() + u('cailloux', 360, 420, 120)) +
+        u('mamie', 20, 260, 140) +
+        u('mila', 170, 280, 140) + quoi(260, 270, .8) +
+        u('tilou', 310, 350, 105) +
+        u('zelie', 520, 400, 160) + gris(u('fleur', 690, 420, 34)) +
+        titre('Tout est gris !', 400, 120, 48, '#5E5E5E', -3),
+      texte: "La pluie s’est arrêtée. Mila, Tilou et Mamie sortent dans la forêt pour retrouver le gribouillis. Mais quelque chose d’étrange se passe : les fleurs sont devenues <b>grises</b>. Les arbres aussi. Même les cailloux ont perdu leurs reflets ! « Ça alors… », murmure Mamie. Au milieu du chemin, une petite hérissonne à lunettes examine une fleur avec une <b>loupe</b>."
+    },
+    {
+      scene: () => FILTRE + decor('jour') + u('nuage', 60, 40, 120) +
+        gris(u('arbre', 620, 150, 180) + u('buisson', 30, 350, 140) + fleurs([[120, 470], [560, 480, 26], [720, 470]])) +
+        traces([[400, 470], [480, 440], [560, 420], [640, 400], [720, 380]]) +
+        u('zelie', 190, 400, 170) +
+        u('mila', 40, 270, 140) + u('tilou', 380, 330, 110, { flip: true }) +
+        `<g><rect x="250" y="70" width="420" height="120" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+        `<path d="M320 186 l-20 40 l48 -40Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="300" y="178" width="60" height="10" fill="#fff"/>` +
+        `<text x="460" y="120" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="26" fill="#6B3A1E">Plus je mange de couleurs,</text>` +
+        `<text x="460" y="158" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="26" fill="#6B3A1E">plus je reste gris. Qui suis-je ?</text></g>`,
+      texte: "« Je m’appelle <b>Zélie</b>, dit la hérissonne. J’adore les énigmes, et en voilà une belle : quelqu’un vole les couleurs de la forêt ! » Elle montre des traces sur le sol : des petites boucles grises, comme des ressorts. Puis elle lance une devinette : « Plus je mange de couleurs, plus je reste gris. Qui suis-je ? » Mila fronce le nez. Des boucles… des ronds… des zigzags… Mila et Tilou se regardent et s’écrient en même temps : « Le <b>gribouillis</b> ! »"
+    },
+    {
+      scene: () => FILTRE + decor('jour') + u('nuage', 300, 30, 130) +
+        gris(u('arbreautomne', 560, 140, 220) + u('buisson', 20, 360, 130) + fleurs([[200, 470], [640, 480, 26]])) +
+        `<rect x="400" y="400" width="150" height="50" rx="10" fill="#A8743F" stroke="#6B3A1E" stroke-width="4"/><ellipse cx="475" cy="400" rx="75" ry="16" fill="#D9A066" stroke="#6B3A1E" stroke-width="4"/>` +
+        u('gribouilletriste', 390, 250, 170) +
+        u('fleur', 640, 400, 44) + ruban(660, 420, 530, 320, '#E8553E', 60) + taches([[600, 340, '#E8553E', 10], [570, 320, '#E8553E', 7]]) +
+        titre('SLURP !', 620, 260, 44, '#E8553E', 8) + titre('Bouhou !', 400, 230, 36, '#3F8EDB', -6) +
+        u('mila', 200, 290, 140) + u('tilou', 60, 350, 105),
+      texte: "Ils suivent les traces jusqu’à une clairière. Là, assis sur une souche, le gribouillis aspire la couleur d’une fleur : <b>SLURP !</b> La fleur devient grise… mais le gribouillis, lui, reste gris aussi. Soudain, il éclate en sanglots. « Bouhou ! Tout le monde a des couleurs, sauf moi ! J’ai beau en manger, ça ne marche pas ! » Mila s’approche tout doucement. « Comment tu t’appelles ? » « Je ne sais pas… Personne ne m’a donné de nom. »"
+    },
+    {
+      scene: () => FILTRE + decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 50, 110) +
+        gris(u('arbre', 620, 160, 170) + fleurs([[90, 470], [720, 480, 26]])) +
+        u('gribouille', 470, 290, 170) + titre('Gribouille ?', 560, 270, 34, '#5E5E5E', 6) +
+        u('crayons', 260, 400, 150) + etincelles([[280, 400, .8], [400, 390, .9]]) +
+        u('mila', 100, 270, 150) +
+        u('tilou', 380, 350, 100) + u('crayonrouge', 420, 410, 80, { rot: -30 }) +
+        `<g><rect x="60" y="90" width="430" height="70" rx="35" fill="#fff" stroke="#6B3A1E" stroke-width="4"/><path d="M150 158 l-10 30 l36 -30Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="134" y="150" width="46" height="10" fill="#fff"/>` +
+        `<text x="275" y="135" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="26" fill="#6B3A1E">Les couleurs, ça se dessine !</text></g>`,
+      texte: "« Alors je t’appellerai <b>Gribouille</b> », dit Mila avec un sourire. Gribouille renifle : il trouve que c’est un très joli nom. Mila réfléchit. Gribouille a été dessiné avec un seul crayon noir : voilà pourquoi il n’a pas de couleurs ! « Les couleurs, ça ne se mange pas, explique-t-elle. Ça se <b>dessine</b>. » Elle ouvre la boîte de crayons magiques. Tilou lui tend le crayon rouge, un peu gêné : « Je peux t’aider ? Après tout, c’est moi qui l’ai gribouillé… »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        // le secret de Mamie : bleu + jaune = vert
+        `<g><rect x="360" y="70" width="420" height="190" rx="24" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>` +
+        `<circle cx="440" cy="160" r="46" fill="#3F8EDB" opacity=".85" stroke="#1F4F85" stroke-width="3"/><text x="500" y="172" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="40" fill="#6B3A1E">+</text>` +
+        `<circle cx="560" cy="160" r="46" fill="#FFD43B" opacity=".9" stroke="#D9A400" stroke-width="3"/><text x="620" y="172" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="40" fill="#6B3A1E">=</text>` +
+        `<circle cx="700" cy="160" r="50" fill="#4CAF50" stroke="#2E6B3A" stroke-width="3"/>` +
+        `<text x="570" y="245" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="24" fill="#6B3A1E">bleu + jaune = vert</text></g>` +
+        u('crayonbleu', 400, 290, 150, { rot: -20 }) + u('crayonjaune', 560, 300, 150, { rot: 15 }) +
+        u('gribouillecouleurs', 520, 350, 170) +
+        u('miladessine', 280, 290, 150) +
+        u('zelie', 30, 410, 150) + quoi(120, 400, .8) +
+        u('tilou', 160, 340, 100),
+      texte: "Mila et Tilou colorient chaque boucle de Gribouille : du rouge, de l’orange, du jaune, du bleu, du violet… Mais il manque une couleur : le crayon <b>vert</b> a disparu de la boîte ! Zélie ajuste ses lunettes : « Encore une énigme ! » Mila sourit : « Pas besoin de crayon vert. Je connais un secret : <b>bleu + jaune = vert</b>. » Elle colorie d’abord en jaune, repasse doucement en bleu par-dessus… et un beau vert apparaît, comme par magie. Mais ce n’est pas de la magie : c’est le mélange des couleurs !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        arbres() + lesFleurs() +
+        u('gribouillecouleurs', 300, 230, 200) +
+        ruban(400, 240, 110, 440, '#E8553E', 120) + ruban(420, 240, 700, 470, '#3F8EDB', 120) + ruban(380, 250, 250, 480, '#FFD43B', 60) + ruban(430, 250, 560, 440, '#B36BD9', 60) +
+        titre('HIP !', 230, 200, 50, '#E8553E', -10) + titre('HIP !', 570, 200, 50, '#3F8EDB', 10) +
+        confettis(16) +
+        u('milarit', 40, 300, 130) + u('tilou', 640, 360, 100, { flip: true }),
+      texte: "<b>HIP !</b> Gribouille a le hoquet. <b>HIP ! HIP !</b> À chaque hoquet, une couleur jaillit de son ventre et retourne à sa place : le rouge sur les coquelicots, le jaune sur les boutons d’or, le bleu sur les myosotis, le vert sur les feuilles. Toute la forêt retrouve ses couleurs ! Gribouille se regarde dans une goutte de rosée : il est multicolore, de la tête aux pieds. « Je suis beau… Je suis enfin <b>moi</b> ! »"
+    },
+    {
+      scene: () => salon() +
+        u('table', 300, 330, 260) +
+        u('carnet', 330, 268, 200) +
+        `<g transform="translate(436 280)"><path d="M10 50 L40 22 L70 50 V80 H10Z" fill="#FFE38A" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><circle cx="40" cy="64" r="9" fill="#C98A44" stroke="#6B3A1E" stroke-width="2"/></g>` +
+        u('gribouillecouleurs', 455, 312, 50) + titre('z', 520, 300, 22, '#3F8EDB') + titre('z', 534, 284, 18, '#3F8EDB') +
+        u('mamie', 50, 260, 150) +
+        u('tilou', 600, 330, 115, { flip: true }) + u('crayonvert', 560, 420, 80, { rot: -40 }) + titre('Le voilà !', 650, 310, 30, '#4CAF50', 6) +
+        u('milarit', 170, 280, 140),
+      texte: "Le soir, tout le monde rentre chez Mamie Lavande. Surprise : le crayon vert était caché au fond de la poche de la salopette de Tilou ! Tout le monde éclate de rire. Mais Gribouille bâille : où va-t-il dormir ? Mila a une idée. Dans son carnet, elle dessine une petite maison avec une porte ronde, un lit douillet et une fenêtre en forme de cœur. Gribouille saute dans la page, se blottit dans son lit… et fait un clin d’œil : « Bonne nuit, Mila ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 640, 30, 90) +
+        arbres() + lesFleurs() +
+        u('chevalet', 330, 220, 160) +
+        u('miladessine', 180, 270, 150) +
+        u('mamie', 20, 260, 140) +
+        u('gribouillecouleurs', 500, 330, 130, { rot: -10 }) + etincelles([[520, 320, .7], [640, 330, .8]]) +
+        u('tilou', 620, 340, 105) + u('carnet', 610, 460, 120) +
+        coeurs(240, 250),
+      texte: "Mamie Lavande caresse les oreilles de Mila. « Tu as bien compris la règle des crayons magiques : tu les as utilisés pour faire du bien. » Tilou demande pardon : « La prochaine fois, je réfléchirai avant de gribouiller. » « Et moi, je t’apprendrai à dessiner », promet Mila. Depuis ce jour, dans le carnet de Mila, vit un petit ami multicolore qui sort jouer chaque fois qu’elle ouvre une nouvelle page."
+    }
+  ]
+});
+</script>
+</body>
+</html>

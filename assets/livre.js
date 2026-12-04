@@ -62,13 +62,20 @@
     potcolle: 1.2, cartenoel: 0.7, cartebleue: 0.7, flaquecolle: 0.25, tabouret: 100 / 120, poupoucolle: 1, coincoincolle: 1, monstrefoin: 260 / 300
   };
 
+  // planches supplémentaires (une par enfant) : id du dessin -> fichier SVG
+  const FICHIER = {};
+  /* ajouterPlanche('/assets/enfants/axel.svg', {loup: 1.1, ...}) — déclare les dessins d'une autre planche et leur ratio */
+  window.ajouterPlanche = function (fichier, ratios) {
+    for (const k in ratios) { RATIO[k] = ratios[k]; FICHIER[k] = fichier; }
+  };
+
   /* u(id, x, y, largeur, {flip, rot, op}) — place un dessin de la planche dans la scène 800×560 */
   window.u = function (id, x, y, w, o = {}) {
     const h = w * (RATIO[id] || 1);
     let t = '';
     if (o.rot) t += `rotate(${o.rot} ${x + w / 2} ${y + h / 2}) `;
     if (o.flip) t += `translate(${2 * x + w} 0) scale(-1 1)`;
-    return `<use href="${SPRITE}#${id}" x="${x}" y="${y}" width="${w}" height="${h}"` +
+    return `<use href="${FICHIER[id] || SPRITE}#${id}" x="${x}" y="${y}" width="${w}" height="${h}"` +
       (t ? ` transform="${t.trim()}"` : '') + (o.op ? ` opacity="${o.op}"` : '') + '/>';
   };
 
@@ -116,7 +123,10 @@
     const app = document.getElementById('app');
     const total = h.pages.length + 2; // couverture + pages + fin
     let i = 0, lectureAuto = false;
-    document.title = h.titre + ' — Les aventures de Poupou';
+    const enfant = h.enfant || 'chadia';
+    const prenom = h.prenom || 'Chadia';
+    const maison = `/?enfant=${enfant}`;
+    document.title = h.titre + ' — Les histoires de ' + prenom;
 
     const sceneFin = () => decor('coucher', u('soleil', 300, 250, 200)) + confettis(18) +
       u('coeur', 100, 90, 80, { rot: -12 }) + u('coeur', 620, 80, 70, { rot: 12 }) + u('poupou', 290, 280, 220);
@@ -127,9 +137,9 @@
       return h.pages[k - 1].scene();
     }
     function texte(k) {
-      if (k === 0) return `<h1>${h.titre}</h1><p class="sous">Une aventure de Poupou la poule · n°${h.numero}</p>`;
+      if (k === 0) return `<h1>${h.titre}</h1><p class="sous">${h.sous || 'Une aventure de Poupou la poule'} · n°${h.numero}</p>`;
       if (k === total - 1) return `<h2>Fin</h2><p class="morale">${h.morale || ''}</p>` +
-        `<div class="fin-btns"><button id="encore" class="bouton">↺ Relire</button><a class="bouton bleu" href="/">📚 Toutes les histoires</a></div>`;
+        `<div class="fin-btns"><button id="encore" class="bouton">↺ Relire</button><a class="bouton bleu" href="${maison}">📚 Les histoires de ${prenom}</a></div>`;
       return `<p>${h.pages[k - 1].texte}</p>`;
     }
 
@@ -137,7 +147,7 @@
       if (!('speechSynthesis' in window)) return;
       speechSynthesis.cancel();
       const el = document.querySelector('.texte');
-      const t = el ? el.innerText.replace('↺ Relire', '').replace('📚 Toutes les histoires', '') : '';
+      const t = el ? el.innerText.replace('↺ Relire', '').replace(/📚 Les histoires de \S+/, '') : '';
       const ut = new SpeechSynthesisUtterance(t);
       ut.lang = 'fr-FR'; ut.rate = 0.88; ut.pitch = 1.1;
       const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('fr'));
@@ -148,7 +158,7 @@
     function rendre() {
       const dots = Array.from({ length: total }, (_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('');
       app.innerHTML =
-        `<header class="barre"><a href="/" class="retour">🏠 Mes histoires</a>` +
+        `<header class="barre"><a href="${maison}" class="retour">🏠 Mes histoires</a>` +
         `<button id="lire" class="lire ${lectureAuto ? 'actif' : ''}" aria-pressed="${lectureAuto}">${lectureAuto ? '🔊 Lecture en cours' : '🔈 Écouter l’histoire'}</button></header>` +
         `<main class="page ${i === 0 ? 'couv' : ''}"><div class="illu"><svg viewBox="0 0 800 560" role="img" aria-label="Illustration">${scene(i)}</svg></div>` +
         `<div class="texte">${texte(i)}</div></main>` +

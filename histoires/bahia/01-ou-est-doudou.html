@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le doudou caché</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// Mimi, posée sur le sol g, avec (ou sans) Doudou sur la tête
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return u(id, x, y, w, o) + (o.doudou ? u('doudou', o.flip ? x + w - 0.49 * w - 0.32 * w : x + 0.49 * w, y - 0.17 * w, 0.32 * w, { rot: o.flip ? 8 : -8 }) : '');
+};
+const zz = (x, y) => titre('z', x, y, 30, '#3F8EDB') + titre('z', x + 24, y - 26, 24, '#3F8EDB') + titre('z', x + 44, y - 48, 18, '#3F8EDB');
+
+lancerHistoire({
+  numero: 1,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le doudou caché",
+  morale: "Quand on cherche, nos amis nous aident… et parfois, ce qu’on cherche est tout près ! Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 620, 40, 110) +
+    u('fleur', 60, 440, 34) + u('fleur', 720, 450, 30) +
+    mimi('mimisurprise', 250, 500, 300, { doudou: true }) +
+    quoi(560, 250, 1.2) +
+    titre('OÙ EST DOUDOU ?', 400, 110, 64, '#FF5C8A', -3),
+  fin: () => decor('nuit', u('lune', 620, 60, 90)) +
+    u('couffin', 200, 360, 400) +
+    mimi('mimidort', 290, 440, 190) + u('doudou', 410, 340, 80, { rot: 10 }) +
+    u('couverture', 300, 405, 200) +
+    zz(500, 300) + coeurs(130, 300),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 640, 30, 100) +
+        u('fleur', 80, 440, 34) + u('fleur', 690, 450, 30) +
+        mimi('mimirit', 260, 510, 280, { doudou: true }) +
+        titre('Hop !', 600, 230, 56, '#E39A1C', 8) + titre('Miaou !', 170, 260, 44, '#FF5C8A', -8),
+      texte: "Voici <b>Mimi</b>, la petite chatte. Mimi joue avec son <b>Doudou</b>. Hop ! Doudou sur la tête ! « Miaou ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('couffin', 450, 380, 300) +
+        mimi('mimitriste', 150, 510, 260, { doudou: true }) +
+        quoi(420, 250, 1.1),
+      texte: "C’est l’heure de la <b>sieste</b>. Mais… où est Doudou ? Mimi ne le trouve pas. Mimi est toute <b>triste</b>."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        mimi('mimitriste', 80, 500, 230, { doudou: true }) +
+        u('bobo', 430, 290, 260, { flip: true }) +
+        bulle(440, 170, 'Ouaf ! Non !', 190),
+      texte: "« <b>Bobo</b>, tu as vu Doudou ? » Bobo le petit chien cherche partout. « <b>Ouaf</b> ! Non ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        u('mare', 400, 400, 360) +
+        mimi('mimitriste', 80, 500, 230, { doudou: true }) +
+        u('coincoin', 500, 330, 150, { flip: true }) +
+        bulle(470, 200, 'Coin ! Non !', 190),
+      texte: "« <b>Coin-Coin</b>, tu as vu Doudou ? » Coin-Coin regarde dans la mare. « <b>Coin</b> ! Non ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        mimi('mimitriste', 60, 500, 230, { doudou: true }) +
+        u('marguerite', 380, 250, 330, { flip: true }) +
+        bulle(380, 110, 'Meuh ! Sur ta tête !', 290),
+      texte: "« <b>Marguerite</b>, tu as vu Doudou ? » Marguerite rit : « <b>Meuh</b> ! Il est… sur ta tête ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        mimi('mimisurprise', 250, 510, 300, { doudou: true }) +
+        titre('DOUDOU !', 400, 110, 66, '#FF5C8A', -3) + coeurs(600, 250) + coeurs(130, 260),
+      texte: "Mimi touche sa tête… Oh ! <b>Doudou</b> ! Il était là depuis le début !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 620, 40, 110) +
+        u('marguerite', 20, 250, 250) +
+        mimi('mimirit', 290, 500, 220) + u('doudou', 470, 380, 80, { rot: 12 }) +
+        u('boborit', 560, 350, 200, { flip: true }) +
+        u('coincoin', 220, 420, 90) +
+        titre('Ha ha ha !', 400, 110, 60, '#E8553E', -3),
+      texte: "Tout le monde rit : « Ha ha ha ! » « Miaou ! Ouaf ! Coin ! Meuh ! »"
+    },
+    {
+      scene: () => decor('coucher', u('soleil', 600, 250, 110)) +
+        u('couffin', 200, 360, 400) +
+        mimi('mimidort', 290, 440, 190) + u('doudou', 410, 340, 80, { rot: 10 }) +
+        u('couverture', 300, 405, 200) +
+        zz(500, 300) + coeurs(140, 300),
+      texte: "Mimi fait un gros <b>câlin</b> à Doudou. Bonne sieste, Mimi. <b>Ron ron</b>…"
+    }
+  ]
+});
+</script>
+</body>
+</html>

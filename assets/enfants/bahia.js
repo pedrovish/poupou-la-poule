@@ -1,0 +1,6 @@
+/* Planche de Bahia : Mimi la petite chatte et ses amis */
+ajouterPlanche('/assets/enfants/bahia.svg', {
+  mimi: 1, mimitriste: 1, mimirit: 1, mimidort: 1, mimisurprise: 1,
+  bobo: 180 / 200, boborit: 180 / 200,
+  doudou: 120 / 100, couffin: 110 / 220, couverture: 90 / 200
+});

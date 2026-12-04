@@ -6,7 +6,8 @@
     "date": "2026-10-28",
     "fichier": "/histoires/01-le-chapeau-envole.html",
     "couleur": "#BFE6FF",
-    "objet": "chapeau"
+    "objet": "chapeau",
+    "enfant": "chadia"
   },
   {
     "numero": 2,
@@ -16,7 +17,8 @@
     "fichier": "/histoires/02-la-petite-luciole.html",
     "couleur": "#2E3D78",
     "objet": "luciole",
-    "nuit": true
+    "nuit": true,
+    "enfant": "chadia"
   },
   {
     "numero": 3,
@@ -25,7 +27,8 @@
     "date": "2026-10-30",
     "fichier": "/histoires/03-la-grosse-citrouille.html",
     "couleur": "#FFD9A0",
-    "objet": "citrouille"
+    "objet": "citrouille",
+    "enfant": "chadia"
   },
   {
     "numero": 4,
@@ -34,7 +37,8 @@
     "date": "2026-10-31",
     "fichier": "/histoires/04-le-petit-herisson.html",
     "couleur": "#F6D9B4",
-    "objet": "herisson"
+    "objet": "herisson",
+    "enfant": "chadia"
   },
   {
     "numero": 5,
@@ -43,7 +47,8 @@
     "date": "2026-11-01",
     "fichier": "/histoires/05-l-arc-en-ciel.html",
     "couleur": "#CFE8F7",
-    "objet": "escargot"
+    "objet": "escargot",
+    "enfant": "chadia"
   },
   {
     "numero": 6,
@@ -52,7 +57,8 @@
     "date": "2026-11-02",
     "fichier": "/histoires/06-la-pelote-de-laine.html",
     "couleur": "#F9D5E0",
-    "objet": "pelote"
+    "objet": "pelote",
+    "enfant": "chadia"
   },
   {
     "numero": 7,
@@ -61,7 +67,8 @@
     "date": "2026-11-03",
     "fichier": "/histoires/07-le-gateau-surprise.html",
     "couleur": "#FFE3A8",
-    "objet": "gateau"
+    "objet": "gateau",
+    "enfant": "chadia"
   },
   {
     "numero": 8,
@@ -71,7 +78,8 @@
     "fichier": "/histoires/08-le-petit-hibou.html",
     "couleur": "#2E3D78",
     "objet": "hibou",
-    "nuit": true
+    "nuit": true,
+    "enfant": "chadia"
   },
   {
     "numero": 9,
@@ -80,7 +88,8 @@
     "date": "2026-11-05",
     "fichier": "/histoires/09-la-carte-au-tresor.html",
     "couleur": "#FBE3B5",
-    "objet": "ecureuil"
+    "objet": "ecureuil",
+    "enfant": "chadia"
   },
   {
     "numero": 10,
@@ -90,7 +99,8 @@
     "fichier": "/histoires/10-la-fete-des-lanternes.html",
     "couleur": "#2E3D78",
     "objet": "lanternefeuilles",
-    "nuit": true
+    "nuit": true,
+    "enfant": "chadia"
   },
   {
     "numero": 11,
@@ -99,7 +109,8 @@
     "date": "2026-11-07",
     "fichier": "/histoires/11-le-petit-rouge-gorge.html",
     "couleur": "#DCEBF5",
-    "objet": "rougegorge"
+    "objet": "rougegorge",
+    "enfant": "chadia"
   },
   {
     "numero": 12,
@@ -108,7 +119,8 @@
     "date": "2026-11-08",
     "fichier": "/histoires/12-le-cerf-volant.html",
     "couleur": "#FFE0D6",
-    "objet": "cerfvolant"
+    "objet": "cerfvolant",
+    "enfant": "chadia"
   },
   {
     "numero": 13,
@@ -117,7 +129,8 @@
     "date": "2026-11-09",
     "fichier": "/histoires/13-le-bonhomme-de-neige.html",
     "couleur": "#DDEFFC",
-    "objet": "bonhommeneige"
+    "objet": "bonhommeneige",
+    "enfant": "chadia"
   },
   {
     "numero": 14,
@@ -126,7 +139,8 @@
     "date": "2026-11-10",
     "fichier": "/histoires/14-la-grande-lessive.html",
     "couleur": "#D9F0FB",
-    "objet": "boitesavon"
+    "objet": "boitesavon",
+    "enfant": "chadia"
   },
   {
     "numero": 15,
@@ -135,7 +149,8 @@
     "date": "2026-11-11",
     "fichier": "/histoires/15-l-oreiller-de-plumes.html",
     "couleur": "#FCE3EC",
-    "objet": "oreillercrac"
+    "objet": "oreillercrac",
+    "enfant": "chadia"
   },
   {
     "numero": 16,
@@ -144,7 +159,8 @@
     "date": "2026-11-12",
     "fichier": "/histoires/16-les-pots-de-peinture.html",
     "couleur": "#FFE9C7",
-    "objet": "potrouge"
+    "objet": "potrouge",
+    "enfant": "chadia"
   },
   {
     "numero": 17,
@@ -153,7 +169,8 @@
     "date": "2026-11-13",
     "fichier": "/histoires/17-le-grand-rangement.html",
     "couleur": "#E6F4D9",
-    "objet": "balai"
+    "objet": "balai",
+    "enfant": "chadia"
   },
   {
     "numero": 18,
@@ -162,7 +179,8 @@
     "date": "2026-11-14",
     "fichier": "/histoires/18-la-confiture-de-fraises.html",
     "couleur": "#FDE0E6",
-    "objet": "potconfiture"
+    "objet": "potconfiture",
+    "enfant": "chadia"
   },
   {
     "numero": 19,
@@ -171,7 +189,8 @@
     "date": "2026-11-15",
     "fichier": "/histoires/19-les-ballons-de-fete.html",
     "couleur": "#FFE3EA",
-    "objet": "ballonrouge"
+    "objet": "ballonrouge",
+    "enfant": "chadia"
   },
   {
     "numero": 20,
@@ -180,7 +199,8 @@
     "date": "2026-11-16",
     "fichier": "/histoires/20-l-epouvantail.html",
     "couleur": "#FFF1C9",
-    "objet": "epouvantail"
+    "objet": "epouvantail",
+    "enfant": "chadia"
   },
   {
     "numero": 21,
@@ -189,7 +209,8 @@
     "date": "2026-11-17",
     "fichier": "/histoires/21-la-pate-a-pain.html",
     "couleur": "#FFF0D6",
-    "objet": "patemonte"
+    "objet": "patemonte",
+    "enfant": "chadia"
   },
   {
     "numero": 22,
@@ -198,7 +219,8 @@
     "date": "2026-11-18",
     "fichier": "/histoires/22-la-sieste-de-papi.html",
     "couleur": "#E3F3FF",
-    "objet": "arrosoir"
+    "objet": "arrosoir",
+    "enfant": "chadia"
   },
   {
     "numero": 23,
@@ -207,7 +229,8 @@
     "date": "2026-11-19",
     "fichier": "/histoires/23-le-tas-de-feuilles.html",
     "couleur": "#FFE8CC",
-    "objet": "tasgeant"
+    "objet": "tasgeant",
+    "enfant": "chadia"
   },
   {
     "numero": 24,
@@ -216,7 +239,8 @@
     "date": "2026-11-20",
     "fichier": "/histoires/24-le-concert-de-casseroles.html",
     "couleur": "#E3ECF6",
-    "objet": "marmite"
+    "objet": "marmite",
+    "enfant": "chadia"
   },
   {
     "numero": 25,
@@ -225,7 +249,8 @@
     "date": "2026-11-21",
     "fichier": "/histoires/25-la-pluie-de-pommes.html",
     "couleur": "#FFE3DE",
-    "objet": "pomme"
+    "objet": "pomme",
+    "enfant": "chadia"
   },
   {
     "numero": 26,
@@ -234,7 +259,8 @@
     "date": "2026-11-22",
     "fichier": "/histoires/26-le-pull-de-papi.html",
     "couleur": "#EFE3FA",
-    "objet": "pullviolet"
+    "objet": "pullviolet",
+    "enfant": "chadia"
   },
   {
     "numero": 27,
@@ -243,7 +269,8 @@
     "date": "2026-11-23",
     "fichier": "/histoires/27-les-lunettes-de-papi.html",
     "couleur": "#E2F1FB",
-    "objet": "lunettes"
+    "objet": "lunettes",
+    "enfant": "chadia"
   },
   {
     "numero": 28,
@@ -252,7 +279,8 @@
     "date": "2026-11-24",
     "fichier": "/histoires/28-le-rouleau-de-papier.html",
     "couleur": "#E9F1F8",
-    "objet": "rouleau"
+    "objet": "rouleau",
+    "enfant": "chadia"
   },
   {
     "numero": 29,
@@ -261,7 +289,8 @@
     "date": "2026-11-25",
     "fichier": "/histoires/29-les-paillettes-dorees.html",
     "couleur": "#FFF4CC",
-    "objet": "potpaillettes"
+    "objet": "potpaillettes",
+    "enfant": "chadia"
   },
   {
     "numero": 30,
@@ -271,7 +300,8 @@
     "fichier": "/histoires/30-le-cocorico-de-minuit.html",
     "couleur": "#DDE3F7",
     "objet": "pleinelune",
-    "nuit": true
+    "nuit": true,
+    "enfant": "chadia"
   },
   {
     "numero": 31,
@@ -280,7 +310,8 @@
     "date": "2026-11-27",
     "fichier": "/histoires/31-la-boule-de-neige.html",
     "couleur": "#DDEFFC",
-    "objet": "grosseboule"
+    "objet": "grosseboule",
+    "enfant": "chadia"
   },
   {
     "numero": 32,
@@ -289,7 +320,8 @@
     "date": "2026-11-28",
     "fichier": "/histoires/32-la-cabane-de-couvertures.html",
     "couleur": "#FDE7E4",
-    "objet": "cabanegeante"
+    "objet": "cabanegeante",
+    "enfant": "chadia"
   },
   {
     "numero": 33,
@@ -298,7 +330,8 @@
     "date": "2026-11-29",
     "fichier": "/histoires/33-la-balle-magique.html",
     "couleur": "#FFE3E0",
-    "objet": "balle"
+    "objet": "balle",
+    "enfant": "chadia"
   },
   {
     "numero": 34,
@@ -307,7 +340,8 @@
     "date": "2026-11-30",
     "fichier": "/histoires/34-le-salon-de-coiffure.html",
     "couleur": "#F3E3FB",
-    "objet": "boitecoiffure"
+    "objet": "boitecoiffure",
+    "enfant": "chadia"
   },
   {
     "numero": 35,
@@ -316,7 +350,8 @@
     "date": "2026-12-01",
     "fichier": "/histoires/35-le-calendrier-de-l-avent.html",
     "couleur": "#FBE6D4",
-    "objet": "calendrier"
+    "objet": "calendrier",
+    "enfant": "chadia"
   },
   {
     "numero": 36,
@@ -325,7 +360,8 @@
     "date": "2026-12-02",
     "fichier": "/histoires/36-le-traineau-du-pere-noel.html",
     "couleur": "#E2F2E0",
-    "objet": "traineau"
+    "objet": "traineau",
+    "enfant": "chadia"
   },
   {
     "numero": 37,
@@ -334,7 +370,8 @@
     "date": "2026-12-03",
     "fichier": "/histoires/37-la-ferme-a-l-envers.html",
     "couleur": "#FFF1D6",
-    "objet": "nid"
+    "objet": "nid",
+    "enfant": "chadia"
   },
   {
     "numero": 38,
@@ -343,6 +380,63 @@
     "date": "2026-12-04",
     "fichier": "/histoires/38-le-pot-de-colle.html",
     "couleur": "#E6F0FB",
-    "objet": "potcolle"
+    "objet": "potcolle",
+    "enfant": "chadia"
+  },
+  {
+    "enfant": "bahia",
+    "numero": 1,
+    "titre": "Mimi et le doudou caché",
+    "resume": "Oh non ! C’est l’heure de la sieste et Mimi la petite chatte ne trouve plus son Doudou… Bobo, Coin-Coin et Marguerite cherchent partout : mais où peut-il bien être ?",
+    "date": "2026-12-04",
+    "fichier": "/histoires/bahia/01-ou-est-doudou.html",
+    "couleur": "#FFF1C9",
+    "objet": "doudou",
+    "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "axel",
+    "numero": 1,
+    "titre": "Loulou et la petite voiture rouge",
+    "resume": "BOUM ! La roue de la petite voiture de Loulou s’en va, et Loulou est tout triste. Mais BIP BIP, voilà Dédé la dépanneuse : « Mat-khafch, Loulou ! » Yallah, on répare !",
+    "date": "2026-12-04",
+    "fichier": "/histoires/axel/01-la-petite-voiture-rouge.html",
+    "couleur": "#D6ECFF",
+    "objet": "voiture",
+    "planche": "/assets/enfants/axel.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 1,
+    "titre": "Pablo et le grand match de la banquise",
+    "resume": "BOING ! Pablo le petit phoque rêve de jouer au foot… mais il n’a pas de pieds ! Glissades, jongles sur le nez et une tête de champion à la dernière minute : les Glaçons vont-ils battre Gustave, l’énorme gardien des Morses ?",
+    "date": "2026-12-04",
+    "fichier": "/histoires/neil/01-le-grand-match-de-la-banquise.html",
+    "couleur": "#DDF5E3",
+    "objet": "ballonfoot",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 1,
+    "titre": "Mila et le voleur de couleurs",
+    "resume": "Dans le grenier de Mamie Lavande, Mila trouve des crayons magiques : tout ce qu’elle dessine prend vie ! Mais le gribouillis de Tilou s’échappe et mange les couleurs de la forêt… Saura-t-elle résoudre l’énigme de Zélie ?",
+    "date": "2026-12-04",
+    "fichier": "/histoires/lina/01-le-voleur-de-couleurs.html",
+    "couleur": "#EDE3FB",
+    "objet": "crayons",
+    "planche": "/assets/enfants/lina.svg"
+  },
+  {
+    "enfant": "yazan",
+    "numero": 1,
+    "titre": "Coucou Nono !",
+    "resume": "Nono le petit ourson joue à coucou ! Meuh, groin, coin coin, cot cot… Qui se cache derrière le buisson ?",
+    "date": "2026-12-04",
+    "fichier": "/histoires/yazan/01-coucou-nono.html",
+    "couleur": "#FFE6CC",
+    "objet": "grosbuisson",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

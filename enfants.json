@@ -1,0 +1,8 @@
+[
+  {"id": "chadia", "prenom": "Chadia", "age": "5 ans", "titre": "Poupou, licornes et sirènes", "description": "Les bêtises de Poupou la poule, les licornes, les sirènes et les princesses", "couleur": "#FFE3E0", "accent": "#E8553E", "heros": "poupou", "planche": "/assets/personnages.svg"},
+  {"id": "bahia", "prenom": "Bahia", "age": "2 ans et demi", "titre": "Mimi et ses amis", "description": "Mimi la petite chatte et ses amis les animaux", "couleur": "#FFF1C9", "accent": "#E39A1C", "heros": "mimi", "planche": "/assets/enfants/bahia.svg"},
+  {"id": "axel", "prenom": "Axel", "age": "2 ans", "titre": "Loulou le petit loup", "description": "Loulou le petit loup, les voitures, le requin et la baleine (avec un peu de darija)", "couleur": "#D6ECFF", "accent": "#3F8EDB", "heros": "loulou", "planche": "/assets/enfants/axel.svg"},
+  {"id": "neil", "prenom": "Neil", "age": "6 ans", "titre": "Pablo le phoque footballeur", "description": "Le foot, les phoques et les animaux de la banquise", "couleur": "#DDF5E3", "accent": "#2E9E5B", "heros": "pablo", "planche": "/assets/enfants/neil.svg"},
+  {"id": "lina", "prenom": "Lina", "age": "9 ans", "titre": "Mila et les crayons magiques", "description": "Mila la lapine dessinatrice et ses crayons qui donnent vie aux dessins", "couleur": "#EDE3FB", "accent": "#8E5BD0", "heros": "mila", "planche": "/assets/enfants/lina.svg"},
+  {"id": "yazan", "prenom": "Yazan", "age": "1 an et demi", "titre": "Nono le petit ourson", "description": "Des toutes petites histoires de Nono le petit ourson", "couleur": "#FFE6CC", "accent": "#D9783A", "heros": "nono", "planche": "/assets/enfants/yazan.svg"}
+]

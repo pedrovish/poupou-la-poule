@@ -1,0 +1,24 @@
+# Profil de Neil — 6 ans
+
+Il aime : **le foot** et **les phoques**.
+Thèmes voisins bienvenus : animaux polaires et marins (pingouins, morses, ours polaires, orques gentilles, baleines, loutres), tournois et coupes, entraînements, gardien de but, penalty, coup franc, sports de glisse, vélo, sport en général ; en bonus de temps en temps : pirates, dinosaures, chasse au trésor sur la banquise.
+
+## Série
+« Une aventure de Pablo le phoque footballeur » : fichiers `histoires/neil/NN-slug.html` (n°01, 02…), `enfant: 'neil', prenom: 'Neil', sous: 'Une aventure de Pablo le phoque footballeur'`.
+Planche : `assets/enfants/neil.svg`, déclarée par `assets/enfants/neil.js` (à inclure après `livre.js`). Dans les histoires, la fonction `banquise(moment, derriere)` dessine ciel + icebergs + mer, `glace()` dessine la glace devant (dessiner ce qui nage dans la mer, comme les orques, entre les deux), `terrain()` les lignes du terrain, `score(x, y, a, b)` le tableau des scores. Pour la vignette : `neige: true`.
+
+## Longueur et ton
+- 10 à 12 pages, 2 à 4 phrases par page, vocabulaire de 6 ans.
+- Quelques mots du foot, toujours expliqués par le contexte : dribble (« faire danser le ballon devant les autres »), passe décisive (« la passe qui fait marquer son copain »), gardien, coup franc, corner, penalty, tête, coup d’envoi, mi-temps, remplaçant…
+- Humour (glissades, ratés rigolos, onomatopées : PRRRT, BOING, ZIOUM, FLOUCH, BUUUT !) + **suspense sportif** (on perd, on remonte, la dernière minute).
+- Valeurs : esprit d’équipe, fair-play (on serre la nageoire de l’adversaire), persévérance, chacun a son talent. Personne n’est méchant : les adversaires sont des copains.
+- Varier : matchs, entraînements, tournoi, match sous la neige, match de nuit sous les aurores boréales, nouveau joueur timide, blessure légère et remplaçant, coupe perdue puis retrouvée, match contre les orques dans l’eau (water-foot), Pablo gardien d’un jour…
+
+## Personnages (planche `neil.svg`)
+- **Pablo** (`pablo`, `pablorit`, `pablotriste`, `pablotete` = fait une tête les yeux plissés, `pablonu` / `pablonutriste` = sans maillot) : petit phoque gris tacheté, bandeau rouge, maillot orange n°10 des **Glaçons**. Il n’a pas de pieds, mais une tête incroyable : il jongle avec le ballon sur son nez et glisse à plat ventre comme une fusée. Enthousiaste, parfois découragé, ne lâche jamais.
+- **Pim** (`pim`, `pimrit`) : pingouin des Glaçons, n°7, malin, bon tireur de coups francs.
+- **Pom** (`pom`, `pomrit`) : pingouin des Glaçons, n°9, bonnet orange à pompon, buteur rigolo.
+- **Gustave** (`gustave`) : énorme morse gardien de l’équipe des **Morses** (maillot violet n°1, gants jaunes), grosse moustache, bon perdant, devient copain de Pablo.
+- **Pingouin violet** (`pingouinvio`) : joueur des Morses, n°5.
+- **Nanouk** (`nanouk`) : l’ours polaire arbitre, maillot rayé, sifflet, carton jaune ; sage et gentil, donne de bons conseils.
+- Décor et objets : `ballonfoot`, `cage` (but), `coupe`, `poisson` (le goûter préféré), `orque` (spectatrice gentille dans la mer), `monticule` (petit tas de glace).

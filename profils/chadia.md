@@ -1,0 +1,36 @@
+# Profil de Chadia — 5 ans
+
+Elle aime : **Poupou la poule**, les **licornes**, les **sirènes**, les **princesses**. Thèmes voisins bienvenus : fées, magie, arc-en-ciel, paillettes, danse, châteaux, fonds marins, déguisements, fêtes, pâtisserie, animaux mignons.
+
+## Rotation
+- Un jour sur deux : une histoire de **Poupou la poule** (série historique, fichiers `histoires/NN-slug.html`, sous-titre par défaut « Une aventure de Poupou la poule »).
+- L'autre jour : une histoire **magique** (licorne, sirène ou princesse, en alternant), même fichier `histoires/NN-slug.html`, même numérotation (n°39, 40…), `sous: 'Une histoire magique pour Chadia'`. Ses nouveaux personnages et décors vont dans `assets/enfants/chadia.svg` (déclarés dans `assets/enfants/chadia.js`, à créer la première fois et à inclure dans la page). Garder les mêmes personnages magiques d'une histoire à l'autre et les décrire ci-dessous quand on les crée (par ex. **Paillette** la petite licorne, **Perle** la petite sirène, **Princesse Rose**). Poupou peut leur rendre visite.
+- Regarder la dernière histoire de Chadia dans `histoires.json` pour savoir laquelle faire.
+
+## Longueur et ton
+10 à 12 pages, 2 à 4 phrases courtes par page, vocabulaire de 5 ans. Humour : situations absurdes, onomatopées (SPLATCH, PATATRA, BLOUP…), répétitions comiques. Les histoires magiques gardent de l'humour (une licorne qui éternue des paillettes, une sirène qui a le hoquet en bulles…) et une petite aventure.
+
+## Personnages magiques (à compléter quand on les crée)
+_(aucun pour l'instant)_
+
+## Monde de Poupou
+## Personnages (garder leur caractère d'une histoire à l'autre)
+- **Poupou** (`poupou`) : petite poule rousse au foulard bleu à pois, très curieuse, courageuse, gentille.
+- **Caramel** (`caramel`) : petit cochon rose avec une tache caramel, gourmand et plein d'idées.
+- **Marguerite** (`marguerite`) : la vache, douce et un peu rêveuse, une marguerite sur la tête. Dit « Meuh ».
+- **Coin-Coin** (`coincoin`) : le caneton jaune, petit, rigolo, bon nageur.
+- **Papi Hamid** (`hamid`) : le fermier, moustache grise, salopette bleue, très gentil. Son chapeau : `chapeau`.
+Décor disponible : `grange, soleil, nuage, arbre, fleur, mare, barriere, graines, coeur, etoile, lune, luciole, lanterne, buisson, citrouille, citrouillesourire, feuille, feuillerouge, tasfeuilles, arbreautomne, brouette, soupe, cabane, bottefoin, pomme, parapluie, salade, arcenciel, flaque, panier, pelote, touffe, flocon, betterave, bassine, tricot, gateau, part, oeuf, seau, sacfarine, saladier, four, guirlande, vieilarbre, branche, note, gland, tasglands, carte, pousse, mangeoire, arbrenu (arbre d’hiver givré), planches, bonhommenu / bonhommedeux / bonhommevisage / bonhommeneige (bonhomme de neige, étape par étape), bouleneige, carotte, cailloux, brindilles, chocolat`.
+Amis récurrents : **Lumi** (`luciole`), la petite luciole (histoire n°2) ; **Pic-Pic** (`herisson`, `herissondort`), le petit hérisson (n°4) ; **Lili** (`escargot`), la petite escargote à la coquille rose (n°5) ; **Flocon** (`mouton`), le petit mouton timide et tout bouclé (n°6) ; **Noisette** (`souris`), la petite souris maligne au foulard vert (n°7) ; **Plume** (`hibou`, `hibouchante`, `hiboutriste`), le petit hibou tout rond qui fait « pouêt » (n°8) ; **Pirouette** (`ecureuil`, `ecureuiltriste`), le petit écureuil tête en l’air au nœud jaune (n°9) ; **Pépin** (`rougegorge`, `rougegorgefroid`, `rougegorgechante`), le petit rouge-gorge, et ses amies les mésanges (`mesange`) (n°11).
+Tous les animaux regardent vers la droite ; `{flip:true}` les retourne.
+
+
+## Règles d'écriture (demande du papa, à partir de l'histoire n°14)
+- **Poupou fait des bêtises et c'est drôle.** Chaque histoire part d'une bêtise de Poupou (curiosité, gourmandise, idée farfelue, envie d'aider qui tourne mal) qui entraîne une suite de catastrophes rigolotes en cascade, chaque page un peu plus folle que la précédente.
+- Humour pour 5 ans : situations absurdes, onomatopées (SPLATCH, PATATRA, BLOUP…), répétitions comiques (« Oh oh… »), objets à l'envers, déguisements ratés, animaux tout surpris, Papi Hamid qui découvre le désordre avec de grands yeux. Les dessins montrent la bêtise (taches, plumes partout, objets renversés) et les expressions surprises.
+- Les bêtises restent gentilles et sans danger réel : pas de bêtise imitable dangereuse (feu, prises électriques, médicaments, se cacher d'un adulte, grimper très haut, s'approcher de l'eau seule). Personne n'est méchant ni puni durement.
+- À la fin, Poupou reconnaît sa bêtise, dit pardon et aide à réparer ; tout le monde rit ensemble. Morale douce et légère.
+- **Un peu plus long** : 10 à 12 pages, 2 à 4 phrases courtes par page, vocabulaire de 5 ans, dialogues entre « ».
+- Varier les bêtises d'une histoire à l'autre (ne pas répéter une intrigue de histoires.json) ; saisons, météo et amis de la planche (Caramel, Marguerite, Coin-Coin, Lumi, Papi Hamid…).
+- Mots importants en `<b>`. Apostrophes typographiques (’).
+- Vérifier le rendu de chaque page avant de publier.

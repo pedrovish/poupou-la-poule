@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coucou Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 44, { rot: -12 }) + u('coeur', x + 52, y - 30, 32, { rot: 10 });
+// un ami caché derrière le gros buisson : on dessine l'ami puis le buisson devant
+const cache = (svgAmi, bx = 330, by = 300, bw = 420) => svgAmi + u('grosbuisson', bx, by, bw);
+
+lancerHistoire({
+  numero: 1,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Coucou Nono !',
+  morale: 'Coucou… et un gros bisou ! 😘',
+  couverture: () => decor('jour') + u('soleil', 640, 30, 110) + u('nuage', 60, 50, 130) +
+    cache(u('marguerite', 440, 230, 260), 400, 310, 380) +
+    u('nono', 90, 230, 280) +
+    titre('Coucou !', 560, 200, 64, '#E8553E', 6),
+  fin: () => decor('nuit', u('lune', 620, 50, 110)) +
+    u('lit', 150, 230, 500) + u('nonolit', 150, 230, 500) +
+    titre('z', 370, 330, 40, '#FFF6C8') + titre('z', 400, 295, 30, '#FFF6C8') +
+    titre('Bonne nuit, Nono !', 400, 160, 56, '#FFD43B'),
+  pages: [
+    {
+      scene: () => decor('jour') + u('soleil', 640, 30, 110) + u('nuage', 60, 50, 130) +
+        u('nonocache', 230, 140, 340) +
+        titre('Coucou ?', 400, 120, 66, '#3F8EDB', -4),
+      texte: "Nono joue à <b>coucou</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 50, 130) + u('nuage', 580, 40, 120) +
+        cache(u('marguerite', 380, 200, 330)) +
+        u('nono', 40, 300, 220) +
+        titre('Meuh !', 560, 150, 80, '#B36BD9', 6),
+      texte: "<b>Meuh !</b> Coucou la vache !"
+    },
+    {
+      scene: () => decor('jour') + u('soleil', 40, 30, 100) + u('nuage', 600, 40, 120) +
+        cache(u('caramel', 450, 250, 240)) +
+        u('nono', 40, 300, 220) +
+        titre('Groin !', 560, 170, 80, '#E8553E', -6),
+      texte: "<b>Groin !</b> Coucou le cochon !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 50, 130) + u('nuage', 600, 40, 120) +
+        cache(u('coincoin', 470, 230, 170)) +
+        u('nono', 40, 300, 220) +
+        titre('Coin coin !', 560, 170, 72, '#E39A1C', 6),
+      texte: "<b>Coin coin !</b> Coucou le canard !"
+    },
+    {
+      scene: () => decor('jour') + u('soleil', 640, 30, 100) + u('nuage', 60, 50, 130) +
+        cache(u('poupou', 460, 210, 200)) +
+        u('nono', 40, 300, 220) +
+        titre('Cot cot !', 470, 170, 76, '#3F8EDB', -6),
+      texte: "<b>Cot cot !</b> Coucou la poule !"
+    },
+    {
+      scene: () => decor('jour') + u('soleil', 640, 30, 100) + confettis(16) +
+        u('marguerite', 10, 250, 230) +
+        u('nonorit', 270, 220, 260) +
+        u('caramel', 560, 360, 170) +
+        u('poupou', 180, 400, 120) +
+        u('coincoin', 510, 450, 90) +
+        coeurs(620, 260) +
+        titre('Coucou Nono !', 400, 130, 70, '#E8553E', -3),
+      texte: "Tous ensemble : <b>coucou Nono !</b>"
+    }
+  ]
+});
+</script>
+</body>
+</html>

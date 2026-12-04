@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loulou et la petite voiture rouge</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// Loulou assis dans sa voiture (id du visage de Loulou, voiture ou voiturecassee)
+const enVoiture = (id, x, y, w, car = 'voiture', o = {}) =>
+  u(id, x + 0.22 * w, y - 0.14 * w, 0.52 * w) + u(car, x, y, w, o);
+// des petits traits de vitesse derrière
+const vitesse = (x, y) => `<g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".95"><path d="M${x} ${y} h-60 M${x - 16} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+// petit nuage de fumée
+const fumee = (x, y, k = 1) => `<g fill="#fff" stroke="#C9D3DB" stroke-width="3"><circle cx="${x}" cy="${y}" r="${14 * k}"/><circle cx="${x - 18 * k}" cy="${y + 6 * k}" r="${10 * k}"/><circle cx="${x + 16 * k}" cy="${y + 8 * k}" r="${9 * k}"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// une petite route grise sur l'herbe
+const route = `<path d="M0 470 C200 440 600 470 800 440 L800 520 C600 545 200 515 0 545Z" fill="#B9C2C9" stroke="#8A969F" stroke-width="3"/>` +
+  `<path d="M40 505 h50 M170 495 h50 M300 492 h50 M430 494 h50 M560 492 h50 M690 482 h50" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+
+lancerHistoire({
+  numero: 1,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Loulou et la petite voiture rouge",
+  morale: "Quand on est triste, un ami peut nous aider. Et ensemble, on repart : VROUM ! <b>Yallah !</b>",
+  couverture: () => decor('jour') + u('soleil', 640, 30, 100) + u('nuage', 60, 50, 130) +
+    route + vitesse(170, 380) +
+    enVoiture('loulourit', 190, 330, 340) +
+    titre('VROUM !', 400, 140, 76, '#E8483F', -5),
+  fin: () => decor('coucher', u('soleil', 330, 250, 140)) + u('nuage', 40, 40, 110) +
+    route + u('depanneuse', 470, 300, 290, { flip: true }) +
+    enVoiture('loulou', 90, 350, 260) +
+    bulle(250, 120, 'Bslama, Dédé !', 220) + coeurs(560, 200),
+  pages: [
+    {
+      scene: () => decor('jour') + u('soleil', 640, 30, 100) + u('nuage', 60, 50, 130) +
+        u('arbre', 610, 200, 150) + route + vitesse(200, 380) +
+        enVoiture('loulourit', 220, 330, 320) +
+        titre('VROUM VROUM !', 400, 140, 60, '#E8483F', -4),
+      texte: "Voici <b>Loulou</b>, le petit loup. Il adore sa petite <b>voiture rouge</b>. VROUM, VROUM ! « <b>Zwin</b>, ma voiture ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 40, 130) + route +
+        enVoiture('louloutriste', 140, 340, 300, 'voiturecassee', { rot: 8 }) +
+        u('roue', 560, 430, 70, { rot: 40 }) + `<g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M540 450 h-40 M545 475 h-50"/></g>` +
+        u('etoile', 470, 380, 50) +
+        titre('BOUM !', 380, 160, 80, '#E39A1C', -6),
+      texte: "Mais… <b>BOUM</b> ! Une roue s’en va. Elle roule, roule, roule… loin, très loin !"
+    },
+    {
+      scene: () => decor('pluie') + u('nuage', 80, 40, 140) + u('nuage', 560, 50, 150) + route +
+        enVoiture('louloutriste', 200, 340, 340, 'voiturecassee', { rot: 8 }) +
+        titre('Ouin…', 400, 170, 64, '#3F8EDB', -4),
+      texte: "La voiture est cassée. Loulou est tout <b>triste</b>. « Ouin… Ma voiture ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + route +
+        u('louloutriste', 60, 290, 200) +
+        u('depanneuse', 330, 270, 400) +
+        titre('BIP BIP !', 600, 120, 60, '#FF7A1C', 6) +
+        bulle(480, 170, 'Mat-khafch, Loulou !', 290),
+      texte: "<b>BIP BIP</b> ! Voilà <b>Dédé la dépanneuse</b>. « <b>Mat-khafch</b>, Loulou ! Je vais t’aider. »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 320, 40, 130) +
+        u('buisson', 520, 360, 220) + u('fleur', 500, 420, 40) + u('fleur', 720, 430, 36) +
+        u('roue', 600, 390, 70) +
+        u('depanneuse', 40, 270, 360) +
+        u('loulou', 380, 300, 170) +
+        titre('Chouf !', 450, 160, 64, '#2E9E5B', -4) + u('etoile', 690, 330, 40) + u('etoile', 560, 330, 30),
+      texte: "« <b>Chouf</b> ! » Dédé trouve la roue, cachée dans le buisson. « La voilà ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 650, 40, 90) + route +
+        u('depanneuse', 20, 260, 360) +
+        enVoiture('loulourit', 380, 340, 300) + u('etoile', 650, 400, 46) + u('etoile', 380, 430, 32) +
+        titre('TIC ! TAC ! TOC !', 560, 170, 46, '#8E5BD0', 4) + bulle(80, 120, 'Safi !', 130),
+      texte: "TIC, TAC, TOC ! Dédé remet la roue. « <b>Safi</b>, c’est réparé ! » « <b>Choukran</b>, Dédé ! »"
+    },
+    {
+      scene: () => decor('jour') + u('soleil', 330, 30, 100) + u('nuage', 600, 50, 130) +
+        route + vitesse(110, 360) + vitesse(470, 330) +
+        enVoiture('loulourit', 120, 330, 280) +
+        u('depanneuse', 480, 290, 300) +
+        titre('Yallah !', 400, 150, 72, '#E8483F', -4) + coeurs(380, 300),
+      texte: "Loulou et Dédé roulent ensemble. VROUM ! BIP BIP ! « <b>Yallah</b> ! » Loulou est tout <b>content</b> !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

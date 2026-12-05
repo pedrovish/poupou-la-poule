@@ -498,5 +498,17 @@
     "couleur": "#FFE6CC",
     "objet": "grosbuisson",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "lina",
+    "numero": 2,
+    "titre": "Mila et le lapin des neiges",
+    "resume": "Première neige chez Mamie Lavande ! Mais comment dessiner du blanc sur une feuille blanche ? Gribouille grelotte, Zélie trouve de drôles de traces… et quelqu’un d’invisible attend qu’on le trouve.",
+    "date": "2026-12-05",
+    "fichier": "/histoires/lina/02-le-lapin-des-neiges.html",
+    "couleur": "#E3EEFB",
+    "objet": "lapinneigeecharpe",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

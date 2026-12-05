@@ -5,5 +5,8 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   zelie: 160 / 180,
   gribouille: 180 / 200, gribouilletriste: 180 / 200, gribouillecouleurs: 180 / 200,
   crayons: 140 / 200, crayonnoir: 0.2, crayonbleu: 0.2, crayonjaune: 0.2, crayonrouge: 0.2, crayonvert: 0.2,
-  carnet: 150 / 240, malle: 140 / 200, chevalet: 240 / 180
+  carnet: 150 / 240, malle: 140 / 200, chevalet: 240 / 180,
+  // n°2 : Flocon le lapin des neiges, Gribouille gelé / réchauffé, écharpes (calques de mila et tilou)
+  lapinneige: 200 / 160, lapinneigetimide: 200 / 160, lapinneigeecharpe: 200 / 160, lapincache: 120 / 200,
+  gribouillebleu: 180 / 200, gribouilleecharpe: 180 / 200, milaecharpe: 1.3, tiloucharpe: 200 / 160
 });

@@ -1962,6 +1962,97 @@
   <g fill="#E8B33A" stroke="#A67A10" stroke-width="1.3"><ellipse cx="36" cy="16" rx="4" ry="2.5"/><ellipse cx="50" cy="13" rx="4" ry="2.5" transform="rotate(30 50 13)"/><ellipse cx="62" cy="16" rx="4" ry="2.5"/></g>
 </symbol>
 
+<!-- n°40 Poupou et le sapin de Noël -->
+<!-- TROGNON : trognon de pomme croquée -->
+<symbol id="trognon" viewBox="0 0 60 90">
+  <path d="M30 16 Q28 7 34 2" fill="none" stroke="#6B3A1E" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M10 22 C10 12 50 12 50 22 C42 28 35 33 34 45 C35 57 42 62 50 70 C50 82 10 82 10 70 C18 62 25 57 26 45 C25 33 18 28 10 22Z" fill="#FFF4D6" stroke="#8A2A22" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M10 22 C10 12 50 12 50 22 C40 27 20 27 10 22Z" fill="#E8483F" stroke="#8A2A22" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M10 70 C20 66 40 66 50 70 C50 82 10 82 10 70Z" fill="#E8483F" stroke="#8A2A22" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="27" cy="41" rx="2.2" ry="3.6" fill="#5A3418"/><ellipse cx="33" cy="50" rx="2.2" ry="3.6" fill="#5A3418"/>
+</symbol>
+
+<!-- SAPINDECORE : sapin de Noël décoré (boules, guirlande dorée, étoile) dans son pot rouge -->
+<symbol id="sapindecore" viewBox="0 0 200 300">
+  <ellipse cx="100" cy="292" rx="60" ry="6" fill="#000" opacity=".12"/>
+  <g transform="translate(0 36)">
+    <rect x="86" y="200" width="28" height="30" rx="5" fill="#8A5A33" stroke="#5A3418" stroke-width="4"/>
+    <path d="M100 20 L156 104 Q130 98 128 98 L176 162 Q150 156 146 156 L192 220 Q100 236 8 220 L54 156 Q50 156 24 162 L72 98 Q70 98 44 104Z" fill="#3E9B5A" stroke="#1F5A33" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M74 110 Q100 120 128 108 M56 168 Q100 182 146 166" fill="none" stroke="#5DBB74" stroke-width="4" stroke-linecap="round"/>
+    <g fill="none" stroke="#E3A817" stroke-width="7" stroke-linecap="round"><path d="M72 72 Q100 90 126 68"/><path d="M50 128 Q100 154 150 124"/><path d="M28 188 Q100 214 172 184"/></g>
+    <g fill="none" stroke="#FFE27A" stroke-width="3" stroke-linecap="round"><path d="M72 72 Q100 90 126 68"/><path d="M50 128 Q100 154 150 124"/><path d="M28 188 Q100 214 172 184"/></g>
+    <g stroke="#6B3A1E" stroke-width="2.5">
+      <circle cx="90" cy="62" r="7" fill="#E8483F"/><circle cx="114" cy="90" r="7.5" fill="#3F8EDB"/><circle cx="80" cy="96" r="7" fill="#FFD43B"/>
+      <circle cx="70" cy="122" r="8" fill="#B36BD9"/><circle cx="104" cy="122" r="8" fill="#E8483F"/><circle cx="136" cy="140" r="8" fill="#FFD43B"/>
+      <circle cx="84" cy="154" r="8" fill="#3F8EDB"/><circle cx="122" cy="160" r="8" fill="#FF8FB0"/>
+      <circle cx="50" cy="194" r="9" fill="#FFD43B"/><circle cx="94" cy="186" r="9" fill="#FF8FB0"/><circle cx="142" cy="204" r="9" fill="#3F8EDB"/>
+      <circle cx="166" cy="208" r="8" fill="#B36BD9"/><circle cx="30" cy="210" r="8" fill="#E8483F"/><circle cx="114" cy="214" r="8" fill="#FF9F1C"/>
+    </g>
+    <g fill="#fff" opacity=".75">
+      <circle cx="87" cy="59" r="2.2"/><circle cx="111" cy="87" r="2.4"/><circle cx="77" cy="93" r="2.2"/><circle cx="67" cy="119" r="2.6"/><circle cx="101" cy="119" r="2.6"/><circle cx="133" cy="137" r="2.6"/>
+      <circle cx="81" cy="151" r="2.6"/><circle cx="119" cy="157" r="2.6"/><circle cx="47" cy="191" r="2.8"/><circle cx="91" cy="183" r="2.8"/><circle cx="139" cy="201" r="2.8"/><circle cx="163" cy="205" r="2.6"/><circle cx="27" cy="207" r="2.6"/><circle cx="111" cy="211" r="2.6"/>
+    </g>
+  </g>
+  <path d="M66 254 L134 254 L127 290 L73 290Z" fill="#E8553E" stroke="#8A2A22" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="60" y="246" width="80" height="14" rx="5" fill="#F06A52" stroke="#8A2A22" stroke-width="4"/>
+  <path d="M100 4 L109 26 L133 27 L114 41 L121 64 L100 51 L79 64 L86 41 L67 27 L91 26Z" fill="#FFD43B" stroke="#D9A400" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="93" cy="30" r="3" fill="#fff" opacity=".8"/>
+</symbol>
+
+<!-- BOITEDECO : la grande boîte des décorations de Noël -->
+<symbol id="boitedeco" viewBox="0 0 200 150">
+  <ellipse cx="100" cy="144" rx="88" ry="6" fill="#000" opacity=".12"/>
+  <path d="M24 62 L6 36 L50 32 L60 62Z" fill="#D49A5E" stroke="#7A4A22" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M176 62 L194 36 L150 32 L140 62Z" fill="#D49A5E" stroke="#7A4A22" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M32 66 Q60 36 92 60 Q122 30 166 60" fill="none" stroke="#E3A817" stroke-width="8" stroke-linecap="round"/>
+  <path d="M32 66 Q60 36 92 60 Q122 30 166 60" fill="none" stroke="#FFE27A" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="#6B3A1E" stroke-width="3"><circle cx="62" cy="54" r="15" fill="#E8483F"/><circle cx="104" cy="48" r="15" fill="#3F8EDB"/><circle cx="142" cy="56" r="14" fill="#B36BD9"/></g>
+  <g fill="#fff" opacity=".75"><circle cx="57" cy="49" r="4"/><circle cx="99" cy="43" r="4"/><circle cx="137" cy="51" r="4"/></g>
+  <path d="M168 6 L174 20 L189 21 L177 30 L181 45 L168 36 L155 45 L159 30 L147 21 L162 20Z" fill="#FFD43B" stroke="#D9A400" stroke-width="3.5" stroke-linejoin="round" transform="rotate(14 168 26)"/>
+  <rect x="20" y="62" width="160" height="80" rx="6" fill="#E8B57A" stroke="#7A4A22" stroke-width="4"/>
+  <path d="M30 76 H170" stroke="#D49A5E" stroke-width="3" stroke-linecap="round"/>
+  <text x="100" y="120" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#C9372C">NOËL</text>
+</symbol>
+
+<!-- calques « farine » (même viewBox que le personnage) -->
+<symbol id="poupoufarine" viewBox="0 0 200 200">
+  <ellipse cx="96" cy="124" rx="54" ry="44" fill="#fff" opacity=".38"/>
+  <g fill="#fff" stroke="#D6CCBA" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M120 48 C122 30 172 26 180 46 C172 44 168 52 160 46 C152 54 144 46 136 52 C130 48 126 52 120 48Z"/>
+    <path d="M56 88 C68 66 120 64 138 80 C128 84 120 78 112 86 C104 78 94 88 86 82 C76 90 66 84 56 88Z"/>
+    <path d="M24 58 C30 46 48 46 54 58 C46 62 36 56 24 58Z"/>
+    <path d="M94 154 C98 144 118 144 122 154 C112 158 104 152 94 154Z"/>
+  </g>
+  <g fill="#fff"><circle cx="70" cy="122" r="4"/><circle cx="140" cy="112" r="3"/><circle cx="84" cy="142" r="3.5"/><circle cx="126" cy="132" r="3"/><circle cx="108" cy="104" r="3"/></g>
+</symbol>
+<symbol id="caramelfarine" viewBox="0 0 220 180">
+  <ellipse cx="88" cy="108" rx="54" ry="44" fill="#fff" opacity=".4"/>
+  <g fill="#fff" stroke="#D6CCBA" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M44 74 C60 48 130 46 150 62 C140 66 130 60 122 68 C112 60 100 70 92 64 C82 72 70 64 62 72 C54 68 50 76 44 74Z"/>
+    <path d="M134 48 C140 32 196 30 206 52 C196 48 190 56 180 50 C172 56 162 50 154 56 C146 52 140 54 134 48Z"/>
+    <path d="M60 124 C64 114 80 114 84 124 C76 128 68 122 60 124Z"/><path d="M120 130 C124 120 140 120 144 130 C136 134 128 128 120 130Z"/>
+  </g>
+  <g fill="#fff"><circle cx="78" cy="100" r="4"/><circle cx="118" cy="94" r="3.5"/><circle cx="100" cy="118" r="3"/><circle cx="146" cy="104" r="3"/></g>
+</symbol>
+<symbol id="coincoinfarine" viewBox="0 0 120 120">
+  <ellipse cx="50" cy="84" rx="37" ry="23" fill="#fff" opacity=".42"/>
+  <g fill="#fff" stroke="#D6CCBA" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M60 32 C62 16 102 14 106 34 C100 32 96 38 90 34 C84 38 78 34 72 38 C68 34 64 36 60 32Z"/>
+    <path d="M16 70 C24 54 66 52 78 64 C70 66 64 62 58 68 C50 62 42 70 36 66 C28 72 22 68 16 70Z"/>
+  </g>
+  <g fill="#fff"><circle cx="40" cy="86" r="3"/><circle cx="62" cy="92" r="2.5"/></g>
+</symbol>
+<symbol id="sapinfarine" viewBox="0 0 200 260">
+  <g fill="#fff" stroke="#D6CCBA" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M100 22 L118 50 Q110 46 100 52 Q90 46 82 50Z"/>
+    <path d="M48 100 Q72 92 100 98 Q128 92 152 100 Q140 108 128 102 Q114 110 100 104 Q86 110 72 102 Q60 108 48 100Z"/>
+    <path d="M28 158 Q60 148 100 156 Q140 148 172 158 Q158 166 144 160 Q128 168 112 162 Q96 170 82 162 Q66 168 52 160 Q40 166 28 158Z"/>
+    <path d="M14 216 Q56 206 100 214 Q144 206 186 216 Q170 224 154 218 Q136 228 118 220 Q100 230 82 220 Q64 228 46 218 Q30 224 14 216Z"/>
+    <path d="M84 72 C88 64 104 64 108 72 C100 76 92 70 84 72Z"/><path d="M66 132 C70 124 86 124 90 132 C82 136 74 130 66 132Z"/><path d="M112 128 C116 120 132 120 136 128 C128 132 120 126 112 128Z"/>
+    <path d="M50 192 C54 184 70 184 74 192 C66 196 58 190 50 192Z"/><path d="M124 188 C128 180 144 180 148 188 C140 192 132 186 124 188Z"/>
+  </g>
+</symbol>
+
 </defs>
 <symbol id="levure" viewBox="0 0 100 130">
   <ellipse cx="50" cy="124" rx="36" ry="5" fill="#000" opacity=".12"/>

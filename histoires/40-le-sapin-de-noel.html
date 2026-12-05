@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et le sapin de Noël</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w);
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// des petits traits de mouvement
+const file = (x, y) => `<g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M${x} ${y} h-46 M${x - 10} ${y + 24} h-60 M${x} ${y + 48} h-40"/></g>`;
+// un fil de laine violette (chemin SVG)
+const laine = d => `<path d="${d}" fill="none" stroke="#5B3A8A" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#9B6BD9" stroke-width="4" stroke-linecap="round"/>`;
+// un petit nuage de farine
+const pouf = (x, y, w) => u('pfouf', x, y, w);
+// une boule de Noël : [x, y, rayon, couleur]
+const boules = pts => pts.map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#6B3A1E" stroke-width="2.5"/><circle cx="${x - r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.3}" fill="#fff" opacity=".75"/>`).join('');
+// des personnages tout blancs de farine
+const fPoupou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('poupoufarine', x, y, w, o);
+const fCaramel = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('caramelfarine', x, y, w, o);
+const fCanard = (x, y, w, o = {}) => u('coincoin', x, y, w, o) + u('coincoinfarine', x, y, w, o);
+
+/* Le sapin de la bêtise, dessiné dans son repère (200 × 256, pot compris), puis placé en (x, y) avec la largeur w.
+   o : { chaussettes, calecon, pommes: 'pommes' | 'trognons' | 'mix', laine, farine, cochon: id du cochon, rot } */
+const POS_POMMES = [[88, 70], [116, 88], [72, 126], [112, 122], [140, 142], [84, 160], [52, 196], [102, 190], [148, 204], [124, 168]];
+let nClip = 0;
+const sapinB = (x, y, w, o = {}) => {
+  const k = w / 200;
+  const couche = Math.abs(o.rot || 0) > 45, clip = 'sansombre' + (++nClip);
+  // couché, on cache l'ombre du sapin (elle resterait en l'air)
+  let s = (couche ? `<clipPath id="${clip}"><rect x="-20" y="-40" width="240" height="284"/></clipPath><g clip-path="url(#${clip})">${u('sapin', 0, 0, 200)}</g>`
+    : '<ellipse cx="100" cy="256" rx="62" ry="6" fill="#000" opacity=".12"/>' + u('sapin', 0, 0, 200)) +
+    '<path d="M66 218 L134 218 L127 254 L73 254Z" fill="#E8553E" stroke="#8A2A22" stroke-width="4" stroke-linejoin="round"/>' +
+    '<rect x="60" y="210" width="80" height="14" rx="5" fill="#F06A52" stroke="#8A2A22" stroke-width="4"/>';
+  if (o.pommes) POS_POMMES.forEach(([px, py], i) => {
+    const t = o.pommes === 'trognons' || (o.pommes === 'mix' && i % 2);
+    s += t ? u('trognon', px - 8, py - 10, 16) : u('pomme', px - 12, py - 12, 24);
+  });
+  if (o.chaussettes) [[44, 100, -10], [152, 100, 10], [24, 158, -8], [172, 158, 8], [10, 214, -6], [186, 214, 6], [100, 140, 4]]
+    .forEach(([cx, cy, r]) => { s += u('chaussette', cx - 11, cy - 4, 22, { rot: r }); });
+  if (o.laine) s += laine('M58 112 Q100 128 146 108') + laine('M40 150 Q100 172 162 146') + laine('M20 200 Q100 226 184 196');
+  if (o.farine) s += u('sapinfarine', 0, 0, 200);
+  if (o.calecon) s += u('calecon', 70, -22, 60, { rot: -8 });
+  if (o.cochon) {
+    s += o.farine ? fCaramel(o.cochon, 70, 135, 160) : u(o.cochon, 70, 135, 160);
+    s += u('caramellaine', 70, 135, 160) + laine('M22 196 Q120 214 222 190') + laine('M40 236 Q130 250 214 230');
+  }
+  return `<g transform="translate(${x} ${y}) scale(${k})${o.rot ? ` rotate(${o.rot} 100 128)` : ''}">${s}</g>`;
+};
+
+/* Marguerite avec le sapin couché sur le dos (et Caramel ficelé assis dessus), posée sur le sol g */
+const vacheSapin = (x0, g, W, o = {}) => {
+  const km = W / 300, y0 = g - 226 * km, dos = y0 + 80 * km;
+  const tw = 0.62 * W, kt = tw / 200;
+  const cy = dos + 16 * km - 92 * kt, cx = x0 + 128 * km;
+  let s = u(o.vache || 'marguerite', x0, y0, W);
+  s += sapinB(cx - 100 * kt, cy - 128 * kt, tw, { chaussettes: true, calecon: true, pommes: 'trognons', laine: true, farine: true, rot: 90 });
+  const cw = 0.44 * W, ch = cw * 180 / 220, haut = cy - 92 * kt + 10 * km;
+  const kx = cx - 0.72 * cw;
+  s += fCaramel(o.cochon || 'caramel', kx, haut - 0.92 * ch, cw) + u('caramellaine', kx, haut - 0.92 * ch, cw);
+  return s;
+};
+
+lancerHistoire({
+  numero: 40,
+  titre: "Poupou et le sapin de Noël",
+  morale: "Attendre, c’est parfois très long… mais décorer ensemble, c’est bien plus joli ! Et quand on fait une bêtise, on dit pardon et on aide à réparer.",
+  couverture: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 640, 30, 110) +
+    u('grange', 590, 170, 190) +
+    sapinB(260, 192, 215, { chaussettes: true, calecon: true, pommes: 'trognons', laine: true, farine: true, cochon: 'caramel' }) +
+    fPoupou('poupourit', 60, 330, 150) + u('pelotevio', 200, 440, 44) +
+    u('sacfarine', 640, 380, 70, { rot: 25 }) + fCanard(560, 410, 90) + pouf(600, 330, 120) +
+    titre('TADAAA !', 400, 100, 72, '#E8553E', -4),
+  fin: () => decor('nuit', u('lune', 640, 60, 80)) +
+    u('poulailler', 30, 210, 210) +
+    '<circle cx="400" cy="300" r="190" fill="#FFF3B0" opacity=".18"/><circle cx="400" cy="300" r="130" fill="#FFF3B0" opacity=".22"/>' +
+    u('sapindecore', 300, 155, 200) +
+    u('poupou', 480, 380, 110) + u('poupoudort', 480, 380, 110) +
+    u('caramel', 560, 390, 150) + u('caramelendormi', 560, 390, 150) +
+    u('coincoin', 220, 430, 70) + u('coincoindort', 220, 430, 70) +
+    titre('z', 600, 360, 30, '#FFF6C8') + titre('z', 620, 335, 38, '#FFF6C8') + titre('Z', 646, 305, 46, '#FFF6C8') +
+    titre('Bonne nuit !', 400, 110, 56, '#FFD43B', -3),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 380, 30, 80) +
+        u('grange', 20, 140, 220) +
+        sapinB(330, 200, 190) +
+        papi('hamid', 590, 200, 125, { flip: true }) +
+        bulle(440, 96, 'Attends-moi, Poupou !', 270) +
+        u('poupou', 200, 340, 120) + titre('Trop long !', 270, 505, 34, '#B36BD9', -6),
+      texte: "C’est bientôt <b>Noël</b> ! Papi Hamid rapporte un beau <b>sapin</b> et le plante dans un grand pot rouge, devant la grange. « Ce soir, on le décore tous <b>ensemble</b>. Attends-moi, Poupou : je monte chercher la boîte des décorations au grenier ! » Poupou soupire : « Attendre ? Mais c’est <b>trop long</b> ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 640, 60, 100) +
+        u('cordelinge', 470, 260, 320) + u('chaussette', 700, 268, 20, { rot: 4 }) +
+        sapinB(130, 190, 200, { chaussettes: true, calecon: true }) +
+        u('poupourit', 380, 330, 130) + u('chaussette', 520, 400, 24, { rot: 60 }) +
+        bulle(300, 110, 'Voilà l’étoile !', 210) +
+        titre('FLIP ! FLOP !', 640, 235, 44, '#E8553E', 6),
+      texte: "Poupou a une idée : « Je vais le décorer <b>toute seule</b>, pour faire une surprise ! » Mais elle n’a pas de décorations… Pas grave ! Elle prend les <b>chaussettes</b> de Papi sur le fil à linge et les accroche aux branches. <b>FLIP, FLOP</b> ! Et tout en haut… le <b>caleçon à pois</b> de Papi ! « Voilà l’étoile ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 40, 110) +
+        u('panier', 120, 450, 80) + u('pomme', 134, 434, 26) + u('pomme', 162, 437, 24) +
+        sapinB(190, 190, 200, { chaussettes: true, calecon: true, pommes: 'mix' }) +
+        u('caramel', 440, 300, 220) + u('caramelcroc', 440, 300, 240) +
+        u('trognon', 400, 450, 22, { rot: 30 }) + u('trognon', 690, 470, 22, { rot: -40 }) +
+        titre('CROC ! CROC ! CROC !', 540, 150, 38, '#E8553E', -4) +
+        u('poupououps', 10, 340, 120) + titre('Oh oh…', 80, 320, 34, '#B36BD9', -6),
+      texte: "« Il faut des <b>boules</b> ! » Poupou accroche des <b>pommes</b> rouges partout. Que c’est joli ! Mais Caramel passe par là. « Miam ! Des boules qui sentent bon ! » <b>CROC, CROC, CROC</b> ! Bientôt, il ne reste plus que des <b>trognons</b>. « Oh oh… »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        sapinB(300, 180, 210, { chaussettes: true, calecon: true, pommes: 'trognons', laine: true, cochon: 'caramelsurpris' }) +
+        laine('M190 420 Q240 440 300 400') + u('pelotevio', 160, 400, 46) +
+        u('poupou', 30, 330, 130) + file(40, 360) +
+        titre('ZIOU ! ZIOU ! ZIOU !', 220, 150, 44, '#B36BD9', -6) +
+        bulle(560, 200, 'Je suis ficelé !', 200),
+      texte: "« Il faut une <b>guirlande</b> ! » Poupou attrape la pelote de laine violette et court autour du sapin. <b>ZIOU, ZIOU, ZIOU</b> ! Un tour, deux tours, dix tours… Mais Caramel est encore collé au sapin, à chercher des pommes. « Hé ! Je suis <b>ficelé</b> ! Je suis une décoration ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        sapinB(280, 180, 210, { chaussettes: true, calecon: true, pommes: 'trognons', laine: true, farine: true, cochon: 'caramel' }) +
+        pouf(230, 140, 150) + pouf(470, 120, 140) + pouf(560, 250, 120) +
+        u('sacfarine', 590, 316, 74, { rot: -20 }) + fCanard(560, 380, 110) +
+        fPoupou('poupourit', 50, 330, 140) +
+        titre('POUF !', 400, 110, 72, '#3F8EDB', -4) +
+        bulle(40, 220, 'On est tout blancs !', 240),
+      texte: "Coin-Coin arrive en se dandinant : « Il manque la <b>neige</b> ! » Il prend le sac de <b>farine</b> de Papi et le secoue de toutes ses forces. <b>POUF</b> ! Un gros nuage blanc ! Le sapin devient tout blanc… et Poupou, Caramel et Coin-Coin aussi ! « On est des <b>bonshommes de neige</b> ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 650, 50, 100) +
+        sapinB(110, 180, 210, { chaussettes: true, calecon: true, pommes: 'trognons', laine: true, farine: true, cochon: 'caramelsurpris', rot: 10 }) +
+        u('marguerite', 430, 260, 290) +
+        laine('M285 322 Q470 230 650 290') +
+        titre('BOING ! BOING !', 220, 120, 50, '#E8553E', -6) +
+        bulle(520, 110, 'Je vais chercher Papi !', 270) +
+        fCanard(30, 440, 80) + quoi(70, 430, .7),
+      texte: "Marguerite arrive. « <b>Meuh</b> ! Quel drôle de sapin ! Je vais vite chercher Papi pour lui montrer ! » Mais sa corne s’accroche dans la guirlande de laine… Elle avance, et la laine tire, tire, tire ! Le sapin se met à pencher. <b>BOING, BOING</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 620, 30, 110) +
+        vacheSapin(250, 490, 290, { vache: 'margueritesurprise', cochon: 'caramelsurpris' }) + surprise(560, 250) +
+        u('chaussette', 120, 260, 24, { rot: -40 }) + u('chaussette', 660, 330, 24, { rot: 50 }) +
+        titre('PATATRA !', 400, 90, 70, '#E8553E', -4) +
+        fPoupou('poupououps', 40, 360, 120),
+      texte: "<b>PATATRA</b> ! Le sapin tombe tout doucement… pile sur le dos de Marguerite ! Et Caramel, toujours ficelé, se retrouve assis dessus, comme sur un cheval. « Meuh ?! Pourquoi j’ai un <b>sapin</b> sur le dos ? » Voilà une <b>vache-sapin</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 640, 50, 100) +
+        file(300, 330) +
+        vacheSapin(320, 490, 280, { cochon: 'caramel' }) +
+        u('chaussette', 230, 200, 24, { rot: -60 }) + u('chaussette', 300, 230, 22, { rot: 30 }) + pouf(220, 380, 90) +
+        u('coincoin', 640, 420, 90, { flip: true }) + u('coincoinchaussette', 640, 420, 90, { flip: true }) + u('coincoinfarine', 640, 420, 90, { flip: true }) +
+        fPoupou('poupou', 30, 360, 120) +
+        bulle(40, 260, 'Attends, Marguerite !', 260) +
+        titre('Hue !', 400, 120, 50, '#B36BD9', -6) + titre('Coin ?', 700, 400, 34, '#3F8EDB', 8),
+      texte: "Marguerite part au trot dans toute la ferme. Les chaussettes volent, la farine fait des nuages, et Caramel crie : « <b>Hue</b>, Marguerite ! » Coin-Coin a une chaussette sur la tête : « Coin ? Je ne vois plus rien ! » Poupou court derrière : « Attends ! Le sapin doit rester <b>devant la grange</b> ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        papi('hamidsurpris', 40, 200, 130) + surprise(80, 180) +
+        u('boitedeco', 170, 400, 140, { rot: -12 }) +
+        boules([[330, 470, 12, '#E8483F'], [300, 500, 11, '#3F8EDB']]) +
+        bulle(140, 100, 'Mon sapin a des pattes ?!', 330) +
+        vacheSapin(400, 490, 270, { cochon: 'caramel' }) +
+        titre('Coucou, Papi !', 600, 110, 40, '#E8553E', 6),
+      texte: "Papi Hamid sort de la grange avec la boîte des décorations. Il ouvre de <b>grands yeux</b> : « Oh ! Mon sapin… il a des <b>pattes</b> ?! » De surprise, il lâche sa boîte. Le sapin répond : « Meuh ! » Et Caramel fait coucou : « Regarde, Papi ! Je suis une <b>boule de Noël</b> ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 650, 50, 100) +
+        sapinB(300, 190, 200, { farine: true }) +
+        papi('hamid', 520, 200, 120) + u('balai', 640, 250, 40, { rot: 12 }) +
+        u('caramel', 30, 400, 150) + u('pelotevio', 180, 470, 50) +
+        fPoupou('poupououps', 180, 330, 120) +
+        u('chaussette', 250, 440, 24, { rot: 80 }) + u('chaussette', 270, 460, 24, { rot: 100 }) + u('calecon', 220, 470, 56) +
+        bulle(120, 220, 'Pardon, Papi…', 190) + coeurs(660, 180),
+      texte: "Poupou baisse la tête : « <b>Pardon</b>, Papi. Je ne voulais pas attendre… et j’ai fait une <b>très grosse</b> bêtise. » Papi Hamid remet le sapin dans son pot. Poupou aide à réparer : elle libère Caramel, décroche les chaussettes, ramasse les trognons et balaie toute la farine."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 620, 30, 110) +
+        u('sapindecore', 300, 150, 200) +
+        papi('hamid', 610, 200, 120, { flip: true }) +
+        u('caramel', 20, 390, 160) + bulle(50, 270, 'Je ne les croque pas !', 280) +
+        u('boitedeco', 175, 430, 130) +
+        u('poupourit', 495, 350, 110, { flip: true }) + boules([[492, 397, 11, '#FFD43B']]) +
+        u('coincoin', 430, 470, 70),
+      texte: "Papi Hamid sourit : « Allez, maintenant, on le décore… <b>ensemble</b> ! » Dans la grande boîte, il y a des <b>boules</b> qui brillent, une guirlande dorée et une belle <b>étoile</b>. Chacun accroche quelque chose. Caramel promet : « Ces boules-là, je ne les <b>croque</b> pas ! »"
+    },
+    {
+      scene: () => decor('nuit', u('lune', 620, 50, 80)) +
+        u('grange', 20, 140, 220) +
+        '<circle cx="400" cy="300" r="180" fill="#FFF3B0" opacity=".18"/><circle cx="400" cy="300" r="120" fill="#FFF3B0" opacity=".22"/>' +
+        u('sapindecore', 300, 150, 200) +
+        u('hamidpyjamarit', 560, 210, 120) + u('calecon', 520, 330, 56, { rot: -10 }) +
+        u('poupourit', 210, 380, 110) +
+        u('coincoin', 140, 460, 70) +
+        u('marguerite', 650, 380, 140, { flip: true }) +
+        titre('Ha ha ha !', 400, 100, 60, '#FFD43B', -3),
+      texte: "Le soir, le sapin brille de mille couleurs. « Il est <b>magnifique</b> ! » dit Poupou. « Et le caleçon à pois, Papi ? » Papi Hamid éclate de rire : « Lui, il retourne sur le <b>fil à linge</b> ! » Tout le monde rit aux éclats. Ha ha ha !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

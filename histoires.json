@@ -397,6 +397,16 @@
     "enfant": "chadia"
   },
   {
+    "numero": 40,
+    "titre": "Poupou et le sapin de Noël",
+    "resume": "FLIP ! FLOP ! Poupou ne veut pas attendre Papi Hamid et décore le sapin toute seule… Des chaussettes en guise de boules, un caleçon à pois en guise d’étoile, un cochon ficelé dans la guirlande, de la neige en farine… et une vache-sapin ! Que va dire Papi Hamid ?",
+    "date": "2026-12-05",
+    "fichier": "/histoires/40-le-sapin-de-noel.html",
+    "couleur": "#E2F2E0",
+    "objet": "sapindecore",
+    "enfant": "chadia"
+  },
+  {
     "enfant": "bahia",
     "numero": 1,
     "titre": "Mimi et le doudou caché",

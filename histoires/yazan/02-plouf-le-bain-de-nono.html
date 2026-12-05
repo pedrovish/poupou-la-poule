@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plouf ! Le bain de Nono</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 44, { rot: -12 }) + u('coeur', x + 52, y - 30, 32, { rot: 10 });
+// la salle de bain : mur à petits carreaux bleus, sol en bois clair
+const sdb = () => {
+  let carreaux = '';
+  for (let x = 50; x < 800; x += 50) carreaux += `<path d="M${x} 0 V420" />`;
+  for (let y = 50; y < 420; y += 50) carreaux += `<path d="M0 ${y} H800" />`;
+  return `<rect width="800" height="560" fill="#CDEBFA"/><g stroke="#fff" stroke-width="3">${carreaux}</g>` +
+    `<rect y="410" width="800" height="150" fill="#F3D2A2"/><path d="M0 410 H800" stroke="#D9A86A" stroke-width="6"/>` +
+    `<g stroke="#E2B77E" stroke-width="3"><path d="M0 470 H800 M0 525 H800 M160 410 V470 M480 410 V470 M320 470 V525 M640 470 V525 M90 525 V560 M560 525 V560"/></g>`;
+};
+// le bain : la baignoire, puis Nono dedans (même position, même largeur)
+const bain = (x = 190, y = 150, w = 420) => u('baignoire', x, y, w) + u('nonobain', x, y, w);
+
+lancerHistoire({
+  numero: 2,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Plouf ! Le bain de Nono',
+  morale: 'Tout propre… et un gros câlin ! 🛁',
+  couverture: () => sdb() + u('bulles', 40, 60, 170) + u('bulles', 600, 40, 150) +
+    bain(170, 160, 460) +
+    u('canardbain', 610, 330, 130) +
+    titre('Plouf !', 400, 110, 80, '#E8553E', -4),
+  fin: () => decor('nuit', u('lune', 620, 50, 110)) +
+    u('lit', 150, 230, 500) + u('nonolit', 150, 230, 500) +
+    u('canardbain', 630, 472, 80) +
+    titre('z', 370, 330, 40, '#FFF6C8') + titre('z', 400, 295, 30, '#FFF6C8') +
+    titre('Bonne nuit, Nono !', 400, 160, 56, '#FFD43B'),
+  pages: [
+    {
+      scene: () => sdb() + u('baignoire', 300, 190, 420) +
+        u('nono', 60, 250, 230) +
+        titre('Le bain !', 510, 130, 76, '#3F8EDB', -4),
+      texte: "C’est l’heure du <b>bain</b> !"
+    },
+    {
+      scene: () => sdb() + bain() +
+        u('eclabousse', 70, 200, 170, { rot: -15 }) + u('eclabousse', 560, 200, 170, { flip: true, rot: 15 }) +
+        titre('Plouf !', 400, 110, 90, '#E8553E', 4),
+      texte: "<b>Plouf !</b> Nono dans l’eau !"
+    },
+    {
+      scene: () => sdb() + bain() +
+        u('bulles', 40, 80, 190) + u('bulles', 590, 60, 180) + u('bulles', 330, -10, 140) +
+        titre('Pop pop !', 400, 515, 76, '#B36BD9', -3),
+      texte: "Des <b>bulles</b> ! Pop, pop, pop !"
+    },
+    {
+      scene: () => sdb() + bain(40, 150, 420) +
+        u('canardbain', 345, 196, 130) + u('bulles', 560, 120, 170) +
+        titre('Coin coin !', 400, 110, 80, '#E39A1C', 4),
+      texte: "<b>Coin coin !</b> Le petit canard !"
+    },
+    {
+      scene: () => sdb() + bain() + u('moussetete', 190, 150, 420) +
+        titre('Frotte, frotte !', 400, 100, 72, '#3F8EDB', -3),
+      texte: "<b>Frotte, frotte</b> la tête !"
+    },
+    {
+      scene: () => sdb() + u('nonoserviette', 240, 130, 320) +
+        coeurs(600, 200) + coeurs(110, 220) +
+        titre('Tout propre !', 400, 100, 76, '#E8553E', -3),
+      texte: "Tout propre ! Un gros <b>câlin</b>."
+    }
+  ]
+});
+</script>
+</body>
+</html>

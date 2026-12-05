@@ -510,5 +510,16 @@
     "objet": "lapinneigeecharpe",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 2,
+    "titre": "Plouf ! Le bain de Nono",
+    "resume": "C’est l’heure du bain ! Plouf, pop pop les bulles, coin coin le petit canard… et Nono tout propre fait un gros câlin.",
+    "date": "2026-12-05",
+    "fichier": "/histoires/yazan/02-plouf-le-bain-de-nono.html",
+    "couleur": "#CDEBFA",
+    "objet": "canardbain",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

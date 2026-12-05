@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pablo et Tika, la gardienne des aurores</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/neil.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la banquise : ciel, icebergs au loin, la mer ('jour' | 'coucher' | 'nuit')
+const banquise = (m = 'jour', derriere = '') => {
+  const nuit = m === 'nuit';
+  const c = m === 'coucher' ? ['#FF9E7A', '#FFE0A8'] : nuit ? ['#0F1A40', '#36508F'] : ['#8FD3FF', '#E4F6FF'];
+  const etoiles = nuit ? `<g fill="#FFF6C8">${[[40, 40], [120, 150], [250, 30], [330, 120], [470, 50], [560, 140], [650, 30], [760, 100], [200, 210], [710, 220]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 2 : 3}"/>`).join('')}</g>` : '';
+  return `<defs><linearGradient id="cielneil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+    `<rect width="800" height="560" fill="url(#cielneil)"/>${etoiles}${derriere}` +
+    `<path d="M-10 322 L60 250 L100 280 L150 230 L220 322Z M520 322 L590 262 L630 290 L700 240 L790 322Z" fill="${nuit ? '#C3D3EE' : '#F4FAFF'}" stroke="${nuit ? '#6E89B5' : '#9CC7E6'}" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M150 230 L170 270 L140 300 M700 240 L690 280 L720 300" fill="none" stroke="${nuit ? '#A3B8DC' : '#C9E2F4'}" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect y="318" width="800" height="44" fill="${nuit ? '#2A5A94' : '#4FA7E0'}"/>` +
+    `<g fill="none" stroke="${nuit ? '#6E9BD0' : '#BFE3F7'}" stroke-width="3" stroke-linecap="round"><path d="M40 334 q12 -6 24 0 M300 340 q12 -6 24 0 M560 332 q12 -6 24 0 M720 344 q12 -6 24 0"/></g>`;
+};
+// la glace (devant la mer), à dessiner après ce qui est dans l'eau
+const glace = (nuit = false) =>
+  `<path d="M0 356 C160 340 320 360 460 348 C600 336 700 354 800 344 L800 560 L0 560Z" fill="${nuit ? '#DCE7F6' : '#F4FAFF'}" stroke="${nuit ? '#7D97BF' : '#9CC7E6'}" stroke-width="3"/>` +
+  `<path d="M0 446 C200 426 420 458 800 432 L800 560 L0 560Z" fill="${nuit ? '#C9D8EE' : '#E3F1FB'}"/>` +
+  `<g fill="none" stroke="${nuit ? '#B3C6E2' : '#C9E2F4'}" stroke-width="4" stroke-linecap="round"><path d="M70 400 l30 8 M240 480 l40 -6 M520 400 l36 6 M660 500 l40 -8 M380 520 l30 4"/></g>`;
+// les lignes du terrain peintes sur la glace
+const terrain = () => `<g fill="none" stroke="#7FB8E0" stroke-width="4" opacity=".8"><ellipse cx="400" cy="470" rx="130" ry="34"/><path d="M400 372 L400 560"/></g>`;
+// la nuit des aurores boréales : ciel étoilé + rubans de lumière
+const nuitAurore = (lune = true) => banquise('nuit', u('aurore', 30, 10, 420) + u('aurore', 360, 40, 420, { flip: true, op: .8 }) + (lune ? u('lune', 690, 30, 70) : ''));
+// tas de neige
+const neige = (x, y, k = 1) => `<g fill="#fff" stroke="#9CC7E6" stroke-width="3"><circle cx="${x}" cy="${y}" r="${40 * k}"/><circle cx="${x + 42 * k}" cy="${y + 10 * k}" r="${34 * k}"/><circle cx="${x - 40 * k}" cy="${y + 14 * k}" r="${30 * k}"/></g><rect x="${x - 70 * k}" y="${y + 14 * k}" width="${150 * k}" height="${32 * k}" fill="#fff"/>`;
+// petits flocons qui volent : [x, y]
+const flocons = pts => pts.map(([x, y]) => `<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M${x - 8} ${y} h16 M${x} ${y - 8} v16 M${x - 6} ${y - 6} l12 12 M${x + 6} ${y - 6} l-12 12"/></g>`).join('');
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// traits de vitesse vers la gauche
+const file = (x, y) => `<g stroke="#9CC7E6" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} h-56 M${x - 14} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+// petits traits qui tremblent
+const tremble = (x, y) => `<g fill="none" stroke="#7A6A5E" stroke-width="3" stroke-linecap="round"><path d="M${x} ${y} q-6 8 0 16 M${x - 10} ${y - 6} q-6 10 0 22"/></g>`;
+// tableau des scores
+const score = (x, y, a, b) => `<g><rect x="${x}" y="${y}" width="230" height="64" rx="14" fill="#2E3440" stroke="#1C2128" stroke-width="4"/>` +
+  `<text x="${x + 60}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#FF8A1F">GLAÇONS</text>` +
+  `<text x="${x + 170}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#C9A6F2">MORSES</text>` +
+  `<text x="${x + 115}" y="${y + 54}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#FFD43B">${a} - ${b}</text></g>`;
+// pointillés d'une passe
+const passe = (x1, y1, x2, y2, haut = 60) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - haut} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>`;
+// le maillot vert de gardien, n°1
+const maillot = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-30 -24 L-12 -30 Q0 -22 12 -30 L30 -24 L42 -6 L28 2 L26 30 L-26 30 L-28 2 L-42 -6Z" fill="#3BB273" stroke="#1E7A48" stroke-width="3" stroke-linejoin="round"/>` +
+  `<text x="0" y="20" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="28" fill="#fff" stroke="#1E7A48" stroke-width="1">1</text></g>`;
+
+lancerHistoire({
+  numero: 2,
+  enfant: 'neil',
+  prenom: 'Neil',
+  sous: 'Une aventure de Pablo le phoque footballeur',
+  titre: "Pablo et Tika, la gardienne des aurores",
+  morale: "Être timide, ce n’est pas grave ! Avec des copains qui t’encouragent et en faisant ce que tu sais faire, on devient courageux, un petit pas après l’autre.",
+  couverture: () => nuitAurore() + glace(true) + terrain() +
+    u('cage', 40, 250, 280) + u('tikasaute', 250, 250, 250) + u('ballonfoot', 430, 218, 56) +
+    titre('ARRÊT !', 600, 300, 44, '#3BB273', 6) +
+    u('pablorit', 560, 360, 200) + u('pimrit', 20, 420, 80) +
+    titre('LA GARDIENNE', 400, 110, 62, '#7CF2B4', -4) + titre('DES AURORES', 400, 172, 56, '#FFD43B', 3),
+  fin: () => nuitAurore() + glace(true) + confettis(16) +
+    u('gustavegauche', 520, 300, 230) +
+    u('tikarit', 330, 340, 130) +
+    u('pablorit', 110, 350, 210) +
+    u('pimrit', 20, 410, 80) + u('pomrit', 300, 450, 76) + u('pingouinvio', 470, 430, 76) +
+    u('nanouk', 690, 260, 100) +
+    u('poisson', 200, 510, 50, { rot: 10 }) + u('poisson', 600, 505, 50, { rot: -12 }) +
+    bulle(250, 240, 'Hourra pour Tika !', 230) + coeurs(450, 320),
+  pages: [
+    {
+      scene: () => banquise('jour', u('soleil', 330, 30, 80)) + glace() + terrain() +
+        u('cage', 20, 250, 260) + u('pim', 92, 290, 92) + u('ballonfoot', 128, 372, 34) +
+        titre('FLOUCH !', 150, 236, 40, '#8E5BD0', -6) +
+        passe(580, 450, 170, 395, 40) + u('pomgauche', 560, 330, 96) +
+        u('pablo', 330, 370, 180) + quoi(450, 360, .8) +
+        u('nanouk', 680, 240, 110) + bulle(470, 150, 'Ce soir : match de nuit !', 290),
+      texte: "Sur la banquise, les <b>Glaçons</b> s’entraînent. Mais il y a un gros problème : ils n’ont pas de <b>gardien</b>, celui qui protège la cage et qui a le droit d’attraper le ballon. Pim essaie… <b>FLOUCH</b>, le ballon passe entre ses pattes ! Et ce soir, c’est le match retour contre les Morses !"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 640, 30, 80)) + glace() +
+        neige(560, 404, 1.2) + u('tika', 540, 270, 120) + u('ballonfoot', 620, 360, 40) +
+        passe(150, 380, 640, 350, 170) +
+        titre('HOP !', 500, 240, 50, '#FF8A1F', -8) +
+        u('pom', 40, 330, 96) + u('pablo', 170, 380, 180) +
+        titre('Waouh !', 240, 360, 36, '#8E5BD0', -6),
+      texte: "Pom tire un peu trop fort : <b>BOING</b> ! Le ballon s’envole très loin, jusqu’à un gros tas de neige. Soudain, <b>HOP</b> ! Une petite boule blanche bondit et l’attrape au vol ! C’est <b>Tika</b>, une petite renarde polaire."
+    },
+    {
+      scene: () => banquise('jour') + glace() +
+        u('pablo', 90, 360, 210) + maillot(330, 384, .9) +
+        bulle(60, 240, 'Tu veux être notre gardienne ?', 360) +
+        u('tikatimide', 500, 350, 140) +
+        titre('Moi ?', 640, 310, 40, '#3F8EDB', 8) +
+        u('pimgauche', 680, 380, 80),
+      texte: "Pablo lui tend un maillot vert avec un grand <b>1</b> : « Tu veux être notre gardienne ? » Tika cache son museau derrière sa grosse queue toute douce. « Moi ? Je suis trop petite… Et tout le monde va me regarder ! » Tika est très <b>timide</b>."
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 80, 30, 80)) + glace() + terrain() +
+        u('cage', 500, 240, 270) + u('ballonfoot', 690, 330, 40) +
+        neige(560, 430, .8) + u('tikarit', 520, 380, 100, { rot: -14 }) +
+        flocons([[470, 360], [520, 330], [640, 350], [600, 310]]) +
+        titre('PLOUF !', 580, 210, 56, '#3F8EDB', 6) +
+        u('pablorit', 10, 390, 150) + u('pimrit', 190, 360, 86) + u('pomrit', 300, 340, 96) +
+        titre('Ha ! ha ! ha !', 230, 300, 38, '#FF8A1F', -5),
+      texte: "Tika accepte d’essayer, juste pour l’entraînement. Pom tire tout doucement… mais Tika ferme les yeux ! Le ballon entre dans le but, et Tika tombe le nez dans la neige : <b>PLOUF</b> ! Tout le monde rit… et Tika aussi !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() +
+        u('cage', 20, 240, 260) + u('tikasaute', 170, 250, 230) + u('ballonfoot', 330, 222, 48) +
+        titre('LE PLONGEON', 520, 100, 50, '#FF8A1F', -3) + titre('DU RENARD !', 520, 154, 46, '#3BB273', 2) +
+        passe(610, 420, 380, 260, 30) + u('pimgauche', 610, 340, 92) +
+        u('pablorit', 410, 410, 140),
+      texte: "Pablo a une idée : « Quand tu attrapes le ballon dans la neige, comment tu sautes ? » — « Comme tous les renards : je fais un grand <b>plongeon</b> ! » — « Alors fais pareil, les yeux bien ouverts ! » Pim tire… et Tika plonge : <b>ARRÊT</b> ! C’est le <b>plongeon du renard</b> !"
+    },
+    {
+      scene: () => nuitAurore() + u('orque', 640, 236, 130, { flip: true }) + glace(true) +
+        u('tikatimide', 130, 380, 120) + tremble(120, 420) + tremble(276, 420) +
+        u('gustavegauche', 380, 300, 240) +
+        bulle(250, 200, 'Regarde le ballon, pas les autres !', 400),
+      texte: "Le soir tombe. Dans le ciel, les <b>aurores boréales</b> dansent, vertes et roses. Les orques sont venues regarder. Tika tremble un peu… Alors <b>Gustave</b>, le gros morse gardien des Morses, lui chuchote : « À mon premier match, ma moustache tremblait aussi. Le secret des gardiens : regarde le ballon, pas les autres ! »"
+    },
+    {
+      scene: () => nuitAurore(false) + glace(true) + terrain() + score(540, 26, 0, 0) +
+        u('nanouk', 380, 210, 110) + titre('PRRRT !', 470, 210, 36, '#E8553E', 8) +
+        u('cage', 20, 250, 260) + u('tikasaute', 150, 264, 220) + u('ballonfoot', 305, 238, 46) +
+        titre('ARRÊT !', 250, 230, 44, '#3BB273', -6) +
+        u('pingouinviogauche', 620, 360, 96) + passe(620, 450, 350, 270, 20) +
+        titre('Bravo !', 700, 320, 30, '#FFD43B', 6),
+      texte: "Nanouk siffle le coup d’envoi : <b>PRRRT</b> ! Tout de suite, le pingouin violet des Morses tire très fort. Tika regarde le ballon… et <b>HOP</b>, le plongeon du renard ! Elle l’attrape dans ses gants. Les orques applaudissent dans l’eau : <b>FLOC FLOC</b> !"
+    },
+    {
+      scene: () => nuitAurore(false) + glace(true) + terrain() + score(540, 26, 0, 1) +
+        u('cage', 20, 250, 260) + u('ballonfoot', 150, 330, 40) +
+        u('pingouinvio', 300, 330, 96, { rot: -10 }) + titre('BUT !', 330, 300, 40, '#C9A6F2', 6) +
+        u('tikatimide', 470, 380, 110) +
+        u('pablogauche', 590, 380, 180) +
+        bulle(430, 230, 'On ne lâche rien !', 230),
+      texte: "Mais sur un <b>corner</b>, un tir depuis le coin du terrain, le pingouin violet saute plus haut que tout le monde. Une tête… <b>BUT</b> ! Un à zéro pour les Morses. Tika baisse les oreilles. Pablo glisse vers elle : « Même les plus grands gardiens prennent des buts. On ne lâche rien ! »"
+    },
+    {
+      scene: () => nuitAurore(false) + glace(true) + terrain() + score(30, 26, 1, 1) +
+        u('cage', 520, 250, 260) + u('gustave', 610, 330, 160, { rot: 18 }) + u('ballonfoot', 600, 340, 40) +
+        u('pablo', 30, 380, 190, { rot: -6 }) + file(60, 400) +
+        u('pomrit', 380, 340, 100) + passe(220, 420, 420, 440, 40) +
+        titre('ZIOUM !', 150, 360, 44, '#FF8A1F', -6) + titre('BUUUT !', 620, 210, 56, '#FF8A1F', 4),
+      texte: "Pablo fonce à plat ventre, comme une fusée : <b>ZIOUM</b> ! Il fait une <b>passe décisive</b> à Pom, la passe qui fait marquer son copain. Pom tire… <b>BUUUT</b> ! Un partout !"
+    },
+    {
+      scene: () => nuitAurore(false) + glace(true) + terrain() + score(540, 26, 1, 1) +
+        u('nanouk', 560, 200, 100) +
+        u('cage', 20, 250, 260) + u('tikasaute', 140, 250, 230) + u('ballonfoot', 300, 222, 48) +
+        titre('ARRÊT !', 230, 214, 48, '#3BB273', -6) +
+        u('gustavegauche', 470, 330, 220) + passe(480, 440, 340, 260, 20) +
+        titre('Dernière minute…', 600, 140, 34, '#FFD43B', 3),
+      texte: "Dernière minute : <b>penalty</b> pour les Morses ! Et qui vient le tirer ? Gustave lui-même ! <b>BOUM</b>, il frappe de toutes ses forces. Tika se souvient du secret : regarder le ballon… Plongeon du renard : <b>ARRÊT</b> !"
+    },
+    {
+      scene: () => nuitAurore(false) + glace(true) + terrain() + score(30, 26, 2, 1) +
+        u('tikagardien', 20, 380, 110) + passe(110, 400, 470, 250, 120) +
+        u('cage', 520, 250, 260) + u('gustave', 560, 350, 180, { rot: -12 }) +
+        u('pablotete', 300, 230, 220) + u('ballonfoot', 480, 222, 46) +
+        titre('BOING !', 380, 210, 40, '#E8553E', -8) + titre('BUUUUT !', 640, 150, 56, '#FF8A1F', -4),
+      texte: "Tout de suite, Tika lance le ballon très loin, jusqu’à Pablo. Pablo bondit et fait une énorme <b>tête</b> : <b>BOING</b> ! <b>BUUUUT</b> ! Deux à un ! Nanouk siffle la fin du match : <b>PRRRT</b> ! Les Glaçons ont gagné !"
+    },
+    {
+      scene: () => nuitAurore() + glace(true) + confettis(18) +
+        u('gustavegauche', 420, 300, 240) +
+        u('tikarit', 260, 360, 130) +
+        u('pablorit', 30, 360, 200) +
+        bulle(80, 230, 'Bravo, collègue !', 220) +
+        bulle(430, 180, 'Merci, les copains !', 250) + coeurs(380, 330),
+      texte: "Gustave serre la patte de Tika : « Bravo, petite collègue gardienne ! » C’est ça, le <b>fair-play</b>. Tous les Glaçons font la fête sous les aurores. Elle n’est plus timide du tout : « Merci, les copains ! Je veux être votre gardienne pour toujours ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

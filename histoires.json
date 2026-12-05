@@ -466,6 +466,18 @@
     "neige": true
   },
   {
+    "enfant": "neil",
+    "numero": 2,
+    "titre": "Pablo et Tika, la gardienne des aurores",
+    "resume": "PLOUF ! Les Glaçons n’ont pas de gardien… et ce soir, c’est le grand match de nuit sous les aurores boréales ! Tika, une petite renarde polaire toute timide, osera-t-elle arrêter le penalty de Gustave ?",
+    "date": "2026-12-05",
+    "fichier": "/histoires/neil/02-la-gardienne-des-aurores.html",
+    "couleur": "#DCE4FF",
+    "objet": "tikagardien",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
+  },
+  {
     "enfant": "lina",
     "numero": 1,
     "titre": "Mila et le voleur de couleurs",

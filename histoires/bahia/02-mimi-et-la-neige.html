@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et la neige</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y) => titre('z', x, y, 30, '#3F8EDB') + titre('z', x + 24, y - 26, 24, '#3F8EDB') + titre('z', x + 44, y - 48, 18, '#3F8EDB');
+// Mimi, posée sur le sol g, avec ses calques (écharpe, neige…) par-dessus
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+// les collines toutes blanches de neige (par-dessus le décor)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>` +
+  `<g fill="#C9DDEE"><ellipse cx="120" cy="490" rx="40" ry="5"/><ellipse cx="420" cy="530" rx="56" ry="6"/><ellipse cx="680" cy="480" rx="44" ry="5"/></g>`;
+// des flocons qui tombent doucement
+const flocons = (n = 22, gros = true) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  if (gros) s += u('flocon', 40, 230, 30, { rot: 10 }) + u('flocon', 330, 170, 26) + u('flocon', 720, 250, 28, { rot: 20 });
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+// petites traces de pattes dans la neige
+const traces = (x, y, n = 4) => Array.from({ length: n }, (_, i) => u('pattes', x + i * 70, y + (i % 2) * 22, 36, { rot: 90 })).join('');
+// la neige qui vole quand Bobo se secoue
+const secoue = (cx, cy) => [[-150, -40, 9], [-120, -110, 7], [-60, -150, 8], [20, -160, 7], [100, -130, 9], [150, -60, 7], [-170, 30, 6], [170, 20, 8], [-90, -70, 5], [80, -80, 5]]
+  .map(([dx, dy, r]) => `<circle cx="${cx + dx}" cy="${cy + dy}" r="${r}" fill="#fff" stroke="#9FC3E0" stroke-width="2"/>`).join('') +
+  `<g fill="none" stroke="#9FC3E0" stroke-width="5" stroke-linecap="round"><path d="M${cx - 130} ${cy - 10} q-14 -20 0 -40 M${cx + 130} ${cy - 10} q14 -20 0 -40"/></g>`;
+// la maison, le soir : un mur, une fenêtre avec la neige dehors, un parquet
+const maison = () =>
+  `<rect width="800" height="560" fill="#FFE9D2"/>` +
+  `<g fill="#FFDDBC"><rect x="0" y="0" width="40" height="400"/><rect x="120" y="0" width="40" height="400"/><rect x="600" y="0" width="40" height="400"/><rect x="720" y="0" width="40" height="400"/></g>` +
+  `<rect x="0" y="400" width="800" height="160" fill="#D9A46C"/>` +
+  `<g stroke="#B9814C" stroke-width="3"><path d="M0 440 H800 M0 490 H800 M0 540 H800"/><path d="M160 400 v40 M480 400 v40 M320 440 v50 M640 440 v50 M100 490 v50 M420 490 v50 M720 490 v50"/></g>` +
+  `<rect x="440" y="70" width="230" height="190" rx="14" fill="#2A3A72" stroke="#6B3A1E" stroke-width="8"/>` +
+  `<path d="M448 220 C520 200 600 214 662 196 L662 252 L448 252Z" fill="#F4FAFF"/>` +
+  [[470, 100], [520, 140], [600, 96], [640, 150], [560, 170], [490, 186], [630, 210]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff"/>`).join('') +
+  u('lune', 590, 90, 50) +
+  `<path d="M555 70 V260 M440 165 H670" stroke="#6B3A1E" stroke-width="7"/>` +
+  `<rect x="428" y="256" width="254" height="16" rx="6" fill="#B9814C" stroke="#6B3A1E" stroke-width="4"/>`;
+
+lancerHistoire({
+  numero: 2,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et la neige",
+  morale: "Un flocon, ça fond tout de suite… mais avec les copains, on fait un grand bonhomme de neige ! Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => hiver('jour') + flocons(24) +
+    u('bonhommevisage', 520, 210, 190) +
+    mimi('mimirit', 150, 510, 280, { avec: ['mimiecharpe'] }) +
+    titre('IL NEIGE !', 400, 110, 70, '#3F8EDB', -3),
+  fin: () => hiver('nuit', u('lune', 610, 50, 90)) + flocons(18, false) +
+    u('bonhommevisage', 300, 170, 200) +
+    coeurs(140, 300) + coeurs(580, 320),
+  pages: [
+    {
+      scene: () => hiver('jour') + flocons(24) +
+        mimi('mimisurprise', 250, 510, 300) +
+        titre('Oh !', 620, 230, 64, '#FF5C8A', 8),
+      texte: "Ce matin, tout est <b>blanc</b> ! C’est la <b>neige</b> ! « Miaou ! »"
+    },
+    {
+      scene: () => hiver('jour') + flocons(16) + u('soleil', 640, 30, 100) +
+        traces(40, 450, 3) +
+        mimi('mimirit', 300, 510, 270, { avec: ['mimiecharpe'] }) +
+        titre('Hop !', 650, 250, 54, '#E39A1C', 8) + titre('Hop !', 150, 300, 44, '#E39A1C', -8),
+      texte: "Mimi met son <b>écharpe</b> rouge. Hop ! Hop ! Mimi saute dans la neige."
+    },
+    {
+      scene: () => hiver('jour') + flocons(22) +
+        mimi('mimirit', 230, 510, 300, { avec: ['mimiecharpe'] }) +
+        `<circle cx="436" cy="366" r="27" fill="#BFDDF2" opacity=".9"/>` + u('flocon', 412, 342, 48, { rot: 12 }) +
+        bulle(520, 150, 'Froid !', 150) + titre('Hi hi !', 140, 230, 44, '#FF5C8A', -8),
+      texte: "Un <b>flocon</b> tombe sur le nez de Mimi. « Froid ! » Hi hi !"
+    },
+    {
+      scene: () => hiver('jour') + flocons(12, false) +
+        mimi('mimitriste', 230, 510, 300, { avec: ['mimiecharpe'] }) +
+        u('goutte', 440, 450, 36) +
+        bulle(500, 190, 'Oh ! Parti !', 190),
+      texte: "Mimi attrape un flocon… Oh ! Il a <b>fondu</b>. Mimi est toute triste."
+    },
+    {
+      scene: () => hiver('jour') + flocons(16) +
+        mimi('mimisurprise', 60, 510, 250, { avec: ['mimiecharpe'] }) +
+        u('boboneige', 400, 248, 300, { flip: true }) +
+        quoi(380, 220, 1.1),
+      texte: "Oh ! Un gros tas de neige <b>bouge</b>… Il a une queue ! « Qui est là ? »"
+    },
+    {
+      scene: () => hiver('jour') +
+        mimi('mimirit', 50, 510, 250, { avec: ['mimiecharpe', 'mimineige'] }) +
+        u('boborit', 430, 270, 270, { flip: true }) +
+        secoue(565, 330) +
+        titre('Frrr !', 690, 140, 56, '#3F8EDB', 8) + bulle(330, 150, 'Ouaf ! C’est Bobo !', 240),
+      texte: "« <b>Ouaf</b> ! C’est moi, Bobo ! » Bobo se secoue… Frrr ! Maintenant, c’est <b>Mimi</b> qui est toute blanche !"
+    },
+    {
+      scene: () => hiver('jour') + flocons(14, false) +
+        u('bonhommenu', 300, 150, 210) +
+        mimi('mimirit', 30, 510, 210, { avec: ['mimiecharpe'] }) +
+        u('boborit', 600, 360, 180, { flip: true }) +
+        u('coincoin', 500, 425, 90, { flip: true }) + u('carotte', 450, 452, 62, { flip: true }) +
+        titre('1', 270, 385, 50, '#E8553E') + titre('2', 270, 300, 46, '#E8553E') + titre('3', 270, 228, 42, '#E8553E'),
+      texte: "Mimi et Bobo font un <b>bonhomme de neige</b>. Une boule, deux boules, trois boules… et la carotte de Coin-Coin !"
+    },
+    {
+      scene: () => maison() +
+        u('couffin', 120, 330, 400) +
+        mimi('mimidort', 210, 410, 190) + u('doudou', 330, 310, 80, { rot: 10 }) +
+        u('couverture', 220, 375, 200) +
+        zz(420, 270) + coeurs(60, 250),
+      texte: "Brr ! Vite, à la maison. Mimi fait un gros <b>câlin</b> à Doudou. <b>Ron ron</b>…"
+    }
+  ]
+});
+</script>
+</body>
+</html>

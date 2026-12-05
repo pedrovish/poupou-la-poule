@@ -418,6 +418,19 @@
     "planche": "/assets/enfants/bahia.svg"
   },
   {
+    "enfant": "bahia",
+    "numero": 2,
+    "titre": "Mimi et la neige",
+    "resume": "Il neige ! Hop, hop, Mimi saute dans la neige toute blanche. Mais le flocon fond dans sa patte… et voilà qu’un gros tas de neige se met à bouger. Qui se cache dessous ?",
+    "date": "2026-12-05",
+    "fichier": "/histoires/bahia/02-mimi-et-la-neige.html",
+    "couleur": "#CDE7F8",
+    "objet": "bonhommevisage",
+    "planche_objet": "/assets/personnages.svg",
+    "planche": "/assets/enfants/bahia.svg",
+    "neige": true
+  },
+  {
     "enfant": "axel",
     "numero": 1,
     "titre": "Loulou et la petite voiture rouge",

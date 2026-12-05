@@ -18,7 +18,8 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Mat-khafch** — n’aie pas peur
 - **Chouf !** — regarde !
 - **Hbibi** — mon chéri / mon ami
-- *(à venir : Wakha (d’accord), Afak (s’il te plaît), Lla (non), Iyeh (oui), Bzaf (beaucoup), Sghir (petit), Kbir (grand), Lma (l’eau), Nmout b-dahk (je meurs de rire)…)*
+- **Bzaf** — beaucoup (« Choukran bzaf ! » = merci beaucoup)
+- *(à venir : Wakha (d’accord), Afak (s’il te plaît), Lla (non), Iyeh (oui), Sghir (petit), Kbir (grand), Lma (l’eau), Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
 6 à 8 pages, **1 à 2 phrases très courtes** par page (5 à 12 mots). Onomatopées (VROUM, BIP BIP, BOUM, PLOUF, TIC TAC TOC), répétitions (« roule, roule, roule »), un grand personnage bien lisible par page, peu d’éléments dans le décor, gros mot-son écrit dans la scène. Vocabulaire du tout-petit.
@@ -29,8 +30,12 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `loulou` — **Loulou le petit loup** : petit loup gris tout doux, grands yeux, foulard rouge à pois blancs, curieux et câlin. Variantes : `louloutriste` (oreilles basses, larmes), `loulourit` (yeux fermés, rit).
 - `voiture` — sa **petite voiture rouge** décapotable ; `voiturecassee` (sans roue avant) ; `roue`. Pour mettre Loulou dans sa voiture, voir la fonction `enVoiture` de l’histoire n°1.
 - `depanneuse` — **Dédé la dépanneuse** : camion orange avec des yeux, un gyrophare et une grue, serviable (« BIP BIP ! »).
-- `baleine` — **Baleinette**, grande baleine bleue douce et rigolote qui fait des jets d’eau (pas encore utilisée).
-- À créer quand il le faudra : **Requinou**, le petit requin gentil qui a un peu peur de tout (`requinou`), décor de mer (fond marin à dessiner dans l’histoire).
+- `baleine` — **Baleinette**, grande baleine bleue douce et rigolote qui fait des jets d’eau (n°2 : son grand jet d’eau PSCHHH fait passer le hoquet de Requinou).
+- `requinou` — **Requinou**, le petit requin gentil (gris-bleu, joues roses, sourire sans dents) qui a un peu peur de tout. Variantes : `requinoutriste` (larme), `requinousurpris` (bouche en O), `requinourit` (yeux fermés, rit).
+- `sousmarin` — le **petit sous-marin jaune** de Loulou, avec un dôme transparent. Pour mettre Loulou dedans, voir la fonction `enSousMarin` de l’histoire n°2.
+- `crabe` — le **petit crabe** rouge rigolo (guili-guili !).
+- Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
 1. Loulou et la petite voiture rouge — la roue s’en va, Dédé la dépanneuse la retrouve et la remet.
+2. Requinou a le hoquet — sous la mer, Requinou a le hoquet ; le crabe essaie les guili-guili, puis le grand jet d’eau de Baleinette le fait sursauter : plus de HIC !

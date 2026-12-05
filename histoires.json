@@ -442,6 +442,18 @@
     "planche": "/assets/enfants/axel.svg"
   },
   {
+    "enfant": "axel",
+    "numero": 2,
+    "titre": "Requinou a le hoquet",
+    "resume": "HIC ! HIC ! Requinou, le petit requin, a le hoquet et ça ne s’arrête pas… Loulou plonge dans son sous-marin : « Mat-khafch, Requinou ! » Mais qui va trouver le truc magique ?",
+    "date": "2026-12-05",
+    "fichier": "/histoires/axel/02-requinou-a-le-hoquet.html",
+    "couleur": "#CDEBFA",
+    "objet": "requinou",
+    "planche": "/assets/enfants/axel.svg",
+    "mer": true
+  },
+  {
     "enfant": "neil",
     "numero": 1,
     "titre": "Pablo et le grand match de la banquise",

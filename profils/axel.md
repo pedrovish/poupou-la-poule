@@ -19,6 +19,7 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Chouf !** — regarde !
 - **Hbibi** — mon chéri / mon ami
 - **Bzaf** — beaucoup (« Choukran bzaf ! » = merci beaucoup)
+- **Tsbah ala khir** — bonne nuit (n°3)
 - *(à venir : Wakha (d’accord), Afak (s’il te plaît), Lla (non), Iyeh (oui), Sghir (petit), Kbir (grand), Lma (l’eau), Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -34,8 +35,11 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `requinou` — **Requinou**, le petit requin gentil (gris-bleu, joues roses, sourire sans dents) qui a un peu peur de tout. Variantes : `requinoutriste` (larme), `requinousurpris` (bouche en O), `requinourit` (yeux fermés, rit).
 - `sousmarin` — le **petit sous-marin jaune** de Loulou, avec un dôme transparent. Pour mettre Loulou dedans, voir la fonction `enSousMarin` de l’histoire n°2.
 - `crabe` — le **petit crabe** rouge rigolo (guili-guili !).
+- `train` — **Tchoutchou, le petit train** vert avec des yeux, une cheminée qui fume et un phare (« TCHOU TCHOU ! ») ; `wagon` (wagon bleu aux fenêtres allumées). Fonctions `rails(y)` et `tchoutchou(x, yb, largeur, nbWagons, lumiere)` dans l’histoire n°3.
+- `maison` — la **maison de Loulou** (toit rouge, fenêtre allumée, porte bleue avec un cœur).
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
 1. Loulou et la petite voiture rouge — la roue s’en va, Dédé la dépanneuse la retrouve et la remet.
 2. Requinou a le hoquet — sous la mer, Requinou a le hoquet ; le crabe essaie les guili-guili, puis le grand jet d’eau de Baleinette le fait sursauter : plus de HIC !
+3. Tchoutchou, le petit train de la nuit — la nuit tombe, Loulou a peur du noir dans sa voiture ; Tchoutchou le petit train l’éclaire et le raccompagne jusqu’à sa maison (la lune, les étoiles : la nuit c’est zwina).

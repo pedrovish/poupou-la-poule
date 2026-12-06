@@ -545,5 +545,17 @@
     "couleur": "#CDEBFA",
     "objet": "canardbain",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "axel",
+    "numero": 3,
+    "titre": "Tchoutchou, le petit train de la nuit",
+    "resume": "Oh ! Il fait tout noir et Loulou a un peu peur… Mais TCHOU TCHOU, chouf, une lumière ! Tchoutchou le petit train arrive : « Mat-khafch, Loulou ! Suis-moi ! »",
+    "date": "2026-12-06",
+    "fichier": "/histoires/axel/03-tchoutchou-le-petit-train-de-la-nuit.html",
+    "couleur": "#C9D2F2",
+    "objet": "train",
+    "planche": "/assets/enfants/axel.svg",
+    "nuit": true
   }
 ]

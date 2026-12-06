@@ -569,5 +569,16 @@
     "objet": "sapinmila",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 3,
+    "titre": "Miam miam, Nono !",
+    "resume": "Nono a faim ! Aaah… Une pomme, croc croc ! Une banane, une fraise, miam miam ! Le yaourt, slurp… et un gros bisou.",
+    "date": "2026-12-06",
+    "fichier": "/histoires/yazan/03-miam-miam-nono.html",
+    "couleur": "#FFF1C9",
+    "objet": "banane",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

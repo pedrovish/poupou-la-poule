@@ -2,5 +2,6 @@
 ajouterPlanche('/assets/enfants/neil.svg', {
   pablo: 180 / 220, pablorit: 180 / 220, pablotriste: 180 / 220, pablotete: 180 / 220, pablonu: 180 / 220, pablonutriste: 180 / 220, pim: 160 / 120, pimrit: 160 / 120, pom: 160 / 120, pomrit: 160 / 120, pingouinvio: 160 / 120, gustave: 200 / 240, nanouk: 240 / 160, ballonfoot: 60 / 60, cage: 160 / 260, coupe: 120 / 100, poisson: 40 / 80, orque: 112 / 200, monticule: 60 / 280,
   tika: 180 / 160, tikatimide: 180 / 160, tikagardien: 180 / 160, tikarit: 180 / 160, tikasaute: 140 / 220, aurore: 160 / 400,
-  pimgauche: 160 / 120, pomgauche: 160 / 120, pingouinviogauche: 160 / 120, pablogauche: 180 / 220, gustavegauche: 200 / 240
+  pimgauche: 160 / 120, pomgauche: 160 / 120, pingouinviogauche: 160 / 120, pablogauche: 180 / 220, gustavegauche: 200 / 240,
+  oumi: 140 / 200, oumirit: 140 / 200
 });

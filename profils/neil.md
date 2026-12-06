@@ -21,6 +21,7 @@ Planche : `assets/enfants/neil.svg`, déclarée par `assets/enfants/neil.js` (à
 - **Gustave** (`gustave`) : énorme morse gardien de l’équipe des **Morses** (maillot violet n°1, gants jaunes), grosse moustache, bon perdant, devient copain de Pablo.
 - **Pingouin violet** (`pingouinvio`) : joueur des Morses, n°5.
 - **Tika** (`tika`, `tikatimide` = cachée derrière sa queue, `tikagardien` / `tikarit` = en maillot vert n°1 avec gants jaunes, `tikasaute` = « plongeon du renard ») : petite renarde polaire blanche, timide au début, devenue la gardienne des Glaçons (histoire n°2).
+- **Oumi** (`oumi`, `oumirit`) : petite orque noire et blanche avec un bandeau jaune, toujours dans l’eau (elle ne peut pas marcher sur la glace). Joueuse des **Orques** au water-foot ; d’un grand coup de queue elle fait des vagues géantes. Devenue copine de Pablo (histoire n°3). Dans les scènes de mer, dessiner l’eau devant elle pour cacher le bas de son corps.
 - **Nanouk** (`nanouk`) : l’ours polaire arbitre, maillot rayé, sifflet, carton jaune ; sage et gentil, donne de bons conseils.
 - Variantes tournées vers la gauche avec le numéro à l’endroit (au lieu de `{flip:true}` qui retourne les chiffres) : `pimgauche`, `pomgauche`, `pingouinviogauche`, `pablogauche`, `gustavegauche`.
 - Décor et objets : `ballonfoot`, `cage` (but), `coupe`, `poisson` (le goûter préféré), `orque` (spectatrice gentille dans la mer), `monticule` (petit tas de glace), `aurore` (rubans d’aurore boréale pour le ciel de nuit).

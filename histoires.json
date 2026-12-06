@@ -580,5 +580,17 @@
     "couleur": "#FFF1C9",
     "objet": "banane",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 3,
+    "titre": "Pablo et Oumi : le match de water-foot",
+    "resume": "SPLASH ! Oumi, une petite orque, rêve de jouer au foot… mais elle ne peut pas marcher sur la glace ! Alors les Glaçons plongent pour le tout premier match de water-foot. Face aux vagues géantes des Orques, Pablo trouvera-t-il son super-pouvoir de phoque ?",
+    "date": "2026-12-06",
+    "fichier": "/histoires/neil/03-le-match-de-water-foot.html",
+    "couleur": "#D4EEFF",
+    "objet": "oumirit",
+    "planche": "/assets/enfants/neil.svg",
+    "mer": true
   }
 ]

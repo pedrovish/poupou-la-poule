@@ -410,4 +410,36 @@
   </g>
   <text x="76" y="160" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#fff" stroke="#4E2A85" stroke-width="1">1</text>
 </symbol>
+<symbol id="oumi" viewBox="0 0 200 140">
+  <path d="M66 100 C52 88 40 70 34 50" fill="none" stroke="#1C2128" stroke-width="18" stroke-linecap="round"/>
+  <path d="M66 100 C52 88 40 70 34 50" fill="none" stroke="#2E3440" stroke-width="11" stroke-linecap="round"/>
+  <path d="M34 52 C20 44 8 30 6 16 C20 20 30 30 34 40 C36 28 44 16 56 10 C56 26 48 42 36 54Z" fill="#2E3440" stroke="#1C2128" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M92 58 C96 40 90 26 80 14 C102 18 118 34 124 52Z" fill="#2E3440" stroke="#1C2128" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M42 122 C42 82 82 50 132 48 C172 46 196 74 196 104 C196 126 178 138 150 138 L62 138 C48 138 42 132 42 122Z" fill="#2E3440" stroke="#1C2128" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M108 136 C126 114 166 106 194 112 C192 128 178 136 150 136 L110 136Z" fill="#fff"/>
+  <path d="M70 118 C80 108 96 106 104 112" fill="none" stroke="#5B6573" stroke-width="4" stroke-linecap="round"/>
+  <path d="M112 116 C104 126 100 132 102 138 C116 138 126 130 130 120Z" fill="#2E3440" stroke="#1C2128" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M126 56 C150 48 176 54 190 70 L186 80 C172 66 150 62 130 68Z" fill="#FFD43B" stroke="#C99A00" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M142 58 L146 68 M160 56 L162 66 M176 60 L176 70" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="148" cy="88" rx="20" ry="12" fill="#fff" transform="rotate(-14 148 88)"/>
+  <circle cx="176" cy="108" r="7.5" fill="#FF8FA3" opacity=".65"/>
+  <circle cx="156" cy="88" r="9.5" fill="#2B1B10"/><circle cx="159.5" cy="84.5" r="3.5" fill="#fff"/>
+  <path d="M164 118 Q178 126 192 114" fill="none" stroke="#1C2128" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="oumirit" viewBox="0 0 200 140">
+  <path d="M66 100 C52 88 40 70 34 50" fill="none" stroke="#1C2128" stroke-width="18" stroke-linecap="round"/>
+  <path d="M66 100 C52 88 40 70 34 50" fill="none" stroke="#2E3440" stroke-width="11" stroke-linecap="round"/>
+  <path d="M34 52 C20 44 8 30 6 16 C20 20 30 30 34 40 C36 28 44 16 56 10 C56 26 48 42 36 54Z" fill="#2E3440" stroke="#1C2128" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M92 58 C96 40 90 26 80 14 C102 18 118 34 124 52Z" fill="#2E3440" stroke="#1C2128" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M42 122 C42 82 82 50 132 48 C172 46 196 74 196 104 C196 126 178 138 150 138 L62 138 C48 138 42 132 42 122Z" fill="#2E3440" stroke="#1C2128" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M108 136 C126 114 166 106 194 112 C192 128 178 136 150 136 L110 136Z" fill="#fff"/>
+  <path d="M70 118 C80 108 96 106 104 112" fill="none" stroke="#5B6573" stroke-width="4" stroke-linecap="round"/>
+  <path d="M112 116 C104 126 100 132 102 138 C116 138 126 130 130 120Z" fill="#2E3440" stroke="#1C2128" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M126 56 C150 48 176 54 190 70 L186 80 C172 66 150 62 130 68Z" fill="#FFD43B" stroke="#C99A00" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M142 58 L146 68 M160 56 L162 66 M176 60 L176 70" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="148" cy="88" rx="20" ry="12" fill="#fff" transform="rotate(-14 148 88)"/>
+  <circle cx="176" cy="108" r="7.5" fill="#FF8FA3" opacity=".65"/>
+  <path d="M146 90 Q156 78 166 90" fill="none" stroke="#2B1B10" stroke-width="4" stroke-linecap="round"/>
+  <path d="M160 114 Q176 112 194 106 Q190 130 172 128 Q162 126 160 114Z" fill="#C2455A" stroke="#1C2128" stroke-width="3" stroke-linejoin="round"/>
+</symbol>
 </svg>

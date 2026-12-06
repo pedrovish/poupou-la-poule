@@ -407,6 +407,19 @@
     "enfant": "chadia"
   },
   {
+    "numero": 41,
+    "titre": "Perle et le pull à huit manches",
+    "resume": "TIC-TAC ! Pompon la petite pieuvre a froid aux huit bras, alors Perle la petite sirène lui tricote un pull… beaucoup trop vite ! Une écharpe de baleine, un crabe à moustache, un hippocampe-bonbon, des poissons en guirlande… Le pull sera-t-il prêt ?",
+    "date": "2026-12-06",
+    "fichier": "/histoires/41-le-pull-a-huit-manches.html",
+    "couleur": "#DDF3FB",
+    "objet": "pomponpull",
+    "heros": "perle",
+    "planche": "/assets/enfants/chadia.svg",
+    "mer": true,
+    "enfant": "chadia"
+  },
+  {
     "enfant": "bahia",
     "numero": 1,
     "titre": "Mimi et le doudou caché",

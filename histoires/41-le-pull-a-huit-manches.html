@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perle et le pull à huit manches</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/chadia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y) => titre('?', x, y, 44, '#3F8EDB', -10) + titre('?', x + 30, y - 22, 34, '#E8553E', 12);
+// le fond de la mer : eau, rayons de lumière, sable (sol vers y≈440)
+const mer = (nuit = false) => {
+  const c = nuit ? ['#2C4F94', '#132A5C'] : ['#8EDCF5', '#3C9AD6'];
+  return `<defs><linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+    `<rect width="800" height="560" fill="url(#eau)"/>` +
+    `<g fill="#fff" opacity="${nuit ? .07 : .14}"><path d="M110 0 h70 L130 440 h-50Z"/><path d="M390 0 h60 L430 440 h-50Z"/><path d="M640 0 h70 L740 440 h-50Z"/></g>` +
+    `<path d="M0 0 h800 v14 q-50 12 -100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0Z" fill="#CFF3FF" opacity="${nuit ? .3 : .7}"/>` +
+    `<path d="M0 448 C180 420 380 458 560 436 C660 424 740 434 800 426 L800 560 L0 560Z" fill="${nuit ? '#C9B27E' : '#F4D99B'}" stroke="${nuit ? '#A8925F' : '#D9B86E'}" stroke-width="3"/>` +
+    `<g fill="${nuit ? '#B39C6A' : '#E3C27F'}"><circle cx="90" cy="500" r="5"/><circle cx="260" cy="520" r="4"/><circle cx="430" cy="505" r="5"/><circle cx="610" cy="525" r="4"/><circle cx="720" cy="490" r="5"/></g>`;
+};
+// des bulles qui montent : [x, y, rayon]
+const bulles = pts => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#E8FAFF" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${Math.max(1.5, r * .22)}" fill="#fff"/>`).join('');
+const bullesFond = () => bulles([[60, 120, 8], [80, 80, 5], [300, 200, 6], [520, 90, 9], [540, 50, 5], [760, 230, 7], [700, 120, 5]]);
+// petites lignes qui tremblent (froid)
+const tremble = (x, y, h = 60) => `<g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M${x} ${y} q-8 ${h / 4} 0 ${h / 2} q8 ${h / 4} 0 ${h / 2}"/><path d="M${x - 14} ${y + 10} q-6 ${h / 5} 0 ${h / 2.5} q6 ${h / 5} 0 ${h / 2.5}"/></g>`;
+// un fil de laine qui serpente : liste de points
+const fil = (d, c = '#FF6F9A') => `<path d="${d}" fill="none" stroke="#6B3A1E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const decorFond = () => u('algues', 20, 210, 90) + u('corail', 690, 300, 110) + u('etoilemer', 600, 455, 50);
+
+lancerHistoire({
+  numero: 41,
+  titre: "Perle et le pull à huit manches",
+  sous: 'Une histoire magique pour Chadia',
+  morale: "Pour bien faire, on prend son temps et on fait ensemble. Et ce qui réchauffe le plus, c’est un gros câlin d’amis !",
+  couverture: () => mer() + bullesFond() + u('algues', 20, 210, 90) + u('corail', 700, 300, 100) +
+    u('echarpelongue', 40, 160, 720, { rot: -4 }) +
+    u('perlerit', 70, 230, 210) + u('tricot', 228, 330, 70, { rot: 10 }) +
+    u('pomponpull', 420, 290, 180) +
+    u('pinco', 620, 370, 120, { flip: true }) +
+    titre('TIC-TAC !', 400, 100, 70, '#E8553E', -4),
+  fin: () => mer(true) + bulles([[90, 120, 7], [130, 80, 4], [700, 140, 8], [720, 90, 5]]) +
+    u('lune', 660, 30, 70, { op: .7 }) + u('maisoncoquillage', 20, 215, 240) +
+    u('perlerit', 250, 225, 200) +
+    u('pomponpull', 420, 290, 170) +
+    u('zouecharpe', 590, 230, 90) + u('pincobonnet', 620, 365, 120, { flip: true }) +
+    u('poissonrose', 300, 140, 70) + u('poissonturquoise', 380, 110, 60) +
+    bulle(270, 40, 'Bonne nuit, Pompon !', 290) + coeurs(450, 250),
+  pages: [
+    {
+      scene: () => mer() + bullesFond() + u('algues', 690, 200, 90) +
+        u('maisoncoquillage', 30, 215, 250) +
+        u('perle', 330, 210, 210) +
+        u('poissonrose', 560, 170, 90) + u('poissonturquoise', 600, 280, 70) +
+        u('etoilemer', 560, 455, 50) +
+        titre('FLIP ! FLAP !', 460, 110, 50, '#E8553E', -6),
+      texte: "Tout au fond de la mer, dans une <b>maison-coquillage</b> toute rose, vit <b>Perle</b>, la petite sirène aux cheveux violets. Sa queue fait <b>FLIP ! FLAP !</b> quand elle nage. Ce matin, c’est l’hiver, et l’eau est toute fraîche."
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() +
+        u('perlesurprise', 110, 215, 210) +
+        u('pomponfroid', 420, 280, 180, { flip: true }) + tremble(400, 300) + tremble(630, 300) +
+        titre('Cla-cla-cla !', 530, 230, 40, '#3F8EDB', 6) +
+        titre('BRRR !', 520, 120, 64, '#3F8EDB', -6),
+      texte: "Toc, toc ! C’est <b>Pompon</b>, la petite pieuvre. Mais… Pompon est tout <b>BLEU</b> ! Ses dents font <b>cla-cla-cla</b>. « Brrr ! J’ai froid aux <b>huit bras</b> ! » Une pieuvre rose qui devient bleue, ce n’est pas normal du tout !"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() +
+        u('perlerit', 120, 225, 210) + u('tricot', 280, 320, 80, { rot: 8 }) +
+        fil('M405 440 C380 480 330 450 322 385') + u('pelote', 380, 400, 60) +
+        u('pomponfroid', 480, 290, 170, { flip: true }) +
+        bulle(170, 110, 'Un pull à HUIT manches !', 320),
+      texte: "Perle a une idée : « Je vais te tricoter un <b>pull</b> ! Un pull à <b>HUIT manches</b> ! » Elle sort ses aiguilles et une pelote de laine rose. Perle n’a jamais tricoté… « Mais ça doit être facile ! » Oh oh…"
+    },
+    {
+      scene: () => mer() + bullesFond() +
+        u('rocher', 560, 380, 200) +
+        u('echarpelongue', 60, 170, 700, { rot: 6 }) + u('echarpelongue', 120, 330, 560, { rot: -3 }) +
+        u('perlesurprise', 40, 225, 200) + u('tricot', 190, 320, 70, { rot: 8 }) +
+        u('poissonrose', 620, 120, 80, { flip: true }) + titre('Hi hi !', 660, 100, 32, '#E8553E', 8) +
+        titre('LOOONG !', 450, 110, 64, '#E8553E', -5),
+      texte: "<b>Tic-tac, tic-tac !</b> Les aiguilles vont si vite que Perle oublie de s’arrêter. Le tricot devient long… long… <b>LOOONG</b> ! Il fait le tour du rocher et chatouille un poisson. « Oups ! J’ai tricoté une <b>écharpe de baleine</b> ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() +
+        u('morceaux', 120, 380, 200) + u('morceaux', 420, 400, 180, { rot: 20 }) + u('morceaux', 300, 200, 150, { rot: -15 }) +
+        u('pincomoustache', 300, 330, 180) +
+        titre('CLIC ! CLAC !', 380, 120, 60, '#E8553E', -5) +
+        bulle(480, 230, 'Une moustache ?', 220),
+      texte: "<b>Pinço</b> le petit crabe arrive en marchant de côté. « Je vais couper le bout qui dépasse ! » <b>CLIC ! CLAC ! CLIC !</b> Il coupe, il coupe… il coupe TOUT en petits morceaux ! Et un bout de laine rose reste sous son nez. « Je suis un crabe à <b>moustache</b> ? »"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() +
+        u('perle', 90, 225, 200) +
+        fil('M300 380 C360 420 400 300 450 330 C480 350 470 400 500 390') +
+        u('zoulaine', 470, 180, 150) + u('pelote', 640, 410, 50) +
+        titre('ZOUIII !', 560, 120, 56, '#E8553E', 6) +
+        bulle(170, 110, 'Pas grave, on recommence !', 340),
+      texte: "« Pas grave, on recommence ! » <b>Zou</b> le petit hippocampe veut rouler la pelote. Il tourne, il tourne… <b>ZOUIII !</b> Le voilà tout enroulé dans la laine, comme un bonbon. « Ma tête fait des ronds ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() +
+        fil('M80 180 C200 240 300 140 420 210 C520 270 600 170 720 230', '#B88DF0') +
+        u('poissonrose', 120, 170, 90, { rot: 8 }) + u('poissonturquoise', 250, 165, 90, { rot: -6 }) +
+        u('poissonrose', 380, 170, 90, { rot: 10 }) + u('poissonturquoise', 510, 195, 90, { rot: -8 }) + u('poissonrose', 630, 180, 90, { rot: 6 }) +
+        u('perlesurprise', 280, 255, 190) +
+        titre('BLOUP ! BLOUP !', 400, 100, 52, '#3F8EDB', -4),
+      texte: "Les petits poissons veulent aider, eux aussi. Mais ils nagent <b>dans les trous</b> du tricot ! Les voilà tous attachés en <b>guirlande</b>. <b>BLOUP, BLOUP, BLOUP !</b> « Au secours, on ne peut plus nager tout droit ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() +
+        u('pomponfroid', 250, 280, 180) +
+        u('tricot', 180, 330, 70, { rot: -20 }) + u('tricot', 420, 320, 70, { rot: 20 }) + u('tricot', 220, 420, 60, { rot: -50 }) + u('tricot', 400, 420, 60, { rot: 50 }) +
+        fil('M180 360 C240 300 300 470 360 380 C420 300 460 470 520 400', '#FF6F9A') +
+        fil('M190 420 C260 360 330 480 420 410 C470 370 500 450 540 430', '#B88DF0') +
+        u('perlesurprise', 560, 215, 200, { flip: true }) +
+        titre('TIC-TAC-TIC-TAC !', 360, 110, 50, '#E8553E', -4),
+      texte: "Alors Pompon prend une aiguille dans chaque bras. <b>Huit aiguilles</b> ! <b>Tic-tac-tic-tac-tic-tac !</b> Ça tricote à droite, à gauche, en haut, en bas… La laine s’emmêle de plus en plus. « Doucement, Pompon ! » crie Perle."
+    },
+    {
+      scene: () => mer() + bullesFond() + u('algues', 20, 210, 90) +
+        u('perlesurprise', 230, 150, 170) + u('pomponfroid', 345, 185, 150) + u('zou', 485, 200, 75) +
+        u('noeudgeant', 200, 210, 380) +
+        u('pinco', 560, 360, 110, { flip: true }) +
+        u('poissonrose', 120, 300, 70) + u('poissonturquoise', 620, 150, 60, { flip: true }) +
+        titre('PATATRA !', 400, 90, 70, '#E8553E', -5),
+      texte: "Et <b>PATATRA</b> ! Perle, Pompon, Zou et les poissons tournent, tournent… et tout le monde se retrouve pris dans un <b>énorme nœud de laine</b> ! On ne voit plus que des têtes qui dépassent. « Oh oh… », dit Perle."
+    },
+    {
+      scene: () => mer() + bullesFond() + u('algues', 20, 210, 90) +
+        u('perlerit', 230, 150, 170) + u('pomponrit', 345, 185, 150) + u('zouecharpe', 485, 200, 75) +
+        u('noeudgeant', 200, 210, 380) +
+        u('pincomoustache', 570, 370, 110, { flip: true }) +
+        coeurs(120, 200) + coeurs(640, 150) +
+        titre('HI HI HI !', 400, 90, 64, '#E8553E', -4),
+      texte: "Dans le gros nœud, tout le monde est serré-serré, comme dans un <b>câlin géant</b>. Et soudain, Pompon redevient tout <b>rose</b> ! « Oh ! Je n’ai plus froid du tout ! » Tout le monde éclate de rire. <b>HI HI HI !</b>"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() +
+        u('perleoups', 70, 225, 200) +
+        u('zou', 300, 230, 90) + fil('M360 300 C380 340 400 360 420 400') + u('pelote', 395, 395, 55) +
+        u('pompon', 450, 290, 160) +
+        u('pinco', 600, 370, 110, { flip: true }) +
+        u('poissonrose', 470, 160, 70) + u('poissonturquoise', 560, 200, 60) +
+        bulle(110, 100, 'Pardon, les amis…', 240),
+      texte: "Perle se gratte la tête. « <b>Pardon</b>, les amis. J’ai voulu aller trop vite, toute seule. » Alors on défait le nœud, tout doucement. Puis on tricote <b>ensemble</b> : Zou tient la pelote, les poissons comptent les mailles, et Pinço coupe le fil… une seule fois !"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() + '' +
+        u('perlerit', 90, 225, 200) +
+        u('pomponpull', 300, 270, 200) +
+        u('zouecharpe', 520, 220, 90) + u('pincobonnet', 600, 355, 120, { flip: true }) +
+        confettis(14) +
+        titre('Le plus beau pull de la mer !', 400, 110, 42, '#E8553E', -3),
+      texte: "Et voilà le <b>pull à huit manches</b> ! Une manche trop longue, une toute petite, des rayures de toutes les couleurs… « C’est le plus beau pull de toute la mer ! » dit Pompon. Avec les petits morceaux, Perle fait un <b>bonnet</b> pour Pinço et une <b>écharpe</b> pour Zou."
+    }
+  ]
+});
+</script>
+</body>
+</html>

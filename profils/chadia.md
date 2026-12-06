@@ -13,7 +13,11 @@ Elle aime : **Poupou la poule**, les **licornes**, les **sirènes**, les **princ
 ## Personnages magiques (à compléter quand on les crée)
 - **Paillette** (`paillette`, `pailletteatchoum`, `paillettetriste`, `pailletterit`, `pailletteecharpe`, `pailletterecharpe` avec l’écharpe rouge, `paillettedort` couchée) : petite licorne blanche à la crinière arc-en-ciel et à la corne dorée, gentille et un peu maladroite ; c’est elle qui fait tomber la première neige en touchant Doudou avec sa corne. Elle vit au **pays des Nuages-Doux**, près du château rose (`chateau`) (n°39).
 - **Doudou le nuage** (`nuagedoudou`, `nuagedoudouhic` rose à pois quand il a le hoquet) : gros nuage tout doux et souriant, qui sert parfois de lit (n°39).
-Autres dessins de la planche : `guimauve`, `guimauveblanche`, `mouchoir`, `licorneneige` (licorne de neige).
+- **Perle** (`perle`, `perlerit`, `perlesurprise`, `perleoups` quand elle s’excuse) : petite sirène aux longs cheveux violets, à la queue turquoise, avec une perle et un petit coquillage rose dans les cheveux. Pleine d’idées, elle veut toujours aller trop vite. Elle vit tout au fond de la mer, dans une **maison-coquillage** rose (`maisoncoquillage`) (n°41).
+- **Pompon** (`pompon`, `pomponrit`, `pomponfroid` tout bleu qui claque des dents, `pomponpull` dans son pull à huit manches) : la petite pieuvre rose, la meilleure amie de Perle, toute douce et un peu frileuse (n°41).
+- **Pinço** (`pinco`, `pincomoustache` avec sa moustache de laine, `pincobonnet` avec son petit bonnet de travers) : le petit crabe aux gros sourcils, qui marche de côté et adore couper avec ses pinces (n°41).
+- **Zou** (`zou`, `zoulaine` enroulé dans la laine, `zouecharpe` avec son écharpe violette) : le petit hippocampe jaune qui tourne sur lui-même (n°41).
+Autres dessins de la planche : `guimauve`, `guimauveblanche`, `mouchoir`, `licorneneige` (licorne de neige) ; mer : `poissonrose`, `poissonturquoise`, `echarpelongue`, `morceaux` (bouts de tricot), `noeudgeant` (gros nœud de laine), `corail`, `algues`, `rocher`, `etoilemer`. Fond de mer : fonction `mer(nuit)` dans l’histoire n°41.
 
 ## Monde de Poupou
 ## Personnages (garder leur caractère d'une histoire à l'autre)

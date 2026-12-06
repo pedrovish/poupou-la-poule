@@ -1,7 +1,11 @@
-/* Planche de Chadia : les histoires magiques (Paillette la petite licorne, Doudou le nuage…). Ratio = hauteur / largeur du viewBox. */
+/* Planche de Chadia : les histoires magiques (Paillette la petite licorne, Doudou le nuage, Perle la petite sirène…). Ratio = hauteur / largeur du viewBox. */
 ajouterPlanche('/assets/enfants/chadia.svg', {
   paillette: 220 / 240, pailletteatchoum: 220 / 240, paillettetriste: 220 / 240, pailletterit: 220 / 240,
   pailletteecharpe: 220 / 240, pailletterecharpe: 220 / 240, paillettedort: 150 / 240,
   nuagedoudou: 180 / 300, nuagedoudouhic: 180 / 300, chateau: 300 / 260,
-  guimauve: 50 / 60, guimauveblanche: 50 / 60, mouchoir: 70 / 80, licorneneige: 260 / 200
+  guimauve: 50 / 60, guimauveblanche: 50 / 60, mouchoir: 70 / 80, licorneneige: 260 / 200,
+  perle: 260 / 220, perlerit: 260 / 220, perlesurprise: 260 / 220, perleoups: 260 / 220,
+  pompon: 1, pomponrit: 1, pomponfroid: 1, pomponpull: 1, pinco: 140 / 180, pincomoustache: 140 / 180, pincobonnet: 160 / 180,
+  zou: 200 / 130, zoulaine: 200 / 130, zouecharpe: 200 / 130, poissonrose: 80 / 120, poissonturquoise: 80 / 120,
+  echarpelongue: 110 / 600, morceaux: 0.5, noeudgeant: 260 / 300, maisoncoquillage: 240 / 260, corail: 180 / 160, algues: 2.6, rocher: 0.5, etoilemer: 1
 });

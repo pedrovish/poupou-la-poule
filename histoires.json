@@ -557,5 +557,17 @@
     "objet": "train",
     "planche": "/assets/enfants/axel.svg",
     "nuit": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 3,
+    "titre": "Mila et le sapin de toutes les tailles",
+    "resume": "Mamie Lavande ne veut plus couper d’arbre, alors Mila dessine un sapin avec ses crayons magiques… POP ! Il est minuscule ! Et celui de Tilou est plus haut que la maison ! Une énigme de Zélie et un secret de dessinateur aideront-ils à trouver la bonne taille ?",
+    "date": "2026-12-06",
+    "fichier": "/histoires/lina/03-le-sapin-de-toutes-les-tailles.html",
+    "couleur": "#E1F2E4",
+    "objet": "sapinmila",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

@@ -8,5 +8,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   carnet: 150 / 240, malle: 140 / 200, chevalet: 240 / 180,
   // n°2 : Flocon le lapin des neiges, Gribouille gelé / réchauffé, écharpes (calques de mila et tilou)
   lapinneige: 200 / 160, lapinneigetimide: 200 / 160, lapinneigeecharpe: 200 / 160, lapincache: 120 / 200,
-  gribouillebleu: 180 / 200, gribouilleecharpe: 180 / 200, milaecharpe: 1.3, tiloucharpe: 200 / 160
+  gribouillebleu: 180 / 200, gribouilleecharpe: 180 / 200, milaecharpe: 1.3, tiloucharpe: 200 / 160,
+  // n°3 : le sapin du salon décoré de dessins, le sapin minuscule dans un dé à coudre, le sapin géant des animaux
+  sapinmila: 300 / 220, petitsapin: 1.3, sapinanimaux: 390 / 300
 });

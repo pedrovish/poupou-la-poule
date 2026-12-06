@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et le sapin de toutes les tailles</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme au n°2)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+// la lisière de la forêt, au fond du jardin
+const foret = (op = .55) => [[520, 250, 60], [585, 236, 70], [660, 254, 56], [720, 240, 66], [30, 256, 50]].map(([x, y, w]) => u('sapin', x, y, w, { op })).join('');
+// la maison de Mamie Lavande, avec son toit enneigé
+const maison = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<rect x="10" y="70" width="180" height="120" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="5"/>` +
+  `<path d="M-6 76 L100 0 L206 76Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M-6 76 L100 0 L206 76 Q190 86 172 76 Q150 90 130 76 Q110 88 90 76 Q70 90 50 76 Q30 88 10 78 Q2 84 -6 76Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  `<rect x="140" y="10" width="24" height="44" fill="#B98A5A" stroke="#6B3A1E" stroke-width="4"/><rect x="136" y="4" width="32" height="12" rx="5" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+  `<rect x="30" y="100" width="50" height="46" rx="6" fill="#FFE38A" stroke="#6B3A1E" stroke-width="4"/><path d="M55 100 V146 M30 123 H80" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M110 190 V130 Q135 104 160 130 V190Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="4"/><circle cx="150" cy="160" r="4" fill="#FFD43B"/></g>`;
+// le salon de Mamie : sa porte, sa fenêtre (avec ce qu'on voit dehors) et son plancher
+const salon = (dehors = '', nuit = false) => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` +
+  // la porte
+  `<rect x="40" y="200" width="120" height="226" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="5"/><rect x="58" y="220" width="84" height="80" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><rect x="58" y="318" width="84" height="88" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><circle cx="142" cy="316" r="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="2.5"/>` +
+  // la fenêtre
+  `<defs><clipPath id="vitre"><rect x="540" y="60" width="200" height="170" rx="10"/></clipPath></defs>` +
+  `<g clip-path="url(#vitre)"><rect x="540" y="60" width="200" height="170" fill="${nuit ? '#2B3A70' : '#BFE3F7'}"/>` +
+  `<path d="M540 196 C600 180 660 194 740 178 L740 230 L540 230Z" fill="#F4FAFF"/>` + dehors +
+  [[570, 90], [610, 130], [700, 150], [725, 92], [585, 165]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + `</g>` +
+  `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+  `<path d="M640 60 V230 M540 145 H740" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="200" y="440" width="260" height="70" rx="35" fill="#D9475E" opacity=".35"/>`;
+// le fauteuil de Mamie
+const fauteuil = (x, y) => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="120" height="110" rx="26" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="5"/>` +
+  `<rect x="-14" y="60" width="148" height="70" rx="22" fill="#B678A8" stroke="#6B3A1E" stroke-width="5"/><rect x="14" y="70" width="92" height="30" rx="12" fill="#C99BC0"/>` +
+  `<path d="M0 128 v18 M120 128 v18" stroke="#6B3A1E" stroke-width="7" stroke-linecap="round"/></g>`;
+// un coin de salon vide, entouré de pointillés
+const coinVide = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="#8E5BD0" stroke-width="4" stroke-dasharray="12 10"/>`;
+// le paysage d'hiver de Mila, dans son carnet : la colline, le chemin, et le sapin tout petit au loin
+const dessinColline = (x, y, sapin = true) => `<g transform="translate(${x} ${y})">` +
+  `<rect x="0" y="0" width="280" height="190" rx="6" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` +
+  `<rect x="6" y="6" width="268" height="90" fill="#E4F2FC"/>` +
+  `<path d="M6 96 C60 60 120 50 170 70 C210 86 240 80 274 70 L274 184 L6 184Z" fill="#F7FBFF" stroke="#9FB4D8" stroke-width="2.5"/>` +
+  `<path d="M120 184 C130 150 160 130 150 110 C146 100 156 90 160 78 L166 78 C166 92 160 102 162 112 C176 136 160 160 176 184Z" fill="#E4D2B8" stroke="#B9956B" stroke-width="2"/>` +
+  (sapin ? u('sapin', 152, 40, 30) : '') +
+  `<path d="M200 150 q20 -10 40 0" stroke="#BFD6F0" stroke-width="5" stroke-linecap="round" fill="none"/></g>`;
+// le dessin de Mila d'après nature : la porte, puis le sapin un peu plus petit qu'elle
+const dessinSalon = (x, y) => `<g transform="translate(${x} ${y})">` +
+  `<rect x="0" y="0" width="300" height="230" rx="6" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` +
+  `<g fill="none" stroke="#6B3A1E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">` +
+  `<path d="M14 196 H286"/><rect x="30" y="74" width="62" height="122" rx="3"/><circle cx="82" cy="140" r="3"/>` +
+  `</g>` +
+  u('sapin', 120, 88, 84) +
+  // les repères de proportions
+  `<path d="M100 74 H232" stroke="#E8553E" stroke-width="3" stroke-dasharray="7 6"/>` +
+  `<path d="M226 88 V196" stroke="#3F8EDB" stroke-width="3"/><path d="M220 88 h12 M220 196 h12" stroke="#3F8EDB" stroke-width="3" stroke-linecap="round"/>` +
+  petit('porte', 61, 218, 18) + petit('un peu plus petit', 172, 62, 17, '#E8553E') + petit('je', 258, 136, 15, '#3F8EDB') + petit('mesure', 258, 156, 15, '#3F8EDB') + `</g>`;
+// la route de la perspective, qui rétrécit jusqu'à un point sur l'horizon
+const route = (x, y, w, h, hor, fx) => `<rect x="${x}" y="${y}" width="${w}" height="${hor - y}" fill="#DDEFFB"/>` +
+  `<rect x="${x}" y="${hor}" width="${w}" height="${y + h - hor}" fill="#F4FAFF"/>` +
+  `<path d="M${fx} ${hor} L${x + w * .82} ${y + h} L${x + w * .38} ${y + h}Z" fill="#E4D2B8" stroke="#B9956B" stroke-width="2.5" stroke-linejoin="round"/>` +
+  `<path d="M${x} ${hor} H${x + w}" stroke="#E8553E" stroke-width="3.5"/>`;
+
+lancerHistoire({
+  numero: 3,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et le sapin de toutes les tailles",
+  morale: "Sur un dessin, ce qui est loin paraît petit, et ce qui est près paraît grand… mais en vrai, chaque chose a sa taille, et chacune peut trouver sa bonne place.<br><br><b>🎨 Défi dessin pour Lina :</b> dessine un chemin qui part vers l’horizon, avec trois sapins (ou trois lapins à écharpe rouge !) tous pareils. Trace d’abord la ligne d’horizon, puis fais rétrécir ton chemin jusqu’à ce qu’il devienne un point sur cette ligne. Dessine un sapin tout près, en bas de la feuille et bien grand ; un deuxième au milieu, plus petit ; et le troisième tout au fond, minuscule, presque sur l’horizon. Bonus : colorie celui du fond un peu plus pâle, il aura l’air encore plus loin.",
+  couverture: () => hiver('jour') + flocons(18) + foret(.5) +
+    maison(560, 250, .6) +
+    u('sapinanimaux', 10, 60, 270) +
+    mila('miladessine', 270, 262, 150) +
+    u('petitsapin', 430, 390, 56) + u('gribouillecouleurs', 470, 420, 70, { flip: true }) +
+    u('lapinneigeecharpe', 560, 336, 110) + tilou('tilou', 670, 352, 100, { flip: true }) +
+    etincelles([[420, 300, .9], [300, 250, .7], [540, 330, .8], [250, 160, .8]]) +
+    titre('Le sapin de toutes', 520, 100, 50, '#2F6FB8', -3) + titre('les tailles', 540, 160, 50, '#3E9B5A', -3),
+  fin: () => hiver('coucher', u('soleil', 620, 240, 100)) +
+    u('sapinanimaux', 300, 30, 250) +
+    u('rougegorge', 380, 300, 40) + u('mesange', 470, 280, 38, { flip: true }) + u('ecureuil', 500, 400, 64, { flip: true }) +
+    u('mamie', 10, 270, 140) + mila('milarit', 150, 290, 135) +
+    tilou('tilou', 280, 372, 100) +
+    u('lapinneigeecharpe', 590, 340, 110, { flip: true }) + u('zelie', 680, 430, 110, { flip: true }) +
+    u('petitsapin', 150, 470, 46) + u('gribouillecouleurs', 196, 482, 56) +
+    coeurs(240, 280) + etincelles([[560, 150, .8], [280, 220, .7], [740, 330, .7]]),
+  pages: [
+    {
+      scene: () => salon() + fauteuil(250, 300) +
+        coinVide(560, 250, 200, 220) + quoi(640, 380, 1.1) +
+        u('mamie', 20, 236, 150) +
+        u('mila', 180, 252, 140) +
+        u('tilououps', 420, 318, 112) +
+        titre('Pas de sapin ?', 380, 120, 50, '#2F6FB8', -3),
+      texte: "Décembre est arrivé chez <b>Mamie Lavande</b>. La maison sent la cannelle et la mandarine, et des flocons dansent derrière la fenêtre. Mais Tilou s’arrête net au milieu du salon : « Mamie ! Où est le <b>sapin</b> ? » Dans le coin, près de la fenêtre, il n’y a qu’un tapis vide. « Cette année, je ne veux pas couper d’arbre dans la forêt, explique Mamie. Un sapin est bien plus heureux dehors, les racines dans la terre. » Tilou fait une moue désespérée : « Pas de sapin… pas de Noël ! » Mila, elle, regarde sa boîte de crayons magiques avec un petit sourire."
+    },
+    {
+      scene: () => salon() +
+        u('table', 200, 330, 300) + u('crayons', 230, 300, 90) + u('crayonvert', 330, 320, 80, { rot: -12 }) +
+        u('miladessine', 20, 250, 150) +
+        dessinColline(240, 40) +
+        etincelles([[390, 70, .8], [500, 40, .7], [540, 200, .9], [260, 190, .6]]) +
+        u('gribouillecouleurs', 400, 262, 80) + titre('Ooooh…', 620, 300, 34, '#B36BD9', 6) +
+        u('tilou', 640, 330, 100, { flip: true }),
+      texte: "« Et si je le dessinais ? propose Mila. Personne n’aura besoin de couper un arbre. » Mamie hoche la tête : voilà une belle façon d’utiliser les crayons pour faire du bien. Mila s’installe à la table et dessine avec soin un paysage d’hiver : un chemin qui serpente dans la neige, une colline toute ronde et, tout là-haut, un joli <b>sapin</b>, comme ceux qu’on aperçoit au loin par la fenêtre. Elle le colorie avec le crayon vert magique, branche après branche. Gribouille retient son souffle. La page se met à briller…"
+    },
+    {
+      scene: () => salon() +
+        u('table', 250, 300, 300) +
+        u('sapin', 360, 260, 40) + titre('POP !', 300, 250, 44, '#3E9B5A', -6) +
+        u('gribouillecouleurs', 430, 252, 64) +
+        u('milasurprise', 40, 250, 150) + surprise(118, 255) +
+        u('tilou', 600, 320, 110, { flip: true }) +
+        parole(400, 200, 320, 'Un sapin pour fourmis !', 'd', 24),
+      texte: "<b>POP !</b> Un sapin apparaît sur la table… pas plus haut qu’une carotte ! Il a de vraies aiguilles et une vraie odeur de forêt, mais il tiendrait dans une tasse. Tilou rit tellement qu’il manque de tomber de sa chaise : « Un sapin pour les fourmis ! » Gribouille, lui, s’installe à côté pour mesurer : le sapin lui arrive à peine au menton. Mila rougit jusqu’au bout des oreilles. « Je ne comprends pas… Sur la colline, il était grand ! »"
+    },
+    {
+      scene: () => hiver('jour') + flocons(8) +
+        maison(20, 290, .55) +
+        u('sapin', 420, 2, 290) + u('mesange', 540, 6, 40) +
+        mila('milasurprise', 160, 300, 130) + surprise(230, 300) +
+        tilou('tilououps', 300, 352, 110) +
+        titre('Oups…', 360, 330, 36, '#3F8EDB', -6) + quoi(740, 300, .9),
+      texte: "« Laisse faire le spécialiste ! » déclare Tilou en attrapant le crayon vert. Mila a juste le temps de l’emmener dans le jardin : un sapin, ça se dessine prudemment, et plutôt dehors. Tilou dessine un sapin <b>énorme</b>, qui remplit toute la page… et même plus : sa pointe dépasse de la feuille ! <b>POP !</b> Au milieu du jardin se dresse maintenant un sapin plus haut que la maison de Mamie. Une mésange se pose tout en haut, l’air très étonné. Tilou lève le nez, puis le baisse : « Oups… Il ne passera jamais par la porte. »"
+    },
+    {
+      scene: () => hiver('jour') +
+        u('mamie', 20, 270, 150) + mila('mila', 180, 290, 135) +
+        // le conseil de Mamie : la perspective
+        `<g>` + cadre(370, 28, 410, 352) +
+        petit('La perspective', 575, 66, 26, '#8E5BD0') +
+        route(392, 84, 366, 276, 160, 588) +
+        u('sapin', 400, 240, 90) +
+        u('sapin', 650, 186, 54, { op: .85 }) +
+        u('sapin', 560, 132, 26, { op: .6 }) +
+        petit('ligne d’horizon', 470, 152, 17, '#C8382E') +
+        petit('près : grand', 445, 232, 18) + petit('loin : petit', 690, 140, 18) +
+        `<path d="M690 146 l-90 6" stroke="#6B3A1E" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 5"/>` +
+        `</g>`,
+      texte: "Mamie Lavande arrive en riant, son châle sur les épaules. « Les crayons magiques sont très obéissants : ils fabriquent les choses <b>exactement à la taille</b> où on les dessine. » Puis elle se tourne vers Mila : « Ton sapin de la colline n’était pas petit, ma chérie : il était <b>loin</b>. Regarde. On trace d’abord la <b>ligne d’horizon</b>, là où le ciel touche la terre. Plus une chose est loin, plus on la dessine <b>petite</b>, et plus elle se rapproche de cette ligne. Un chemin qui s’éloigne devient de plus en plus étroit, jusqu’à n’être plus qu’un point. C’est ce qu’on appelle la <b>perspective</b>. »"
+    },
+    {
+      scene: () => hiver('jour') + u('barriere', 0, 330, 200) +
+        // l'énigme de Zélie : trois lapins à écharpe rouge sur un chemin
+        `<g>` + cadre(250, 24, 520, 300) +
+        petit('En vrai, lequel est le plus grand ?', 510, 62, 24, '#8E5BD0') +
+        route(272, 78, 476, 228, 140, 520) +
+        u('lapinneigeecharpe', 470, 186, 84) +
+        u('lapinneigeecharpe', 600, 144, 42) +
+        u('lapinneigeecharpe', 530, 120, 18) +
+        petit('A', 450, 290, 26, '#C8382E') + petit('B', 660, 196, 22, '#C8382E') + petit('C', 562, 132, 18, '#C8382E') + `</g>` +
+        u('zelie', 20, 400, 150) +
+        tilou('tilou', 200, 352, 105) +
+        parole(330, 360, 330, 'Le A, évidemment !', 'g', 25),
+      texte: "Une petite voix s’élève derrière la barrière : « Une énigme de perspective ? J’en ai une ! » C’est <b>Zélie</b>, sa loupe à la main. Dans son carnet, elle a dessiné un chemin et trois lapins qui portent chacun une <b>écharpe rouge</b> : un grand devant, un moyen au milieu, et un minuscule tout au fond. « Question : en vrai, lequel est le plus grand ? » Tilou n’hésite pas une seconde : « Le A, évidemment ! » Zélie sourit derrière ses lunettes… Et toi, qu’en penses-tu ?"
+    },
+    {
+      scene: () => hiver('jour') + foret(.5) +
+        u('sapin', 470, 30, 260) +
+        u('lapinneigeecharpe', 610, 330, 130) + titre('C’était moi !', 640, 300, 36, '#E33B3B', 5) +
+        u('zelie', 20, 410, 140) +
+        mila('milarit', 170, 290, 135) +
+        tilou('tilououps', 330, 350, 110) + quoi(420, 330, .8),
+      texte: "« Ils sont tous de la même taille, dit Mila. Le C est juste plus loin ! » « Bravo. Et ce ne sont même pas trois lapins, ajoute Zélie : c’est <b>le même</b>, à trois moments ! » Hop ! Une écharpe rouge surgit de derrière le sapin géant : c’est <b>Flocon</b>. « C’était moi ! Zélie m’a demandé de sautiller jusqu’au bout du chemin pendant qu’elle dessinait. » Tilou se gratte l’oreille qui tombe : « Alors mon sapin est géant parce que je l’ai dessiné… trop près ? » « Exactement ! » répondent les trois autres en chœur."
+    },
+    {
+      scene: () => hiver('jour') + foret(.55) +
+        u('sapin', 440, 6, 290) +
+        u('lapinneigeecharpe', 340, 336, 120) +
+        mila('mila', 20, 290, 130) +
+        tilou('tilou', 170, 352, 105) + `<g>${u('coeur', 230, 330, 30, { rot: 10 })}</g>` +
+        parole(30, 150, 380, 'Le sapin des animaux !', 'd', 26),
+      texte: "Mais que faire d’un sapin plus haut qu’une maison ? Tilou baisse les oreilles : il a peur d’avoir tout raté. Flocon, lui, contemple l’arbre avec des yeux immenses. « Dans la forêt, murmure-t-il, nous, les animaux, nous n’avons jamais de sapin de Noël… » Mila et Tilou se regardent : ils ont eu la même idée au même moment ! Le grand sapin se dresse juste au bord de la forêt : ce sera <b>le sapin des animaux</b>. « Mon sapin géant sert à quelque chose ! » s’écrie Tilou, tout fier."
+    },
+    {
+      scene: () => hiver('jour') + foret(.55) +
+        u('sapinanimaux', 430, 0, 300) +
+        u('rougegorge', 520, 236, 40) + u('mesange', 640, 150, 36, { flip: true }) + u('mesange', 580, 60, 30) +
+        u('ecureuil', 700, 404, 74, { flip: true }) +
+        u('mamie', 10, 266, 140) + u('panier', 120, 420, 80) + u('pomme', 132, 400, 28) + u('pomme', 160, 404, 26) +
+        mila('mila', 200, 300, 120) +
+        u('zelie', 440, 440, 110) + u('pommepin', 556, 500, 24) +
+        tilou('tilou', 330, 360, 95, { flip: true }) +
+        titre('Miam !', 650, 380, 34, '#E8553E', -4),
+      texte: "Tout l’après-midi, on décore. Pas de boules en verre ni de guirlandes : des cadeaux que les animaux aiment ! Mamie apporte des <b>pommes</b> du cellier, Zélie ramasse des <b>pommes de pin</b>, et Mila roule avec Tilou des boules de <b>graines</b> pour les oiseaux. On accroche tout avec des rubans rouges sur les branches du bas ; pour celles du haut, pas question de grimper : ce sont les mésanges qui emportent les rubans jusqu’à la cime, en pépiant de joie. Bientôt, un rouge-gorge vient goûter. Puis un écureuil, qui repart avec une pomme de pin sous le bras !"
+    },
+    {
+      scene: () => salon() +
+        u('table', 200, 320, 360) +
+        u('carnet', 230, 290, 150) +
+        u('petitsapin', 380, 222, 76) +
+        u('gribouillecouleurs', 460, 252, 80) + titre('HIP !', 510, 230, 40, '#B36BD9', 8) +
+        `<g stroke="#fff" stroke-width="2">${[[440, 230, '#E8553E'], [470, 200, '#FFD43B'], [420, 190, '#3F8EDB'], [500, 170, '#4CAF50']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`).join('')}</g>` +
+        u('mamie', 20, 236, 150) +
+        u('tilou', 540, 336, 100, { flip: true }) +
+        u('milarit', 650, 266, 130, { flip: true }),
+      texte: "De retour au chaud, il reste un problème… tout petit. « Et le sapin des fourmis ? » demande Tilou. Gribouille l’a déjà adopté : il le serre contre lui comme un trésor. Mamie sort de sa boîte à couture un vieux <b>dé à coudre</b> en argent : c’est le pot idéal ! Gribouille est si content qu’il a le hoquet : <b>HIP ! HIP !</b> À chaque hoquet, une minuscule bille de couleur s’envole et se pose sur une branche, comme une petite lumière. « Voilà le sapin du carnet ! » annonce Mila en riant."
+    },
+    {
+      scene: () => salon() + fauteuil(250, 300) +
+        u('sapin', 600, 282, 150) + titre('POP !', 690, 262, 46, '#3E9B5A', 6) +
+        etincelles([[580, 300, .8], [770, 320, .7], [600, 420, .7]]) +
+        u('miladessine', 330, 250, 140) +
+        dessinSalon(180, 20) +
+        u('tilou', 460, 336, 100) + titre('Pile-poil !', 420, 530, 34, '#E8553E', -4),
+      texte: "Maintenant, Mila sait ce qu’il lui reste à faire. Elle s’assoit face au coin vide et dessine <b>ce qu’elle voit</b> : la fenêtre, le fauteuil, la porte… Puis elle <b>compare</b>, comme le lui a appris Mamie : le sapin doit être un peu plus petit que la porte, et sa pointe doit s’arrêter bien en dessous du plafond. Elle mesure avec son crayon, tenu à bout de bras, et dessine le sapin juste à la bonne hauteur, juste au bon endroit. <b>POP !</b> Dans le coin du salon se dresse un sapin parfait, ni trop grand, ni trop petit. « Pile-poil ! » applaudit Tilou."
+    },
+    {
+      scene: () => salon() +
+        u('sapinmila', 580, 214, 190) +
+        u('mamie', 440, 236, 150, { flip: true }) +
+        u('mila', 20, 260, 130) + `<g transform="translate(150 300) rotate(-8)"><rect width="40" height="50" rx="3" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="3"/><path d="M20 38 C8 28 10 18 16 18 C19 18 20 21 20 23 C20 21 21 18 24 18 C30 18 32 28 20 38Z" fill="#E8553E"/></g>` +
+        u('tilou', 160, 340, 100) +
+        u('zelie', 270, 444, 110) +
+        u('gribouillecouleurs', 390, 400, 70) +
+        parole(150, 170, 360, 'Elle me ressemble, non ?', 'g', 24),
+      texte: "Pour le décorer, Mila a une idée : « Cette fois, on prend des crayons <b>ordinaires</b> ! » Comme ça, les décorations restent sagement en papier. Chacun dessine ce qu’il aime sur de petites cartes : un cœur, une carotte, un soleil, un lapin à écharpe rouge… Zélie plie des oiseaux en papier, et Mamie découpe des étoiles. Tilou dessine l’étoile du sommet, avec un grand sourire au milieu, et c’est Mamie qui la pose tout en haut. « Elle me ressemble un peu, non ? » demande Tilou. Tout le monde éclate de rire : c’est vrai !"
+    },
+    {
+      scene: () => salon(u('sapinanimaux', 664, 128, 52) + `<circle cx="700" cy="88" r="15" fill="#FFF6C8"/><circle cx="694" cy="84" r="15" fill="#2B3A70"/>`, true) +
+        `<rect width="800" height="560" fill="#2B1B4A" opacity=".12"/>` +
+        u('sapinmila', 20, 190, 180) +
+        u('mamie', 210, 250, 140) + u('chocolat', 330, 380, 40) +
+        u('milarit', 360, 266, 130) +
+        u('tilou', 480, 340, 100) +
+        u('lapinneigeecharpe', 590, 330, 120) +
+        u('zelie', 690, 440, 100, { flip: true }) +
+        titre('Il est loin !', 620, 300, 32, '#E8553E', 4),
+      texte: "Le soir, tout le monde se serre devant la fenêtre avec un chocolat chaud ; Flocon est invité, bien sûr. Dehors, au bord de la forêt, le sapin géant brille de neige sous la lune, et de petites ombres viennent grignoter. « Regardez, s’amuse Mila : vu d’ici, il a l’air tout petit dans la fenêtre ! » « Parce qu’il est <b>loin</b> ! » crie Tilou, très fier d’avoir compris. Mamie Lavande sourit : « Cette année, j’ai trois sapins : un pour la maison, un pour la forêt et un pour le carnet… et pas un seul arbre coupé. » Et Flocon promet de revenir demain pour voir qui a mangé les pommes."
+    }
+  ]
+});
+</script>
+</body>
+</html>

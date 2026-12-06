@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le petit tambour</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// des notes de musique qui s’envolent
+const notes = (pos, k = 1) => pos.map(([x, y, r], i) => u('note', x, y, 34 * k, { rot: r || (i % 2 ? 12 : -12) })).join('');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.96, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Mimi, posée sur le sol g, avec ses calques (patte « chut »…) par-dessus
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+// le tambour posé devant Mimi (entre ses pattes)
+const tambour = (x, g, w) => u('tambour', x, g - 0.94 * w * 100 / 120, w);
+// Mimi qui joue : le tambour + les baguettes qui tapent + des petits traits
+const joue = (x, g, w, fort = true) => {
+  const top = g - 0.94 * w * 100 / 120;
+  return tambour(x, g, w) + u('baguettes', x - 0.1 * w, top - 0.33 * w, 1.2 * w) +
+    (fort ? `<g fill="none" stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x - 6} ${top - 10} l-20 -14 M${x - 10} ${top + 14} l-24 0 M${x + w + 6} ${top - 10} l20 -14 M${x + w + 10} ${top + 14} l24 0"/></g>` : '');
+};
+// Mimi avec son tambour (le tambour devant elle)
+const mimiTambour = (id, x, g, w, o = {}) => mimi(id, x, g, w, o) + (o.joue === false ? tambour(x + 0.46 * w, g + 8, 0.44 * w) : joue(x + 0.46 * w, g + 8, 0.44 * w, o.fort !== false));
+
+lancerHistoire({
+  numero: 3,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le petit tambour",
+  morale: "Boum boum pour danser, pom pom pour faire dodo… Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => decor('jour') + u('nuage', 40, 50, 120) + u('nuage', 630, 40, 110) +
+    u('fleur', 60, 440, 34) + u('fleur', 720, 450, 30) +
+    notes([[560, 220], [640, 290], [600, 360], [110, 240]]) +
+    mimiTambour('mimirit', 230, 515, 300) +
+    titre('BOUM BOUM !', 400, 110, 70, '#E8553E', -3),
+  fin: () => decor('nuit', u('lune', 620, 60, 90)) +
+    u('couffin', 200, 360, 400) +
+    mimi('mimidort', 290, 440, 190) + u('doudou', 410, 340, 80, { rot: 10 }) +
+    u('couverture', 300, 405, 200) +
+    tambour(610, 470, 110) +
+    zz(500, 300) + coeurs(110, 300),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 640, 30, 100) +
+        u('fleur', 70, 450, 34) + u('fleur', 710, 455, 30) +
+        mimiTambour('mimirit', 200, 515, 300) +
+        notes([[620, 320], [90, 300]]) +
+        titre('Boum !', 620, 230, 60, '#E8553E', 8) + titre('Boum !', 130, 230, 46, '#E8553E', -8),
+      texte: "Mimi a un petit <b>tambour</b> rouge. <b>Boum ! Boum !</b> « Miaou ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        mimiTambour('mimi', 30, 515, 250, { fort: false }) +
+        pose('boborit', 400, 510, 290, 180 / 200, 0.96, { flip: true }) +
+        u('grelot', 628, 318, 52, { rot: 20 }) +
+        titre('Ding ding !', 640, 140, 52, '#E39A1C', 6) +
+        bulle(300, 150, 'Ouaf ! Moi aussi !', 230),
+      texte: "Bobo arrive : « Ouaf ! Moi aussi ! » Bobo remue la queue : <b>ding ding</b> fait son grelot."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 110) + u('nuage', 600, 30, 120) +
+        pose('coincoin', 80, 505, 200, 1, 0.97) +
+        pose('marguerite', 400, 510, 360, 240 / 300, 0.97, { flip: true }) +
+        titre('Coin ! Coin !', 180, 200, 46, '#E39A1C', -8) +
+        titre('Meuuuh !', 600, 140, 56, '#FF5C8A', 6),
+      texte: "Coin-Coin chante : « <b>Coin ! Coin !</b> » Marguerite la vache chante : « <b>Meuuuh !</b> »"
+    },
+    {
+      scene: () => decor('jour') + u('soleil', 660, 20, 90) +
+        pose('marguerite', 0, 500, 240, 240 / 300, 0.97) +
+        pose('coincoin', 225, 505, 110, 1, 0.97) +
+        pose('boborit', 330, 510, 180, 180 / 200, 0.96) +
+        mimiTambour('mimirit', 520, 515, 210) +
+        notes([[440, 180], [520, 120], [610, 190], [280, 150]], 0.9) +
+        titre('1', 120, 300, 54, '#E8553E') + titre('2', 280, 360, 54, '#E8553E') + titre('3', 420, 310, 54, '#E8553E') + titre('4', 620, 280, 54, '#E8553E'),
+      texte: "Boum, ding, coin, meuh ! <b>Un, deux, trois, quatre</b> amis font de la <b>musique</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 330, 30, 120) +
+        u('tasfeuilles', 580, 368, 210) +
+        pose('herisson', 470, 490, 240, 120 / 160, 0.97, { flip: true }) +
+        mimiTambour('mimitriste', 40, 515, 260, { joue: false }) +
+        bulle(590, 180, 'Ouaaah…', 170),
+      texte: "Oh ! Pic-Pic le hérisson faisait la <b>sieste</b>. Trop de bruit : Pic-Pic est réveillé ! « Pardon, Pic-Pic… »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 110) + u('nuage', 620, 40, 110) +
+        u('fleur', 80, 450, 34) + u('fleur', 700, 455, 30) +
+        mimi('mimi', 230, 515, 310, { avec: ['mimichut'] }) +
+        bulle(560, 150, 'Chut !', 140),
+      texte: "Mimi a une idée : « <b>Chut</b> ! On joue tout doucement. »"
+    },
+    {
+      scene: () => decor('coucher', u('soleil', 680, 250, 100)) +
+        u('tasfeuilles', 580, 378, 210) +
+        pose('herissondort', 480, 495, 230, 100 / 140, 0.97, { flip: true }) +
+        mimiTambour('mimi', 40, 515, 270, { fort: false }) +
+        notes([[330, 170, -8], [400, 120, 10]], 0.7) +
+        titre('pom… pom…', 210, 140, 38, '#B36BD9', -4) + zz(470, 330),
+      texte: "Pom… pom… pom… Une toute petite <b>berceuse</b>. Pic-Pic se rendort."
+    },
+    {
+      scene: () => decor('coucher') +
+        pose('marguerite', 0, 500, 260, 240 / 300, 0.97) + pose('margueritedort', 0, 500, 260, 240 / 300, 0.97) +
+        pose('coincoin', 280, 505, 120, 1, 0.97) + pose('coincoindort', 280, 505, 120, 1, 0.97) +
+        mimiTambour('mimirit', 470, 515, 240, { joue: false }) +
+        zz(170, 250) + zz(360, 330, 0.8) + titre('Hi hi !', 690, 230, 44, '#FF5C8A', 8),
+      texte: "Oh ! Marguerite et Coin-Coin font <b>dodo</b> aussi ! Hi hi ! Mimi rit tout <b>doucement</b>."
+    }
+  ]
+});
+</script>
+</body>
+</html>

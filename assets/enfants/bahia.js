@@ -3,5 +3,6 @@ ajouterPlanche('/assets/enfants/bahia.svg', {
   mimi: 1, mimitriste: 1, mimirit: 1, mimidort: 1, mimisurprise: 1,
   bobo: 180 / 200, boborit: 180 / 200,
   doudou: 120 / 100, couffin: 110 / 220, couverture: 90 / 200,
-  mimiecharpe: 1, mimineige: 1, boboneige: 180 / 200, goutte: 80 / 60, pattes: 40 / 60
+  mimiecharpe: 1, mimineige: 1, boboneige: 180 / 200, goutte: 80 / 60, pattes: 40 / 60,
+  tambour: 100 / 120, baguettes: 60 / 120, mimichut: 1
 });

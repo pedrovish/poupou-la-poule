@@ -216,4 +216,26 @@
 <symbol id="pattes" viewBox="0 0 60 40">
   <g fill="#B9D3EA"><ellipse cx="30" cy="26" rx="11" ry="9"/><circle cx="16" cy="12" r="5"/><circle cx="26" cy="6" r="5"/><circle cx="38" cy="7" r="5"/><circle cx="46" cy="15" r="5"/></g>
 </symbol>
+<symbol id="tambour" viewBox="0 0 120 100">
+  <ellipse cx="60" cy="94" rx="50" ry="5" fill="#000" opacity=".12"/>
+  <path d="M12 32 L12 78 Q60 100 108 78 L108 32Z" fill="#E8553E" stroke="#6B3A1E" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+  <path d="M16 44 L30 72 L44 46 L60 78 L76 46 L90 72 L104 44" fill="none" stroke="#FFD34E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12 72 Q60 94 108 72 L108 80 Q60 102 12 80Z" fill="#3F8EDB" stroke="#6B3A1E" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+  <path d="M12 34 Q60 56 108 34 L108 42 Q60 64 12 42Z" fill="#3F8EDB" stroke="#6B3A1E" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+  <ellipse cx="60" cy="32" rx="48" ry="14" fill="#FFF7EC" stroke="#6B3A1E" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+  <ellipse cx="44" cy="28" rx="14" ry="4" fill="#fff" opacity=".9"/>
+  <circle cx="20" cy="58" r="4" fill="#FFD34E" stroke="#6B3A1E" stroke-width="2"/><circle cx="100" cy="58" r="4" fill="#FFD34E" stroke="#6B3A1E" stroke-width="2"/>
+</symbol>
+<symbol id="baguettes" viewBox="0 0 120 60">
+  <path d="M8 24 L52 48 M112 24 L68 48" stroke="#6B3A1E" stroke-width="11" stroke-linecap="round"/>
+  <path d="M8 24 L52 48 M112 24 L68 48" stroke="#E0A15A" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="54" cy="50" r="8" fill="#FF5C8A" stroke="#6B3A1E" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/><circle cx="66" cy="50" r="8" fill="#FFD34E" stroke="#6B3A1E" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+</symbol>
+<symbol id="mimichut" viewBox="0 0 200 200">
+  <path d="M96 168 C100 146 114 130 130 122" fill="none" stroke="#6B3A1E" stroke-width="26" stroke-linecap="round"/>
+  <path d="M96 168 C100 146 114 130 130 122" fill="none" stroke="#FFE8C8" stroke-width="18" stroke-linecap="round"/>
+  <ellipse cx="136" cy="116" rx="17" ry="14" fill="#FFE8C8" stroke="#6B3A1E" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+  <path d="M128 104 v6 M136 102 v7 M144 104 v6" stroke="#6B3A1E" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="136" cy="120" rx="6" ry="4" fill="#FF9FB0"/>
+</symbol>
 </svg>

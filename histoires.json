@@ -444,6 +444,17 @@
     "neige": true
   },
   {
+    "enfant": "bahia",
+    "numero": 3,
+    "titre": "Mimi et le petit tambour",
+    "resume": "Boum ! Boum ! Mimi la petite chatte a un tambour tout neuf. Bobo, Coin-Coin et Marguerite font de la musique avec elle… mais chut ! Qui fait la sieste sous les feuilles ?",
+    "date": "2026-12-06",
+    "fichier": "/histoires/bahia/03-le-petit-tambour.html",
+    "couleur": "#FFE0D6",
+    "objet": "tambour",
+    "planche": "/assets/enfants/bahia.svg"
+  },
+  {
     "enfant": "axel",
     "numero": 1,
     "titre": "Loulou et la petite voiture rouge",

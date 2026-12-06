@@ -20,8 +20,10 @@ Thèmes voisins bienvenus : comptines et refrains, couleurs, formes, compter jus
 - **Bobo** le petit chien — beige à oreilles marron tombantes, collier bleu à médaille jaune ; joyeux, fait « ouaf ! ». Symboles : `bobo`, `boborit` (200×180).
 - Objets : `couffin` (panier-lit de Mimi, 220×110), `couverture` (couverture jaune à pois roses, 200×90).
 - Calques d’hiver (même viewBox que Mimi/Bobo, à superposer) : `mimiecharpe` (écharpe rouge à rayures), `mimineige` (Mimi saupoudrée de neige), `boboneige` (Bobo caché sous un tas de neige, 200×180). Petits objets : `goutte` (goutte d’eau, 60×80), `pattes` (trace de patte dans la neige, 60×40).
+- Musique : `tambour` (petit tambour rouge à zigzags jaunes, 120×100), `baguettes` (deux baguettes qui tapent, à poser au-dessus du tambour, 120×60), calque `mimichut` (patte de Mimi devant la bouche : « chut ! », 200×200, à superposer à `mimi`).
 - Amis de la ferme utilisables (planche `personnages.svg`) : Coin-Coin, Marguerite la vache, Caramel le cochon, Flocon le mouton, Pic-Pic le hérisson, Lili l’escargote, lapin, souris…
 
 ## Histoires
 1. Mimi et le doudou caché — Mimi cherche son doudou partout… il est sur sa tête !
 2. Mimi et la neige — le flocon fond dans la patte de Mimi, un tas de neige bouge (c’est Bobo !), bonhomme de neige à 3 boules.
+3. Mimi et le petit tambour — boum boum avec Bobo (grelot sur la queue), Coin-Coin et Marguerite, on compte 4 amis ; trop de bruit réveille Pic-Pic le hérisson, « chut », petite berceuse pom pom, tout le monde s’endort.

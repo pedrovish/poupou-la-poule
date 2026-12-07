@@ -624,5 +624,17 @@
     "couleur": "#D9EEFF",
     "objet": "pompier",
     "planche": "/assets/enfants/axel.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 4,
+    "titre": "Pablo et la coupe disparue",
+    "resume": "OH NON ! Le jour de la finale de la Coupe des Neiges, la coupe a disparu ! Des traces de pattes, un drôle de sillon, des coquillages qui brillent… Pablo et ses copains partent à la chasse au trésor. Qui a pris la coupe ? Et qui marquera le but de la dernière minute sous la neige ?",
+    "date": "2026-12-07",
+    "fichier": "/histoires/neil/04-la-coupe-disparue.html",
+    "couleur": "#FFF1C9",
+    "objet": "loucoupe",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

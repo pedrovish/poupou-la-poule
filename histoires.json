@@ -636,5 +636,17 @@
     "objet": "loucoupe",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 4,
+    "titre": "Mila et le renard aux sourcils froncés",
+    "resume": "Mila prépare une bande dessinée secrète pour Mamie, mais Tilou dessine à son héros des sourcils bien froncés… POP ! Un petit renard grognon saute de la page ! Est-il vraiment fâché ? Zélie mène l’enquête, et un secret de dessinateur pourrait tout changer.",
+    "date": "2026-12-07",
+    "fichier": "/histoires/lina/04-le-renard-aux-sourcils-fronces.html",
+    "couleur": "#FCE6D4",
+    "objet": "renard",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

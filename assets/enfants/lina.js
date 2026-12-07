@@ -10,5 +10,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   lapinneige: 200 / 160, lapinneigetimide: 200 / 160, lapinneigeecharpe: 200 / 160, lapincache: 120 / 200,
   gribouillebleu: 180 / 200, gribouilleecharpe: 180 / 200, milaecharpe: 1.3, tiloucharpe: 200 / 160,
   // n°3 : le sapin du salon décoré de dessins, le sapin minuscule dans un dé à coudre, le sapin géant des animaux
-  sapinmila: 300 / 220, petitsapin: 1.3, sapinanimaux: 390 / 300
+  sapinmila: 300 / 220, petitsapin: 1.3, sapinanimaux: 390 / 300,
+  // n°4 : Paprika le petit renard (sourcils froncés, content, qui rit)
+  renardfache: 200 / 160, renard: 200 / 160, renardrit: 200 / 160
 });

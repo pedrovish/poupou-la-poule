@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et le renard aux sourcils froncés</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// une bulle « pensée » toute ronde
+const grogne = (x, y, txt, taille = 26) => `<g><path d="M${x - 70} ${y} q0 -34 70 -34 q70 0 70 34 q0 34 -70 34 q-70 0 -70 -34Z" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<path d="M${x - 30} ${y + 30} l-18 26 l34 -22" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${x - 40}" y="${y + 24}" width="34" height="10" fill="#fff"/>` +
+  petit(txt, x, y + 9, taille) + `</g>`;
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+const foret = (op = .55) => [[520, 250, 60], [585, 236, 70], [660, 254, 56], [720, 240, 66], [30, 256, 50]].map(([x, y, w]) => u('sapin', x, y, w, { op })).join('');
+// la maison de Mamie Lavande, avec son toit enneigé
+const maison = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<rect x="10" y="70" width="180" height="120" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="5"/>` +
+  `<path d="M-6 76 L100 0 L206 76Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M-6 76 L100 0 L206 76 Q190 86 172 76 Q150 90 130 76 Q110 88 90 76 Q70 90 50 76 Q30 88 10 78 Q2 84 -6 76Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  `<rect x="140" y="10" width="24" height="44" fill="#B98A5A" stroke="#6B3A1E" stroke-width="4"/><rect x="136" y="4" width="32" height="12" rx="5" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+  `<rect x="30" y="100" width="50" height="46" rx="6" fill="#FFE38A" stroke="#6B3A1E" stroke-width="4"/><path d="M55 100 V146 M30 123 H80" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M110 190 V130 Q135 104 160 130 V190Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="4"/><circle cx="150" cy="160" r="4" fill="#FFD43B"/></g>`;
+// le salon de Mamie : sa porte, sa fenêtre (avec ce qu'on voit dehors) et son plancher ; le sapin du n°3 dans le coin
+const salon = (dehors = '', nuit = false) => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` +
+  `<rect x="40" y="200" width="120" height="226" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="5"/><rect x="58" y="220" width="84" height="80" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><rect x="58" y="318" width="84" height="88" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><circle cx="142" cy="316" r="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="2.5"/>` +
+  `<defs><clipPath id="vitre"><rect x="540" y="60" width="200" height="170" rx="10"/></clipPath></defs>` +
+  `<g clip-path="url(#vitre)"><rect x="540" y="60" width="200" height="170" fill="${nuit ? '#2B3A70' : '#BFE3F7'}"/>` +
+  `<path d="M540 196 C600 180 660 194 740 178 L740 230 L540 230Z" fill="#F4FAFF"/>` + dehors +
+  [[570, 90], [610, 130], [700, 150], [725, 92], [585, 165]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + `</g>` +
+  `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+  `<path d="M640 60 V230 M540 145 H740" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="200" y="440" width="260" height="70" rx="35" fill="#D9475E" opacity=".35"/>`;
+// un rebord de fenêtre (pour s'asseoir et regarder la neige)
+const banquette = () => `<rect x="520" y="236" width="240" height="24" rx="8" fill="#B07A45" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<rect x="530" y="260" width="220" height="160" fill="#C99BC0" stroke="#6B3A1E" stroke-width="4"/><rect x="540" y="272" width="200" height="60" rx="18" fill="#E8C3DD" stroke="#9C5F8F" stroke-width="3"/>`;
+// une assiette de biscuits à la cannelle
+const biscuits = (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="10" rx="46" ry="12" fill="#fff" stroke="#6B3A1E" stroke-width="3.5"/>` +
+  [[-22, 0], [0, -4], [22, 0], [-10, -12], [12, -14]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="12" fill="#E3A15A" stroke="#8B5A2B" stroke-width="2.5"/><circle cx="${a - 3}" cy="${b - 2}" r="2" fill="#8B5A2B"/><circle cx="${a + 4}" cy="${b + 3}" r="1.8" fill="#8B5A2B"/>`).join('') + `</g>`;
+// une gomme
+const gomme = (x, y, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="0" width="56" height="26" rx="6" fill="#FF9FC0" stroke="#6B3A1E" stroke-width="3"/><rect x="34" y="0" width="22" height="26" rx="5" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3"/></g>`;
+// un crayon tenu à la main (petit)
+const crayon = (x, y, rot = -30, c = '#2B1B10') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="-6" width="64" height="12" rx="3" fill="${c}" stroke="#6B3A1E" stroke-width="2.5"/><path d="M64 -6 L80 0 L64 6Z" fill="#F2D2A9" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M75 -2 L80 0 L75 2Z" fill="${c}"/></g>`;
+
+// la page de bande dessinée de Mila (cadre 260 × 330), selon l'avancement :
+// 'vide' = renard sans visage, 'fache' = sourcils froncés, 'trace' = le renard est sorti, il reste sa trace pâle,
+// 'retouche' = nouveaux sourcils tout ronds, 'finie' = les aventures de Paprika
+const pageBD = (x, y, k, mode) => {
+  const s = 120 / 160, fx = 70, fy = 58; // le renard dans la grande case
+  const sourcils = (c, w) => `<path d="M${fx + 84 * s} ${fy + 61 * s} q${6 * s} ${-5 * s} ${12 * s} ${-2 * s} M${fx + 104 * s} ${fy + 58 * s} q${8 * s} ${-6 * s} ${15 * s} ${-1 * s}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  let grande = '';
+  if (mode === 'vide') grande = u('renard', fx, fy, 120) + `<ellipse cx="${fx + 101 * s}" cy="${fy + 64 * s}" rx="${21 * s}" ry="${14 * s}" fill="#E8833A"/>` + petit('?', fx + 101 * s, fy + 72 * s, 22, '#8E5BD0');
+  else if (mode === 'fache') grande = u('renardfache', fx, fy, 120);
+  else if (mode === 'trace') grande = u('renardfache', fx, fy, 120, { op: .16 });
+  else if (mode === 'retouche') grande = u('renard', fx, fy, 120, { op: .22 }) + sourcils('#2B1B10', 4);
+  else grande = u('renard', fx, fy, 120);
+  const petites = mode === 'finie'
+    ? u('renardrit', 36, 232, 66) + u('renardfache', 156, 232, 66) + titre('Ha ha !', 98, 252, 18, '#E8553E') + titre('Grrr…', 220, 252, 18, '#3F8EDB')
+    : `<path d="M24 306 L56 256 L80 286 L96 266 L118 306Z" fill="#E4F2FC" stroke="#9FB4D8" stroke-width="2.5" stroke-linejoin="round"/>` + u('sapin', 150, 262, 30) + u('sapin', 190, 250, 40) +
+      `<path d="M140 308 H240" stroke="#9FB4D8" stroke-width="2.5"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${k})">` +
+    `<rect x="0" y="0" width="260" height="330" rx="6" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` +
+    petit(mode === 'finie' ? 'Les aventures de Paprika' : 'Les aventures de…', 130, 30, 20, '#2F6FB8') +
+    `<rect x="14" y="44" width="232" height="170" fill="#E9F5FD" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<path d="M14 190 C80 176 160 196 246 182 V214 H14Z" fill="#F7FBFF"/>` + grande +
+    `<rect x="14" y="44" width="232" height="170" fill="none" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<rect x="14" y="224" width="112" height="92" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="3"/><rect x="134" y="224" width="112" height="92" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="3"/>` +
+    petites + `</g>`;
+};
+// la feuille posée sur la table, et les pointillés qui montrent qu'on la voit « en gros plan » au-dessus
+const zoom = (cx, ty, bx, by, bw, bh) => `<path d="M${cx - 38} ${ty} L${bx} ${by} M${cx + 38} ${ty} L${bx + bw} ${by}" stroke="#2F6FB8" stroke-width="3" stroke-dasharray="8 8" opacity=".55"/>` +
+  `<path d="M${cx - 44} ${ty + 12} L${cx + 44} ${ty + 12} L${cx + 38} ${ty} L${cx - 38} ${ty}Z" fill="#fff" stroke="#2F6FB8" stroke-width="3" stroke-linejoin="round"/>`;
+const zoomBD = cx => zoom(cx, 346, 300, 284, 192, 244);
+// une tête ronde pour le conseil : seuls les sourcils et la bouche changent
+const visage = (cx, cy, type) => {
+  const r = 38;
+  const sourcils = {
+    fache: `M${cx - 26} ${cy - 22} L${cx - 8} ${cy - 13} M${cx + 8} ${cy - 13} L${cx + 26} ${cy - 22}`,
+    triste: `M${cx - 26} ${cy - 13} L${cx - 8} ${cy - 22} M${cx + 8} ${cy - 22} L${cx + 26} ${cy - 13}`,
+    surpris: `M${cx - 26} ${cy - 20} q9 -12 18 -2 M${cx + 8} ${cy - 22} q9 -10 18 2`,
+    joyeux: `M${cx - 26} ${cy - 16} q9 -7 18 0 M${cx + 8} ${cy - 16} q9 -7 18 0`
+  }[type];
+  const bouche = {
+    fache: `<path d="M${cx - 14} ${cy + 20} q14 -8 28 0" fill="none" stroke="#6B3A1E" stroke-width="4" stroke-linecap="round"/>`,
+    triste: `<path d="M${cx - 12} ${cy + 22} q12 -10 24 0" fill="none" stroke="#6B3A1E" stroke-width="4" stroke-linecap="round"/>`,
+    surpris: `<ellipse cx="${cx}" cy="${cy + 18}" rx="7" ry="9" fill="#8A3B52" stroke="#6B3A1E" stroke-width="3"/>`,
+    joyeux: `<path d="M${cx - 16} ${cy + 12} q16 18 32 0Z" fill="#8A3B52" stroke="#6B3A1E" stroke-width="3" stroke-linejoin="round"/>`
+  }[type];
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFF3E2" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<circle cx="${cx - 14}" cy="${cy - 2}" r="5" fill="#2B1B10"/><circle cx="${cx + 14}" cy="${cy - 2}" r="5" fill="#2B1B10"/>` +
+    `<circle cx="${cx - 24}" cy="${cy + 10}" r="5" fill="#FF8FA3" opacity=".5"/><circle cx="${cx + 24}" cy="${cy + 10}" r="5" fill="#FF8FA3" opacity=".5"/>` +
+    `<path d="${sourcils}" fill="none" stroke="#2B1B10" stroke-width="5" stroke-linecap="round"/>` + bouche;
+};
+// le carnet de Tilou rempli de petites têtes d'entraînement
+const brouillons = (x, y) => {
+  const types = ['joyeux', 'triste', 'surpris', 'fache', 'joyeux', 'surpris'];
+  let s = `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="330" height="200" rx="8" fill="#fff" stroke="#2F6FB8" stroke-width="6"/><path d="M165 6 V194" stroke="#C9D8EE" stroke-width="3"/>`;
+  types.forEach((t, i) => { s += `<g transform="translate(${56 + (i % 3) * 108} ${58 + Math.floor(i / 3) * 86}) scale(.62)">${visage(0, 0, t)}</g>`; });
+  // la tête rigolote : un sourcil en haut, un sourcil en bas
+  return s + `</g>`;
+};
+
+lancerHistoire({
+  numero: 4,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et le renard aux sourcils froncés",
+  morale: "Un visage ne dit pas toujours tout ce qu’on ressent : pour comprendre quelqu’un, on regarde tout entier… et on lui demande, gentiment.<br><br><b>🎨 Défi dessin pour Lina :</b> dessine quatre ronds tout pareils, avec les mêmes yeux. Puis change seulement les sourcils et la bouche : des sourcils en V pour un visage fâché, des sourcils qui remontent au milieu pour un visage triste, de grands sourcils ronds et une bouche en O pour un visage surpris, des sourcils doux et un sourire pour un visage joyeux. Ensuite, invente une petite BD de trois cases avec Paprika : dans chaque case, son visage change ! Bonus : essaie un sourcil en haut et l’autre en bas… qu’est-ce que ça raconte ?",
+  couverture: () => hiver('jour') + flocons(16) + foret(.5) +
+    maison(560, 250, .6) +
+    pageBD(40, 120, .78, 'fache') +
+    mila('miladessine', 250, 262, 150) +
+    u('renardfache', 420, 330, 120) + grogne(530, 300, 'Hmpf !', 28) +
+    tilou('tilououps', 610, 360, 100, { flip: true }) +
+    u('gribouillecouleurs', 210, 452, 70) +
+    etincelles([[240, 140, .8], [410, 320, .9], [560, 380, .7], [120, 420, .7]]) +
+    titre('Le renard aux', 400, 80, 52, '#E8833A', -3) + titre('sourcils froncés', 430, 140, 52, '#2F6FB8', -3),
+  fin: () => hiver('coucher', u('soleil', 620, 240, 100)) +
+    maison(20, 250, .55) +
+    u('mamie', 160, 266, 140) + mila('milarit', 290, 286, 135) +
+    tilou('tilou', 420, 360, 100) +
+    u('renardrit', 520, 346, 120) +
+    u('lapinneigeecharpe', 650, 344, 110, { flip: true }) +
+    u('zelie', 20, 440, 110) + u('gribouilleecharpe', 440, 470, 66) +
+    coeurs(580, 300) + etincelles([[560, 150, .8], [300, 220, .7], [740, 320, .7]]),
+  pages: [
+    {
+      scene: () => salon() +
+        u('sapinmila', 600, 214, 170) +
+        u('table', 170, 330, 320) + u('crayons', 196, 302, 90) +
+        zoomBD(380) + pageBD(300, 40, .74, 'vide') +
+        u('miladessine', 50, 250, 150) +
+        u('gribouillecouleurs', 432, 300, 60) +
+        petit('Chut… c’est un secret !', 400, 30, 22, '#8E5BD0'),
+      texte: "Il ne reste que dix-huit jours avant Noël, et Mila prépare un <b>cadeau secret</b> pour Mamie Lavande : une vraie <b>bande dessinée</b>, avec des cases, des bulles et un héros. Pendant que Mamie fait cuire des biscuits à la cannelle dans la cuisine, Mila travaille en cachette au salon. Son héros est un petit <b>renard</b> explorateur, avec une belle queue touffue et une écharpe bleu canard. Elle a dessiné le corps, la queue, les pattes… mais pas encore le visage. « Le visage, c’est le plus difficile, explique-t-elle à Gribouille. C’est lui qui dit tout ce que le personnage ressent. »"
+    },
+    {
+      scene: () => salon() +
+        u('sapinmila', 600, 214, 170) +
+        u('table', 170, 330, 320) + u('crayons', 196, 302, 90) +
+        zoomBD(380) + pageBD(300, 40, .74, 'fache') +
+        u('tilou', 150, 300, 120) +
+        u('gribouillecouleurs', 480, 300, 66) + titre('HIP !', 560, 290, 40, '#B36BD9', 8) +
+        etincelles([[300, 60, .8], [500, 50, .7], [510, 250, .9], [310, 260, .6]]) +
+        parole(20, 160, 250, 'Un vrai aventurier !', 'd', 22),
+      texte: "« Mila, tu viens goûter ? » appelle Mamie depuis la cuisine. Mila file… en oubliant la boîte de crayons ouverte sur la table. Tilou s’approche de la page sur la pointe des pieds. « Un renard sans visage, ça ne fait peur à personne ! Un aventurier, il lui faut des <b>sourcils</b> bien forts. » Il attrape le crayon noir magique et trace deux traits épais qui descendent vers le milieu, en <b>V</b>, puis une petite bouche. Gribouille essaie de l’arrêter, mais il a tellement le hoquet qu’il ne sort qu’un « HIP ! » multicolore. La page se met à briller…"
+    },
+    {
+      scene: () => salon() +
+        u('table', 170, 330, 320) +
+        zoomBD(380) + pageBD(300, 40, .74, 'trace') +
+        u('renardfache', 540, 300, 130) + titre('POP !', 600, 290, 48, '#E8833A', 8) +
+        grogne(700, 330, 'Hmpf.', 28) +
+        u('tilououps', 180, 300, 115) +
+        u('milasurprise', 20, 252, 150) + surprise(98, 258) + biscuits(70, 430),
+      texte: "<b>POP !</b> Un petit renard roux saute de la feuille et atterrit sur le tapis. Il croise les bras, fronce ses gros sourcils noirs… et lâche un « <b>Hmpf.</b> » qui fait trembler les moustaches de Tilou. Sur la page, il ne reste plus qu’une trace toute pâle, à l’endroit où il était dessiné. Mila revient juste à ce moment-là, l’assiette de biscuits à la main, et s’arrête net. « Tilou… qu’est-ce que tu as fait ? » Tilou baisse son oreille qui tombe : « Je voulais juste l’aider à avoir l’air courageux… »"
+    },
+    {
+      scene: () => salon() + banquette() +
+        u('renardfache', 600, 116, 116) +
+        u('gribouillecouleurs', 190, 384, 70) + u('carnet', 150, 420, 150) +
+        u('tilou', 330, 330, 100) +
+        u('mila', 20, 260, 140) +
+        parole(220, 120, 340, 'Trop chaud, ce chocolat !', 'd', 24),
+      texte: "Le renard n’a l’air content de rien. « Trop chaud, ce chocolat ! Trop de couleurs, ce Gribouille ! Trop blanche, cette neige ! » Gribouille se cache derrière le carnet, tout intimidé. Puis le renard s’en va bouder sur la banquette, devant la fenêtre, le dos tourné à tout le monde. Tilou chuchote : « Il est grognon comme un hérisson mouillé. » Mais Mila ne répond pas. Elle observe le renard en silence, la tête penchée, comme quand elle dessine d’après nature. Quelque chose ne va pas dans cette colère-là."
+    },
+    {
+      scene: () => salon() +
+        // l'énigme de Zélie : le corps entier du renard
+        `<g>` + cadre(300, 24, 470, 380) +
+        petit('Que ressent-il vraiment ?', 535, 64, 26, '#8E5BD0') +
+        u('renardfache', 420, 90, 220) +
+        `<circle cx="558" cy="176" r="30" fill="none" stroke="#3F8EDB" stroke-width="5" stroke-dasharray="10 8"/>` + petit('fâché ?', 690, 190, 22, '#3F8EDB') +
+        `<circle cx="472" cy="316" r="50" fill="none" stroke="#E8553E" stroke-width="5" stroke-dasharray="10 8"/>` + petit('sa queue ?', 390, 396, 22, '#E8553E') +
+        `<circle cx="488" cy="160" r="28" fill="none" stroke="#3E9B5A" stroke-width="5" stroke-dasharray="10 8"/>` + petit('ses oreilles ?', 400, 116, 22, '#3E9B5A') +
+        `</g>` +
+        u('zelie', 20, 410, 150) +
+        u('mila', 140, 250, 140),
+      texte: "Toc, toc ! C’est <b>Zélie</b>, venue apporter des pommes de pin pour le sapin des animaux. Elle sort aussitôt sa loupe. « Hum… Ses sourcils disent qu’il est fâché, d’accord. Mais un vrai détective ne regarde pas seulement les sourcils : il regarde <b>tout le corps</b>. » Elle montre du doigt ses oreilles, couchées sur les côtés, puis sa queue, qui traîne par terre au lieu de se dresser fièrement, et ses épaules toutes rentrées. « Alors, d’après vous, que ressent-il vraiment, ce renard ? » Et toi, as-tu deviné ?"
+    },
+    {
+      scene: () => salon() + banquette() +
+        u('renardfache', 640, 105, 116) +
+        u('mila', 516, 104, 112) +
+        u('tilououps', 300, 320, 110) + `<g>${u('coeur', 380, 300, 30, { rot: 10 })}</g>` +
+        u('zelie', 60, 440, 120) +
+        parole(20, 120, 400, 'Je ne suis pas fâché…', 'd', 25),
+      texte: "« Il est <b>triste</b>, souffle Mila. Les oreilles basses, la queue qui traîne… » Doucement, elle va s’asseoir à côté de lui, sans rien dire, juste pour lui tenir compagnie. Au bout d’un moment, le renard murmure : « Je ne suis pas fâché… C’est mon visage qui est comme ça. Quand j’essaie de sourire, mes sourcils restent froncés, et tout le monde recule. » Tilou s’approche, les joues toutes rouges. « C’est moi qui t’ai dessiné ces sourcils. Je ne savais pas que ça te rendrait malheureux. <b>Pardon.</b> » Le renard renifle et, pour la première fois, sa queue bouge un tout petit peu."
+    },
+    {
+      scene: () => salon() +
+        u('mamie', 20, 236, 150) + biscuits(150, 450) +
+        u('milasurprise', 160, 262, 120) +
+        // le conseil de Mamie : les expressions
+        `<g>` + cadre(330, 24, 450, 386) +
+        petit('Les expressions', 555, 64, 26, '#8E5BD0') +
+        visage(445, 128, 'fache') + visage(665, 128, 'triste') + visage(445, 266, 'surpris') + visage(665, 266, 'joyeux') +
+        petit('fâché', 445, 194, 22) + petit('triste', 665, 194, 22) + petit('surpris', 445, 332, 22) + petit('joyeux', 665, 332, 22) +
+        petit('Mêmes yeux, même rond :', 555, 368, 20, '#E8553E') + petit('seuls les sourcils et la bouche changent !', 555, 394, 20, '#E8553E') +
+        `</g>`,
+      texte: "Mamie Lavande entre avec un plateau, et Mila cache vite la bande dessinée derrière son dos. Mamie fait semblant de ne rien voir. Elle écoute toute l’histoire, puis prend une feuille et dessine quatre ronds, avec exactement les mêmes yeux. « Pour faire parler un visage, on n’a presque rien à changer : <b>les sourcils et la bouche</b>. Des sourcils qui descendent vers le milieu, en V : il est <b>fâché</b>. S’ils remontent au milieu, il est <b>triste</b> ou inquiet. Tout en haut, bien ronds, avec une bouche en O : <b>surpris</b>. Doux, avec un sourire : <b>joyeux</b>. » Mila ouvre de grands yeux : c’est le secret de toutes les bandes dessinées !"
+    },
+    {
+      scene: () => salon() +
+        u('table', 170, 330, 360) +
+        zoom(370, 346, 210, 250, 330, 0) +
+        brouillons(210, 50) +
+        u('tilou', 40, 300, 120) +
+        u('renardfache', 480, 300, 120) + titre('Pfff… hi !', 560, 274, 32, '#E8833A', 6) +
+        u('mamie', 630, 236, 140, { flip: true }),
+      texte: "« Et on peut lui changer ses sourcils ? » demande Tilou. « Un dessin vivant reste toujours lié à sa page, répond Mamie. On peut le <b>retoucher</b>… mais seulement s’il est d’accord. » Le renard hésite. Alors Tilou prend son courage à deux mains : avant de toucher au crayon magique, il s’entraîne sur un carnet ordinaire. Il remplit une page entière de petites têtes : joyeuses, tristes, surprises… Il en dessine même une avec un sourcil tout en haut et l’autre tout en bas. Le renard essaie de rester sérieux, mais un petit « Pfff… hi ! » lui échappe."
+    },
+    {
+      scene: () => salon() +
+        u('table', 170, 330, 360) +
+        zoomBD(390) + pageBD(300, 40, .74, 'retouche') +
+        gomme(456, 322, -8) + crayon(440, 110, 150) +
+        u('miladessine', 20, 250, 140) +
+        u('tilou', 170, 316, 110) +
+        u('renardfache', 560, 300, 120) +
+        u('zelie', 660, 440, 110, { flip: true }) +
+        etincelles([[330, 70, .7], [480, 60, .8], [520, 200, .7]]) +
+        parole(470, 180, 230, 'Doucement…', 'g', 24),
+      texte: "« D’accord, dit enfin le renard. Mais doucement. » Mila tient la page bien à plat. Avec la gomme de Mamie, Tilou efface les deux traits en V, tout légèrement, comme on caresse une plume. Puis il reprend le crayon noir magique et trace deux <b>sourcils tout ronds</b>, un peu relevés, et ajoute au coin de la bouche un minuscule sourire. Il tire la langue tellement il s’applique. Zélie suit chaque geste avec sa loupe, sans oser respirer. Le renard, lui, ferme les yeux…"
+    },
+    {
+      scene: () => salon() +
+        u('sapinmila', 600, 214, 170) +
+        u('renardrit', 330, 280, 140) + titre('Atchoum !', 400, 250, 40, '#E8833A', -6) +
+        etincelles([[320, 300, .8], [470, 280, .9], [300, 420, .7], [500, 420, .7]]) +
+        u('milarit', 20, 262, 130) + u('tilou', 150, 340, 100) +
+        u('zelie', 470, 440, 110, { flip: true }) +
+        u('gribouillecouleurs', 520, 330, 70, { flip: true }) +
+        parole(160, 110, 400, 'Je peux faire toutes les têtes !', 'd', 24),
+      texte: "« <b>Atchoum !</b> » Le renard éternue, ouvre les yeux… et sourit. Un vrai sourire, jusqu’aux oreilles ! Il essaie aussitôt toutes les têtes : surpris, inquiet, rêveur, rigolo… Ses sourcils bougent enfin comme il veut. « Je peux faire toutes les têtes ! » Puis il fronce les sourcils, exprès, pour voir : « Et pour les jours où je serai vraiment fâché, je saurai encore le montrer. » Tout le monde éclate de rire. Il se choisit un nom : <b>Paprika</b>, « parce que je suis roux, un peu piquant… mais surtout très doux »."
+    },
+    {
+      scene: () => hiver('jour') + flocons(10) + foret(.5) +
+        maison(20, 260, .5) +
+        u('renardrit', 380, 340, 120) +
+        u('lapinneigeecharpe', 520, 344, 110) + titre('Ha ha ha !', 600, 320, 34, '#E33B3B', 5) +
+        mila('mila', 150, 296, 130) + tilou('tilou', 270, 380, 90) +
+        u('gribouilleecharpe', 690, 440, 70, { flip: true }) +
+        u('zelie', 20, 440, 110),
+      texte: "L’après-midi, tout le monde sort dans le jardin. <b>Flocon</b> arrive en sautillant, son écharpe rouge au vent, et s’arrête net devant le nouveau venu : un renard, ici ? Paprika lui fait sa plus belle tête de surprise, avec les sourcils jusqu’au milieu du front… puis une tête de poisson… puis une tête de hibou endormi. Flocon rit tellement qu’il en tombe assis dans la neige. Les voilà partis pour un grand <b>concours de grimaces</b>. Gribouille, bien au chaud dans son écharpe, compte les points et donne une note à chaque grimace."
+    },
+    {
+      scene: () => salon(u('lapinneigeecharpe', 660, 160, 40), true) +
+        `<rect width="800" height="560" fill="#2B1B4A" opacity=".1"/>` +
+        u('table', 200, 330, 340) +
+        zoom(410, 346, 330, 284, 192, 244) + pageBD(330, 40, .74, 'finie') +
+        u('miladessine', 60, 250, 140) +
+        u('renard', 560, 300, 120) +
+        u('tilou', 680, 330, 100, { flip: true }) +
+        titre('Chut !', 150, 230, 34, '#8E5BD0', -6),
+      texte: "Le soir, Mila termine enfin sa bande dessinée. Le héros s’appelle maintenant <b>Paprika</b>, et c’est lui qui pose comme modèle, tout fier : « Une tête surprise pour cette case ! Une tête fâchée pour celle-là… mais pour de faux ! » Dans chaque case, grâce au conseil de Mamie, on comprend tout de suite ce qu’il ressent. Tilou, lui, colorie les décors avec des crayons ordinaires, en faisant très attention. Quand Mamie passe la tête par la porte, tout le monde crie « <b>Chut !</b> » et cache la page. Mamie sourit derrière ses lunettes : elle a hâte d’être à Noël."
+    }
+  ]
+});
+</script>
+</body>
+</html>

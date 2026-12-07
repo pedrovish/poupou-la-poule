@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et la photo de Noël</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w);
+// Papi Hamid dans son beau pull violet (souriant ou tout surpris)
+const papiPull = (x, y, w, o = {}) => papi('hamid', x, y, w, o) + u('hamidpullneuf', x, y, w, o);
+const papiSurpris = (x, y, w, o = {}) => papi('hamidsurpris', x, y, w, o) + u('hamidpullsurpris', x, y, w, o);
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// des petits traits de mouvement
+const file = (x, y) => `<g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M${x} ${y} h-46 M${x - 10} ${y + 24} h-60 M${x} ${y + 48} h-40"/></g>`;
+// des étoiles qui tournent autour d'une tête (après le flash)
+const etoiles = (x, y) => u('etoile', x, y, 28, { rot: -14 }) + u('etoile', x + 46, y - 26, 22, { rot: 10 }) + u('etoile', x + 92, y - 4, 26, { rot: 18 });
+
+// les amis déguisés pour la photo
+const caramelRoi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('caramelroi', x, y, w, o);
+const vacheBoules = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('margueriteboules', x, y, w, o);
+// Coin-Coin avec un gros nœud rouge sur la tête
+const canardNoeud = (x, y, w, o = {}) => {
+  const k = w / 120, nw = 66 * k, cx = o.flip ? x + w - 82 * k : x + 82 * k;
+  return u('coincoin', x, y, w, o) + u('noeud', cx - nw / 2, y - 4 * k, nw, { rot: o.flip ? 10 : -10 });
+};
+// l'appareil photo, tourné vers les amis (vers la gauche)
+const appareil = (x, y, w, o = {}) => u('appareilphoto', x, y, w, Object.assign({ flip: true }, o));
+
+/* Une photo instantanée (cadre 120 × 140, image 100 × 100) en (x, y), échelle k, rotation rot.
+   `contenu` est dessiné dans l'image, de (0, 0) à (100, 100). */
+let nPh = 0;
+const photo = (x, y, k, rot, contenu) => {
+  const id = 'fenetre' + (++nPh);
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">` +
+    '<rect x="4" y="6" width="120" height="140" rx="4" fill="#000" opacity=".15"/>' +
+    '<rect width="120" height="140" rx="4" fill="#fff" stroke="#6B3A1E" stroke-width="2.5"/>' +
+    `<clipPath id="${id}"><rect x="10" y="10" width="100" height="100"/></clipPath>` +
+    `<g clip-path="url(#${id})"><rect x="10" y="10" width="100" height="64" fill="#BFE6FF"/><rect x="10" y="74" width="100" height="36" fill="#9BD36A"/>` +
+    `<g transform="translate(10 10)">${contenu}</g></g>` +
+    '<rect x="10" y="10" width="100" height="100" fill="none" stroke="#6B3A1E" stroke-width="1.5"/></g>';
+};
+// une photo accrochée au fil par une pince (x, y = haut de la photo)
+const photoPince = (x, y, k, rot, contenu) => photo(x, y, k, rot, contenu) + u('pince', x + 52 * k, y - 18, 14);
+
+/* La grande culbute (dessinée dans la scène 800 × 560, à gauche) */
+const culbute = () =>
+  u('bottefoin', 200, 410, 190, { rot: -16 }) +
+  u('pailles', 120, 470, 90, { rot: 10 }) + u('pailles', 380, 480, 80, { rot: -12 }) +
+  vacheBoules('margueritesurprise', 40, 262, 240, { rot: -24 }) +
+  caramelRoi('caramelsurpris', 220, 350, 170, { rot: 180 }) +
+  u('moutonbouffant', 360, 330, 170, { rot: 28 }) +
+  canardNoeud(120, 230, 70, { rot: -30 }) +
+  u('nappe', 0, 420, 130, { rot: -10 }) +
+  u('poupououps', 40, 380, 110, { rot: 40 });
+/* La belle photo de famille (dessinée dans la scène 800 × 560) */
+const groupe = () =>
+  u('sapindecore', 290, 120, 180) +
+  vacheBoules('marguerite', 40, 250, 240) +
+  papiPull(390, 222, 120) + u('poupourit', 404, 318, 76) +
+  caramelRoi('caramel', 170, 362, 170) +
+  u('moutonbouffant', 520, 340, 160, { flip: true }) +
+  canardNoeud(330, 430, 70);
+
+// ce qu'on voit sur les photos ratées
+const phGroin = () => u('caramel', -440, -170, 540);
+const phFesses = () => u('coincoin', -120, -80, 230, { flip: true });
+const phPattes = () => u('marguerite', -60, -132, 300);
+const phLaine = () => u('moutonbouffant', -84, -54, 260);
+const phCulbute = () => `<g transform="scale(.185) translate(0 -150)">${culbute()}</g>`;
+const phGroupe = () => `<g transform="scale(.15) translate(-30 -40)">${groupe()}</g>`;
+
+lancerHistoire({
+  numero: 42,
+  titre: "Poupou et la photo de Noël",
+  morale: "Quand on a promis de ne pas toucher, on demande d’abord la permission… Et les plus belles photos, ce sont celles où l’on rit tous ensemble !",
+  couverture: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 620, 30, 110) +
+    u('sapindecore', 40, 130, 170) +
+    vacheBoules('marguerite', 130, 250, 250) +
+    caramelRoi('caramel', 60, 370, 180) +
+    canardNoeud(290, 430, 80) +
+    u('flash', 420, 230, 150) +
+    appareil(540, 280, 110) +
+    u('poupourit', 650, 350, 120, { flip: true }) +
+    photo(640, 470, .5, 12, phGroin()) +
+    titre('Ouistiti !', 400, 110, 72, '#E8553E', -4),
+  fin: () => decor('nuit', u('lune', 640, 60, 80)) +
+    u('poulailler', 30, 210, 210) +
+    '<circle cx="400" cy="300" r="190" fill="#FFF3B0" opacity=".18"/><circle cx="400" cy="300" r="130" fill="#FFF3B0" opacity=".22"/>' +
+    u('sapindecore', 300, 155, 200) +
+    photo(366, 400, .55, -6, phCulbute()) +
+    u('poupou', 480, 380, 110) + u('poupoudort', 480, 380, 110) +
+    u('caramel', 560, 390, 150) + u('caramelendormi', 560, 390, 150) +
+    u('coincoin', 220, 430, 70) + u('coincoindort', 220, 430, 70) +
+    titre('z', 600, 360, 30, '#FFF6C8') + titre('z', 620, 335, 38, '#FFF6C8') + titre('Z', 646, 305, 46, '#FFF6C8') +
+    titre('Bonne nuit !', 400, 110, 56, '#FFD43B', -3),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 360, 30, 80) +
+        u('sapindecore', 80, 150, 170) +
+        u('bottefoin', 250, 380, 170) +
+        appareil(540, 280, 100) +
+        papi('hamid', 650, 240, 120, { flip: true }) +
+        bulle(400, 130, 'Ne touche pas, Poupou !', 290) +
+        u('poupou', 400, 360, 110),
+      texte: "C’est bientôt <b>Noël</b> ! Papi Hamid installe son <b>appareil photo</b> devant le beau sapin. « Je vais faire une photo de nous tous pour la <b>carte de Noël</b>. Je vais mettre mon beau pull… Surtout, Poupou, <b>ne touche pas</b> à l’appareil ! » « Promis, Papi ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 30, 110) +
+        u('caramelsurpris', 170, 330, 210) + etoiles(282, 330) +
+        u('flash', 400, 250, 140) +
+        appareil(520, 280, 100) +
+        u('poupououps', 620, 345, 120, { flip: true }) +
+        photo(470, 400, .78, -10, phGroin()) +
+        bulle(40, 200, 'Je vois des étoiles !', 250) +
+        titre('CLIC ! FLASH !', 420, 110, 60, '#E8553E', -4),
+      texte: "Mais Poupou est trop curieuse. « Juste un tout petit coup d’œil… » Elle appuie sur le gros <b>bouton rouge</b>. <b>CLIC ! FLASH !</b> Caramel, qui passait devant, voit des <b>étoiles</b> partout. Et l’appareil crache une photo : un énorme <b>groin</b> rose ! « Oh oh… »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 640, 50, 100) +
+        caramelRoi('caramel', 30, 350, 190) +
+        vacheBoules('marguerite', 230, 240, 260) +
+        canardNoeud(520, 420, 80) +
+        u('boitedeco', 420, 460, 90) +
+        u('poupourit', 640, 350, 120, { flip: true }) +
+        bulle(470, 230, 'Vous êtes magnifiques !', 280) +
+        titre('TADAAA !', 400, 110, 64, '#B36BD9', -4),
+      texte: "« Pour une belle photo, il faut être <b>beaux</b> ! » décide Poupou. Elle met la nappe à carreaux sur le dos de Caramel, avec une <b>couronne</b> en papier. Elle accroche des <b>boules de Noël</b> aux cornes de Marguerite, et un gros <b>nœud</b> sur la tête de Coin-Coin."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        u('bottefoin', 150, 390, 190) +
+        vacheBoules('marguerite', 20, 250, 230) +
+        u('rougegorge', 160, 362, 50) +
+        canardNoeud(250, 344, 72, { flip: true }) +
+        caramelRoi('caramelsurpris', 280, 380, 160) +
+        titre('ATCHOUM !', 360, 360, 36, '#3F8EDB', 8) +
+        appareil(560, 280, 100) +
+        u('poupou', 660, 350, 110, { flip: true }) +
+        photo(520, 410, .75, 8, phFesses()) +
+        bulle(30, 150, 'Meuh-istiti !', 200) +
+        titre('CLIC !', 600, 250, 50, '#E8553E', 6),
+      texte: "Poupou court derrière l’appareil. « Souriez ! Dites <b>ouistiti</b> ! » Marguerite fait « <b>Meuh-istiti</b> ! », Caramel éternue, et Coin-Coin se retourne pour regarder Pépin le rouge-gorge. <b>CLIC !</b> Sur la photo : les <b>fesses</b> de Coin-Coin !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 650, 50, 100) +
+        vacheBoules('margueritesurprise', 10, 260, 230) +
+        caramelRoi('caramelsurpris', 130, 350, 170) +
+        canardNoeud(262, 420, 70) +
+        u('poupou', 410, 350, 120, { flip: true }) +
+        appareil(505, 300, 100, { rot: -24 }) +
+        photo(610, 400, .75, 14, phPattes()) +
+        bulle(250, 150, 'Serrez-vous !', 180) +
+        titre('Oups !', 640, 260, 40, '#B36BD9', 8) + titre('CLIC !', 700, 330, 40, '#E8553E', 10),
+      texte: "« Serrez-vous ! On ne voit pas tout le monde ! » Poupou pousse Marguerite, pousse Caramel… et pousse le trépied avec son <b>derrière</b> ! L’appareil penche vers le sol. <b>CLIC !</b> Sur la photo, on ne voit que des <b>pattes</b> ! « Oh oh… »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 30, 110) +
+        vacheBoules('marguerite', 20, 250, 230) +
+        caramelRoi('caramel', 10, 380, 150) +
+        u('moutonbouffant', 200, 300, 250) +
+        titre('FROUF !', 320, 270, 44, '#B36BD9', -6) +
+        appareil(580, 280, 100) +
+        u('poupououps', 680, 360, 100, { flip: true }) +
+        photo(540, 420, .72, -8, phLaine()) +
+        bulle(370, 150, 'Moi aussi !', 160) +
+        titre('CLIC !', 630, 250, 44, '#E8553E', 6),
+      texte: "Flocon, le petit mouton, sort de son bain et arrive en courant. « Moi aussi, je veux être sur la photo ! » Il se met devant tout le monde et secoue sa laine toute gonflée. <b>FROUF !</b> <b>CLIC !</b> Sur la photo, il n’y a plus qu’un gros <b>nuage de laine</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        culbute() +
+        u('flash', 460, 230, 140) +
+        appareil(600, 280, 100) +
+        titre('BIP… BIP… BIP…', 640, 250, 28, '#3F8EDB', 4) +
+        titre('PATATRA !', 360, 120, 70, '#E8553E', -4),
+      texte: "« Et moi ? Je veux être sur la photo aussi ! » Poupou appuie sur le petit bouton qui attend. <b>BIP… BIP… BIP…</b> Elle court rejoindre ses amis… mais se prend les pattes dans la nappe de Caramel ! <b>PATATRA !</b> Tout le monde dégringole dans la paille… <b>FLASH !</b>"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        culbute() +
+        photo(330, 470, .45, -20, phGroin()) + photo(430, 490, .45, 12, phFesses()) + photo(170, 500, .42, 30, phLaine()) +
+        appareil(500, 290, 90) +
+        papiSurpris(620, 210, 130) + surprise(663, 196) +
+        bulle(320, 110, 'Qu’est-ce que c’est que ce cirque ?!', 440),
+      texte: "Papi Hamid arrive dans son beau pull violet. Il ouvre de <b>grands yeux</b> : une vache à la renverse, un cochon-roi les pattes en l’air, un mouton qui roule, et des <b>photos</b> partout dans l’herbe ! « Mais… qu’est-ce que c’est que ce <b>cirque</b> ?! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 650, 50, 100) +
+        u('sapindecore', 40, 140, 170) +
+        u('marguerite', 160, 260, 220) +
+        u('caramel', 170, 395, 145) +
+        u('boitedeco', 330, 450, 100) + u('nappe', 570, 480, 80) +
+        u('poupououps', 440, 340, 120) + photo(470, 455, .4, -8, phPattes()) + photo(490, 450, .4, 6, phLaine()) +
+        papiPull(620, 220, 120, { flip: true }) +
+        bulle(330, 230, 'Pardon, Papi…', 190) + coeurs(700, 170),
+      texte: "Poupou baisse la tête : « <b>Pardon</b>, Papi. J’avais promis de ne pas toucher à l’appareil… » Papi Hamid aide tout le monde à se relever. Poupou <b>répare</b> : elle range la nappe, remet les boules dans la boîte et ramasse toutes les photos."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 40, 30, 110) +
+        u('cordelinge', 10, 120, 560) +
+        photoPince(36, 170, .66, -4, phGroin()) + photoPince(130, 172, .66, 3, phFesses()) +
+        photoPince(224, 170, .66, -3, phPattes()) + photoPince(318, 172, .66, 4, phLaine()) +
+        photoPince(418, 168, .9, -2, phCulbute()) +
+        papiPull(620, 220, 125, { flip: true }) +
+        u('poupourit', 320, 380, 110) + u('caramel', 120, 400, 150) +
+        titre('Ha ha ha !', 640, 140, 48, '#E8553E', 6),
+      texte: "Papi Hamid accroche les photos sur le fil à linge et les regarde, une par une. Un groin… des fesses… des pattes… de la laine… Et la dernière : tout le monde à l’envers, avec des têtes <b>trop rigolotes</b> ! « Ha ha ha ! C’est la photo la plus <b>drôle</b> du monde ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 30, 110) +
+        groupe() +
+        u('flash', 640, 210, 120) + appareil(680, 290, 90) +
+        titre('Ouistitiii !', 400, 100, 64, '#E8553E', -4),
+      texte: "« Maintenant, on la fait <b>ensemble</b> ! » dit Papi Hamid. Il appuie sur le petit bouton qui attend, et il prend Poupou dans ses bras. Tout le monde se serre autour du sapin. <b>BIP… BIP… BIP…</b> « <b>Ouistitiii</b> ! » <b>CLIC !</b> Une photo parfaite !"
+    },
+    {
+      scene: () => decor('coucher', u('soleil', 600, 240, 140)) +
+        u('table', 230, 330, 340) +
+        '<g transform="rotate(-2 400 250)"><rect x="236" y="130" width="328" height="230" rx="16" fill="#E8483F" stroke="#8A2A22" stroke-width="4"/>' +
+        '<rect x="248" y="142" width="304" height="206" rx="10" fill="none" stroke="#FFD43B" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/></g>' +
+        photo(262, 166, 1.05, -5, phGroupe()) + photo(410, 162, 1.05, 5, phCulbute()) +
+        titre('Joyeux Noël !', 400, 112, 46, '#E8553E', -2) +
+        papiPull(30, 240, 130) +
+        u('caramel', 640, 400, 150, { flip: true }) +
+        u('poupourit', 560, 410, 110, { flip: true }) +
+        canardNoeud(170, 460, 70),
+      texte: "Le soir, Papi Hamid colle <b>deux photos</b> sur la carte de Noël : la photo parfaite… et la photo PATATRA ! « Comme ça, toute la famille va bien rire ! » Poupou promet : « La prochaine fois, je <b>demande</b> avant de toucher ! » Et tout le monde rit aux éclats."
+    }
+  ]
+});
+</script>
+</body>
+</html>

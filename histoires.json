@@ -592,5 +592,15 @@
     "objet": "oumirit",
     "planche": "/assets/enfants/neil.svg",
     "mer": true
+  },
+  {
+    "enfant": "chadia",
+    "numero": 42,
+    "titre": "Poupou et la photo de Noël",
+    "resume": "CLIC ! FLASH ! Papi Hamid a dit « ne touche pas à l’appareil photo »… mais Poupou veut faire la plus belle photo de Noël ! Un cochon-roi qui voit des étoiles, des fesses de canard, un nuage de laine, une grande culbute dans la paille… Que va dire Papi Hamid ?",
+    "date": "2026-12-07",
+    "fichier": "/histoires/42-la-photo-de-noel.html",
+    "couleur": "#E3F1FB",
+    "objet": "appareilphoto"
   }
 ]

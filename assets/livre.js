@@ -60,7 +60,8 @@
     patate: 0.7, sacpatates: 1.2, bois: 0.7, boislinge: 0.7, bonnetpoupou: 1, caramelnez: 180 / 220, grelot: 1, traineau: 130 / 240, caramelcroc: 180 / 240,
     poupouvache: 1, coincoinboue: 1, caramelnid: 180 / 220, bassinedevant: 110 / 200, eclabousse: 120 / 200, perchoir: 140 / 240, perchoircasse: 140 / 240, nid: 80 / 160,
     potcolle: 1.2, cartenoel: 0.7, cartebleue: 0.7, flaquecolle: 0.25, tabouret: 100 / 120, poupoucolle: 1, coincoincolle: 1, monstrefoin: 260 / 300,
-    trognon: 1.5, sapindecore: 1.5, boitedeco: 0.75, poupoufarine: 1, caramelfarine: 180 / 220, coincoinfarine: 1, sapinfarine: 1.3
+    trognon: 1.5, sapindecore: 1.5, boitedeco: 0.75, poupoufarine: 1, caramelfarine: 180 / 220, coincoinfarine: 1, sapinfarine: 1.3,
+    appareilphoto: 240 / 140, flash: 1, hamidpullsurpris: 256 / 160, caramelroi: 180 / 220, margueriteboules: 240 / 300
   };
 
   // planches supplémentaires (une par enfant) : id du dessin -> fichier SVG

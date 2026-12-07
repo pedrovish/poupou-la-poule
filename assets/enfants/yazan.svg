@@ -176,4 +176,61 @@
   <path d="M40 52 Q60 44 80 52 T120 50" fill="none" stroke="#F4E3E8" stroke-width="5" stroke-linecap="round"/>
   <ellipse cx="116" cy="52" rx="16" ry="8" fill="#FF8FA3" stroke="#6B3A1E" stroke-width="4"/>
   <g fill="#fff"><circle cx="40" cy="82" r="6"/><circle cx="70" cy="96" r="6"/><circle cx="102" cy="92" r="6"/><circle cx="126" cy="74" r="5"/></g></symbol>
+
+<symbol id="voiture" viewBox="0 0 240 150">
+  <ellipse cx="122" cy="145" rx="104" ry="4.5" fill="#000" opacity=".12"/>
+  <path d="M20 108 C16 82 30 70 56 68 L74 32 C78 23 86 18 96 18 L160 18 C172 18 180 24 186 34 L204 68 C226 70 234 84 230 108 C229 119 224 124 214 124 L30 124 C22 124 19 118 20 108Z" fill="#E8553E" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>
+  <g fill="#CDEBFA" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"><path d="M86 64 L99 32 L130 32 L130 64Z"/><path d="M143 32 L166 32 C172 32 176 35 179 41 L191 64 L143 64Z"/></g>
+  <path d="M137 72 L137 116" stroke="#B8402C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M146 82 L158 82" stroke="#6B3A1E" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="220" cy="88" r="8" fill="#FFD43B" stroke="#6B3A1E" stroke-width="4"/>
+  <rect x="18" y="82" width="10" height="14" rx="4" fill="#FF9F1C" stroke="#6B3A1E" stroke-width="3.5"/>
+  <path d="M40 76 Q60 70 70 76" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+  <g fill="#3A2E2A" stroke="#6B3A1E" stroke-width="5"><circle cx="66" cy="120" r="22"/><circle cx="180" cy="120" r="22"/></g>
+  <g fill="#D9D9D9"><circle cx="66" cy="120" r="9"/><circle cx="180" cy="120" r="9"/></g>
+</symbol>
+<symbol id="camion" viewBox="0 0 300 190">
+  <ellipse cx="152" cy="186" rx="136" ry="4" fill="#000" opacity=".12"/>
+  <rect x="10" y="136" width="280" height="20" rx="8" fill="#8C7B70" stroke="#6B3A1E" stroke-width="5"/>
+  <rect x="14" y="22" width="166" height="118" rx="14" fill="#3F8EDB" stroke="#6B3A1E" stroke-width="5"/>
+  <path d="M30 96 C50 84 70 108 96 96 C120 84 140 108 164 96" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <g fill="#FFD43B" stroke="#6B3A1E" stroke-width="3.5"><circle cx="52" cy="58" r="10"/><circle cx="96" cy="50" r="10"/><circle cx="140" cy="60" r="10"/></g>
+  <path d="M186 146 L186 52 Q186 40 198 40 L240 40 Q252 40 258 50 L284 94 Q290 102 290 112 L290 140 Q290 146 284 146Z" fill="#FFD43B" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M204 56 L238 56 Q245 56 249 63 L267 96 L204 96Z" fill="#CDEBFA" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="280" cy="122" r="7" fill="#fff" stroke="#6B3A1E" stroke-width="3.5"/>
+  <path d="M212 112 L228 112" stroke="#6B3A1E" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#3A2E2A" stroke="#6B3A1E" stroke-width="5"><circle cx="62" cy="158" r="24"/><circle cx="130" cy="158" r="24"/><circle cx="242" cy="158" r="24"/></g>
+  <g fill="#D9D9D9"><circle cx="62" cy="158" r="10"/><circle cx="130" cy="158" r="10"/><circle cx="242" cy="158" r="10"/></g>
+</symbol>
+<symbol id="train" viewBox="0 0 340 210">
+  <ellipse cx="172" cy="205" rx="160" ry="4" fill="#000" opacity=".12"/>
+  <g fill="#fff" stroke="#BFD6E6" stroke-width="3"><circle cx="300" cy="38" r="13"/><circle cx="318" cy="20" r="11"/></g>
+  <g stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round">
+    <rect x="16" y="104" width="136" height="66" rx="10" fill="#FF9F1C"/>
+    <rect x="24" y="112" width="120" height="12" rx="5" fill="#FFC861" stroke-width="0"/>
+  </g>
+  <g stroke="#6B3A1E" stroke-width="4"><circle cx="46" cy="96" r="14" fill="#E8553E"/><circle cx="82" cy="92" r="14" fill="#9ED36A"/><circle cx="118" cy="96" r="14" fill="#B36BD9"/></g>
+  <rect x="16" y="104" width="136" height="66" rx="10" fill="none" stroke="#6B3A1E" stroke-width="5"/>
+  <path d="M152 156 L166 156" stroke="#6B3A1E" stroke-width="6" stroke-linecap="round"/>
+  <g stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round">
+    <path d="M284 96 L284 64 L276 64 L276 52 L308 52 L308 64 L300 64 L300 96Z" fill="#3A2E2A"/>
+    <path d="M226 98 L306 98 C320 98 328 108 328 122 L328 152 C328 162 322 168 312 168 L226 168Z" fill="#3FAE6A"/>
+    <path d="M164 168 L164 62 L236 62 L236 168Z" fill="#E8553E"/>
+    <path d="M156 64 L244 64 L244 50 Q200 38 156 50Z" fill="#3A2E2A"/>
+  </g>
+  <rect x="180" y="78" width="40" height="34" rx="6" fill="#CDEBFA" stroke="#6B3A1E" stroke-width="4"/>
+  <path d="M248 116 L314 116" stroke="#FFD43B" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="324" cy="132" r="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="3"/>
+  <g fill="#3A2E2A" stroke="#6B3A1E" stroke-width="5"><circle cx="50" cy="180" r="18"/><circle cx="118" cy="180" r="18"/><circle cx="196" cy="178" r="22"/><circle cx="256" cy="182" r="18"/><circle cx="304" cy="182" r="18"/></g>
+  <g fill="#D9D9D9"><circle cx="50" cy="180" r="7"/><circle cx="118" cy="180" r="7"/><circle cx="196" cy="178" r="9"/><circle cx="256" cy="182" r="7"/><circle cx="304" cy="182" r="7"/></g>
+</symbol>
+<symbol id="avion" viewBox="0 0 280 150">
+  <path d="M40 60 L22 16 C20 9 26 6 32 9 L84 52Z" fill="#E8553E" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M22 70 C22 57 40 50 70 50 L220 50 C252 50 272 62 272 76 C272 90 252 100 220 100 L62 100 C36 100 22 86 22 70Z" fill="#fff" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M40 90 L250 90" stroke="#3F8EDB" stroke-width="6" stroke-linecap="round"/>
+  <path d="M238 58 C252 60 262 66 266 74 L242 74 C237 70 235 64 238 58Z" fill="#CDEBFA" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/>
+  <g fill="#CDEBFA" stroke="#6B3A1E" stroke-width="3.5"><circle cx="98" cy="70" r="8"/><circle cx="128" cy="70" r="8"/><circle cx="158" cy="70" r="8"/><circle cx="188" cy="70" r="8"/></g>
+  <path d="M118 84 L172 84 L134 138 C130 145 118 145 116 138Z" fill="#3F8EDB" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 76 L64 76 L44 92 Z" fill="#E8553E" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/>
+</symbol>
 </svg>

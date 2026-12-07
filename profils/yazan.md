@@ -17,9 +17,11 @@ Le quotidien (bain, repas, dodo, bisou, chaussures, habillage, se cacher / couco
 - Décor : `lit` (lit en bois, couette bleue à pois) + `nonolit` (tête de Nono endormi à superposer exactement sur `lit`, même position et même largeur), `grosbuisson` (buisson fleuri pour jouer à coucou).
 - Le bain : `baignoire` (baignoire blanche à pieds jaunes) + `nonobain` (Nono dans la mousse, à superposer exactement sur `baignoire`, même position et même largeur ; ratio 240/300) + `moussetete` (mousse sur la tête, calque de même viewBox), `canardbain` (petit canard de bain jaune), `nonoserviette` (Nono tout propre dans sa serviette bleue, ratio 1).
 - Le repas : `chaisehaute` (chaise haute en bois, ratio 320/240) + `nonochaise` (Nono assis avec son bavoir, bouche ouverte « Aaah », pattes sur la tablette jaune ; à superposer exactement sur `chaisehaute`, même position et même largeur) ou `nonomiam` (même chose, yeux plissés de plaisir, il mâche), `banane` (ratio 110/160), `yaourt` (bol bleu à pois et sa cuillère, ratio 130/160). Sur `personnages.svg` : `pomme`, `fraise`, `mandarine`, `table` (petite table à nappe vichy).
+- Les véhicules : `voiture` (petite voiture rouge, ratio 150/240), `camion` (camion bleu et jaune, ratio 190/300), `train` (locomotive rouge et verte + wagon orange plein de balles, ratio 210/340), `avion` (avion blanc à queue rouge, ratio 150/280). Tous tournés vers la droite, roues posées en bas du viewBox.
 - Amis de la ferme (planche `personnages.svg`, utilisables tels quels) : la vache `marguerite`, le cochon `caramel`, le canard `coincoin`, la poule `poupou`, le mouton `mouton`…
 
 ## Histoires déjà racontées
 - n°1 « Coucou Nono ! » : Nono joue à coucou ; la vache, le cochon, le canard et la poule sortent du buisson.
 - n°2 « Plouf ! Le bain de Nono » : le bain, plouf, les bulles, le petit canard de bain, frotte frotte, tout propre dans la serviette.
 - n°3 « Miam miam, Nono ! » : Nono a faim dans sa chaise haute ; une pomme (croc croc), une banane, une fraise (miam miam), le yaourt (slurp), tout plein et un gros bisou.
+- n°4 « Vroum vroum, Nono ! » : derrière la barrière du jardin, Nono voit passer une voiture (vroum), un camion (pouet), un petit train (tchou tchou), un avion (vrrr) ; au revoir, coucou ! puis bonne nuit avec sa petite voiture.

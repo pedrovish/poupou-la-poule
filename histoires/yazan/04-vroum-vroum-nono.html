@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vroum vroum, Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le ciel du jardin : soleil et nuages
+const ciel = (soleil = true) => decor('jour') + (soleil ? u('soleil', 660, 24, 100) : '') + u('nuage', 40, 40, 130) + u('nuage', 330, 70, 110);
+// la petite route grise derrière le jardin
+const route = () => `<path d="M0 362 H800 V410 H0Z" fill="#B9B2AA" stroke="#8C7B70" stroke-width="4"/>` +
+  `<g stroke="#fff" stroke-width="6" stroke-linecap="round">${[40, 160, 280, 400, 520, 640, 760].map(x => `<path d="M${x} 386 H${x + 50}"/>`).join('')}</g>`;
+// les rails du petit train
+const rails = () => `<path d="M0 362 H800 V410 H0Z" fill="#CDB89A"/>` +
+  `<g fill="#8C5A3C">${Array.from({ length: 21 }, (_, i) => `<rect x="${i * 40 + 4}" y="368" width="16" height="38" rx="3"/>`).join('')}</g>` +
+  `<g stroke="#7A7A85" stroke-width="6"><path d="M0 376 H800"/><path d="M0 398 H800"/></g>`;
+// la barrière blanche du jardin, devant Nono : Nono reste bien à l’abri
+const barriere = () => {
+  let p = '';
+  for (let x = 14; x < 800; x += 52) p += `<path d="M${x} 512 V452 L${x + 17} 434 L${x + 34} 452 V512Z"/>`;
+  return `<g fill="#FFFFFF" stroke="#8C7B70" stroke-width="4" stroke-linejoin="round"><rect x="0" y="462" width="800" height="16" rx="4"/>${p}<rect x="0" y="490" width="800" height="14" rx="4"/></g>`;
+};
+// Nono dans le jardin, derrière la barrière
+const nono = (id = 'nono', x = 30, y = 300, w = 210) => u(id, x, y, w);
+const jardin = (milieu = '', id = 'nono', voie = route) => ciel() + voie() + milieu + nono(id) + barriere();
+
+lancerHistoire({
+  numero: 4,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Vroum vroum, Nono !',
+  morale: 'Vroum, tchou tchou… et bonne nuit ! 🚗',
+  couverture: () => ciel() + route() + u('voiture', 330, 170, 380) + nono('nonorit', 40, 290, 230) + barriere() +
+    titre('Vroum !', 520, 130, 84, '#E8553E', -4),
+  fin: () => decor('nuit', u('lune', 620, 50, 110)) +
+    u('lit', 150, 230, 500) + u('nonolit', 150, 230, 500) +
+    u('voiture', 662, 462, 110) +
+    titre('z', 370, 330, 40, '#FFF6C8') + titre('z', 400, 295, 30, '#FFF6C8') +
+    titre('Bonne nuit, Nono !', 400, 160, 56, '#FFD43B'),
+  pages: [
+    {
+      scene: () => jardin() +
+        titre('Qui arrive ?', 520, 230, 76, '#3F8EDB', -3),
+      texte: "Nono regarde. <b>Qui arrive ?</b>"
+    },
+    {
+      scene: () => jardin(u('voiture', 300, 170, 380)) +
+        titre('Vroum !', 520, 130, 84, '#E8553E', -4),
+      texte: "Une <b>voiture</b> ! Vroum, vroum !"
+    },
+    {
+      scene: () => jardin(u('camion', 270, 160, 410)) +
+        titre('Pouet !', 520, 110, 84, '#E39A1C', 4),
+      texte: "Un gros <b>camion</b> ! Pouet, pouet !"
+    },
+    {
+      scene: () => jardin(u('train', 250, 160, 440), 'nono', rails) +
+        titre('Tchou tchou !', 420, 120, 66, '#3FAE6A', -3),
+      texte: "Un petit <b>train</b> ! Tchou, tchou !"
+    },
+    {
+      scene: () => ciel(false) + route() + u('avion', 380, 60, 340, { rot: -8 }) + nono('nonorit') + barriere() +
+        titre('Vrrr !', 560, 280, 84, '#3F8EDB', 4),
+      texte: "Un <b>avion</b> ! Vrrr, vrrr !"
+    },
+    {
+      scene: () => jardin(u('voiture', 640, 300, 110) + u('camion', 470, 290, 130), 'nonorit') + u('avion', 600, 90, 110, { rot: -10 }) +
+        titre('Au revoir !', 520, 230, 76, '#E8553E', -3),
+      texte: "<b>Au revoir !</b> Coucou, coucou !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

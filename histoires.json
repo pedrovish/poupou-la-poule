@@ -648,5 +648,16 @@
     "objet": "renard",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 4,
+    "titre": "Vroum vroum, Nono !",
+    "resume": "Nono regarde derrière la barrière du jardin… Qui arrive ? Vroum la voiture, pouet le camion, tchou tchou le petit train, vrrr l’avion ! Au revoir, coucou !",
+    "date": "2026-12-07",
+    "fichier": "/histoires/yazan/04-vroum-vroum-nono.html",
+    "couleur": "#FFE0D9",
+    "objet": "voiture",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

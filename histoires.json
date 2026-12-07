@@ -455,6 +455,17 @@
     "planche": "/assets/enfants/bahia.svg"
   },
   {
+    "enfant": "bahia",
+    "numero": 4,
+    "titre": "Mimi et le bain qui mousse",
+    "resume": "Splatch ! Mimi la petite chatte est toute sale… mais « pas l’eau ! ». Plouf, Bobo saute dans le bain, une bulle se pose sur le nez de Mimi… Et qui a un petit canard sur la tête ?",
+    "date": "2026-12-07",
+    "fichier": "/histoires/bahia/04-le-bain-qui-mousse.html",
+    "couleur": "#D6F0FF",
+    "objet": "canardbain",
+    "planche": "/assets/enfants/bahia.svg"
+  },
+  {
     "enfant": "axel",
     "numero": 1,
     "titre": "Loulou et la petite voiture rouge",

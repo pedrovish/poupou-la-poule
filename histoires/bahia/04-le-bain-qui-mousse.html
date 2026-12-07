@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le bain qui mousse</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.96, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Mimi, posée sur le sol g, avec ses calques (boue, mousse, serviette…) par-dessus
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+// une bulle de savon toute ronde (cx, cy, rayon)
+const bulle1 = (cx, cy, r) =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#E8F6FF" fill-opacity=".55" stroke="#7FB8E0" stroke-width="3"/>` +
+  `<path d="M${cx - r * 0.55} ${cy - r * 0.15} A${r * 0.6} ${r * 0.6} 0 0 1 ${cx - r * 0.1} ${cy - r * 0.6}" fill="none" stroke="#fff" stroke-width="${Math.max(2, r * 0.18)}" stroke-linecap="round"/>` +
+  `<path d="M${cx + r * 0.35} ${cy + r * 0.55} A${r * 0.7} ${r * 0.7} 0 0 0 ${cx + r * 0.65} ${cy + r * 0.2}" fill="none" stroke="#F3A6D8" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`;
+const bulles = (pos) => pos.map(([x, y, r]) => bulle1(x, y, r)).join('');
+// des gouttes de boue qui giclent
+const splatch = (cx, cy) => [[-110, -60, 10], [-70, -110, 8], [-10, -130, 9], [60, -110, 7], [110, -70, 10], [-140, -10, 7], [140, -20, 8]]
+  .map(([dx, dy, r]) => `<circle cx="${cx + dx}" cy="${cy + dy}" r="${r}" fill="#8B5A2B" stroke="#5A3A1A" stroke-width="2"/>`).join('');
+// des gouttes d’eau qui giclent
+const plouf = (cx, cy) => [[-170, -40, 0.7, -30], [-120, -120, 0.6, -15], [-40, -160, 0.5, 0], [60, -160, 0.55, 10], [150, -120, 0.6, 20], [200, -40, 0.7, 30]]
+  .map(([dx, dy, k, r]) => u('goutte', cx + dx, cy + dy, 60 * k, { rot: r })).join('');
+// la salle de bain : des carreaux bleus, une fenêtre ronde, un sol en bois
+const salle = () =>
+  `<rect width="800" height="560" fill="#DDF2FA"/>` +
+  `<g stroke="#C3E3F1" stroke-width="3">` + Array.from({ length: 13 }, (_, i) => `<path d="M${i * 66} 0 V410"/>`).join('') +
+  Array.from({ length: 7 }, (_, i) => `<path d="M0 ${i * 66} H800"/>`).join('') + `</g>` +
+  `<rect x="0" y="394" width="800" height="18" fill="#9FD4F5" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<rect x="0" y="410" width="800" height="150" fill="#E9B97F"/>` +
+  `<g stroke="#C99558" stroke-width="3"><path d="M0 456 H800 M0 506 H800"/><path d="M140 410 v46 M460 410 v46 M300 456 v50 M640 456 v50 M80 506 v54 M400 506 v54 M720 506 v54"/></g>` +
+  `<circle cx="110" cy="130" r="62" fill="#9BD8FF" stroke="#6B3A1E" stroke-width="7"/>` +
+  `<path d="M110 70 V190 M50 130 H170" stroke="#6B3A1E" stroke-width="5"/>` +
+  u('nuage', 64, 96, 70);
+// la baignoire posée sur le sol g ; renvoie aussi la hauteur de la mousse
+const baignoire = (x, g, w) => u('baignoire', x, g - 0.97 * w * 170 / 300, w);
+const mousseY = (g, w) => g - 0.97 * w * 170 / 300 + 0.2 * w * 170 / 300;
+// Mimi dans le bain : la tête dépasse de la mousse
+const mimiBain = (id, x, g, wb, wm, o = {}) => {
+  const y = mousseY(g, wb) - 0.8 * wm;
+  return u(id, x, y, wm, o) + (o.avec || []).map(e => u(e, x, y, wm, o)).join('') +
+    (o.canard ? u('canardbain', x + 0.36 * wm, y - 0.13 * wm, 0.34 * wm) : '');
+};
+// Bobo dans le bain
+const boboBain = (id, x, g, wb, w, o = {}) => {
+  const y = mousseY(g, wb) - (o.haut || 0.72) * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+
+lancerHistoire({
+  numero: 4,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le bain qui mousse",
+  morale: "Plouf, des bulles, un câlin tout doux… et au dodo ! Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => salle() +
+    boboBain('boborit', 470, 500, 420, 170, { flip: true }) +
+    mimiBain('mimirit', 250, 500, 420, 230, { avec: ['mimimousse'], canard: true }) +
+    baignoire(190, 500, 420) +
+    bulles([[720, 230, 26], [670, 170, 14], [220, 270, 22], [170, 330, 14]]) +
+    titre('PLOUF !', 590, 110, 70, '#3F8EDB', -4),
+  fin: () => decor('nuit', u('lune', 620, 60, 90)) +
+    u('couffin', 200, 360, 400) +
+    mimi('mimidort', 290, 440, 190) + u('doudou', 410, 340, 80, { rot: 10 }) +
+    u('couverture', 300, 405, 200) +
+    pose('canardbain', 620, 480, 90, 0.9, 0.97) +
+    zz(500, 300) + coeurs(110, 300),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 650, 30, 90) +
+        u('flaqueboue', 230, 470, 360) +
+        splatch(400, 450) +
+        mimi('mimisurprise', 70, 500, 260, { avec: ['mimiboue'] }) +
+        pose('boborit', 420, 495, 250, 180 / 200, 0.96, { flip: true }) +
+        titre('SPLATCH !', 420, 150, 64, '#8B5A2B', -4),
+      texte: "Mimi et Bobo sautent dans la flaque. <b>Splatch !</b> Oh ! Mimi est toute <b>sale</b> !"
+    },
+    {
+      scene: () => salle() +
+        baignoire(250, 505, 330) +
+        pose('marguerite', 520, 505, 290, 240 / 300, 0.97, { flip: true }) +
+        mimi('mimitriste', 20, 510, 240, { avec: ['mimiboue'] }) +
+        bulles([[330, 250, 16], [380, 210, 11], [440, 240, 14]]) +
+        bulle(250, 110, 'Pas l’eau…', 180),
+      texte: "Marguerite prépare un bon <b>bain</b>. Mimi fait la moue : « Miaou… pas l’eau ! »"
+    },
+    {
+      scene: () => salle() +
+        boboBain('boborit', 300, 505, 420, 230) +
+        baignoire(200, 505, 420) +
+        plouf(410, 300) +
+        mimi('mimisurprise', 610, 510, 150, { avec: ['mimiboue'], flip: true }) +
+        titre('PLOUF !', 420, 90, 66, '#3F8EDB', -4),
+      texte: "Bobo saute dans le bain : <b>Plouf !</b> « Ouaf ! C’est rigolo ! »"
+    },
+    {
+      scene: () => salle() +
+        mimi('mimisurprise', 200, 520, 330, { avec: ['mimiboue'] }) +
+        bulle1(428, 374, 22) +
+        bulles([[600, 260, 30], [660, 340, 18], [520, 200, 14], [150, 260, 20]]) +
+        titre('Pop !', 610, 140, 60, '#FF5C8A', 8),
+      texte: "Une petite <b>bulle</b> se pose sur le nez de Mimi. <b>Pop !</b> « Oh ! »"
+    },
+    {
+      scene: () => salle() +
+        mimiBain('mimirit', 240, 505, 380, 230, { avec: ['mimiboue'] }) +
+        baignoire(150, 505, 380) +
+        pose('marguerite', 520, 505, 280, 240 / 300, 0.97, { flip: true }) +
+        bulles([[180, 250, 16], [130, 200, 11]]) +
+        titre('Hop !', 270, 110, 60, '#E8553E', -6) + titre('ron ron', 600, 250, 36, '#B36BD9', 6),
+      texte: "Marguerite aide Mimi. <b>Hop !</b> Dans le bain ! L’eau est toute douce. « Ron ron… »"
+    },
+    {
+      scene: () => salle() +
+        boboBain('boborit', 400, 505, 440, 190, { flip: true }) +
+        mimiBain('mimirit', 200, 505, 440, 220) +
+        baignoire(160, 505, 440) +
+        bulle1(290, 92, 32) + bulle1(420, 72, 40) + bulle1(560, 92, 32) +
+        titre('1', 290, 106, 38, '#E8553E') + titre('2', 420, 88, 42, '#E8553E') + titre('3', 560, 106, 38, '#E8553E'),
+      texte: "Mimi et Bobo soufflent : <b>fffou !</b> <b>Une, deux, trois</b> grosses bulles !"
+    },
+    {
+      scene: () => salle() +
+        boboBain('bobo', 430, 505, 460, 210, { avec: ['bobomousse'], flip: true, haut: 0.92 }) +
+        mimiBain('mimirit', 180, 505, 460, 240, { avec: ['mimimousse'], canard: true }) +
+        baignoire(150, 505, 460) +
+        titre('Couin !', 300, 70, 40, '#E39A1C', -8) +
+        titre('Hi hi !', 680, 140, 48, '#FF5C8A', 8),
+      texte: "Bobo a une <b>barbe</b> de mousse ! Et Mimi ? Un petit <b>canard</b> sur la tête ! Hi hi !"
+    },
+    {
+      scene: () => salle() +
+        pose('boborit', 395, 510, 250, 180 / 200, 0.96, { flip: true }) +
+        mimi('mimirit', 130, 515, 300, { avec: ['mimiserviette'] }) +
+        coeurs(400, 180) +
+        titre('Toute douce !', 400, 110, 50, '#FF5C8A', -3),
+      texte: "Mimi est toute <b>propre</b> dans sa serviette rose. Un gros <b>câlin</b> avec Bobo ! « Ron ron… »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

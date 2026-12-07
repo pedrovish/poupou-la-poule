@@ -613,5 +613,16 @@
     "fichier": "/histoires/42-la-photo-de-noel.html",
     "couleur": "#E3F1FB",
     "objet": "appareilphoto"
+  },
+  {
+    "enfant": "axel",
+    "numero": 4,
+    "titre": "Pimpon et la voiture toute sale",
+    "resume": "SPLATCH ! La petite voiture rouge de Loulou tombe dans une flaque de boue… Elle n’est plus zwina ! Mais PIN-PON, voilà Pimpon le camion de pompiers : « Mat-khafch, Loulou ! » Et PSCHHHH…",
+    "date": "2026-12-07",
+    "fichier": "/histoires/axel/04-pimpon-et-la-voiture-toute-sale.html",
+    "couleur": "#D9EEFF",
+    "objet": "pompier",
+    "planche": "/assets/enfants/axel.svg"
   }
 ]

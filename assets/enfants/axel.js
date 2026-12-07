@@ -3,5 +3,6 @@ ajouterPlanche('/assets/enfants/axel.svg', {
   loulou: 1, louloutriste: 1, loulourit: 1, voiture: 150 / 240, voiturecassee: 150 / 240, roue: 1, depanneuse: 200 / 300, baleine: 180 / 300,
   requinou: 150 / 240, requinoutriste: 150 / 240, requinousurpris: 150 / 240, requinourit: 150 / 240,
   sousmarin: 180 / 260, crabe: 120 / 160, poisson: 0.7, poissonbleu: 0.7, algue: 2.5, etoiledemer: 1, coquillage: 0.8,
-  train: 200 / 300, wagon: 160 / 240, maison: 1
+  train: 200 / 300, wagon: 160 / 240, maison: 1,
+  pompier: 200 / 300, boue: 150 / 240
 });

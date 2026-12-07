@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pimpon et la voiture toute sale</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// Loulou assis dans sa voiture (id du visage de Loulou) ; sale = taches de boue
+const enVoiture = (id, x, y, w, sale = 0) =>
+  u(id, x + 0.22 * w, y - 0.14 * w, 0.52 * w) + u('voiture', x, y, w) + (sale ? u('boue', x, y, w, sale < 1 ? { op: sale } : {}) : '');
+const voitureSeule = (x, y, w, sale = 0) => u('voiture', x, y, w) + (sale ? u('boue', x, y, w, sale < 1 ? { op: sale } : {}) : '');
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// une petite route grise devant
+const route = () => `<path d="M0 482 C200 466 600 488 800 468 L800 540 C600 556 200 534 0 556Z" fill="#B9C2C9" stroke="#5E6873" stroke-width="3"/>` +
+  `<path d="M40 520 h50 M170 512 h50 M300 510 h50 M430 512 h50 M560 510 h50 M690 502 h50" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+// des traits de vitesse derrière
+const vitesse = (x, y) => `<g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"><path d="M${x} ${y} h-60 M${x - 16} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+// la pluie : PLIC PLOC
+const pluie = (n = 34) => {
+  let t = '<g stroke="#5FA8E8" stroke-width="5" stroke-linecap="round" opacity=".8">';
+  for (let i = 0; i < n; i++) { const x = (i * 131) % 790 + 5, y = (i * 71) % 330 + 10; t += `<path d="M${x} ${y} l-8 22"/>`; }
+  return t + '</g>';
+};
+const nuages = () => `<g fill="#9AA8B6" stroke="#6E7C8A" stroke-width="3"><ellipse cx="140" cy="40" rx="130" ry="44"/><ellipse cx="420" cy="26" rx="160" ry="46"/><ellipse cx="690" cy="40" rx="140" ry="44"/></g>`;
+// éclaboussures de boue marron
+const splatch = (x, y, k = 1) => `<g fill="#8B5A2B" stroke="#5E3A1A" stroke-width="2.5">` +
+  `<circle cx="${x - 70 * k}" cy="${y - 60 * k}" r="${10 * k}"/><circle cx="${x - 110 * k}" cy="${y - 20 * k}" r="${8 * k}"/><circle cx="${x - 40 * k}" cy="${y - 100 * k}" r="${7 * k}"/>` +
+  `<circle cx="${x + 70 * k}" cy="${y - 64 * k}" r="${11 * k}"/><circle cx="${x + 112 * k}" cy="${y - 24 * k}" r="${8 * k}"/><circle cx="${x + 36 * k}" cy="${y - 104 * k}" r="${7 * k}"/>` +
+  `</g>`;
+// gouttes d'eau propre
+const gouttes = (x, y, k = 1) => `<g fill="#BFE6FF" stroke="#3F8EDB" stroke-width="2.5">` +
+  [[0, 0], [40, 20], [-36, 26], [70, -10], [-70, -6], [12, 44]].map(([a, b]) =>
+    `<path d="M${x + a * k} ${y + b * k} q-7 12 0 15 q7 -3 0 -15Z"/>`).join('') + '</g>';
+// petites étoiles qui brillent
+const brille = (x, y, s = 1) => `<path d="M${x} ${y - 18 * s} Q${x + 3 * s} ${y - 3 * s} ${x + 18 * s} ${y} Q${x + 3 * s} ${y + 3 * s} ${x} ${y + 18 * s} Q${x - 3 * s} ${y + 3 * s} ${x - 18 * s} ${y} Q${x - 3 * s} ${y - 3 * s} ${x} ${y - 18 * s}Z" fill="#FFF3A8" stroke="#E0A800" stroke-width="2.5" stroke-linejoin="round"/>`;
+// Pimpon le camion de pompiers (roues posées sur yb) + éclats bleus du gyrophare
+const pimpon = (x, yb, w, o = {}) => {
+  const k = w / 300, y = yb - 182 * k;
+  const gx = o.flip ? x + w - 223 * k : x + 223 * k, gy = y + 24 * k;
+  const eclats = o.lumiere === false ? '' : `<g stroke="#4DA3FF" stroke-width="${6 * k + 2}" stroke-linecap="round" opacity=".8">` +
+    `<path d="M${gx - 40 * k} ${gy - 18 * k} l-26 ${-14 * k} M${gx + 40 * k} ${gy - 18 * k} l26 ${-14 * k} M${gx} ${gy - 30 * k} v-26"/></g>`;
+  return eclats + u('pompier', x, y, w, o);
+};
+// le bout de la lance d'eau de Pimpon
+const lance = (x, yb, w) => { const k = w / 300; return [x + 175 * k, yb - 182 * k + 61 * k]; };
+// le grand jet d'eau en arc de la lance jusqu'au point (tx, ty)
+const jet = (x0, y0, tx, ty, haut = 140) => {
+  const cx = (x0 + tx) / 2, cy = Math.min(y0, ty) - haut;
+  return `<path d="M${x0} ${y0} Q${cx} ${cy} ${tx} ${ty}" fill="none" stroke="#BFE6FF" stroke-width="22" stroke-linecap="round" opacity=".9"/>` +
+    `<path d="M${x0} ${y0} Q${cx} ${cy} ${tx} ${ty}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>` +
+    `<path d="M${x0} ${y0} Q${cx} ${cy} ${tx} ${ty}" fill="none" stroke="#5FA8E8" stroke-width="3" stroke-dasharray="14 18" stroke-linecap="round"/>`;
+};
+
+lancerHistoire({
+  numero: 4,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Pimpon et la voiture toute sale",
+  morale: "Même quand tout est sale, un ami vient t’aider… et avec un peu de <b>lma</b>, tout redevient <b>zwin</b>&nbsp;! <b>Mezyan&nbsp;!</b>",
+  couverture: () => {
+    const [lx, ly] = lance(30, 515, 330);
+    return decor('jour', u('arcenciel', 380, 140, 400)) + route() +
+      jet(lx, ly, 600, 400, 170) + pimpon(30, 515, 330) + gouttes(600, 370, 1.2) +
+      enVoiture('loulourit', 480, 372, 240, 0.5) +
+      titre('PIN-PON !', 250, 110, 76, '#E8483F', -5);
+  },
+  fin: () => decor('jour', u('soleil', 600, 30, 130) + u('arcenciel', 40, 110, 420)) + route() +
+    pimpon(40, 515, 300) +
+    vitesse(440, 410) + enVoiture('loulourit', 460, 372, 250) +
+    brille(720, 360, 1) + coeurs(380, 300) +
+    bulle(450, 210, 'Bslama, Pimpon !', 240),
+  pages: [
+    {
+      scene: () => decor('pluie') + nuages() + pluie() + route() +
+        u('flaqueboue', 560, 488, 210) +
+        enVoiture('loulourit', 160, 372, 270) +
+        titre('PLIC PLOC !', 470, 170, 64, '#3F8EDB', -4) +
+        bulle(470, 260, 'Chouf ! Une flaque !', 260),
+      texte: "Il pleut, PLIC PLOC&nbsp;! <b>Loulou</b> roule dans sa petite <b>voiture rouge</b>. «&nbsp;<b>Chouf</b>&nbsp;! Une flaque&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => decor('pluie') + nuages() + pluie(24) + route() +
+        u('flaqueboue', 210, 486, 380) +
+        enVoiture('loulou', 280, 362, 250, 1) + splatch(400, 470, 1.4) +
+        titre('SPLATCH !', 400, 150, 84, '#8B5A2B', -6),
+      texte: "Roule, roule… <b>SPLATCH</b>&nbsp;! Oh&nbsp;! Dans la grosse flaque de <b>boue</b>&nbsp;!"
+    },
+    {
+      scene: () => decor('pluie') + nuages() + pluie(20) + route() +
+        enVoiture('louloutriste', 250, 350, 310, 1) +
+        titre('Ouin…', 610, 250, 72, '#7FB8EC', -4) +
+        bulle(50, 150, 'Elle n’est plus zwina…', 290),
+      texte: "La petite voiture est toute <b>sale</b>. «&nbsp;Ouin… Elle n’est plus <b>zwina</b>…&nbsp;»"
+    },
+    {
+      scene: () => decor('pluie') + nuages() + pluie(16) + route() +
+        voitureSeule(90, 362, 300, 1) +
+        u('louloutriste', 330, 312, 200, { flip: true }) +
+        `<g fill="#8B5A2B" stroke="#5E3A1A" stroke-width="2"><circle cx="372" cy="470" r="7"/><circle cx="388" cy="482" r="5"/></g>` +
+        titre('frotte, frotte…', 400, 170, 56, '#8B5A2B', -4),
+      texte: "Loulou frotte, frotte, frotte avec sa patte… Oh non&nbsp;! C’est encore tout sale."
+    },
+    {
+      scene: () => decor('jour') + route() +
+        pimpon(20, 520, 420) +
+        u('loulou', 560, 320, 190) +
+        titre('PIN-PON !', 250, 110, 80, '#E8483F', -5) +
+        bulle(470, 160, 'Mat-khafch, Loulou !', 290),
+      texte: "Mais… <b>PIN-PON</b>&nbsp;! Voici <b>Pimpon</b>, le camion de pompiers. «&nbsp;<b>Mat-khafch</b>, Loulou&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => {
+        const [lx, ly] = lance(10, 520, 330);
+        return decor('jour') + route() +
+          jet(lx, ly, 560, 410, 150) + pimpon(10, 520, 330) + gouttes(560, 380, 1.3) +
+          voitureSeule(450, 372, 260, 0.45) +
+          titre('PSCHHHH !', 600, 150, 64, '#3F8EDB', 5) +
+          bulle(20, 120, 'Lma ! De l’eau !', 220);
+      },
+      texte: "«&nbsp;<b>Lma</b>&nbsp;! De l’eau&nbsp;!&nbsp;» PSCHHHH&nbsp;! Pimpon lave la voiture. Lave, lave, lave&nbsp;!"
+    },
+    {
+      scene: () => decor('jour', u('arcenciel', 200, 150, 400)) + route() +
+        pimpon(20, 520, 260, { lumiere: false }) +
+        enVoiture('loulourit', 340, 350, 300) +
+        brille(370, 380, 1.1) + brille(640, 360, 1.3) + brille(560, 470, 0.9) +
+        titre('Zwina !', 600, 150, 76, '#FFB020', -6) + coeurs(330, 300) +
+        bulle(20, 150, 'Choukran bzaf, Pimpon !', 300),
+      texte: "Et voilà&nbsp;! La voiture brille. «&nbsp;<b>Zwina</b>&nbsp;! <b>Choukran bzaf</b>, Pimpon&nbsp;!&nbsp;»"
+    }
+  ]
+});
+</script>
+</body>
+</html>

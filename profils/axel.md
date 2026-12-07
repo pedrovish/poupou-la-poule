@@ -20,7 +20,8 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Hbibi** — mon chéri / mon ami
 - **Bzaf** — beaucoup (« Choukran bzaf ! » = merci beaucoup)
 - **Tsbah ala khir** — bonne nuit (n°3)
-- *(à venir : Wakha (d’accord), Afak (s’il te plaît), Lla (non), Iyeh (oui), Sghir (petit), Kbir (grand), Lma (l’eau), Nmout b-dahk (je meurs de rire)…)*
+- **Lma** — l’eau (n°4 : « Lma ! De l’eau ! »)
+- *(à venir : Wakha (d’accord), Afak (s’il te plaît), Lla (non), Iyeh (oui), Sghir (petit), Kbir (grand), Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
 6 à 8 pages, **1 à 2 phrases très courtes** par page (5 à 12 mots). Onomatopées (VROUM, BIP BIP, BOUM, PLOUF, TIC TAC TOC), répétitions (« roule, roule, roule »), un grand personnage bien lisible par page, peu d’éléments dans le décor, gros mot-son écrit dans la scène. Vocabulaire du tout-petit.
@@ -37,9 +38,12 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `crabe` — le **petit crabe** rouge rigolo (guili-guili !).
 - `train` — **Tchoutchou, le petit train** vert avec des yeux, une cheminée qui fume et un phare (« TCHOU TCHOU ! ») ; `wagon` (wagon bleu aux fenêtres allumées). Fonctions `rails(y)` et `tchoutchou(x, yb, largeur, nbWagons, lumiere)` dans l’histoire n°3.
 - `maison` — la **maison de Loulou** (toit rouge, fenêtre allumée, porte bleue avec un cœur).
+- `pompier` — **Pimpon, le camion de pompiers** rouge avec des yeux, une échelle, un gyrophare bleu et une lance à eau sur le dos (« PIN-PON ! »), gentil et serviable (il lave, il arrose — jamais de feu). Fonctions `pimpon(x, yb, largeur)` (éclats du gyrophare), `lance()` et `jet()` (grand jet d’eau en arc, à dessiner AVANT le camion) dans l’histoire n°4.
+- `boue` — calque de taches de boue à superposer à `voiture` (même viewBox) ; option `op` pour une voiture à moitié lavée. Fonctions `pluie()`, `nuages()`, `splatch()`, `gouttes()`, `brille()` dans l’histoire n°4 (avec `decor('pluie')` et `flaqueboue` / `arcenciel` de la ferme).
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
 1. Loulou et la petite voiture rouge — la roue s’en va, Dédé la dépanneuse la retrouve et la remet.
 2. Requinou a le hoquet — sous la mer, Requinou a le hoquet ; le crabe essaie les guili-guili, puis le grand jet d’eau de Baleinette le fait sursauter : plus de HIC !
 3. Tchoutchou, le petit train de la nuit — la nuit tombe, Loulou a peur du noir dans sa voiture ; Tchoutchou le petit train l’éclaire et le raccompagne jusqu’à sa maison (la lune, les étoiles : la nuit c’est zwina).
+4. Pimpon et la voiture toute sale — sous la pluie, la petite voiture rouge tombe dans une flaque de boue (SPLATCH !) ; Loulou frotte sans y arriver ; Pimpon le camion de pompiers la lave avec son grand jet d’eau (lma !), arc-en-ciel : zwina !

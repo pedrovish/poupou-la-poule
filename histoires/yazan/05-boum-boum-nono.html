@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boum boum, Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la chambre de jeux : mur bleu à petites étoiles, plancher en bois, tapis rond
+const chambre = (nuit = false) => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="${nuit ? '#2E3A6B' : '#D9EEFF'}"/>` +
+    `<g fill="${nuit ? '#FFF6C8' : '#FFFFFF'}" opacity="${nuit ? '.8' : '.9'}">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="${nuit ? '#4A5A8C' : '#FFFFFF'}" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="${nuit ? '#8A6A55' : '#E8B878'}"/>` +
+    `<g stroke="${nuit ? '#6E5444' : '#C99A5E'}" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="${nuit ? '#B05A6E' : '#FF9FB2'}" stroke="#C25E78" stroke-width="5"/>` +
+    `<ellipse cx="400" cy="492" rx="300" ry="34" fill="none" stroke="#FFF" stroke-width="5" stroke-dasharray="14 14" opacity=".8"/>`;
+};
+// des petites notes de musique qui dansent
+const notes = (x, y, n = 3) => [0, 1, 2, 3].slice(0, n).map(i => u('note', x + i * 54, y + (i % 2 ? -28 : 0), 40, { rot: i % 2 ? 12 : -12 })).join('');
+// Nono sur le tapis, à gauche
+const nono = (id = 'nono', x = 40, y = 300, w = 210) => u(id, x, y, w);
+
+lancerHistoire({
+  numero: 5,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Boum boum, Nono !',
+  morale: 'Boum, tchik, tut, ding… et bonne nuit ! 🥁',
+  couverture: () => chambre() + nono('nonorit', 50, 290, 230) + u('tambour', 380, 270, 280) +
+    notes(330, 210) + titre('Boum !', 560, 140, 84, '#E8553E', -4),
+  fin: () => chambre(true) + u('lune', 680, 250, 80) +
+    u('lit', 140, 210, 500) + u('nonolit', 140, 210, 500) +
+    u('tambour', 650, 420, 110) +
+    titre('z', 370, 310, 40, '#FFF6C8') + titre('z', 400, 275, 30, '#FFF6C8') +
+    titre('Chut… Bonne nuit, Nono !', 400, 140, 50, '#FFD43B'),
+  pages: [
+    {
+      scene: () => chambre() + nono() + u('coffre', 380, 230, 330) +
+        notes(420, 170) + titre('Oh !', 300, 160, 84, '#3FAE6A', -4),
+      texte: "Oh ! La <b>boîte à jouets</b> !"
+    },
+    {
+      scene: () => chambre() + nono('nonorit') + u('tambour', 380, 250, 300) +
+        titre('Boum boum !', 520, 150, 72, '#E8553E', -4),
+      texte: "Le <b>tambour</b> ! Boum, boum !"
+    },
+    {
+      scene: () => chambre() + nono() + u('maracas', 410, 240, 260) +
+        titre('Tchik tchik !', 540, 140, 70, '#FF9F1C', 4),
+      texte: "Les <b>maracas</b> ! Tchik, tchik !"
+    },
+    {
+      scene: () => chambre() + nono() + u('trompette', 360, 300, 380) +
+        notes(560, 230) + titre('Tut tut !', 520, 170, 80, '#E39A1C', -3),
+      texte: "La <b>trompette</b> ! Tut, tut !"
+    },
+    {
+      scene: () => chambre() + nono() + u('xylophone', 350, 270, 400) +
+        titre('Ding ding !', 540, 170, 78, '#B36BD9', 3),
+      texte: "Le <b>xylophone</b> ! Ding, ding !"
+    },
+    {
+      scene: () => chambre() + u('tambour', 50, 380, 170) + u('maracas', 590, 360, 150) +
+        u('nonorit', 280, 270, 240) +
+        notes(260, 210, 4) + titre('Encore !', 400, 140, 84, '#E8553E', -3),
+      texte: "Nono danse ! <b>Encore, encore !</b>"
+    }
+  ]
+});
+</script>
+</body>
+</html>

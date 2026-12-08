@@ -3,5 +3,6 @@ ajouterPlanche('/assets/enfants/yazan.svg', {
   nono: 1, nonorit: 1, nonocache: 1, nonodort: 1, lit: 160 / 260, nonolit: 160 / 260, grosbuisson: 150 / 240,
   baignoire: 240 / 300, nonobain: 240 / 300, moussetete: 240 / 300, canardbain: 100 / 120, nonoserviette: 1,
   chaisehaute: 320 / 240, nonochaise: 320 / 240, nonomiam: 320 / 240, banane: 110 / 160, yaourt: 130 / 160,
-  voiture: 150 / 240, camion: 190 / 300, train: 210 / 340, avion: 150 / 280
+  voiture: 150 / 240, camion: 190 / 300, train: 210 / 340, avion: 150 / 280,
+  tambour: 170 / 200, maracas: 1, trompette: 140 / 240, xylophone: 170 / 260, coffre: 200 / 240
 });

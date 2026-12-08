@@ -673,6 +673,17 @@
     "planche": "/assets/enfants/yazan.svg"
   },
   {
+    "enfant": "yazan",
+    "numero": 5,
+    "titre": "Boum boum, Nono !",
+    "resume": "Nono ouvre sa boîte à jouets… Boum boum le tambour, tchik tchik les maracas, tut tut la trompette, ding ding le xylophone ! Nono danse, encore !",
+    "date": "2026-12-08",
+    "fichier": "/histoires/yazan/05-boum-boum-nono.html",
+    "couleur": "#D9EEFF",
+    "objet": "tambour",
+    "planche": "/assets/enfants/yazan.svg"
+  },
+  {
     "enfant": "chadia",
     "numero": 43,
     "titre": "Princesse Rose et la formule magique",

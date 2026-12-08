@@ -5,5 +5,7 @@ ajouterPlanche('/assets/enfants/bahia.svg', {
   doudou: 120 / 100, couffin: 110 / 220, couverture: 90 / 200,
   mimiecharpe: 1, mimineige: 1, boboneige: 180 / 200, goutte: 80 / 60, pattes: 40 / 60,
   tambour: 100 / 120, baguettes: 60 / 120, mimichut: 1,
-  baignoire: 170 / 300, canardbain: 90 / 100, mimiboue: 1, mimimousse: 1, bobomousse: 180 / 200, mimiserviette: 1
+  baignoire: 170 / 300, canardbain: 90 / 100, mimiboue: 1, mimimousse: 1, bobomousse: 180 / 200, mimiserviette: 1,
+  sapinpot: 300 / 200, sapinboule1: 300 / 200, sapinboule2: 300 / 200, sapinboule3: 300 / 200, sapinlaine: 300 / 200,
+  boulerouge: 80 / 60, boulebleue: 80 / 60, boulejaune: 80 / 60, mimilaine: 1
 });

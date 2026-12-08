@@ -671,5 +671,16 @@
     "objet": "baguettemagique",
     "heros": "princesse",
     "planche": "/assets/enfants/chadia.svg"
+  },
+  {
+    "enfant": "bahia",
+    "numero": 5,
+    "titre": "Mimi et le petit sapin",
+    "resume": "Hop ! Une boule rouge, une boule bleue, une boule jaune : Mimi la petite chatte décore son petit sapin. Mais la pelote de laine roule, roule… et il manque l’étoile ! Où est-elle ?",
+    "date": "2026-12-08",
+    "fichier": "/histoires/bahia/05-le-petit-sapin.html",
+    "couleur": "#DFF3E4",
+    "objet": "sapinpot",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

@@ -22,6 +22,7 @@ Thèmes voisins bienvenus : comptines et refrains, couleurs, formes, compter jus
 - Calques d’hiver (même viewBox que Mimi/Bobo, à superposer) : `mimiecharpe` (écharpe rouge à rayures), `mimineige` (Mimi saupoudrée de neige), `boboneige` (Bobo caché sous un tas de neige, 200×180). Petits objets : `goutte` (goutte d’eau, 60×80), `pattes` (trace de patte dans la neige, 60×40).
 - Musique : `tambour` (petit tambour rouge à zigzags jaunes, 120×100), `baguettes` (deux baguettes qui tapent, à poser au-dessus du tambour, 120×60), calque `mimichut` (patte de Mimi devant la bouche : « chut ! », 200×200, à superposer à `mimi`).
 - Bain : `baignoire` (baignoire rose à pieds jaunes avec mousse, à poser DEVANT les personnages, 300×170), `canardbain` (petit canard de bain jaune, 100×90), calques `mimiboue` (taches de boue), `mimimousse` (chapeau de mousse), `mimiserviette` (Mimi emmitouflée dans une serviette rose à capuche), 200×200, et `bobomousse` (barbe et chapeau de mousse, 200×180).
+- Noël : `sapinpot` (petit sapin dans un pot rouge, sans décoration, 200×300) et ses calques de même viewBox `sapinboule1` (boule rouge), `sapinboule2` (boule bleue), `sapinboule3` (boule jaune), `sapinlaine` (guirlande de laine rose) ; boules seules `boulerouge`, `boulebleue`, `boulejaune` (60×80) ; calque `mimilaine` (Mimi emmêlée dans la laine rose, 200×200).
 - Amis de la ferme utilisables (planche `personnages.svg`) : Coin-Coin, Marguerite la vache, Caramel le cochon, Flocon le mouton, Pic-Pic le hérisson, Lili l’escargote, lapin, souris…
 
 ## Histoires
@@ -29,3 +30,4 @@ Thèmes voisins bienvenus : comptines et refrains, couleurs, formes, compter jus
 2. Mimi et la neige — le flocon fond dans la patte de Mimi, un tas de neige bouge (c’est Bobo !), bonhomme de neige à 3 boules.
 3. Mimi et le petit tambour — boum boum avec Bobo (grelot sur la queue), Coin-Coin et Marguerite, on compte 4 amis ; trop de bruit réveille Pic-Pic le hérisson, « chut », petite berceuse pom pom, tout le monde s’endort.
 4. Mimi et le bain qui mousse — Mimi toute sale après la flaque de boue ne veut pas d’eau ; Bobo saute dans le bain (plouf), une bulle sur le nez (pop), on compte 3 bulles, barbe de mousse et canard sur la tête, câlin dans la serviette rose.
+5. Mimi et le petit sapin — Marguerite apporte un petit sapin, on compte 3 boules (rouge, bleue, jaune), la pelote roule et Mimi s’emmêle (Bobo rit), la laine devient guirlande ; il manque l’étoile… une grosse étoile brille dans la fenêtre, câlin et dodo.

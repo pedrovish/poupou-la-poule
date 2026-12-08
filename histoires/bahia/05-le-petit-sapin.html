@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le petit sapin</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.96, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Mimi, posée sur le sol g, avec ses calques (laine…) par-dessus
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+const bobo = (id, x, g, w, o = {}) => pose(id, x, g, w, 180 / 200, 0.96, o);
+const marguerite = (x, g, w, o = {}) => pose('marguerite', x, g, w, 240 / 300, 0.97, o);
+// le petit sapin dans son pot, avec ses décorations (boules, guirlande de laine)
+const sapin = (x, g, w, deco = []) => {
+  const y = g - 0.985 * 1.5 * w;
+  return ['sapinpot', ...deco].map(e => u(e, x, y, w)).join('');
+};
+const TOUT = ['sapinboule1', 'sapinboule2', 'sapinboule3', 'sapinlaine'];
+// le fil de laine qui traîne par terre
+const fil = (d) => `<path d="${d}" fill="none" stroke="#A83A5C" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#F27A9C" stroke-width="4" stroke-linecap="round"/>`;
+// le salon : un mur à pois, une grande fenêtre (jour, soir ou nuit), un parquet et un tapis
+const CIEL = { jour: ['#9BD8FF', '#C9EBFF'], soir: ['#F7A26B', '#FFD29A'], nuit: ['#1E2A5A', '#34437E'] };
+const salon = (moment = 'jour', dans = '') => {
+  const [c1, c2] = CIEL[moment];
+  const murs = moment === 'nuit' ? ['#EADBC2', '#DCC9AB'] : ['#FFF3DC', '#FBE3BE'];
+  let pois = '';
+  for (let y = 30; y < 400; y += 60) for (let x = (y / 60) % 2 ? 30 : 60; x < 800; x += 60) pois += `<circle cx="${x}" cy="${y}" r="5"/>`;
+  return `<rect width="800" height="560" fill="${murs[0]}"/><g fill="${murs[1]}">${pois}</g>` +
+    `<defs><linearGradient id="ciel${moment}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>` +
+    `<clipPath id="vitre"><rect x="460" y="40" width="240" height="190" rx="14"/></clipPath></defs>` +
+    `<rect x="460" y="40" width="240" height="190" rx="14" fill="url(#ciel${moment})"/>` +
+    `<g clip-path="url(#vitre)">${dans}</g>` +
+    `<rect x="460" y="40" width="240" height="190" rx="14" fill="none" stroke="#6B3A1E" stroke-width="8"/>` +
+    `<path d="M580 40 V230 M460 135 H700" stroke="#6B3A1E" stroke-width="6"/>` +
+    `<rect x="446" y="226" width="268" height="16" rx="6" fill="#F2C98A" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<rect x="0" y="394" width="800" height="16" fill="#F2C98A" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<rect x="0" y="410" width="800" height="150" fill="#E9B97F"/>` +
+    `<g stroke="#C99558" stroke-width="3"><path d="M0 456 H800 M0 506 H800"/><path d="M140 410 v46 M460 410 v46 M300 456 v50 M640 456 v50 M80 506 v54 M400 506 v54 M720 506 v54"/></g>` +
+    `<ellipse cx="330" cy="492" rx="300" ry="46" fill="#B8E0C8" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<ellipse cx="330" cy="492" rx="250" ry="32" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="14 12"/>`;
+};
+const ciel = {
+  jour: () => u('nuage', 480, 70, 90) + u('nuage', 610, 140, 70),
+  soir: () => u('soleil', 600, 150, 90),
+  nuit: () => u('etoile', 490, 70, 22) + u('etoile', 660, 180, 18) + u('etoile', 520, 190, 16) + u('etoile', 670, 60, 20)
+};
+// la grosse étoile qui brille dans la fenêtre, juste au-dessus du sapin
+const grosseEtoile = () => `<circle cx="580" cy="134" r="64" fill="#FFF3A0" opacity=".8"/>` +
+  `<g stroke="#FFE680" stroke-width="6" stroke-linecap="round"><path d="M580 52 v-14 M580 216 v14 M498 134 h-14 M662 134 h14 M522 76 l-10 -10 M638 76 l10 -10 M522 192 l-10 10 M638 192 l10 10"/></g>` +
+  u('etoile', 536, 88, 88);
+
+lancerHistoire({
+  numero: 5,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le petit sapin",
+  morale: "Une boule rouge, une boule bleue, une boule jaune… et une étoile tout là-haut. Un gros câlin, ron ron… Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => salon('jour', ciel.jour()) +
+    sapin(480, 500, 200, TOUT) +
+    bobo('boborit', 310, 505, 190) +
+    mimi('mimirit', 40, 520, 270, { avec: ['mimilaine'] }) +
+    titre('Miaou !', 220, 110, 66, '#FF5C8A', -5),
+  fin: () => salon('nuit', ciel.nuit()) + grosseEtoile() +
+    sapin(500, 470, 160, TOUT) +
+    u('couffin', 60, 360, 400) +
+    mimi('mimidort', 150, 440, 190) + u('doudou', 270, 340, 80, { rot: 10 }) +
+    u('couverture', 160, 405, 200) +
+    bobo('bobo', 650, 505, 140, { flip: true }) + u('coeur', 690, 330, 36, { rot: 10 }) +
+    zz(330, 300) + coeurs(80, 300),
+  pages: [
+    {
+      scene: () => salon('jour', ciel.jour()) +
+        marguerite(450, 505, 300, { flip: true }) +
+        sapin(270, 500, 160) +
+        mimi('mimisurprise', 10, 520, 230) +
+        titre('Oh !', 150, 150, 70, '#E8553E', -6),
+      texte: "Marguerite apporte un petit <b>sapin</b>. « Oh ! » fait Mimi. « Qu’il est beau ! »"
+    },
+    {
+      scene: () => salon('jour', ciel.jour()) +
+        sapin(300, 500, 200, ['sapinboule1']) +
+        mimi('mimirit', 30, 520, 250) +
+        bobo('bobo', 540, 505, 200, { flip: true }) +
+        u('boulebleue', 520, 362, 46, { rot: -10 }) +
+        titre('Hop !', 380, 150, 56, '#E8483F', -6),
+      texte: "Mimi accroche une boule <b>rouge</b>. <b>Hop !</b> Bobo apporte une boule <b>bleue</b>. « Ouaf ! »"
+    },
+    {
+      scene: () => salon('jour', ciel.jour()) +
+        sapin(300, 500, 220, ['sapinboule1', 'sapinboule2', 'sapinboule3']) +
+        titre('1', 345, 340, 44, '#E8483F') + titre('2', 496, 410, 44, '#3F8EDB') + titre('3', 326, 412, 44, '#E3A817') +
+        mimi('mimirit', 30, 520, 240) +
+        bobo('boborit', 560, 505, 190, { flip: true }),
+      texte: "Et une boule <b>jaune</b> ! On compte : <b>une, deux, trois</b> boules !"
+    },
+    {
+      scene: () => salon('jour', ciel.jour()) +
+        fil('M60 500 C160 520 260 470 380 500 S560 520 660 500') +
+        u('pelote', 640, 438, 80) +
+        vent(40, 330, 0.7) + mimi('mimisurprise', 170, 525, 280) +
+        titre('Roule, roule !', 260, 120, 54, '#FF5C8A', -4),
+      texte: "Oh ! La pelote de laine <b>roule, roule</b>… Mimi court derrière : « Miaou ! »"
+    },
+    {
+      scene: () => salon('jour', ciel.jour()) +
+        fil('M60 500 C120 470 180 520 240 490') +
+        mimi('mimisurprise', 160, 525, 300, { avec: ['mimilaine'] }) +
+        bobo('boborit', 520, 505, 210, { flip: true }) +
+        titre('Ouaf ouaf !', 620, 300, 44, '#3F8EDB', 6),
+      texte: "Mimi est toute <b>emmêlée</b> dans la laine ! Bobo rit : « Ouaf ouaf ! »"
+    },
+    {
+      scene: () => salon('jour', ciel.jour()) +
+        sapin(330, 500, 210, TOUT) +
+        marguerite(556, 505, 230, { flip: true }) +
+        mimi('mimirit', 30, 520, 250) +
+        titre('Tourne, tourne !', 240, 140, 44, '#FF5C8A', -4),
+      texte: "Marguerite <b>démêle</b> Mimi. Et la laine fait une belle <b>guirlande</b> rose !"
+    },
+    {
+      scene: () => salon('soir', ciel.soir()) +
+        sapin(470, 500, 190, TOUT) +
+        mimi('mimitriste', 90, 520, 260) +
+        bulle(230, 170, 'Pas d’étoile…', 200) +
+        titre('?', 570, 300, 56, '#E8553E'),
+      texte: "Mais… il n’y a pas d’<b>étoile</b> en haut du sapin. Mimi est un peu <b>triste</b>."
+    },
+    {
+      scene: () => salon('nuit', ciel.nuit()) + grosseEtoile() +
+        sapin(500, 500, 160, TOUT) +
+        mimi('mimisurprise', 60, 520, 260) +
+        bobo('boborit', 300, 505, 170) +
+        titre('L’étoile !', 230, 150, 60, '#E3A817', -5),
+      texte: "La nuit tombe. Regarde ! Une grosse <b>étoile</b> brille au-dessus du sapin ! « Miaou ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

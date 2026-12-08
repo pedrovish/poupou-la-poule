@@ -12,5 +12,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°3 : le sapin du salon décoré de dessins, le sapin minuscule dans un dé à coudre, le sapin géant des animaux
   sapinmila: 300 / 220, petitsapin: 1.3, sapinanimaux: 390 / 300,
   // n°4 : Paprika le petit renard (sourcils froncés, content, qui rit)
-  renardfache: 200 / 160, renard: 200 / 160, renardrit: 200 / 160
+  renardfache: 200 / 160, renard: 200 / 160, renardrit: 200 / 160,
+  // n°5 : Pirouette l'écureuil roux (content avec sa noisette, triste, qui rit), la noisette géante, la Maison-Noisette
+  pirouette: 200 / 160, pirouettetriste: 200 / 160, pirouetterit: 200 / 160, grossenoisette: 1, maisonnoisette: 220 / 200
 });

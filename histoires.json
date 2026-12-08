@@ -706,5 +706,17 @@
     "objet": "boubou",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 5,
+    "titre": "Mila et l’écureuil qui ne tenait pas en place",
+    "resume": "Pirouette, un écureuil roux, a caché douze noisettes avant la neige… et il a tout oublié ! Il bouge si vite que Mila n’arrive pas à le dessiner, et Tilou fait sortir du carnet une noisette géante qui roule, roule… Un secret de Mamie et une énigme de Zélie sauveront-ils l’hiver de Pirouette ?",
+    "date": "2026-12-08",
+    "fichier": "/histoires/lina/05-l-ecureuil-qui-ne-tenait-pas-en-place.html",
+    "couleur": "#F8E3D2",
+    "objet": "pirouette",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

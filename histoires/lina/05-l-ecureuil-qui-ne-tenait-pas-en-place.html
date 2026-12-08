@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et l’écureuil qui ne tenait pas en place</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+const foret = (op = .55) => [[520, 250, 60], [585, 236, 70], [660, 254, 56], [720, 240, 66], [30, 256, 50]].map(([x, y, w]) => u('sapin', x, y, w, { op })).join('');
+// la maison de Mamie Lavande, avec son toit enneigé
+const maison = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<rect x="10" y="70" width="180" height="120" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="5"/>` +
+  `<path d="M-6 76 L100 0 L206 76Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M-6 76 L100 0 L206 76 Q190 86 172 76 Q150 90 130 76 Q110 88 90 76 Q70 90 50 76 Q30 88 10 78 Q2 84 -6 76Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  `<rect x="140" y="10" width="24" height="44" fill="#B98A5A" stroke="#6B3A1E" stroke-width="4"/><rect x="136" y="4" width="32" height="12" rx="5" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+  `<rect x="30" y="100" width="50" height="46" rx="6" fill="#FFE38A" stroke="#6B3A1E" stroke-width="4"/><path d="M55 100 V146 M30 123 H80" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M110 190 V130 Q135 104 160 130 V190Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="4"/><circle cx="150" cy="160" r="4" fill="#FFD43B"/></g>`;
+// le salon de Mamie : sa porte, sa fenêtre (avec ce qu'on voit dehors) et son plancher ; le sapin du n°3 dans le coin
+const salon = (dehors = '', nuit = false) => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` +
+  `<rect x="40" y="200" width="120" height="226" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="5"/><rect x="58" y="220" width="84" height="80" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><rect x="58" y="318" width="84" height="88" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><circle cx="142" cy="316" r="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="2.5"/>` +
+  `<defs><clipPath id="vitre"><rect x="540" y="60" width="200" height="170" rx="10"/></clipPath></defs>` +
+  `<g clip-path="url(#vitre)"><rect x="540" y="60" width="200" height="170" fill="${nuit ? '#2B3A70' : '#BFE3F7'}"/>` +
+  `<path d="M540 196 C600 180 660 194 740 178 L740 230 L540 230Z" fill="#F4FAFF"/>` + dehors +
+  [[570, 90], [610, 130], [700, 150], [725, 92], [585, 165]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + `</g>` +
+  `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+  `<path d="M640 60 V230 M540 145 H740" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="200" y="440" width="260" height="70" rx="35" fill="#D9475E" opacity=".35"/>`;
+// un rebord de fenêtre (pour s'asseoir et regarder la neige)
+const banquette = () => `<rect x="520" y="236" width="240" height="24" rx="8" fill="#B07A45" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<rect x="530" y="260" width="220" height="160" fill="#C99BC0" stroke="#6B3A1E" stroke-width="4"/><rect x="540" y="272" width="200" height="60" rx="18" fill="#E8C3DD" stroke="#9C5F8F" stroke-width="3"/>`;
+// une assiette de biscuits à la cannelle
+const biscuits = (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="10" rx="46" ry="12" fill="#fff" stroke="#6B3A1E" stroke-width="3.5"/>` +
+  [[-22, 0], [0, -4], [22, 0], [-10, -12], [12, -14]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="12" fill="#E3A15A" stroke="#8B5A2B" stroke-width="2.5"/><circle cx="${a - 3}" cy="${b - 2}" r="2" fill="#8B5A2B"/><circle cx="${a + 4}" cy="${b + 3}" r="1.8" fill="#8B5A2B"/>`).join('') + `</g>`;
+// une gomme
+const gomme = (x, y, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="0" width="56" height="26" rx="6" fill="#FF9FC0" stroke="#6B3A1E" stroke-width="3"/><rect x="34" y="0" width="22" height="26" rx="5" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3"/></g>`;
+// un crayon tenu à la main (petit)
+const crayon = (x, y, rot = -30, c = '#2B1B10') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="-6" width="64" height="12" rx="3" fill="${c}" stroke="#6B3A1E" stroke-width="2.5"/><path d="M64 -6 L80 0 L64 6Z" fill="#F2D2A9" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M75 -2 L80 0 L75 2Z" fill="${c}"/></g>`;
+
+// ——— n°5 : Pirouette, l'écureuil qui ne tenait pas en place ———
+// une petite noisette (k = taille)
+const noix = (x, y, k = 1, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><path d="M0 -14 C4 -9 14 -4 15 6 C16 14 9 18 0 18 C-9 18 -16 14 -15 6 C-14 -4 -4 -9 0 -14Z" fill="#B87333" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 6 C-8 2 8 2 15 6 C15 14 9 18 0 18 C-9 18 -15 14 -15 6Z" fill="#E7C98F" stroke="#6B3A1E" stroke-width="2" stroke-linejoin="round"/></g>`;
+// quatre noisettes en petit tas
+const tas = (x, y, k = 1) => noix(x - 14 * k, y, k, -10) + noix(x + 14 * k, y, k, 12) + noix(x, y - 2 * k, k) + noix(x, y - 22 * k, k, 6);
+// une gerbe de neige soulevée par quelqu'un qui creuse
+const gerbe = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" stroke="#CFE0F3" stroke-width="2.5">` +
+  [[0, 0, 9], [-16, -18, 7], [14, -26, 8], [-4, -42, 6], [24, -8, 6], [-26, -4, 6], [6, -58, 4], [-20, -36, 4]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}"/>`).join('') + `</g>`;
+// un trou creusé dans la neige
+const trou = (x, y, w = 50) => `<path d="M${x - w / 2 - 8} ${y + 2} Q${x} ${y - w / 2.2} ${x + w / 2 + 8} ${y + 2}Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${w / 5}" fill="#B9CDE4" stroke="#9FB8D3" stroke-width="3"/>`;
+// un petit tas de terre fraîche (une cachette d'automne)
+const terre = (x, y) => `<path d="M${x - 24} ${y} Q${x} ${y - 24} ${x + 24} ${y}Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><g fill="#5E3A1A"><circle cx="${x - 6}" cy="${y - 7}" r="2"/><circle cx="${x + 7}" cy="${y - 4}" r="2"/><circle cx="${x}" cy="${y - 12}" r="1.6"/></g>`;
+// des traits de vitesse
+const vitesse = (x, y) => `<g stroke="#9FB8D3" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} h-60 M${x - 10} ${y + 24} h-46 M${x} ${y + 48} h-60"/></g>`;
+
+// le jardin de Mamie et ses repères : la mangeoire sur son piquet, le tilleul, la barrière à huit piquets
+const PIQUETS = [480, 532, 576, 619, 640, 692, 736, 779];
+const jardin = (saison = 'hiver', moment = 'jour') => {
+  const automne = saison === 'automne';
+  let s = automne ? decor('jour') : hiver(moment);
+  if (automne) s += [[60, 470, 0], [250, 440, 1], [470, 500, 0], [700, 450, 1], [330, 520, 0], [610, 520, 1]].map(([a, b, r]) => u(r ? 'feuillerouge' : 'feuille', a, b, 34, { rot: a % 90 })).join('') + u('tasfeuilles', 660, 340, 110);
+  s += automne ? u('arbreautomne', 245, 106, 210) : u('arbrenu', 250, 104, 200);
+  s += u('barriere', 470, 280, 160) + u('barriere', 630, 276, 160);
+  s += `<rect x="121" y="286" width="10" height="100" rx="3" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="3"/>` + u('mangeoire', 81, 200, 90);
+  if (automne) s += u('citrouille', 505, 318, 64) + terre(130, 404) + terre(392, 368) + terre(580, 372);
+  return s;
+};
+// le grand tableau d'automne peint par Mila (k = échelle, marques = cercles autour des cachettes)
+let nTab = 0;
+const tableau = (x, y, k, marques = false) => {
+  const id = 'tab' + (nTab++);
+  return `<g transform="translate(${x} ${y}) scale(${k})"><defs><clipPath id="${id}"><rect width="800" height="560"/></clipPath></defs>` +
+    `<g clip-path="url(#${id})">${jardin('automne')}</g>` +
+    (marques ? [[130, 394], [392, 358], [580, 362]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="46" fill="none" stroke="#E8553E" stroke-width="9" stroke-dasharray="20 14"/>`).join('') : '') +
+    `<rect x="-18" y="-18" width="836" height="596" rx="8" fill="none" stroke="#C8962E" stroke-width="36"/><rect x="-36" y="-36" width="872" height="632" rx="12" fill="none" stroke="#8B5A2B" stroke-width="6"/></g>`;
+};
+// une page du carnet bleu (contenu en coordonnées de la scène)
+const pageCarnet = (x, y, w, h, contenu = '') => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` +
+  Array.from({ length: Math.floor((w - 20) / 36) }, (_, i) => `<circle cx="${x + 28 + i * 36}" cy="${y + 14}" r="5" fill="#EADCF7" stroke="#7A7A7A" stroke-width="2.5"/>`).join('') + contenu + `</g>`;
+
+// un écureuil dessiné « en grandes formes », étape par étape (1 à 4) ; les traits nouveaux sont en bleu
+const GRIS = '#8A8A8A', BLEU = '#3F8EDB';
+const ecu = (n, cx, cy, k = 1, o = {}) => {
+  const c = e => (e === n ? BLEU : GRIS);
+  const trait = e => `fill="none" stroke="${c(e)}" stroke-width="${3 / k}" stroke-linecap="round" stroke-linejoin="round"`;
+  const queue = 'M-12 34 C-58 28 -60 -46 -28 -50 C-8 -52 -8 -30 -22 -30';
+  const oreilles = 'M8 -44 L4 -64 L18 -47 M24 -46 L32 -64 L35 -42';
+  let s = '';
+  if (n < 4) {
+    s += `<circle cx="18" cy="-30" r="18" ${trait(1)}/><ellipse cx="0" cy="12" rx="18" ry="27" ${trait(1)}/>`;
+    if (n >= 2) s += `<path d="${queue}" ${trait(2)}/><path d="${oreilles}" ${trait(2)}/>`;
+    if (n >= 3) s += `<ellipse cx="-4" cy="40" rx="11" ry="5" ${trait(3)}/><ellipse cx="15" cy="40" rx="12" ry="5" ${trait(3)}/><path d="M6 0 C16 6 22 10 26 4" ${trait(3)}/><ellipse cx="35" cy="-25" rx="10" ry="7" ${trait(3)}/>`;
+  } else {
+    const f = `stroke="#6B3A1E" stroke-width="${2.5 / k}" stroke-linejoin="round"`;
+    s += `<path d="${queue} C-30 -10 -30 20 -12 34Z" fill="#C8562A" ${f}/>` +
+      `<ellipse cx="-4" cy="40" rx="11" ry="5" fill="#A8441F" ${f}/><ellipse cx="15" cy="40" rx="12" ry="5" fill="#A8441F" ${f}/>` +
+      `<ellipse cx="0" cy="12" rx="18" ry="27" fill="#C8562A" ${f}/><ellipse cx="4" cy="16" rx="9" ry="18" fill="#FFF3E2"/>` +
+      `<path d="M6 0 C16 6 22 10 26 4" fill="none" stroke="#6B3A1E" stroke-width="${4 / k}" stroke-linecap="round"/>` +
+      `<path d="M8 -44 L4 -64 L18 -47Z M24 -46 L32 -64 L35 -42Z" fill="#C8562A" ${f}/>` +
+      `<path d="M4 -64 l-4 -6 M4 -64 l1 -7 M32 -64 l-1 -7 M32 -64 l5 -5" stroke="#8A3A18" stroke-width="${2.5 / k}" stroke-linecap="round"/>` +
+      `<circle cx="18" cy="-30" r="18" fill="#C8562A" ${f}/><ellipse cx="35" cy="-25" rx="10" ry="7" fill="#FFF3E2" ${f}/>` +
+      `<circle cx="44" cy="-27" r="2.6" fill="#8A3B52"/><circle cx="24" cy="-34" r="4" fill="#2B1B10"/><circle cx="25.4" cy="-35.4" r="1.4" fill="#fff"/>` +
+      `<circle cx="22" cy="-22" r="3.5" fill="#FF8FA3" opacity=".6"/><path d="M46 -26 l10 -3 M46 -23 l10 2" stroke="${GRIS}" stroke-width="${1.4 / k}" stroke-linecap="round"/>`;
+  }
+  const t = `translate(${cx} ${cy})${o.rot ? ` rotate(${o.rot})` : ''} scale(${o.flip ? -k : k} ${k})`;
+  return `<g transform="${t}">${s}</g>`;
+};
+// les morceaux d'écureuil de Mila (un œil tout seul, une queue sans propriétaire, une demi-tête…)
+const morceaux = (x, y) => {
+  const t = `fill="none" stroke="${GRIS}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
+  return `<g transform="translate(${x} ${y})">` +
+    // l'œil très détaillé
+    `<circle cx="60" cy="70" r="24" ${t}/><circle cx="60" cy="70" r="13" fill="${GRIS}"/><circle cx="55" cy="64" r="4.5" fill="#fff"/><path d="M40 52 l-8 -8 M50 46 l-4 -11 M62 44 l0 -12 M74 47 l5 -10" ${t}/>` +
+    // les moustaches et une oreille à pinceau
+    `<path d="M150 60 l50 -10 M150 70 l52 2 M150 80 l48 12" ${t}/><path d="M236 96 L246 40 L270 90" ${t}/><path d="M246 40 l-8 -12 M246 40 l2 -14 M246 40 l9 -10" ${t}/>` +
+    // la queue toute seule
+    `<path d="M60 230 C10 220 10 140 50 132 C78 128 80 156 62 160 C46 164 40 190 74 206" ${t}/>` + petit('?', 112, 186, 30, '#E8553E') +
+    // la demi-tête
+    `<path d="M200 220 A40 40 0 0 1 240 180 L250 180" ${t}/><circle cx="232" cy="198" r="5" fill="${GRIS}"/>` +
+    // l'écureuil la tête en bas (trois traits, puis plus rien)
+    `<path d="M300 140 C320 160 320 190 300 210" ${t}/>` + petit('…', 330, 200, 30, GRIS) + `</g>`;
+};
+// une lumière chaude derrière la petite fenêtre de la Maison-Noisette
+const halo = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFE38A" opacity=".35"/>`;
+// le dessin final de Mila : Pirouette devant sa Maison-Noisette
+const portrait = (x, y, w, h) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<path d="M${x + 4} ${y + h * .72} Q${x + w / 2} ${y + h * .6} ${x + w - 4} ${y + h * .7} V${y + h - 4} H${x + 4}Z" fill="#EAF3FC"/>` +
+  u('maisonnoisette', x + w * .42, y + h * .12, w * .5) + u('pirouette', x + w * .08, y + h * .38, w * .4) + `</g>`;
+
+lancerHistoire({
+  numero: 5,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et l’écureuil qui ne tenait pas en place",
+  morale: "Quand quelque chose bouge trop vite pour nous, on commence par l’essentiel… et les détails viennent après. Et ce qu’on oublie n’est jamais tout à fait perdu, surtout quand on a des amis pour chercher.<br><br><b>🎨 Défi dessin pour Lina :</b> choisis un modèle qui bouge : un chat, un oiseau à la fenêtre, ou quelqu’un de ta famille qui fait la cuisine. Fais une page de <b>croquis de dix secondes</b> : un rond pour la tête, une poire pour le corps, une ligne pour le dos ou la queue, et c’est tout ! Remplis la page de six petits croquis, puis choisis ton préféré et ajoute tranquillement les détails. Bonus : dessine la Maison-Noisette de Pirouette… vue de l’intérieur !",
+  couverture: () => hiver('jour') + flocons(14) + foret(.5) +
+    u('grossenoisette', 470, 286, 130) + u('pirouetterit', 500, 180, 84) +
+    pageCarnet(36, 190, 210, 150, ecu(4, 130, 266, .9) + ecu(2, 200, 270, .6)) +
+    mila('miladessine', 230, 262, 150) +
+    tilou('tilououps', 640, 366, 96, { flip: true }) +
+    u('gribouillecouleurs', 380, 450, 70) +
+    etincelles([[460, 290, .8], [610, 300, .7], [250, 170, .7], [720, 230, .6]]) +
+    titre('L’écureuil qui ne', 400, 78, 50, '#C8562A', -3) + titre('tenait pas en place', 420, 138, 50, '#2F6FB8', -3),
+  fin: () => jardin('hiver', 'coucher') +
+    u('maisonnoisette', 560, 234, 150) + halo(635, 306, 30) +
+    u('pirouetterit', 470, 330, 100) + tas(600, 500, 1) +
+    u('mamie', 150, 274, 124) + mila('milarit', 260, 296, 124) +
+    tilou('tilou', 370, 376, 92) +
+    u('zelie', 20, 446, 110) + u('gribouilleecharpe', 690, 450, 64, { flip: true }) +
+    u('lapinneigeecharpe', 690, 330, 90, { flip: true }) +
+    coeurs(420, 300) + etincelles([[540, 220, .8], [740, 220, .7], [260, 230, .6]]),
+  pages: [
+    {
+      scene: () => salon(u('pirouette', 588, 148, 48) + gerbe(660, 196, .7) + gerbe(706, 182, .5)) + banquette() +
+        u('sapinmila', 170, 214, 150) +
+        u('gribouillecouleurs', 680, 186, 54) +
+        u('miladessine', 360, 250, 150) + quoi(520, 260, .8),
+      texte: "Ce matin-là, Mila s’installe près de la fenêtre du salon avec son carnet bleu. Elle veut dessiner la neige qui recouvre le jardin de Mamie Lavande. Mais quelqu’un s’agite, dehors : un petit <b>écureuil roux</b>, avec des pinceaux de poils au bout des oreilles et une sacoche en forme de feuille. Il creuse ici, bondit là, creuse encore sous la mangeoire, puis au pied du vieux tilleul… Des gerbes de neige volent dans tous les sens ! « Qu’est-ce qu’il cherche comme ça ? » se demande Mila. Elle taille son crayon : un modèle pareil, ça ne se rate pas."
+    },
+    {
+      scene: () => salon(u('pirouette', 640, 120, 46, { rot: 180 }) + u('mangeoire', 580, 120, 50)) +
+        pageCarnet(230, 150, 380, 270, morceaux(250, 170)) +
+        u('mila', 40, 260, 150) + u('tilou', 640, 320, 110, { flip: true }) + titre('Hi hi !', 700, 300, 32, '#3E9B5A', 8) +
+        parole(230, 40, 330, 'Un puzzle d’écureuil !', 'd', 24),
+      texte: "Mila commence par ce qu’elle préfère : l’<b>œil</b>. Elle le dessine tout rond, avec un joli reflet et de longs cils… mais quand elle relève la tête, l’écureuil a déjà filé sous la barrière. Elle recommence : trois moustaches très fines, une oreille avec son pinceau… Hop ! Le voilà perché sur la mangeoire, la tête en bas. Au bout d’un quart d’heure, sa page est pleine de morceaux : un œil tout seul, une queue sans propriétaire, une demi-tête. Tilou, penché par-dessus son épaule, pouffe : « On dirait un puzzle d’écureuil ! » Mila soupire. Elle qui adore dessiner d’après nature, elle se sent un peu découragée."
+    },
+    {
+      scene: () => jardin('hiver') + flocons(8) +
+        trou(200, 470, 54) + trou(440, 500, 46) + trou(620, 420, 50) + trou(720, 500, 44) + trou(90, 520, 40) +
+        u('pirouettetriste', 330, 396, 104) +
+        mila('mila', 150, 280, 124) + tilou('tilou', 520, 380, 92, { flip: true }) +
+        parole(40, 40, 420, 'Je ne me souviens plus du tout…', 'd', 23),
+      texte: "Mila et Tilou enfilent leurs écharpes et sortent sur la pointe des pieds. Le petit écureuil est assis dans la neige, au milieu d’une dizaine de trous, les oreilles toutes basses. « Je m’appelle <b>Pirouette</b>, renifle-t-il. Cet automne, j’ai caché <b>douze noisettes</b> dans ce jardin, pour l’hiver. Mais la neige a tout recouvert… et je ne me souviens plus du tout où je les ai mises ! » Mila s’accroupit près de lui. « Mamie dit que les écureuils oublient souvent leurs cachettes. Ce n’est pas grave d’oublier : on va t’aider à chercher. »"
+    },
+    {
+      scene: () => hiver('jour') + foret(.45) +
+        pageCarnet(30, 456, 150, 86, `<path d="M105 474 C110 484 128 492 128 508 C128 524 118 532 105 532 C92 532 82 524 82 508 C82 492 100 484 105 474Z" fill="none" stroke="#8B5A2B" stroke-width="3" opacity=".35"/>`) + crayon(140, 520, -30, '#8B5A2B') +
+        vitesse(560, 300) + u('grossenoisette', 580, 276, 120, { rot: 50 }) + titre('POP !', 700, 250, 50, '#B87333', 8) +
+        u('pirouette', 380, 336, 90) + titre('Ma noisette !', 430, 316, 30, '#C8562A', -4) +
+        tilou('tilououps', 200, 330, 104) +
+        mila('milasurprise', 20, 260, 140) +
+        etincelles([[90, 440, .7], [180, 470, .8], [520, 270, .7]]),
+      texte: "« Pas besoin de chercher, déclare Tilou. J’ai une idée géniale ! » Avant que Mila puisse dire ouf, il attrape le <b>crayon brun magique</b> dans la boîte qu’elle a emportée… sans demander. Et il dessine dans le carnet une noisette énorme, bien dodue, qui prend toute la page. <b>POP !</b> Une noisette aussi grosse qu’une citrouille tombe dans la neige… et se met à rouler le long de la pente douce du jardin ! « Ma noisette ! » crie Pirouette en courant derrière. Tout le monde se lance à sa poursuite, en glissant et en riant."
+    },
+    {
+      scene: () => jardin('hiver') +
+        u('grossenoisette', 600, 262, 120) +
+        `<path d="M566 380 C590 344 700 340 744 378 Z" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` + titre('flouf !', 690, 420, 34, '#6F93BD', 6) +
+        u('pirouettetriste', 616, 180, 78) +
+        maison(-40, 218, .6) + u('mamie', 40, 264, 70) + parole(90, 150, 290, 'Chocolat chaud !', 'g', 24) +
+        tilou('tilououps', 430, 370, 100) + mila('mila', 250, 300, 124),
+      texte: "La noisette géante finit sa course dans un tas de neige, contre la barrière, avec un gros <b>flouf !</b> Pirouette grimpe dessus, essaie de la soulever, de la pousser, de la mordiller… Rien à faire : elle est bien trop grosse pour lui ! « Elle est magnifique, dit-il poliment. Mais je ne pourrai jamais la porter jusqu’à mon nid. » Tilou devient tout rouge, jusqu’au bout de son oreille qui tombe. « Pardon… J’ai voulu aller trop vite. Et j’aurais dû demander avant de prendre le crayon. » Au même moment, Mamie Lavande ouvre la porte : « Qui veut un chocolat chaud ? »"
+    },
+    {
+      scene: () => salon() +
+        u('mamie', 20, 236, 150) + u('milasurprise', 150, 262, 130) +
+        u('gribouillecouleurs', 210, 452, 66) + titre('HIP !', 280, 440, 30, '#B36BD9', 8) +
+        `<g>` + cadre(330, 20, 450, 400) +
+        petit('Dessiner ce qui bouge', 555, 58, 26, '#8E5BD0') +
+        ecu(1, 450, 150, .9) + ecu(2, 670, 150, .9) + ecu(3, 450, 304, .9) + ecu(4, 670, 304, .9) +
+        petit('1. un rond, une poire', 445, 212, 19) + petit('2. la queue, les oreilles', 665, 212, 19) +
+        petit('3. on relie, les pattes', 445, 368, 19) + petit('4. enfin, les détails !', 665, 368, 19) +
+        `<path d="M520 150 h40 l-10 -8 M560 150 l-10 8" fill="none" stroke="#E8553E" stroke-width="4" stroke-linecap="round"/>` +
+        petit('Dix secondes : les grandes formes d’abord !', 555, 400, 20, '#E8553E') + `</g>`,
+      texte: "Au salon, Mila montre à Mamie sa page de morceaux. « Il bouge tout le temps, je n’arrive jamais à le finir ! » Mamie sourit derrière ses lunettes. « C’est parce que tu commences par les détails, ma chérie. Quand ton modèle bouge, attrape d’abord <b>les grandes formes</b> : un rond pour la tête, une poire pour le corps, un grand point d’interrogation pour la queue, deux triangles pour les oreilles. Dix secondes, pas plus ! Ensuite, on relie, on ajoute les pattes… et les <b>détails</b> viennent tout à la fin, comme la cerise sur le gâteau. » Elle trace un écureuil en quatre étapes, si vite que Gribouille en a le hoquet d’admiration."
+    },
+    {
+      scene: () => salon(u('pirouetterit', 610, 146, 50)) + banquette() +
+        pageCarnet(200, 40, 320, 260,
+          ecu(3, 270, 130, .85) + ecu(3, 370, 120, .8, { rot: -30 }) + ecu(4, 460, 130, .8, { flip: true }) +
+          ecu(3, 270, 240, .8, { rot: 20 }) + ecu(4, 370, 236, .85) + ecu(3, 460, 240, .8, { flip: true, rot: -15 })) +
+        u('miladessine', 40, 250, 150) +
+        u('gribouillecouleurs', 640, 186, 54, { flip: true }) +
+        parole(250, 330, 260, 'C’est moi, ça ?', 'd', 25) +
+        etincelles([[540, 60, .6], [190, 300, .6]]),
+      texte: "Mila retourne près de la fenêtre, une page toute neuve devant elle. Cette fois, elle ne cherche pas à tout dessiner : un rond, une poire, un point d’interrogation… <b>hop</b>, croquis suivant ! Dehors, sur le rebord, Pirouette devient un modèle formidable : il saute, se gratte l’oreille, s’enroule dans sa queue, grignote une graine de la mangeoire. En dix minutes, Mila remplit une page entière de petits écureuils pleins de vie. Ils ne sont pas parfaits… mais ils <b>bougent</b> ! Pirouette colle son nez à la vitre pour les admirer : « C’est moi, ça ? Je suis drôlement rapide ! »"
+    },
+    {
+      scene: () => salon(u('pirouette', 600, 150, 48)) +
+        tableau(190, 46, .4, true) +
+        u('zelie', 300, 430, 150) + `<path d="M420 440 L370 272" stroke="#3F8EDB" stroke-width="3" stroke-dasharray="6 8"/>` +
+        u('milasurprise', 40, 262, 140) + surprise(118, 268) +
+        u('tilou', 620, 330, 100, { flip: true }) +
+        parole(470, 250, 300, 'Des cachettes !', 'g', 26),
+      texte: "Toc, toc ! C’est <b>Zélie</b>, sa loupe autour du cou. Elle écoute toute l’histoire en hochant la tête, très sérieuse. « Mila, toi, tu dessines toujours exactement ce que tu vois. Alors regarde le tableau que tu as peint pour Mamie en octobre ! » Au mur est accroché le jardin en automne : le tilleul tout doré, la mangeoire, la barrière et une belle citrouille. Zélie promène sa loupe sur la peinture… et s’arrête sur trois petits tas bruns. « Ça, ce ne sont pas des cailloux. Ce sont des <b>cachettes toutes fraîches</b> ! » Derrière la vitre, Pirouette pousse un cri de joie."
+    },
+    {
+      scene: () => jardin('hiver') +
+        trou(130, 404, 50) + trou(392, 372, 50) +
+        tas(176, 470, 1) + tas(436, 430, 1) +
+        `<g>` + cadre(522, 12, 266, 232) + tableau(544, 64, .28) +
+        `<circle cx="${544 + 580 * .28}" cy="${64 + 362 * .28}" r="16" fill="none" stroke="#E8553E" stroke-width="4" stroke-dasharray="8 6"/>` +
+        petit('Le tableau d’octobre', 655, 42, 19, '#8E5BD0') + `</g>` +
+        titre('?', 580, 360, 60, '#E8553E', -6) + titre('?', 630, 340, 40, '#3F8EDB', 10) +
+        u('pirouetterit', 30, 400, 100) +
+        mila('mila', 200, 280, 120) + tilou('tilou', 330, 386, 88) +
+        u('zelie', 470, 448, 110),
+      texte: "Tout le monde se précipite dehors. Sous la mangeoire, Pirouette creuse, creuse… et trouve <b>quatre noisettes</b> ! Au pied du tilleul, quatre autres ! « Huit ! » compte Tilou en sautillant. Mais pour la troisième cachette, c’est plus compliqué : sur le tableau, elle était juste à côté de la citrouille… et la citrouille n’est plus là. Mamie en a fait une soupe la semaine dernière ! Zélie remonte ses lunettes : « Sur le tableau, il y a autre chose près de cette cachette, quelque chose qui est toujours dans le jardin aujourd’hui. Qui trouve ? » Et toi, as-tu une idée ?"
+    },
+    {
+      scene: () => jardin('hiver') +
+        trou(130, 404, 50) + trou(392, 372, 50) +
+        titre('1', PIQUETS[0], 262, 34, '#3F8EDB') + titre('2', PIQUETS[1], 262, 34, '#3F8EDB') + titre('3 !', PIQUETS[2] + 8, 258, 44, '#E8553E') +
+        trou(600, 392, 48) + gerbe(600, 372, 1) + tilou('tilououps', 480, 330, 96) + tas(660, 450, 1.1) +
+        u('pirouetterit', 330, 360, 100, { rot: -20 }) + titre('Douze !', 400, 330, 40, '#C8562A', -6) +
+        mila('milarit', 170, 300, 124) + u('zelie', 20, 450, 104),
+      texte: "« La barrière ! » s’écrie Tilou. Sur le tableau, la citrouille était posée juste devant le <b>troisième piquet</b> ; et les piquets, eux, n’ont pas bougé. Tilou court le long de la barrière en comptant à voix haute : « Un… deux… TROIS ! » Il s’agenouille et creuse avec ses deux pattes, pendant que tout le monde retient son souffle. Au fond du trou, bien au sec sous les feuilles mortes, il y a… <b>quatre belles noisettes</b> ! « Douze ! » crie Pirouette, et il fait une pirouette de joie, puis une deuxième, puis une troisième. Tilou est si fier qu’il en oublie d’avoir froid aux oreilles."
+    },
+    {
+      scene: () => jardin('hiver') +
+        `<path d="M566 380 C590 344 700 340 744 378 Z" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+        u('maisonnoisette', 580, 222, 150) + halo(655, 294, 30) + titre('POP !', 690, 200, 44, '#B87333', 8) +
+        etincelles([[580, 260, .8], [740, 280, .9], [620, 200, .7], [560, 360, .7]]) +
+        tilou('tilou', 430, 360, 100) + crayon(510, 380, -40, '#8B5A2B') +
+        u('pirouette', 300, 380, 96) + tas(250, 500, 1) +
+        mila('mila', 120, 280, 124) + u('zelie', 10, 450, 104),
+      texte: "Reste la noisette géante, toujours coincée dans son tas de neige. « Pirouette, demande Tilou, où vas-tu ranger tes douze noisettes ? » L’écureuil baisse les oreilles : son nid, en haut du tilleul, est plein de courants d’air. Alors Tilou a une idée — une vraie bonne idée, cette fois. Il demande à Mila la permission d’utiliser le crayon magique, puis, avec les grandes formes de Mamie, il dessine sur la coquille <b>un arc pour la porte</b> et <b>un rond pour la fenêtre</b>. POP ! La noisette se creuse, la fenêtre s’allume : voici la <b>Maison-Noisette</b>, bien chaude, avec un garde-manger juste à la bonne taille."
+    },
+    {
+      scene: () => salon(u('maisonnoisette', 640, 150, 60) + halo(670, 190, 16), true) +
+        `<rect width="800" height="560" fill="#2B1B4A" opacity=".1"/>` +
+        tableau(190, 60, .2) + portrait(390, 46, 130, 124) +
+        petit('l’automne', 270, 196, 18, '#8E5BD0') + petit('l’hiver', 455, 196, 18, '#8E5BD0') +
+        u('table', 200, 330, 340) + pageCarnet(250, 250, 150, 96, ecu(4, 330, 306, .7)) +
+        u('miladessine', 60, 250, 140) +
+        u('mamie', 600, 236, 150, { flip: true }) +
+        u('gribouillecouleurs', 430, 292, 56),
+      texte: "Avant la nuit, Pirouette fait une chose étonnante : il enterre <b>exprès</b> une de ses noisettes dans un coin du jardin. « Mamie Lavande m’a dit que les noisettes oubliées deviennent parfois des <b>noisetiers</b>. Celle-là, je l’oublie exprès : au printemps, elle poussera ! » Le soir, Mila dessine Pirouette devant sa nouvelle maison : d’abord les grandes formes, en dix secondes, puis, tranquillement, les détails — les pinceaux des oreilles, la sacoche-feuille, le reflet dans les yeux. Mamie accroche le dessin à côté du tableau d’automne. « Maintenant, j’ai le jardin en automne… et le jardin en hiver. » Dehors, la petite fenêtre de la Maison-Noisette brille dans la nuit."
+    }
+  ]
+});
+</script>
+</body>
+</html>

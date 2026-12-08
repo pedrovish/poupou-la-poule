@@ -1,4 +1,4 @@
-/* Planche de Chadia : les histoires magiques (Paillette la petite licorne, Doudou le nuage, Perle la petite sirène…). Ratio = hauteur / largeur du viewBox. */
+/* Planche de Chadia : les histoires magiques (Paillette la petite licorne, Doudou le nuage, Perle la petite sirène, Princesse Rose…). Ratio = hauteur / largeur du viewBox. */
 ajouterPlanche('/assets/enfants/chadia.svg', {
   paillette: 220 / 240, pailletteatchoum: 220 / 240, paillettetriste: 220 / 240, pailletterit: 220 / 240,
   pailletteecharpe: 220 / 240, pailletterecharpe: 220 / 240, paillettedort: 150 / 240,
@@ -7,5 +7,9 @@ ajouterPlanche('/assets/enfants/chadia.svg', {
   perle: 260 / 220, perlerit: 260 / 220, perlesurprise: 260 / 220, perleoups: 260 / 220,
   pompon: 1, pomponrit: 1, pomponfroid: 1, pomponpull: 1, pinco: 140 / 180, pincomoustache: 140 / 180, pincobonnet: 160 / 180,
   zou: 200 / 130, zoulaine: 200 / 130, zouecharpe: 200 / 130, poissonrose: 80 / 120, poissonturquoise: 80 / 120,
-  echarpelongue: 110 / 600, morceaux: 0.5, noeudgeant: 260 / 300, maisoncoquillage: 240 / 260, corail: 180 / 160, algues: 2.6, rocher: 0.5, etoilemer: 1
+  echarpelongue: 110 / 600, morceaux: 0.5, noeudgeant: 260 / 300, maisoncoquillage: 240 / 260, corail: 180 / 160, algues: 2.6, rocher: 0.5, etoilemer: 1,
+  princesse: 280 / 200, princesserit: 280 / 200, princessesurprise: 280 / 200, princesseoups: 280 / 200, princessecalme: 280 / 200,
+  princessebrioche: 280 / 200, princessebriocheoups: 280 / 200, princessebriochecalme: 280 / 200, princessebal: 280 / 200, pistache: 140 / 160, pistacherit: 140 / 160, pistachesurpris: 140 / 160,
+  paillettebabouches: 220 / 240, pailletteritbabouches: 220 / 240, banane: 0.5, lustre: 170 / 220, lustrebananes: 170 / 220,
+  baguettemagique: 200 / 60, brioche: 0.8
 });

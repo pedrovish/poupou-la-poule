@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Princesse Rose et la formule magique</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/chadia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y) => titre('?', x, y, 44, '#3F8EDB', -10) + titre('?', x + 30, y - 22, 34, '#E8553E', 12);
+// une petite étoile scintillante à 4 branches
+const brille = (x, y, r = 10, c = '#FFD43B') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+// un nuage de paillettes (pseudo-hasard, toujours le même dessin)
+const COUL = ['#FF6F9A', '#FFD43B', '#8FC8FF', '#B88DF0', '#8FE0B0', '#FFB36B'];
+const paillettes = (x, y, l, h, n = 30) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const px = x + (i * 53) % l, py = y + (i * 37) % h, c = COUL[i % COUL.length];
+    s += i % 4 ? `<circle cx="${px}" cy="${py}" r="${3 + i % 3}" fill="${c}"/>` : brille(px, py, 9, c);
+  }
+  return s;
+};
+// un « POUF » magique : une étoile de paillettes autour de (x, y)
+const pouf = (x, y, r = 70) => {
+  let s = `<circle cx="${x}" cy="${y}" r="${r * .55}" fill="#FFF6C8" opacity=".6"/>`;
+  for (let i = 0; i < 16; i++) {
+    const a = i * Math.PI / 8, d = r * (i % 2 ? .75 : 1), c = COUL[i % COUL.length];
+    s += i % 2 ? `<circle cx="${(x + Math.cos(a) * d).toFixed(1)}" cy="${(y + Math.sin(a) * d).toFixed(1)}" r="5" fill="${c}"/>` : brille(+(x + Math.cos(a) * d).toFixed(1), +(y + Math.sin(a) * d).toFixed(1), 11, c);
+  }
+  return s;
+};
+// des guimauves qui tombent : [x, y, rotation]
+const guimauves = pts => pts.map(([x, y, r]) => u('guimauve', x, y, 40, { rot: r })).join('');
+// des flocons : [x, y, taille]
+const flocons = pts => pts.map(([x, y, w]) => u('flocon', x, y, w)).join('');
+// une bulle magique transparente
+const bulleMagique = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#CFEFFF" opacity=".35" stroke="#8FC8FF" stroke-width="4"/>` +
+  `<path d="M${cx - r * 0.6} ${cy - r * 0.45} Q${cx - r * 0.45} ${cy - r * 0.75} ${cx - r * 0.1} ${cy - r * 0.8}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>` +
+  `<circle cx="${cx + r * 0.55}" cy="${cy - r * 0.55}" r="${r * 0.08}" fill="#fff"/>`;
+// petits traits de vitesse (glissade)
+const vitesse = (x, y) => `<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} h-70"/><path d="M${x - 10} ${y + 30} h-90"/><path d="M${x} ${y + 60} h-60"/></g>` +
+  `<g fill="none" stroke="#E0608F" stroke-width="3" stroke-linecap="round" opacity=".5"><path d="M${x} ${y} h-70"/><path d="M${x - 10} ${y + 30} h-90"/><path d="M${x} ${y + 60} h-60"/></g>`;
+// la grande salle de bal du château (sol vers y≈430). soir = true : la nuit derrière les fenêtres
+const fenetre = (x, soir) => {
+  const ciel = soir ? '#2E3D78' : '#BFE6FF';
+  const st = soir ? `<g fill="#FFF6C8"><circle cx="${x + 40}" cy="170" r="3"/><circle cx="${x + 100}" cy="150" r="2.5"/><circle cx="${x + 70}" cy="230" r="2.5"/><circle cx="${x + 30}" cy="270" r="2"/><circle cx="${x + 110}" cy="290" r="3"/></g>`
+    : `<path d="M${x + 22} 260 q10 -18 28 -8 q12 -14 28 0 q16 -2 16 12 q-36 8 -72 -4Z" fill="#fff"/>`;
+  return `<path d="M${x} 330 V180 a70 70 0 0 1 140 0 V330Z" fill="${ciel}"/>` + st +
+    `<path d="M${x} 330 V180 a70 70 0 0 1 140 0 V330Z" fill="none" stroke="#C9A6F2" stroke-width="12"/>` +
+    `<path d="M${x} 330 V180 a70 70 0 0 1 140 0 V330Z" fill="none" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<path d="M${x + 70} 110 V330 M${x} 230 H${x + 140}" stroke="#C9A6F2" stroke-width="6"/>` +
+    `<path d="M${x - 14} 334 H${x + 154}" stroke="#6B3A1E" stroke-width="10" stroke-linecap="round"/><path d="M${x - 14} 334 H${x + 154}" stroke="#E6D4FF" stroke-width="5" stroke-linecap="round"/>`;
+};
+const salle = (soir = false) =>
+  `<defs><linearGradient id="mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9F4"/><stop offset="1" stop-color="#FFD3E8"/></linearGradient></defs>` +
+  `<rect width="800" height="560" fill="url(#mur)"/>` +
+  `<g fill="#FFC2D9" opacity=".5">${[90, 250, 400, 550, 710].map(x => `<path d="M${x} 360 l10 14 l-10 14 l-10 -14Z"/>`).join('')}</g>` +
+  fenetre(40, soir) + fenetre(620, soir) +
+  `<path d="M0 40 Q200 90 400 40 Q600 90 800 40" fill="none" stroke="#B88DF0" stroke-width="4"/>` +
+  [40, 100, 160, 220, 280, 340, 460, 520, 580, 640, 700, 760].map((x, i) => {
+    const y = 40 + 50 * Math.sin(Math.PI * ((x % 400) / 400)) * .78;
+    return `<path d="M${x - 14} ${y.toFixed(0)} L${x + 14} ${y.toFixed(0)} L${x} ${(y + 30).toFixed(0)}Z" fill="${COUL[i % COUL.length]}" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }).join('') +
+  `<path d="M0 430 H800 V560 H0Z" fill="#FFF3F8"/>` +
+  `<g stroke="#F6C9DE" stroke-width="3">${Array.from({ length: 12 }, (_, i) => `<path d="M${i * 80 - 120} 560 L${i * 80 - 40} 430 M${i * 80 - 120} 430 L${i * 80 - 40} 560"/>`).join('')}</g>` +
+  `<path d="M0 430 H800" stroke="#6B3A1E" stroke-width="4"/><path d="M0 436 H800" stroke="#fff" stroke-width="4" opacity=".7"/>`;
+const lustre = (sorte = 'lustre') => u(sorte, 290, 0, 220);
+
+lancerHistoire({
+  numero: 43,
+  titre: "Princesse Rose et la formule magique",
+  sous: 'Une histoire magique pour Chadia',
+  morale: "Les mots magiques, comme les mots gentils, se disent tout doucement. Quand on se trompe, on respire, on recommence… et on rit ensemble !",
+  couverture: () => salle() + lustre('lustrebananes') +
+    pouf(390, 330, 120) + u('princessebrioche', 300, 236, 175) +
+    u('paillettebabouches', 520, 297, 200) +
+    bulleMagique(150, 300, 85) + u('pistachesurpris', 90, 260, 120) +
+    titre('Abracada-BRIOCHE ?!', 440, 220, 50, '#E8553E', -4),
+  fin: () => decor('nuit', u('lune', 650, 40, 70)) +
+    '<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F2F8FF"/><path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#DDEBF7"/>' +
+    flocons([[60, 70, 26], [200, 150, 20], [330, 60, 24], [470, 110, 22], [560, 50, 26], [740, 150, 22], [120, 230, 18]]) +
+    u('chateau', 20, 150, 240) +
+    u('princessebal', 270, 228, 170) +
+    u('pailletteritbabouches', 430, 287, 200) +
+    u('pistacherit', 650, 372, 110) +
+    bulle(300, 120, 'Bonne nuit, Chadia !', 280) + coeurs(620, 260),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 470, 30, 120) + u('nuage', 650, 70, 100) +
+        u('chateau', 30, 140, 260) +
+        u('princesse', 330, 230, 175) +
+        u('pistacherit', 540, 370, 120) +
+        u('fleur', 700, 370, 50) + u('fleur', 740, 390, 40) +
+        bulle(470, 160, 'Le Bal des Flocons !', 270),
+      texte: "Au pays des <b>Nuages-Doux</b>, dans un château tout rose, vit <b>Princesse Rose</b>, avec ses cheveux bouclés et sa petite couronne dorée. Ce soir, c’est le grand <b>Bal des Flocons</b> ! « Je veux être la princesse la plus magique du monde ! » Son petit chien <b>Pistache</b> remue la queue : « Ouaf ! »"
+    },
+    {
+      scene: () => salle() + lustre() +
+        u('princesse', 250, 236, 175) + paillettes(380, 230, 90, 80, 10) +
+        u('paillette', 450, 297, 200) +
+        u('pistache', 90, 375, 115) +
+        bulle(430, 140, 'Tout doucement !', 230),
+      texte: "Paillette, la petite licorne, arrive au château. Elle a offert à Rose une <b>baguette magique</b> toute neuve. « Pour une robe de bal, dis la formule <b>tout doucement</b> : <b>A-bra-ca-da-bra-pail-lettes</b> ! » Rose agite déjà sa baguette : « Facile ! » Oh oh…"
+    },
+    {
+      scene: () => salle() + lustre() +
+        pouf(345, 380, 125) + u('princessebrioche', 260, 236, 175) +
+        u('pistacherit', 450, 375, 115) +
+        u('paillette', 590, 297, 190) +
+        titre('POUF !', 160, 200, 64, '#E8553E', -6) + titre('Miam !', 560, 360, 34, '#3F8EDB', 6),
+      texte: "Rose parle trop vite : « <b>Abracada-BRIOCHE</b> ! » <b>POUF !</b> Sa jolie robe devient… une énorme <b>brioche</b> toute dorée ! Ça sent bon le beurre et le sucre. Pistache tire la langue : « Miam ! Une princesse au goûter ! »"
+    },
+    {
+      scene: () => salle() + lustre() +
+        u('princessebriocheoups', 60, 236, 175) +
+        vitesse(330, 340) + pouf(480, 420, 90) + u('paillettebabouches', 370, 297, 210, { rot: -6 }) +
+        u('pistachesurpris', 650, 375, 115) +
+        titre('ZIOUUU !', 480, 220, 60, '#E8553E', -5),
+      texte: "« Je recommence ! <b>Abracada-BABOUCHES</b> ! » <b>POUF !</b> Quatre jolies <b>babouches</b> roses apparaissent aux sabots de Paillette. Mais le sol du château brille tellement que… <b>ZIOUUU !</b> Paillette glisse d’un bout à l’autre de la salle, comme sur la glace !"
+    },
+    {
+      scene: () => salle() + lustre('lustrebananes') +
+        u('princessebriocheoups', 80, 236, 175) +
+        u('pistachesurpris', 450, 375, 115) + u('banane', 478, 362, 86, { rot: -6 }) +
+        titre('PLOC !', 520, 320, 50, '#E8553E', 8) +
+        u('banane', 420, 220, 70, { rot: 40 }) +
+        u('paillettebabouches', 600, 297, 170, { flip: true }),
+      texte: "« Il faut de la lumière pour le bal ! <b>Abracada-BANANES</b> ! » <b>POUF !</b> Toutes les lumières du lustre se changent en <b>bananes</b> ! Et une banane tombe… <b>PLOC !</b> pile sur la tête de Pistache. « Ouaf ? Un chapeau-banane ? »"
+    },
+    {
+      scene: () => salle() + lustre('lustrebananes') +
+        u('princessebrioche', 60, 236, 175) +
+        bulleMagique(450, 300, 95) + u('pistachesurpris', 390, 255, 120) + u('banane', 432, 250, 72, { rot: -6 }) +
+        bulleMagique(640, 150, 30) + bulleMagique(300, 120, 22) + bulleMagique(700, 260, 18) +
+        u('paillettebabouches', 600, 297, 170) +
+        titre('BLOUP !', 330, 200, 54, '#3F8EDB', -5),
+      texte: "« Oh non ! Je répare tout ! <b>Abracada-BULLES</b> ! » <b>BLOUP !</b> Une grosse <b>bulle</b> attrape Pistache, avec sa banane sur la tête. La bulle se balance tout doucement au-dessus du sol. « Ouaf ! Je suis un chien-ballon ! »"
+    },
+    {
+      scene: () => salle() + lustre('lustrebananes') +
+        u('nuagedoudouhic', 470, 60, 260) + titre('HIC !', 740, 90, 44, '#E8553E', 10) +
+        guimauves([[300, 230, -20], [380, 300, 15], [520, 280, 40], [640, 250, -10], [700, 320, 25]]) +
+        u('princessebriocheoups', 60, 236, 175) +
+        guimauves([[330, 400, 10], [360, 410, -30], [390, 400, 20], [420, 412, -5], [450, 402, 30], [480, 412, 0], [510, 404, -20], [540, 412, 15]]) +
+        u('pistacherit', 380, 320, 115) +
+        titre('FLOUMP !', 460, 300, 40, '#3F8EDB', -4),
+      texte: "Doudou le nuage passe par la fenêtre pour aider. Rose crie : « <b>Abracada-BOUM</b> ! » Et voilà Doudou qui a le <b>hoquet</b> ! <b>HIC !</b> Il pleut des <b>guimauves</b>… La bulle fait <b>PLOP</b>, et Pistache tombe tout doucement sur un tas de guimauves. <b>FLOUMP !</b>"
+    },
+    {
+      scene: () => salle() + lustre('lustrebananes') +
+        u('nuagedoudouhic', 500, 60, 220) +
+        guimauves([[330, 410, 10], [370, 400, -30], [680, 410, 20], [740, 400, -10]]) +
+        u('princessebriocheoups', 300, 236, 175) +
+        u('paillettebabouches', 60, 297, 180, { rot: -8 }) +
+        u('pistachesurpris', 520, 375, 110) + u('banane', 552, 368, 66, { rot: -6 }) +
+        titre('PATATRA !', 340, 215, 66, '#E8553E', -4),
+      texte: "<b>PATATRA !</b> Une robe en brioche, une licorne qui glisse, un lustre à bananes, un nuage qui fait <b>HIC !</b> Et les invités du bal vont bientôt arriver… Rose s’assoit, toute triste : « Je voulais aller trop vite. Maintenant, tout est raté ! »"
+    },
+    {
+      scene: () => salle(true) + lustre('lustrebananes') +
+        u('princessebriochecalme', 220, 236, 175) +
+        u('paillettebabouches', 430, 297, 190, { flip: true }) +
+        u('pistache', 650, 375, 110, { flip: true }) +
+        titre('Inspire… souffle…', 400, 200, 40, '#8E5BD0', -3),
+      texte: "Paillette lui fait un gros câlin. « Ce n’est pas grave, Princesse. On <b>respire</b>… on ferme les yeux… et on dit la formule <b>tout doucement</b>. » Rose prend une grande inspiration. Pistache, Doudou et Paillette retiennent leur souffle."
+    },
+    {
+      scene: () => salle(true) + lustre() + paillettes(20, 80, 760, 300, 46) +
+        flocons([[220, 130, 26], [560, 110, 22], [340, 70, 20], [470, 220, 18]]) +
+        pouf(388, 340, 120) + u('princessebal', 300, 236, 175) +
+        u('pailletteritbabouches', 540, 297, 190) +
+        u('pistacherit', 110, 375, 115) +
+        titre('…PAIL-LETTES !', 400, 218, 52, '#E8553E', -3),
+      texte: "« A… bra… ca… da… bra… <b>PAIL-LETTES</b> ! » <b>PIOU-PIOU-PIOU !</b> Une pluie d’étoiles remplit le château. Les bananes redeviennent des lumières, Doudou n’a plus le hoquet, et Rose porte une <b>robe de bal</b> bleue, couverte de petits <b>flocons</b> qui brillent !"
+    },
+    {
+      scene: () => salle(true) + lustre() + confettis(16) +
+        u('princessebal', 150, 236, 170) +
+        u('pailletteritbabouches', 330, 297, 180) +
+        u('poupou', 530, 330, 130) + u('caramel', 650, 345, 140, { flip: true }) +
+        u('pistacherit', 40, 380, 100) + u('brioche', 120, 415, 50) +
+        bulle(330, 160, 'Moi, je garde mes babouches !', 360),
+      texte: "Rose fait un bisou à ses amis : « <b>Pardon</b>, j’ai voulu aller trop vite. » Les invités arrivent : <b>Poupou</b> la poule et <b>Caramel</b> sont venus de la ferme ! Paillette garde ses babouches : « C’est parfait pour danser ! » Et Pistache grignote le dernier morceau de brioche. <b>Miam !</b>"
+    }
+  ]
+});
+</script>
+</body>
+</html>

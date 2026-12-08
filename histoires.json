@@ -659,5 +659,17 @@
     "couleur": "#FFE0D9",
     "objet": "voiture",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 43,
+    "titre": "Princesse Rose et la formule magique",
+    "resume": "Abracada-BRIOCHE ! Ce soir, c’est le Bal des Flocons, mais Princesse Rose dit sa formule magique beaucoup trop vite… Une robe en brioche, une licorne en babouches qui glisse, un lustre à bananes, un petit chien dans une bulle ! Rose trouvera-t-elle les bons mots ?",
+    "date": "2026-12-08",
+    "fichier": "/histoires/43-la-formule-magique.html",
+    "couleur": "#FCE3F1",
+    "objet": "baguettemagique",
+    "heros": "princesse",
+    "planche": "/assets/enfants/chadia.svg"
   }
 ]

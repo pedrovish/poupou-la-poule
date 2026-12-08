@@ -4,5 +4,6 @@ ajouterPlanche('/assets/enfants/neil.svg', {
   tika: 180 / 160, tikatimide: 180 / 160, tikagardien: 180 / 160, tikarit: 180 / 160, tikasaute: 140 / 220, aurore: 160 / 400,
   pimgauche: 160 / 120, pomgauche: 160 / 120, pingouinviogauche: 160 / 120, pablogauche: 180 / 220, gustavegauche: 200 / 240,
   oumi: 140 / 200, oumirit: 140 / 200,
-  lou: 180 / 160, lourit: 180 / 160, loutriste: 180 / 160, loucoupe: 180 / 160, louhourra: 180 / 160, coquillage: 50 / 60, tresor: 80 / 160
+  lou: 180 / 160, lourit: 180 / 160, loutriste: 180 / 160, loucoupe: 180 / 160, louhourra: 180 / 160, coquillage: 50 / 60, tresor: 80 / 160,
+  pablogardien: 180 / 220, pablogardienrit: 180 / 220, pablogardientriste: 180 / 220, pablogardientete: 180 / 220, boubou: 180 / 150, boubourit: 180 / 150, tikarhume: 180 / 160
 });

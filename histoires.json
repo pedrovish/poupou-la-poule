@@ -694,5 +694,17 @@
     "couleur": "#DFF3E4",
     "objet": "sapinpot",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 5,
+    "titre": "Pablo, gardien d’un jour",
+    "resume": "ATCHOUM ! Tika est enrhumée et les Glaçons n’ont plus de gardien… Alors Pablo enfile les gants ! Mais comment arrêter le tir canon de Boubou, le petit ours polaire, quand on n’a ni mains ni pieds ? Plongeons ratés, FLOUCH dans la neige… et un nez magique !",
+    "date": "2026-12-08",
+    "fichier": "/histoires/neil/05-pablo-gardien-d-un-jour.html",
+    "couleur": "#DFF5E6",
+    "objet": "boubou",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

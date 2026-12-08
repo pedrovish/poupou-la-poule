@@ -4,5 +4,6 @@ ajouterPlanche('/assets/enfants/axel.svg', {
   requinou: 150 / 240, requinoutriste: 150 / 240, requinousurpris: 150 / 240, requinourit: 150 / 240,
   sousmarin: 180 / 260, crabe: 120 / 160, poisson: 0.7, poissonbleu: 0.7, algue: 2.5, etoiledemer: 1, coquillage: 0.8,
   train: 200 / 300, wagon: 160 / 240, maison: 1,
-  pompier: 200 / 300, boue: 150 / 240
+  pompier: 200 / 300, boue: 150 / 240,
+  chasseneige: 200 / 300, neigevoiture: 150 / 240
 });

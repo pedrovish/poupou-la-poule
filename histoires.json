@@ -626,6 +626,18 @@
     "planche": "/assets/enfants/axel.svg"
   },
   {
+    "enfant": "axel",
+    "numero": 5,
+    "titre": "Toto le chasse-neige",
+    "resume": "POUF ! La petite voiture de Loulou est coincée dans un gros tas de neige… Brrr, l-bard ! Mais TUT TUT, voilà Toto le chasse-neige : « Mat-khafch, Loulou ! » Pousse, pousse, pousse…",
+    "date": "2026-12-08",
+    "fichier": "/histoires/axel/05-toto-le-chasse-neige.html",
+    "couleur": "#DCEEFF",
+    "objet": "chasseneige",
+    "planche": "/assets/enfants/axel.svg",
+    "neige": true
+  },
+  {
     "enfant": "neil",
     "numero": 4,
     "titre": "Pablo et la coupe disparue",

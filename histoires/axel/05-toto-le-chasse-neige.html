@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toto le chasse-neige</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// Loulou assis dans sa voiture (id du visage de Loulou) ; neige = la voiture couverte de neige
+const enVoiture = (id, x, y, w, neige = false) =>
+  u(id, x + 0.22 * w, y - 0.14 * w, 0.52 * w) + u('voiture', x, y, w) + (neige ? u('neigevoiture', x, y, w) : '');
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// les collines toutes blanches de neige (par-dessus le décor)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>`;
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+// la petite route, un peu grise, avec de la neige au bord
+const route = () => `<path d="M0 482 C200 466 600 488 800 468 L800 540 C600 556 200 534 0 556Z" fill="#C9D3DB" stroke="#8C99A5" stroke-width="3"/>` +
+  `<path d="M0 482 C200 466 600 488 800 468" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>` +
+  `<path d="M40 520 h50 M170 512 h50 M300 510 h50 M430 512 h50 M560 510 h50 M690 502 h50" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`;
+// des flocons qui tombent doucement
+const flocons = (n = 22, gros = true) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" stroke="#C9DDEE" stroke-width="1" opacity=".95"/>`;
+  }
+  if (gros) s += u('flocon', 40, 230, 30, { rot: 10 }) + u('flocon', 330, 170, 26) + u('flocon', 720, 250, 28, { rot: 20 });
+  return s;
+};
+// un gros tas de neige tout rond, posé sur le sol yb
+const tas = (x, yb, w, h) => `<path d="M${x} ${yb} C${x} ${yb - h * 0.6} ${x + w * 0.12} ${yb - h} ${x + w * 0.32} ${yb - h * 0.92} C${x + w * 0.44} ${yb - h * 1.08} ${x + w * 0.66} ${yb - h * 1.04} ${x + w * 0.74} ${yb - h * 0.82} C${x + w * 0.9} ${yb - h * 0.8} ${x + w} ${yb - h * 0.5} ${x + w} ${yb}Z" fill="#fff" stroke="#9FC3E0" stroke-width="4" stroke-linejoin="round"/>` +
+  `<path d="M${x + w * 0.2} ${yb - h * 0.55} q${w * 0.1} ${-h * 0.12} ${w * 0.2} 0" fill="none" stroke="#D6E8F5" stroke-width="4" stroke-linecap="round"/>`;
+// la neige qui vole
+const pouf = (cx, cy, k = 1) => [[-60, -30, 9], [-40, -70, 7], [0, -90, 10], [40, -70, 7], [64, -32, 9], [-80, 6, 6], [82, 4, 6]]
+  .map(([dx, dy, r]) => `<circle cx="${cx + dx * k}" cy="${cy + dy * k}" r="${r * k}" fill="#fff" stroke="#9FC3E0" stroke-width="2"/>`).join('');
+// les roues qui tournent dans la neige
+const tourne = (x, y) => `<g fill="none" stroke="#3F8EDB" stroke-width="5" stroke-linecap="round"><path d="M${x - 34} ${y - 10} a34 34 0 0 1 30 -26"/><path d="M${x + 34} ${y + 6} a34 34 0 0 1 -26 30"/></g>`;
+// des traits de vitesse derrière
+const vitesse = (x, y) => `<g stroke="#9FC3E0" stroke-width="7" stroke-linecap="round" opacity=".9"><path d="M${x} ${y} h-60 M${x - 16} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+// petites étoiles qui brillent
+const brille = (x, y, s = 1) => `<path d="M${x} ${y - 18 * s} Q${x + 3 * s} ${y - 3 * s} ${x + 18 * s} ${y} Q${x + 3 * s} ${y + 3 * s} ${x} ${y + 18 * s} Q${x - 3 * s} ${y + 3 * s} ${x - 18 * s} ${y} Q${x - 3 * s} ${y - 3 * s} ${x} ${y - 18 * s}Z" fill="#FFF3A8" stroke="#E0A800" stroke-width="2.5" stroke-linejoin="round"/>`;
+// Toto le chasse-neige (roues posées sur yb) + éclats orange du gyrophare
+const toto = (x, yb, w, o = {}) => {
+  const k = w / 300, y = yb - 194 * k;
+  const gx = o.flip ? x + w - 97 * k : x + 97 * k, gy = y + 14 * k;
+  const eclats = o.lumiere === false ? '' : `<g stroke="#FF9F1C" stroke-width="${6 * k + 2}" stroke-linecap="round" opacity=".85">` +
+    `<path d="M${gx - 30 * k} ${gy - 10 * k} l-24 ${-12 * k} M${gx + 30 * k} ${gy - 10 * k} l24 ${-12 * k} M${gx} ${gy - 20 * k} v-22"/></g>`;
+  return eclats + u('chasseneige', x, y, w, o);
+};
+
+lancerHistoire({
+  numero: 5,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Toto le chasse-neige",
+  morale: "Même coincé dans la neige, un ami vient t’aider… et après, on joue tous ensemble&nbsp;! <b>Mezyan&nbsp;!</b>",
+  couverture: () => hiver('jour') + flocons(20) + route() +
+    tas(500, 520, 230, 110) + toto(150, 524, 360) + pouf(620, 420, 1) +
+    enVoiture('loulourit', 10, 380, 200) +
+    titre('TUT TUT !', 420, 120, 80, '#3F8EDB', -5),
+  fin: () => hiver('coucher', u('soleil', 560, 190, 150)) + flocons(10, false) + route() +
+    u('bonhommeneige', 40, 250, 170) +
+    toto(220, 524, 240, { lumiere: false }) +
+    vitesse(500, 410) + enVoiture('loulourit', 520, 380, 240) +
+    coeurs(470, 300) + bulle(250, 110, 'Bslama, Toto !', 230),
+  pages: [
+    {
+      scene: () => hiver('jour') + flocons(26) + route() +
+        vitesse(150, 410) + enVoiture('loulourit', 170, 372, 280) +
+        titre('VROUM !', 640, 400, 60, '#E8483F', -4) +
+        bulle(440, 170, 'Chouf ! C’est tout blanc !', 300),
+      texte: "Il neige&nbsp;! <b>Loulou</b> roule dans sa petite <b>voiture rouge</b>. «&nbsp;<b>Chouf</b>&nbsp;! C’est tout blanc&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => hiver('jour') + flocons(20) + route() +
+        enVoiture('loulou', 300, 372, 270, true) +
+        tas(470, 548, 250, 120) + pouf(560, 420, 1.3) +
+        titre('POUF !', 330, 200, 96, '#3F8EDB', -6),
+      texte: "Roule, roule… <b>POUF</b>&nbsp;! Oh&nbsp;! Dans un gros tas de <b>neige</b>&nbsp;!"
+    },
+    {
+      scene: () => hiver('jour') + flocons(16) + route() +
+        enVoiture('louloutriste', 220, 362, 300, true) + tas(440, 548, 260, 110) +
+        tourne(285, 520) + pouf(285, 500, 0.7) +
+        titre('VROUM… VROUM…', 400, 160, 58, '#8C99A5', -3),
+      texte: "VROUM… VROUM… Les roues tournent, tournent… Mais la voiture ne bouge pas."
+    },
+    {
+      scene: () => hiver('jour') + flocons(24) + route() +
+        enVoiture('louloutriste', 250, 350, 310, true) + tas(470, 548, 240, 100) +
+        titre('Brrr…', 640, 250, 72, '#7FB8EC', -4) +
+        bulle(40, 150, 'L-bard… il fait froid…', 290),
+      texte: "Loulou est tout triste. «&nbsp;Brrr… <b>L-bard</b>… Il fait froid…&nbsp;»"
+    },
+    {
+      scene: () => hiver('jour') + flocons(14) + route() +
+        toto(10, 530, 400) +
+        enVoiture('loulou', 480, 372, 260, true) +
+        titre('TUT TUT !', 230, 110, 80, '#3F8EDB', -5) +
+        bulle(450, 170, 'Mat-khafch, Loulou !', 290),
+      texte: "Mais… <b>TUT TUT</b>&nbsp;! Voici <b>Toto</b>, le petit chasse-neige. «&nbsp;<b>Mat-khafch</b>, Loulou&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => hiver('jour') + flocons(12) + route() +
+        enVoiture('loulou', 10, 400, 190) +
+        toto(200, 530, 320) +
+        tas(510, 534, 230, 130) + pouf(640, 400, 1.3) +
+        titre('POUSSE, POUSSE !', 420, 120, 64, '#FF9F1C', -4),
+      texte: "Pousse, pousse, pousse&nbsp;! Toto pousse toute la neige. FRROUCH&nbsp;!"
+    },
+    {
+      scene: () => hiver('jour', u('soleil', 600, 20, 130)) + route() +
+        toto(20, 530, 260, { lumiere: false }) +
+        vitesse(370, 420) + enVoiture('loulourit', 390, 372, 290) +
+        brille(700, 380, 1.2) + coeurs(320, 300) +
+        titre('Yallah !', 620, 330, 64, '#E8483F', -6) +
+        bulle(240, 120, 'Choukran bzaf, Toto !', 300),
+      texte: "«&nbsp;<b>Yallah</b>&nbsp;!&nbsp;» La petite voiture roule encore&nbsp;! «&nbsp;<b>Choukran bzaf</b>, Toto&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => hiver('jour', u('soleil', 620, 20, 120)) + flocons(8, false) + route() +
+        u('bonhommeneige', 300, 186, 210) +
+        u('loulourit', 90, 300, 200) +
+        toto(510, 530, 270, { lumiere: false }) +
+        coeurs(260, 250) +
+        titre('Zwin !', 600, 270, 80, '#FFB020', -6),
+      texte: "Avec toute la neige, on fait un grand <b>bonhomme de neige</b>. Il est <b>zwin</b>&nbsp;!"
+    }
+  ]
+});
+</script>
+</body>
+</html>

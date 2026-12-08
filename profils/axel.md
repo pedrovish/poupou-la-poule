@@ -21,6 +21,7 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Bzaf** — beaucoup (« Choukran bzaf ! » = merci beaucoup)
 - **Tsbah ala khir** — bonne nuit (n°3)
 - **Lma** — l’eau (n°4 : « Lma ! De l’eau ! »)
+- **L-bard** — le froid (n°5 : « Brrr… L-bard… il fait froid… »)
 - *(à venir : Wakha (d’accord), Afak (s’il te plaît), Lla (non), Iyeh (oui), Sghir (petit), Kbir (grand), Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -40,6 +41,8 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `maison` — la **maison de Loulou** (toit rouge, fenêtre allumée, porte bleue avec un cœur).
 - `pompier` — **Pimpon, le camion de pompiers** rouge avec des yeux, une échelle, un gyrophare bleu et une lance à eau sur le dos (« PIN-PON ! »), gentil et serviable (il lave, il arrose — jamais de feu). Fonctions `pimpon(x, yb, largeur)` (éclats du gyrophare), `lance()` et `jet()` (grand jet d’eau en arc, à dessiner AVANT le camion) dans l’histoire n°4.
 - `boue` — calque de taches de boue à superposer à `voiture` (même viewBox) ; option `op` pour une voiture à moitié lavée. Fonctions `pluie()`, `nuages()`, `splatch()`, `gouttes()`, `brille()` dans l’histoire n°4 (avec `decor('pluie')` et `flaqueboue` / `arcenciel` de la ferme).
+- `chasseneige` — **Toto, le petit chasse-neige** : tracteur bleu avec des yeux, une grosse lame jaune devant, un gyrophare orange (« TUT TUT ! »), il pousse la neige. Fonction `toto(x, yb, largeur, {lumiere})` dans l’histoire n°5.
+- `neigevoiture` — calque de neige à superposer à `voiture` (même viewBox) : voiture coincée dans la neige. Fonctions `neige()`, `hiver()`, `flocons()`, `tas()` (gros tas de neige), `pouf()` dans l’histoire n°5 (mettre `neige: true` dans histoires.json) ; `bonhommeneige` et `flocon` viennent de la ferme.
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
@@ -47,3 +50,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 2. Requinou a le hoquet — sous la mer, Requinou a le hoquet ; le crabe essaie les guili-guili, puis le grand jet d’eau de Baleinette le fait sursauter : plus de HIC !
 3. Tchoutchou, le petit train de la nuit — la nuit tombe, Loulou a peur du noir dans sa voiture ; Tchoutchou le petit train l’éclaire et le raccompagne jusqu’à sa maison (la lune, les étoiles : la nuit c’est zwina).
 4. Pimpon et la voiture toute sale — sous la pluie, la petite voiture rouge tombe dans une flaque de boue (SPLATCH !) ; Loulou frotte sans y arriver ; Pimpon le camion de pompiers la lave avec son grand jet d’eau (lma !), arc-en-ciel : zwina !
+5. Toto le chasse-neige — il neige, la petite voiture rouge reste coincée dans un gros tas de neige (POUF !) ; les roues tournent dans le vide, Loulou a froid (l-bard) ; Toto le chasse-neige pousse toute la neige, la voiture repart (Yallah !) et avec la neige on fait un bonhomme de neige : zwin !

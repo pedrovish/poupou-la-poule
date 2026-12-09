@@ -785,5 +785,16 @@
     "objet": "chouette",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 6,
+    "titre": "Ploc ploc, Nono !",
+    "resume": "Ploc, ploc ! Il pleut ! Hop hop les bottes, pouf le parapluie, splash la flaque… Coucou l’escargot ! Et oh, l’arc-en-ciel !",
+    "date": "2026-12-09",
+    "fichier": "/histoires/yazan/06-ploc-ploc-nono.html",
+    "couleur": "#DDEBF7",
+    "objet": "bottes",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

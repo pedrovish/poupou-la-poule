@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ploc ploc, Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la pluie : des petits traits bleus qui tombent
+const pluie = (n = 34) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 131) % 790 + 5, y = (i * 71) % 330 + 10;
+    s += `<path d="M${x} ${y} l-6 18"/>`;
+  }
+  return `<g stroke="#5A9BD8" stroke-width="5" stroke-linecap="round" opacity=".75">${s}</g>`;
+};
+// la chambre de Nono, la nuit (pour la fin)
+const chambre = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#B05A6E" stroke="#C25E78" stroke-width="5"/>`;
+};
+// Nono dans l'herbe, à gauche (avec ses bottes si besoin)
+const nono = (id = 'nono', x = 40, y = 300, w = 210, bottes = false) =>
+  u(id, x, y, w) + (bottes ? u('bottesnono', x, y, w) : '');
+
+lancerHistoire({
+  numero: 6,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Ploc ploc, Nono !',
+  morale: 'Ploc, ploc, splash… et bonne nuit ! ☔',
+  couverture: () => decor('pluie') + pluie() + u('nuagepluie', 490, 30, 270) +
+    u('flaque', 60, 470, 330) + nono('nonorit', 110, 268, 230, true) +
+    u('parapluie', 262, 216, 150) +
+    titre('Ploc ploc !', 610, 320, 76, '#3F8EDB', -4),
+  fin: () => chambre() + u('lune', 680, 250, 80) +
+    u('lit', 140, 210, 500) + u('nonolit', 140, 210, 500) +
+    u('bottes', 640, 410, 120) +
+    titre('z', 370, 310, 40, '#FFF6C8') + titre('z', 400, 275, 30, '#FFF6C8') +
+    titre('Chut… Bonne nuit, Nono !', 400, 140, 50, '#FFD43B'),
+  pages: [
+    {
+      scene: () => decor('pluie') + pluie() + nono() + u('nuagepluie', 330, 40, 400) +
+        titre('Ploc ploc !', 560, 400, 76, '#3F8EDB', -3),
+      texte: "Ploc, ploc ! <b>Il pleut !</b>"
+    },
+    {
+      scene: () => decor('pluie') + pluie(20) + nono() + u('bottes', 380, 250, 300) +
+        titre('Hop hop !', 540, 190, 80, '#E39A1C', 4),
+      texte: "Les <b>bottes</b> ! Hop, hop !"
+    },
+    {
+      scene: () => decor('pluie') + pluie(20) + nono('nono', 40, 300, 210, true) + u('parapluie', 430, 80, 260) +
+        titre('Pouf !', 330, 170, 84, '#E8553E', -5),
+      texte: "Le <b>parapluie</b> ! Pouf !"
+    },
+    {
+      scene: () => decor('pluie') + pluie(20) + u('flaque', 220, 432, 380) +
+        u('eclabousse', 230, 300, 360) + nono('nonorit', 310, 236, 210, true) +
+        titre('Splash !', 400, 150, 88, '#3F8EDB', -4),
+      texte: "La <b>flaque</b> ! Splash !"
+    },
+    {
+      scene: () => decor('pluie') + pluie(14) + nono('nono', 40, 300, 210, true) +
+        u('escargot', 400, 290, 300, { flip: true }) +
+        titre('Coucou !', 560, 220, 80, '#FF6F91', 3),
+      texte: "Coucou, l’<b>escargot</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('soleil', 650, 20, 110) + u('arcenciel', 70, 70, 660) +
+        u('flaque', 520, 470, 220) + nono('nonorit', 290, 280, 230, true) +
+        titre('Oh !', 160, 190, 90, '#B36BD9', -6),
+      texte: "Oh ! L’<b>arc-en-ciel</b> !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

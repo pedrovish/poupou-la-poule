@@ -22,7 +22,9 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Tsbah ala khir** — bonne nuit (n°3)
 - **Lma** — l’eau (n°4 : « Lma ! De l’eau ! »)
 - **L-bard** — le froid (n°5 : « Brrr… L-bard… il fait froid… »)
-- *(à venir : Wakha (d’accord), Afak (s’il te plaît), Lla (non), Iyeh (oui), Sghir (petit), Kbir (grand), Nmout b-dahk (je meurs de rire)…)*
+- **Lla** — non (n°6 : « Lla ! Lla ! » quand le ballon s’envole)
+- **Afak** — s’il te plaît (n°6 : « Afak, Pilou ! »)
+- *(à venir : Wakha (d’accord), Iyeh (oui), Sghir (petit), Kbir (grand), Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
 6 à 8 pages, **1 à 2 phrases très courtes** par page (5 à 12 mots). Onomatopées (VROUM, BIP BIP, BOUM, PLOUF, TIC TAC TOC), répétitions (« roule, roule, roule »), un grand personnage bien lisible par page, peu d’éléments dans le décor, gros mot-son écrit dans la scène. Vocabulaire du tout-petit.
@@ -43,6 +45,8 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `boue` — calque de taches de boue à superposer à `voiture` (même viewBox) ; option `op` pour une voiture à moitié lavée. Fonctions `pluie()`, `nuages()`, `splatch()`, `gouttes()`, `brille()` dans l’histoire n°4 (avec `decor('pluie')` et `flaqueboue` / `arcenciel` de la ferme).
 - `chasseneige` — **Toto, le petit chasse-neige** : tracteur bleu avec des yeux, une grosse lame jaune devant, un gyrophare orange (« TUT TUT ! »), il pousse la neige. Fonction `toto(x, yb, largeur, {lumiere})` dans l’histoire n°5.
 - `neigevoiture` — calque de neige à superposer à `voiture` (même viewBox) : voiture coincée dans la neige. Fonctions `neige()`, `hiver()`, `flocons()`, `tas()` (gros tas de neige), `pouf()` dans l’histoire n°5 (mettre `neige: true` dans histoires.json) ; `bonhommeneige` et `flocon` viennent de la ferme.
+- `avion` — **Pilou, le petit avion** jaune avec des yeux, des ailes bleues, une hélice rouge, un cœur sur la queue et une petite roue (« VROUUU ! »), il vole partout pour aider. Fonctions `pilou(x, y, largeur, {flip, rot})`, `roue(x, y, largeur)` (point de la petite roue) et `vitesse()` dans l’histoire n°6.
+- `ballon` — le **ballon rouge à pois blancs** de Loulou (sans ficelle : on la dessine avec `ficelle()`). Fonctions `ballon(x, y, w, ax, ay)` (ficelle jusqu’au point ax, ay), `patte()` et `loulouBallon()` (Loulou qui tient son ballon) dans l’histoire n°6.
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
@@ -51,3 +55,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 3. Tchoutchou, le petit train de la nuit — la nuit tombe, Loulou a peur du noir dans sa voiture ; Tchoutchou le petit train l’éclaire et le raccompagne jusqu’à sa maison (la lune, les étoiles : la nuit c’est zwina).
 4. Pimpon et la voiture toute sale — sous la pluie, la petite voiture rouge tombe dans une flaque de boue (SPLATCH !) ; Loulou frotte sans y arriver ; Pimpon le camion de pompiers la lave avec son grand jet d’eau (lma !), arc-en-ciel : zwina !
 5. Toto le chasse-neige — il neige, la petite voiture rouge reste coincée dans un gros tas de neige (POUF !) ; les roues tournent dans le vide, Loulou a froid (l-bard) ; Toto le chasse-neige pousse toute la neige, la voiture repart (Yallah !) et avec la neige on fait un bonhomme de neige : zwin !
+6. Pilou le petit avion — le vent emporte le ballon rouge de Loulou (FFFIOU ! « Lla ! Lla ! ») ; Pilou le petit avion vole tout là-haut, attrape la ficelle avec sa petite roue et le rapporte (« Choukran bzaf ! »), puis fait un grand looping.

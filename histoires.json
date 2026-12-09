@@ -638,6 +638,17 @@
     "neige": true
   },
   {
+    "enfant": "axel",
+    "numero": 6,
+    "titre": "Pilou le petit avion",
+    "resume": "FFFIOU ! Le vent emporte le beau ballon rouge de Loulou… « Lla ! Lla ! » Mais VROUUU, voilà Pilou le petit avion : « Mat-khafch, Loulou ! » Vole, vole, vole…",
+    "date": "2026-12-09",
+    "fichier": "/histoires/axel/06-pilou-le-petit-avion.html",
+    "couleur": "#FFF0C2",
+    "objet": "avion",
+    "planche": "/assets/enfants/axel.svg"
+  },
+  {
     "enfant": "neil",
     "numero": 4,
     "titre": "Pablo et la coupe disparue",

@@ -14,5 +14,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°4 : Paprika le petit renard (sourcils froncés, content, qui rit)
   renardfache: 200 / 160, renard: 200 / 160, renardrit: 200 / 160,
   // n°5 : Pirouette l'écureuil roux (content avec sa noisette, triste, qui rit), la noisette géante, la Maison-Noisette
-  pirouette: 200 / 160, pirouettetriste: 200 / 160, pirouetterit: 200 / 160, grossenoisette: 1, maisonnoisette: 220 / 200
+  pirouette: 200 / 160, pirouettetriste: 200 / 160, pirouetterit: 200 / 160, grossenoisette: 1, maisonnoisette: 220 / 200,
+  // n°6 : Plumette la chouette (en fil de fer, en hachures, qui vole) et Ombeline la chevêche du tilleul (éveillée, endormie)
+  chouettecontour: 200 / 160, chouette: 200 / 160, chouettevole: 180 / 240, cheveche: 200 / 160, chevechedort: 200 / 160
 });

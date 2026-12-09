@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et la chouette en fil de fer</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+const foret = (op = .55) => [[520, 250, 60], [585, 236, 70], [660, 254, 56], [720, 240, 66], [30, 256, 50]].map(([x, y, w]) => u('sapin', x, y, w, { op })).join('');
+// la maison de Mamie Lavande, avec son toit enneigé
+const maison = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<rect x="10" y="70" width="180" height="120" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="5"/>` +
+  `<path d="M-6 76 L100 0 L206 76Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M-6 76 L100 0 L206 76 Q190 86 172 76 Q150 90 130 76 Q110 88 90 76 Q70 90 50 76 Q30 88 10 78 Q2 84 -6 76Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  `<rect x="140" y="10" width="24" height="44" fill="#B98A5A" stroke="#6B3A1E" stroke-width="4"/><rect x="136" y="4" width="32" height="12" rx="5" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+  `<rect x="30" y="100" width="50" height="46" rx="6" fill="#FFE38A" stroke="#6B3A1E" stroke-width="4"/><path d="M55 100 V146 M30 123 H80" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M110 190 V130 Q135 104 160 130 V190Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="4"/><circle cx="150" cy="160" r="4" fill="#FFD43B"/></g>`;
+// le salon de Mamie : sa porte, sa fenêtre (avec ce qu'on voit dehors) et son plancher ; le sapin du n°3 dans le coin
+const salon = (dehors = '', nuit = false) => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` +
+  `<rect x="40" y="200" width="120" height="226" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="5"/><rect x="58" y="220" width="84" height="80" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><rect x="58" y="318" width="84" height="88" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><circle cx="142" cy="316" r="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="2.5"/>` +
+  `<defs><clipPath id="vitre"><rect x="540" y="60" width="200" height="170" rx="10"/></clipPath></defs>` +
+  `<g clip-path="url(#vitre)"><rect x="540" y="60" width="200" height="170" fill="${nuit ? '#2B3A70' : '#BFE3F7'}"/>` +
+  `<path d="M540 196 C600 180 660 194 740 178 L740 230 L540 230Z" fill="#F4FAFF"/>` + dehors +
+  [[570, 90], [610, 130], [700, 150], [725, 92], [585, 165]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + `</g>` +
+  `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+  `<path d="M640 60 V230 M540 145 H740" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="200" y="440" width="260" height="70" rx="35" fill="#D9475E" opacity=".35"/>`;
+// un rebord de fenêtre (pour s'asseoir et regarder la neige)
+const banquette = () => `<rect x="520" y="236" width="240" height="24" rx="8" fill="#B07A45" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<rect x="530" y="260" width="220" height="160" fill="#C99BC0" stroke="#6B3A1E" stroke-width="4"/><rect x="540" y="272" width="200" height="60" rx="18" fill="#E8C3DD" stroke="#9C5F8F" stroke-width="3"/>`;
+// une assiette de biscuits à la cannelle
+const biscuits = (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="10" rx="46" ry="12" fill="#fff" stroke="#6B3A1E" stroke-width="3.5"/>` +
+  [[-22, 0], [0, -4], [22, 0], [-10, -12], [12, -14]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="12" fill="#E3A15A" stroke="#8B5A2B" stroke-width="2.5"/><circle cx="${a - 3}" cy="${b - 2}" r="2" fill="#8B5A2B"/><circle cx="${a + 4}" cy="${b + 3}" r="1.8" fill="#8B5A2B"/>`).join('') + `</g>`;
+// une gomme
+const gomme = (x, y, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="0" width="56" height="26" rx="6" fill="#FF9FC0" stroke="#6B3A1E" stroke-width="3"/><rect x="34" y="0" width="22" height="26" rx="5" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3"/></g>`;
+// un crayon tenu à la main (petit)
+const crayon = (x, y, rot = -30, c = '#2B1B10') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="-6" width="64" height="12" rx="3" fill="${c}" stroke="#6B3A1E" stroke-width="2.5"/><path d="M64 -6 L80 0 L64 6Z" fill="#F2D2A9" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M75 -2 L80 0 L75 2Z" fill="${c}"/></g>`;
+
+
+// ——— n°6 : Plumette, la chouette en fil de fer ———
+// une page du carnet bleu (contenu en coordonnées de la scène)
+const pageCarnet = (x, y, w, h, contenu = '') => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` +
+  Array.from({ length: Math.floor((w - 20) / 36) }, (_, i) => `<circle cx="${x + 28 + i * 36}" cy="${y + 14}" r="5" fill="#EADCF7" stroke="#7A7A7A" stroke-width="2.5"/>`).join('') + contenu + `</g>`;
+// la lampe du salon, avec sa lumière chaude
+const lampe = (x, y) => `<g transform="translate(${x} ${y})"><circle cx="0" cy="-30" r="70" fill="#FFE38A" opacity=".28"/>` +
+  `<rect x="-4" y="-20" width="8" height="70" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="2.5"/><ellipse cx="0" cy="52" rx="26" ry="8" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M-34 -10 L-22 -56 L22 -56 L34 -10Z" fill="#FFD66B" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/><path d="M-30 -18 H30" stroke="#E8A93A" stroke-width="3"/></g>`;
+// des petits traits qui tremblent (quelqu'un a froid)
+const brrr = (x, y, h = 80) => `<g fill="none" stroke="#6F93BD" stroke-width="3.5" stroke-linecap="round"><path d="M${x} ${y} q-8 ${h / 6} 0 ${h / 3} q8 ${h / 6} 0 ${h / 3}"/><path d="M${x - 14} ${y + 12} q-6 ${h / 8} 0 ${h / 4} q6 ${h / 8} 0 ${h / 4}"/></g>`;
+// une feuille de papier ordinaire (pour les essais)
+const feuille = (x, y, w, h, rot = 0, contenu = '') => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 5}" y="${y + 6}" width="${w}" height="${h}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/>${contenu}</g>`;
+// la silhouette de la chouette, tout en noir (l'essai de Tilou… une vraie tache d'encre !)
+const tache = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M80 188 C42 188 24 156 24 120 C24 86 34 58 50 42 C62 30 76 22 94 22 C120 22 140 40 142 68 C144 96 138 124 132 148 C124 176 108 188 80 188Z" fill="#2B2B33" stroke="#2B2B33" stroke-width="3"/>` +
+  `<path transform="translate(${x} ${y}) scale(${k})" d="M40 186 q-6 8 -16 6 M118 184 q8 8 18 4 M142 120 q12 2 14 12" fill="none" stroke="#2B2B33" stroke-width="5" stroke-linecap="round"/>`;
+// des hachures dans un carré (écart = clair ou foncé, croisées = ombre)
+const lignes = (x, y, w, ecart, angle = 45, croise = false) => {
+  let s = '';
+  for (let k = -w; k < w; k += ecart) {
+    s += `M${x + k} ${y + w} L${x + k + w} ${y}`;
+    if (croise) s += ` M${x + k} ${y} L${x + k + w} ${y + w}`;
+    s += ' ';
+  }
+  const id = 'cl' + Math.round(x) + '_' + Math.round(y);
+  return `<defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${w}"/></clipPath></defs>` +
+    `<g clip-path="url(#${id})"><path d="${s}" stroke="#4A4A55" stroke-width="2.4" stroke-linecap="round"/></g>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${w}" fill="none" stroke="#B9A88F" stroke-width="2"/>`;
+};
+// une boule dessinée avec des hachures qui suivent sa forme (la lumière vient d'en haut à gauche)
+const boule = (cx, cy, r) => {
+  let s = '';
+  for (let i = 0; i < 7; i++) {
+    const rr = r * (1 - i * .11);
+    s += `M${cx + rr * Math.cos(-.2)} ${cy + rr * Math.sin(-.2)} A${rr} ${rr} 0 0 1 ${cx + rr * Math.cos(2.2)} ${cy + rr * Math.sin(2.2)} `;
+  }
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#3A3A46" stroke-width="3"/>` +
+    `<path d="${s}" fill="none" stroke="#5E5E6C" stroke-width="2" stroke-linecap="round" transform="rotate(-35 ${cx} ${cy})"/>` +
+    `<ellipse cx="${cx}" cy="${cy + r + 6}" rx="${r * .9}" ry="${r * .18}" fill="none" stroke="#5E5E6C" stroke-width="2"/>` +
+    `<path d="M${cx - r * .2} ${cy + r + 2} l${r * .9} 0 M${cx} ${cy + r + 8} l${r * .8} 0" stroke="#5E5E6C" stroke-width="2" stroke-linecap="round"/>`;
+};
+// le hérisson tout en hachures de Tilou (un portrait de Zélie, paraît-il)
+const herissonHachures = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="#3A3A46" stroke-width="2.4" stroke-linecap="round">` +
+  `<path d="M0 60 C0 20 40 0 76 6 C100 10 114 30 120 50 L140 58 C130 66 116 66 104 64 L0 64Z"/>` +
+  Array.from({ length: 14 }, (_, i) => { const a = Math.PI * (1 - i / 13) * .95 + .05; const cx = 60, cy = 62; return `<path d="M${cx + 46 * Math.cos(a)} ${cy - 46 * Math.sin(a)} l${14 * Math.cos(a)} ${-14 * Math.sin(a)}"/>`; }).join('') +
+  `<path d="M20 50 l10 -24 M34 52 l8 -30 M48 52 l6 -34 M62 52 l4 -32 M76 54 l2 -26"/><circle cx="104" cy="44" r="3" fill="#3A3A46"/><circle cx="141" cy="58" r="3" fill="#3A3A46"/></g>`;
+// un pas de côté pour lire « hou-hou » dans le noir
+const hou = (x, y, taille = 26, rot = -6) => titre('hou… hou-hou !', x, y, taille, '#5B4BA8', rot);
+
+// le vieux tilleul vu de près (repère local 360 × 420, pied du tronc en bas) :
+// A = le grand trou du haut (neige sur le rebord), B = la boule de neige sur la branche, C = le petit trou du milieu (rebord sans neige)
+const BOIS = '#8B5A2B', BORD = '#5E3A1A';
+const branche = d => `<path d="${d}" fill="none" stroke="${BORD}" stroke-width="26" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${BOIS}" stroke-width="18" stroke-linecap="round"/>`;
+const tilleul = (x, y, k = 1, o = {}) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  branche('M168 120 C130 80 90 40 40 20') + branche('M190 100 C220 60 250 30 300 14') + branche('M176 70 C176 40 170 20 160 0') +
+  branche('M160 250 C120 220 60 210 10 190') + branche('M204 210 C250 190 300 180 350 150') +
+  `<path d="M140 420 C152 330 150 220 158 60 L200 60 C204 220 210 330 226 420Z" fill="${BOIS}" stroke="${BORD}" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M120 420 C136 404 146 396 150 380 M246 420 C228 404 216 396 214 380" fill="${BOIS}" stroke="${BORD}" stroke-width="5" stroke-linecap="round"/>` +
+  // l'écorce : des hachures verticales
+  `<path d="M168 90 V130 M186 80 V120 M164 170 V210 M192 150 V190 M160 290 V340 M196 280 V330 M174 360 V400 M206 360 V400" stroke="${BORD}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>` +
+  // la neige sur les branches
+  `<g fill="#fff" stroke="#CFE0F3" stroke-width="2.5">` +
+  `<path d="M40 14 C80 26 120 64 164 106 C140 90 100 50 40 22Z"/><path d="M300 8 C250 22 220 50 192 92 C214 62 250 36 300 18Z"/>` +
+  `<path d="M10 182 C60 200 120 210 160 240 C120 222 60 214 10 192Z"/><path d="M350 142 C300 172 250 182 206 200 C250 186 300 178 350 152Z"/>` +
+  `<path d="M156 58 Q178 44 202 58 Q180 64 156 58Z"/></g>` +
+  // A : le grand trou du haut, avec sa neige sur le rebord et un glaçon
+  `<ellipse cx="180" cy="104" rx="13" ry="17" fill="#3B2412" stroke="${BORD}" stroke-width="3.5"/>` +
+  `<path d="M164 116 Q180 108 196 116 Q194 126 180 124 Q166 126 164 116Z" fill="#fff" stroke="#CFE0F3" stroke-width="2.5"/><path d="M184 124 l3 14 l3 -14Z" fill="#DFF2FF" stroke="#9FC3E6" stroke-width="2" stroke-linejoin="round"/>` +
+  // B : la boule de neige sur la branche (on dirait presque une chouette blanche…)
+  `<path d="M282 176 C276 150 286 132 300 132 C306 124 316 124 322 132 C336 134 342 152 334 172Z" fill="#fff" stroke="#CFE0F3" stroke-width="3"/><path d="M300 150 q4 -3 8 0 M314 150 q4 -3 8 0" fill="none" stroke="#DCE8F5" stroke-width="2.5" stroke-linecap="round"/>` +
+  // C : le petit trou du milieu, au rebord tout propre, et une plume grise tombée dans la neige
+  `<ellipse cx="182" cy="250" rx="17" ry="21" fill="${o.cTrou || '#3B2412'}" stroke="${BORD}" stroke-width="3.5"/>` + (o.cDedans || '') +
+  `<path d="M164 262 Q182 254 200 262" fill="none" stroke="#C9A070" stroke-width="5" stroke-linecap="round"/><path d="M196 236 l6 -6 M198 244 l7 -4" stroke="#C9A070" stroke-width="2.5" stroke-linecap="round"/>` +
+  (o.plume === false ? '' : `<g transform="translate(240 404) rotate(70)"><path d="M0 -16 C8 -10 9 4 3 16 C1 18 -1 18 -3 16 C-8 4 -7 -10 0 -16Z" fill="#B59A80" stroke="#6B4325" stroke-width="2"/><path d="M0 -14 V18" stroke="#6B4325" stroke-width="1.6"/></g>`) +
+  (o.lettres ? titre('A', 222, 100, 30, '#E8553E') + titre('B', 308, 118, 30, '#E8553E') + titre('C', 226, 252, 30, '#E8553E') : '') +
+  `</g>`;
+// la chevêche endormie, dont on ne voit que la tête au bord du trou C
+const dodo = (x, y, k) => `<defs><clipPath id="trouC${Math.round(x)}"><ellipse cx="${x + 182 * k}" cy="${y + 250 * k}" rx="${15 * k}" ry="${19 * k}"/></clipPath></defs>` +
+  `<g clip-path="url(#trouC${Math.round(x)})">${u('chevechedort', x + 164 * k, y + 232 * k, 40 * k)}</g>`;
+// le dessin final de Mila : Ombeline aux hachures (sans couleurs, comme un dessin au crayon)
+const gris = `<defs><filter id="gris"><feColorMatrix type="saturate" values="0"/></filter></defs>`;
+const portraitChouette = (x, y, w, h) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<g filter="url(#gris)">${u('cheveche', x + w * .22, y + h * .12, w * .56)}</g>` +
+  `<path d="M${x + 10} ${y + h - 14} H${x + w - 10}" stroke="#8A8A8A" stroke-width="2"/></g>`;
+
+lancerHistoire({
+  numero: 6,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et la chouette en fil de fer",
+  morale: "Un simple contour, c’est un début ; ce sont les petits traits patients qui donnent du volume, de la douceur… et parfois une voix. Et quand quelqu’un appelle tout seul dans la nuit, il suffit parfois d’une réponse pour qu’il ne soit plus seul.<br><br><b>🎨 Défi dessin pour Lina :</b> dessine deux fois la même chouette (ou ton animal préféré). La première fois, <b>seulement le contour</b>. La deuxième fois, ajoute des <b>hachures</b> : espacées là où c’est clair, serrées là où c’est plus foncé, croisées dans les ombres, et de petits traits qui suivent la forme pour les plumes. Laquelle a l’air la plus douce ? Bonus : va dessiner l’écorce d’un vrai arbre, d’après nature, rien qu’avec des hachures !",
+  couverture: () => hiver('nuit', u('lune', 610, 40, 80)) + flocons(12) +
+    tilleul(470, 90, .78, { plume: false }) + u('cheveche', 470 + 166 * .78, 90 + 226 * .78, 38) +
+    u('chouettevole', 270, 150, 170) +
+    pageCarnet(40, 380, 200, 130, u('chouettecontour', 104, 392, 70)) +
+    mila('miladessine', 180, 280, 140) +
+    tilou('tilou', 330, 380, 90) + u('zelie', 410, 452, 96) +
+    u('gribouillecouleurs', 10, 300, 62) +
+    etincelles([[250, 380, .8], [300, 300, .7], [450, 160, .7], [230, 210, .6]]) +
+    titre('La chouette', 300, 78, 56, '#5B4BA8', -3) + titre('en fil de fer', 330, 136, 50, '#2F6FB8', -3),
+  fin: () => hiver('nuit', u('lune', 90, 40, 70)) + flocons(10) +
+    tilleul(400, 96, .9, { plume: false }) +
+    u('cheveche', 400 + 286 * .9, 96 + 104 * .9, 58, { flip: true }) + u('chouette', 400 + 230 * .9, 96 + 104 * .9, 58) +
+    coeurs(640, 150) + hou(600, 80, 26, 4) +
+    maison(-50, 196, .7) + u('lanterne', 96, 452, 34) +
+    u('mamie', 30, 300, 110) + mila('milarit', 140, 326, 112) + tilou('tilou', 250, 400, 80) +
+    u('zelie', 330, 470, 90) + u('gribouilleecharpe', 410, 476, 56),
+  pages: [
+    {
+      scene: () => salon(tilleul(560, 70, .4, { plume: false }) + hou(640, 112, 18, -4), true) + banquette() +
+        `<rect width="800" height="560" fill="#2B1B4A" opacity=".08"/>` + lampe(330, 300) + u('table', 200, 330, 340) +
+        u('mamie', 20, 236, 150) +
+        u('miladessine', 420, 250, 140) + u('zelie', 560, 230, 110) +
+        u('tilou', 180, 330, 100) +
+        quoi(640, 330, .8),
+      texte: "En décembre, les nuits sont si longues que le soleil se couche presque avant le goûter. Ce soir, grande nouvelle : <b>Zélie dort chez Mamie Lavande</b>, avec Mila et Tilou ! Après la soupe, tout le monde s’installe au salon, près de la lampe. Soudain, dehors, une petite voix flûtée traverse la neige : « Hou… hou-hou ! » « C’est la <b>chouette du vieux tilleul</b>, sourit Mamie. Elle chante tous les soirs, mais personne ne l’a jamais vue. » Mila colle son nez à la vitre : rien que du noir, des branches et des flocons. « Puisque je ne peux pas la voir, décide-t-elle, je vais l’imaginer ! »"
+    },
+    {
+      scene: () => salon('', true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".08"/>` +
+        lampe(520, 290) + u('table', 200, 330, 340) +
+        pageCarnet(220, 240, 170, 110, u('chouettecontour', 274, 258, 72)) +
+        u('crayons', 400, 296, 80) + u('crayonnoir', 470, 200, 70, { rot: -50 }) + u('crayonrouge', 400, 220, 60, { rot: 30 }) + u('crayonbleu', 560, 190, 60, { rot: 70 }) +
+        u('gribouillecouleurs', 430, 236, 60) + titre('HIP !', 520, 226, 34, '#B36BD9', 8) +
+        u('miladessine', 30, 250, 150) + crayon(160, 360, -30, '#2B1B10') +
+        etincelles([[250, 230, .7], [380, 250, .6], [320, 200, .8]]) + titre('POP !', 300, 180, 52, '#5B4BA8', -6) +
+        u('tilou', 650, 320, 110, { flip: true }),
+      texte: "Mila sort sa trousse de crayons ordinaires. Mais Gribouille, qui jouait à cache-cache dans la boîte des <b>crayons magiques</b>, attrape le hoquet : <b>HIP !</b> Les crayons sautent en l’air, et le crayon noir magique retombe dans la trousse, au milieu des autres. Il ressemble comme deux gouttes d’eau au crayon noir de tous les jours… Mila, qui n’a rien vu, le prend. D’un trait léger, elle trace une chouette toute ronde : le contour du corps, une aile, deux grands yeux et un petit bec pointu. Elle s’apprête à colorier quand… <b>POP !</b>"
+    },
+    {
+      scene: () => salon('', true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".08"/>` +
+        lampe(450, 290) + u('table', 200, 330, 340) +
+        u('chouettecontour', 396, 222, 104) + brrr(390, 240, 80) + brrr(530, 250, 70) +
+        parole(330, 110, 380, 'Brrr… je ne suis qu’un contour !', 'g', 23) +
+        u('milasurprise', 30, 262, 140) + surprise(108, 266) +
+        u('tilou', 640, 320, 110, { flip: true }) + titre('Hi hi !', 700, 300, 30, '#3E9B5A', 8) +
+        u('zelie', 200, 440, 110),
+      texte: "Sur la table, une petite chouette cligne des yeux. Mais elle est faite <b>uniquement de traits</b>, comme un dessin en fil de fer : on voit la lampe à travers son ventre ! « On dirait une chouette en fil de fer ! » pouffe Tilou. Il souffle un tout petit peu, et elle tourne sur elle-même comme une feuille morte. La chouette essaie de chanter, mais il ne sort qu’un sifflement : « Hiiii… » Elle frissonne : « Brrr ! J’ai froid. Je n’ai même pas une plume… ni de nom. » Mila la prend délicatement dans sa main : « Tu t’appelleras <b>Plumette</b>. Et tu en auras, des plumes, je te le promets. »"
+    },
+    {
+      scene: () => salon('', true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".08"/>` +
+        u('table', 200, 330, 340) +
+        feuille(250, 200, 170, 150, -6, tache(282, 214, .62)) +
+        u('chouettecontour', 470, 232, 96) + quoi(560, 230, .8) +
+        parole(380, 80, 400, 'Pas une flaque d’encre !', 'g', 25) +
+        u('mila', 30, 260, 150) + titre('Hmm…', 120, 250, 28, '#8E5BD0', -6) +
+        tilou('tilououps', 640, 330, 104, { flip: true }) + u('crayonnoir', 640, 470, 60, { rot: -20 }),
+      texte: "« Facile ! s’exclame Tilou. Il suffit de la colorier tout en noir ! » Mais Mila réfléchit avant d’agir : elle se souvient qu’un dessin vivant reste lié à sa page, et qu’on ne le retouche qu’avec son accord. Alors elle fait d’abord un <b>essai</b> sur une feuille ordinaire. Tilou noircit la chouette d’essai, bien fort, jusqu’au bord… et voilà une grosse <b>tache noire</b>, toute plate, sans ventre, sans plumes et sans regard. Plumette pousse un cri d’horreur : « Je ne veux pas devenir une flaque d’encre ! » Tout le monde éclate de rire, même elle. « Il doit y avoir une autre façon », murmure Mila."
+    },
+    {
+      scene: () => salon('', true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".08"/>` +
+        u('mamie', 20, 236, 150) + u('chouettecontour', 170, 330, 80) +
+        `<g>` + cadre(260, 16, 524, 410) +
+        petit('Les hachures', 522, 56, 28, '#8E5BD0') +
+        lignes(296, 84, 90, 16) + lignes(416, 84, 90, 7) + lignes(536, 84, 90, 9, 45, true) +
+        petit('espacées :', 341, 202, 18) + petit('clair', 341, 222, 18, '#3F8EDB') +
+        petit('serrées :', 461, 202, 18) + petit('plus foncé', 461, 222, 18, '#3F8EDB') +
+        petit('croisées :', 581, 202, 18) + petit('l’ombre', 581, 222, 18, '#3F8EDB') +
+        `<rect x="656" y="84" width="104" height="128" rx="6" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2"/>` +
+        u('chouette', 668, 92, 78) + petit('les plumes !', 708, 230, 18, '#3F8EDB') +
+        boule(370, 320, 52) + petit('elles suivent la forme', 370, 412, 18) +
+        `<path d="M470 316 h56 l-10 -9 M526 316 l-10 9" fill="none" stroke="#E8553E" stroke-width="4" stroke-linecap="round"/>` +
+        petit('Des traits légers,', 650, 300, 20, '#E8553E') + petit('l’un à côté de l’autre,', 650, 326, 20, '#E8553E') + petit('sans appuyer !', 650, 352, 20, '#E8553E') + `</g>`,
+      texte: "Mamie Lavande pose son tricot. « Pour donner du volume avec un seul crayon, on n’a pas besoin de tout noircir, ma chérie. On fait des <b>hachures</b> : plein de petits traits, l’un à côté de l’autre. Des traits <b>espacés</b>, c’est un gris clair ; des traits <b>serrés</b>, c’est plus foncé ; et si on les <b>croise</b>, on obtient l’ombre. » Elle dessine une boule et la hachure en suivant sa forme ronde, du côté opposé à la lumière : la boule semble sortir de la feuille ! « Et pour des plumes, de petits traits courts, dans le sens où elles poussent. Surtout, des traits légers, sans appuyer. »"
+    },
+    {
+      scene: () => salon('', true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".08"/>` +
+        u('table', 200, 330, 340) +
+        feuille(220, 190, 160, 150, -4, boule(270, 252, 30) + `<path d="M326 220 l6 8 l6 -8 M326 244 l6 8 l6 -8 M326 268 l6 8 l6 -8 M344 232 l6 8 l6 -8 M344 256 l6 8 l6 -8" fill="none" stroke="#5E5E6C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`) +
+        feuille(400, 200, 170, 140, 5, herissonHachures(416, 240, .95)) +
+        u('miladessine', 30, 250, 150) +
+        u('zelie', 640, 320, 140) + parole(470, 170, 310, 'C’est mon portrait ?', 'd', 24) +
+        u('chouettecontour', 556, 346, 64) + titre('Bravo !', 588, 340, 24, '#5B4BA8', -6),
+      texte: "Avant de toucher à Plumette, Mila s’entraîne sur une feuille ordinaire : une boule hachurée, puis des rangées de petits traits en forme de plumes. Au début, ses hachures partent dans tous les sens ; à la troisième boule, elles deviennent régulières et douces. Tilou, lui, dessine un hérisson tout en hachures, avec des piquants qui suivent le dos. Zélie remonte ses lunettes : « C’est mon portrait ? Mes piquants n’ont jamais été aussi bien coiffés ! » Plumette applaudit du bout de ses ailes en fil de fer. Elle grelotte un peu, mais elle attend poliment son tour."
+    },
+    {
+      scene: () => salon('', true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".08"/>` +
+        lampe(500, 290) + u('table', 200, 330, 340) +
+        pageCarnet(220, 250, 150, 96, '') +
+        u('chouette', 400, 216, 112) + titre('HOU-HOU !', 470, 190, 44, '#5B4BA8', -4) +
+        etincelles([[400, 240, .8], [540, 230, .8], [380, 320, .7], [560, 330, .6], [450, 200, .5]]) +
+        u('milarit', 30, 260, 150) + crayon(160, 360, -30, '#2B1B10') +
+        tilou('tilou', 640, 320, 110, { flip: true }) + u('zelie', 220, 440, 110) +
+        u('gribouillecouleurs', 600, 470, 62, { flip: true }),
+      texte: "« Plumette, je peux te retoucher ? » demande Mila. La petite chouette ferme les yeux et hoche la tête. Avec le crayon noir magique, Mila trace des hachures <b>légères</b> sur le ventre, des petits traits en écailles pour les plumes, des hachures <b>serrées</b> sous l’aile et des hachures <b>croisées</b> sous le menton, là où l’ombre se cache. Sur le côté, elle fait des traits qui s’arrondissent avec le corps. À chaque trait, Plumette s’arrondit, s’épaissit, se réchauffe… <b>POP !</b> Voici une chouette gris argent, toute douce, qu’on ne voit plus à travers ! Elle gonfle ses plumes et lance un vrai chant, bien rond : « <b>HOU-HOU !</b> »"
+    },
+    {
+      scene: () => salon(tilleul(560, 70, .4, { plume: false }) + `<circle cx="628" cy="170" r="3.2" fill="#FFD43B"/><circle cx="638" cy="170" r="3.2" fill="#FFD43B"/>` + hou(640, 112, 18, -4), true) + banquette() +
+        `<rect width="800" height="560" fill="#2B1B4A" opacity=".1"/>` +
+        u('chouette', 684, 158, 64) +
+        u('mamie', 380, 236, 150, { flip: true }) +
+        u('mila', 230, 260, 140) + u('zelie', 60, 440, 110) +
+        tilou('tilou', 80, 320, 100) +
+        parole(330, 14, 330, 'Elle m’a répondu !', 'd', 26),
+      texte: "Dehors, aussitôt, une petite voix répond depuis le tilleul : « Hou… hou-hou ! » Plumette bondit sur le rebord de la fenêtre : « Elle m’a répondu ! Je veux la rencontrer ! » Tout au fond du noir, Mila croit voir briller <b>deux petits points jaunes</b>, qui disparaissent aussitôt. « Les chouettes chassent la nuit et dorment le jour, explique Mamie. Il ne faut pas les déranger. Demain matin, nous chercherons où elle habite, mais de loin, sans faire de bruit. » Elle éteint la lampe. « Et maintenant, au lit, mes petits hiboux ! » Ce soir-là, Plumette s’endort dans le carnet bleu, blottie contre Gribouille."
+    },
+    {
+      scene: () => hiver('jour') + flocons(6) +
+        tilleul(300, 4, 1.08, { lettres: true }) +
+        `<g>` + cadre(20, 20, 270, 130) + petit('Énigme de Zélie', 155, 58, 24, '#8E5BD0') + petit('Où dort la chouette :', 155, 92, 20) + petit('en A, en B ou en C ?', 155, 122, 22, '#E8553E') + `</g>` +
+        u('zelie', 160, 440, 120) +
+        mila('mila', 20, 280, 124) + u('chouette', 130, 330, 54) +
+        tilou('tilou', 690, 380, 92, { flip: true }) + quoi(700, 360, .8),
+      texte: "Le lendemain matin, tout le monde s’emmitoufle et s’arrête à quelques pas du vieux tilleul, en chuchotant. Zélie sort sa loupe : « Dans cet arbre, il y a trois endroits où une chouette pourrait se cacher. <b>A</b> : le grand trou du haut. <b>B</b> : cette grosse boule blanche sur la branche. <b>C</b> : le petit trou du milieu. » Tilou montre la boule : « C’est elle, toute blanche, déguisée en neige ! » Zélie sourit, mystérieuse : « Regardez bien le bord de chaque trou… et la neige au pied de l’arbre. » <b>Et toi, as-tu trouvé où dort la chouette ?</b>"
+    },
+    {
+      scene: () => hiver('jour') +
+        tilleul(300, 4, 1.08, { cTrou: '#3B2412', cDedans: '' }) + dodo(300, 4, 1.08) +
+        `<circle cx="${300 + 240 * 1.08}" cy="${4 + 404 * 1.08}" r="26" fill="none" stroke="#E8553E" stroke-width="4" stroke-dasharray="8 6"/>` +
+        `<circle cx="${300 + 182 * 1.08}" cy="${4 + 252 * 1.08}" r="34" fill="none" stroke="#E8553E" stroke-width="4" stroke-dasharray="8 6"/>` +
+        titre('Chut !', 330, 290, 36, '#5B4BA8', -6) +
+        mila('miladessine', 40, 290, 130) + u('chouette', 170, 372, 54) +
+        u('zelie', 220, 450, 104) + tilou('tilou', 690, 380, 92, { flip: true }),
+      texte: "C’est le trou <b>C</b> ! Sur le rebord du grand trou A, la neige est restée bien lisse, avec un glaçon : personne n’y est entré depuis des jours. La boule B n’est qu’un paquet de neige, qui fondra au soleil. Mais le rebord du petit trou C est tout propre, comme balayé par des ailes, et au pied de l’arbre, une <b>petite plume brune</b> est tombée dans la neige. Et là, tout au fond, on aperçoit une tête ronde aux yeux fermés… La chouette dort ! Mila reste à bonne distance et dessine l’écorce d’après nature, rien qu’avec des hachures, sans faire le moindre bruit."
+    },
+    {
+      scene: () => hiver('coucher') + flocons(6) +
+        tilleul(300, 4, 1.08, { plume: false }) +
+        u('cheveche', 472, 214, 56, { flip: true }) +
+        u('chouette', 368, 166, 56) +
+        hou(450, 140, 28, -4) +
+        u('lanterne', 92, 450, 34) +
+        u('mamie', 20, 286, 120) + mila('milarit', 120, 300, 120) +
+        tilou('tilou', 220, 384, 84) + u('zelie', 120, 456, 96),
+      texte: "Le soir, bien emmitouflés, tous attendent devant la porte avec la lanterne de Mamie. Au premier « hou-hou », Plumette s’envole et se pose tout doucement sur la branche basse du tilleul. Une petite chouette brune aux yeux jaunes sort alors du trou C : une <b>chevêche</b>, toute ronde, avec des taches blanches comme des flocons. « Je m’appelle <b>Ombeline</b>, dit-elle. Tous les soirs, je chante… et personne ne me répond jamais. » « Moi, je te répondrai », promet Plumette. Et les deux chouettes chantent ensemble, à tour de rôle : « Hou-hou ! — Hou-hou ! » Mila, tout émue, serre la main de Zélie."
+    },
+    {
+      scene: () => salon(tilleul(560, 70, .4, { plume: false }) + hou(640, 112, 18, -4), true) +
+        `<rect width="800" height="560" fill="#2B1B4A" opacity=".1"/>` + gris +
+        portraitChouette(220, 40, 130, 150) + petit('Ombeline', 285, 216, 20, '#8E5BD0') +
+        lampe(480, 290) + u('table', 200, 330, 340) +
+        pageCarnet(250, 250, 150, 96, '') + u('chouette', 290, 214, 70) + u('gribouillecouleurs', 336, 284, 50) +
+        u('miladessine', 30, 250, 150) +
+        u('mamie', 600, 236, 150, { flip: true }),
+      texte: "Depuis ce soir-là, Plumette dort le jour dans le carnet bleu, à côté de Gribouille, qui la trouve très chic en gris argent. Et chaque soir, à la nuit tombée, elle se pose sur le rebord de la fenêtre pour chanter avec son amie Ombeline. Mila, elle, a fait un nouveau dessin : Ombeline sur sa branche, rien qu’au crayon, avec des hachures légères pour la lumière de la lune et des hachures croisées pour l’ombre sous ses ailes. Mamie l’accroche au mur du salon. « Avec un seul crayon, dit-elle, tu as dessiné la douceur des plumes. » Dehors, dans le noir, deux voix se répondent : « Hou-hou ! — Hou-hou ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

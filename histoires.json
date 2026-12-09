@@ -773,5 +773,17 @@
     "couleur": "#FFE3EE",
     "objet": "cadeau",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "lina",
+    "numero": 6,
+    "titre": "Mila et la chouette en fil de fer",
+    "resume": "Chaque soir, une chouette chante dans le vieux tilleul, mais personne ne l’a jamais vue. Mila l’imagine… avec le crayon noir magique, sans le savoir ! POP ! Voici Plumette, une chouette faite de simples traits, transparente et frigorifiée. Un secret de Mamie et une énigme de Zélie lui donneront-ils des plumes… et une amie ?",
+    "date": "2026-12-09",
+    "fichier": "/histoires/lina/06-la-chouette-en-fil-de-fer.html",
+    "couleur": "#E6E3F5",
+    "objet": "chouette",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

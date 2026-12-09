@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le cadeau de Bobo</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.96, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Mimi, posée sur le sol g, avec ses calques (chapeau de fête…) par-dessus
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+// Bobo, posé sur le sol g, avec ses calques (chapeau, crème…)
+const bobo = (id, x, g, w, o = {}) => {
+  const y = g - 0.96 * 180 / 200 * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+const coincoin = (x, g, w, o = {}) => pose('coincoin', x, g, w, 1, 0.95, o);
+const marguerite = (x, g, w, o = {}) => pose('marguerite', x, g, w, 240 / 300, 0.97, o);
+// la grande boîte cadeau, fermée (avec ou sans la queue de Mimi qui dépasse)
+const cadeau = (id, x, g, w) => u(id, x, g - 0.96 * w, w);
+// Mimi qui sort de la boîte ouverte : Mimi derrière, le devant de la boîte par-dessus
+const boiteMimi = (id, x, g, w, o = {}) => {
+  const yb = g - 0.957 * 0.7 * w;
+  const wm = 0.9 * w;
+  return mimi(id, x - 0.08 * w, yb + (o.haut || 0.33) * wm, wm, o) + u('cadeauouvert', x, yb, w);
+};
+// trois ballons dont les ficelles partent d’un même point (x, y), avec leurs numéros si besoin
+const ballons = (x, y, w, num = false) =>
+  u('ballonbleu', x - 1.25 * w, y - 1.72 * w, w, { rot: -22 }) +
+  u('ballonjaune', x + 0.25 * w, y - 1.72 * w, w, { rot: 22 }) +
+  u('ballonrouge', x - 0.5 * w, y - 1.95 * w, w) +
+  (num ? titre('1', x - 0.92 * w, y - 1.12 * w, 0.55 * w, '#fff') + titre('3', x + 0.92 * w, y - 1.12 * w, 0.55 * w, '#fff') +
+    titre('2', x, y - 1.32 * w, 0.55 * w, '#fff') : '');
+// le jardin de la fête : deux arbres et une guirlande de fanions
+const fete = (moment = 'jour') => decor(moment, moment === 'jour' ? u('soleil', 640, 40, 90) : '') +
+  u('arbre', -70, 150, 200) + u('arbre', 670, 150, 200) +
+  u('guirlande', 60, 168, 680);
+
+lancerHistoire({
+  numero: 6,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le cadeau de Bobo",
+  morale: "Des ballons, un gâteau, une surprise… et un gros câlin. Ron ron… Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => fete() +
+    bobo('boborit', 470, 510, 230, { flip: true, avec: ['bobochapeau'] }) +
+    u('couverclecadeau', 20, 445, 150, { rot: -8 }) +
+    boiteMimi('mimirit', 170, 515, 250, { avec: ['mimichapeau'] }) +
+    confettis(26) +
+    titre('Surprise !', 400, 135, 66, '#FF5C8A', -4),
+  fin: () => decor('nuit', u('lune', 620, 60, 90)) +
+    ballons(610, 450, 60) +
+    u('couffin', 200, 360, 400) +
+    mimi('mimidort', 220, 440, 180) +
+    bobo('bobodort', 400, 440, 150, { flip: true }) +
+    u('couverture', 230, 405, 260) +
+    zz(130, 330) + coeurs(430, 300),
+  pages: [
+    {
+      scene: () => fete() +
+        bobo('boborit', 400, 510, 260, { flip: true, avec: ['bobochapeau'] }) +
+        mimi('mimirit', 70, 520, 240, { avec: ['mimichapeau'] }) +
+        titre('Ouaf ouaf !', 560, 290, 48, '#3F8EDB', 5),
+      texte: "Aujourd’hui, c’est l’<b>anniversaire</b> de Bobo ! « Ouaf ouaf ! » Bobo saute de joie."
+    },
+    {
+      scene: () => fete() +
+        ballons(570, 450, 95, true) +
+        coincoin(400, 515, 210, { flip: true }) +
+        mimi('mimisurprise', 60, 520, 240, { avec: ['mimichapeau'] }),
+      texte: "Coin-Coin apporte des <b>ballons</b>. On compte : <b>un, deux, trois</b> !"
+    },
+    {
+      scene: () => fete() +
+        u('table', 250, 340, 240) + u('gateau', 280, 270, 180) +
+        marguerite(480, 515, 280, { flip: true }) +
+        mimi('mimirit', 30, 520, 230, { avec: ['mimichapeau'] }) +
+        titre('Miam !', 380, 150, 60, '#FF5C8A', -5),
+      texte: "Marguerite apporte un gros <b>gâteau</b> aux fraises. « Miam ! »"
+    },
+    {
+      scene: () => fete() +
+        mimi('mimitriste', 250, 520, 270, { avec: ['mimichapeau'] }) +
+        bulle(250, 150, 'Pas de cadeau…', 220),
+      texte: "Et Mimi ? Mimi n’a pas de <b>cadeau</b> pour Bobo… Mimi est un peu <b>triste</b>."
+    },
+    {
+      scene: () => fete() +
+        u('couverclecadeau', 470, 445, 170, { rot: 6 }) +
+        boiteMimi('mimi', 200, 515, 250, { avec: ['mimichut', 'mimichapeau'], haut: 0.42 }) +
+        titre('Chut !', 590, 380, 60, '#8E5BD6', 5),
+      texte: "Mimi a une <b>idée</b> ! Elle entre dans une grande boîte. « Chut ! »"
+    },
+    {
+      scene: () => fete() +
+        cadeau('cadeauqueue', 120, 515, 250) +
+        bobo('bobo', 450, 510, 240, { flip: true, avec: ['bobochapeau'] }) +
+        titre('?', 420, 250, 70, '#E8553E'),
+      texte: "Voilà un gros cadeau pour Bobo ! Mais… qu’est-ce qui <b>dépasse</b> ? Une petite <b>queue</b> !"
+    },
+    {
+      scene: () => fete() +
+        bobo('boborit', 470, 510, 230, { flip: true, avec: ['bobochapeau'] }) +
+        boiteMimi('mimirit', 170, 515, 250, { avec: ['mimichapeau'] }) +
+        u('couverclecadeau', 20, 445, 150, { rot: -8 }) +
+        confettis(26) +
+        titre('Surprise !', 400, 135, 66, '#FF5C8A', -4),
+      texte: "Bobo ouvre la boîte… <b>Surprise !</b> C’est Mimi ! « Joyeux anniversaire, Bobo ! »"
+    },
+    {
+      scene: () => fete() +
+        u('table', 250, 340, 240) + u('gateau', 280, 270, 180) +
+        bobo('boborit', 470, 510, 240, { flip: true, avec: ['bobochapeau', 'bobocreme'] }) +
+        mimi('mimirit', 30, 520, 230, { avec: ['mimichapeau'] }) +
+        titre('Ha ha ha !', 400, 150, 56, '#E3A817', -4),
+      texte: "Miam, le gâteau ! Oh… Bobo a de la <b>crème</b> sur le nez ! Mimi rit : « Miaou ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

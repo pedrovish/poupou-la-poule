@@ -739,5 +739,16 @@
     "fichier": "/histoires/44-le-gros-aimant.html",
     "couleur": "#FDE3E1",
     "objet": "aimant"
+  },
+  {
+    "enfant": "bahia",
+    "numero": 6,
+    "titre": "Mimi et le cadeau de Bobo",
+    "resume": "C’est l’anniversaire de Bobo ! Des ballons, un gros gâteau aux fraises… mais Mimi n’a pas de cadeau. Alors Mimi a une idée : une grande boîte, un ruban… et une petite queue qui dépasse ! Surprise !",
+    "date": "2026-12-09",
+    "fichier": "/histoires/bahia/06-le-cadeau-de-bobo.html",
+    "couleur": "#FFE3EE",
+    "objet": "cadeau",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

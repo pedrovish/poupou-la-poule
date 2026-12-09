@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et le gros aimant</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w);
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// des petits traits de mouvement (vers la gauche)
+const file = (x, y) => `<g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M${x} ${y} h-46 M${x - 10} ${y + 24} h-60 M${x} ${y + 48} h-40"/></g>`;
+// les ondes magiques de l'aimant (vers la droite, ou vers la gauche avec sens = -1)
+const ondes = (x, y, sens = 1) => `<g fill="none" stroke="#FFD43B" stroke-width="5" stroke-linecap="round" opacity=".95">` +
+  [0, 1, 2].map(k => `<path d="M${x + sens * k * 18} ${y - 18 - k * 12} q${sens * (12 + k * 8)} ${18 + k * 12} 0 ${36 + k * 24}"/>`).join('') + '</g>';
+// Marguerite avec sa cloche au cou
+const vache = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('margueritecloche', x, y, w, o);
+// Caramel avec de la soupe sur la tête
+const caramelSoupe = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('caramelsoupe', x, y, w, o);
+// Coin-Coin assis dans le seau
+const canardSeau = (x, y, w, rot = 0) => u('coincoin', x + 0.12 * w, y - 0.42 * w, 0.72 * w, { rot }) + u('seau', x, y, w, { rot });
+/* Poupou qui tient le gros aimant devant elle.
+   Renvoie le dessin ; le bout de l'aimant (là où tout colle) est en x + 1.1 w (ou x - 0.1 w si flip), y + 0.62 w. */
+const poupouAimant = (id, x, y, w, o = {}) => {
+  const aw = 0.42 * w, ax = o.flip ? x + w - 0.68 * w - aw : x + 0.68 * w;
+  return u(id, x, y, w, o) + u('aimant', ax, y + 0.41 * w, aw, { flip: o.flip, rot: o.flip ? 8 : -8 });
+};
+/* Le tas de casseroles collées à l'aimant (bout de l'aimant en px, py) */
+const tas = (px, py, avecSeau = true, k = 1) => `<g transform="translate(${px} ${py}) scale(${k}) translate(${-px} ${-py})">` +
+  u('cuillere', px + 20, py - 60, 22, { rot: 70 }) +
+  u('fourchette', px + 22, py - 10, 22, { rot: 110 }) +
+  u('passoire', px + 6, py - 70, 90, { rot: -30 }) +
+  u('casserole', px + 10, py + 6, 130, { rot: 20 }) +
+  u('gamellevide', px + 4, py - 30, 90, { rot: 84 }) +
+  u('arrosoir', px + 60, py - 96, 90, { rot: 16 }) +
+  (avecSeau ? canardSeau(px + 64, py - 30, 90, -12) : '') + '</g>';
+
+lancerHistoire({
+  numero: 44,
+  titre: "Poupou et le gros aimant",
+  morale: "Quand Papi dit « ne touche pas », c’est qu’il y a une bonne raison… Et après une bêtise, on dit pardon et on aide à tout réparer !",
+  couverture: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 640, 30, 110) +
+    u('grange', 20, 150, 220) +
+    poupouAimant('poupourit', 150, 330, 140) +
+    tas(304, 417, true, 1.15) +
+    vache('margueritesurprise', 420, 270, 250, { flip: true, rot: -6 }) +
+    titre('CLING ! CLANG !', 400, 110, 72, '#E8483F', -4),
+  fin: () => decor('nuit', u('lune', 640, 60, 80)) +
+    u('poulailler', 30, 210, 210) +
+    u('boiteoutils', 520, 440, 150) + u('aimant', 560, 395, 60, { rot: -8 }) +
+    u('coffre', 280, 400, 130) +
+    u('poupou', 420, 380, 110) + u('poupoudort', 420, 380, 110) +
+    u('caramel', 620, 400, 150, { flip: true }) + u('caramelendormi', 620, 400, 150, { flip: true }) +
+    u('coincoin', 230, 450, 64) + u('coincoindort', 230, 450, 64) +
+    titre('z', 520, 360, 30, '#FFF6C8') + titre('z', 540, 335, 38, '#FFF6C8') + titre('Z', 566, 305, 46, '#FFF6C8') +
+    titre('Bonne nuit !', 400, 110, 56, '#FFD43B', -3),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 380, 30, 80) +
+        u('barriere', 0, 330, 260) +
+        u('boiteoutils', 300, 410, 160) + u('aimant', 345, 352, 74, { rot: -8 }) +
+        u('poupou', 140, 360, 120) +
+        papi('hamid', 560, 230, 130, { flip: true }) +
+        bulle(330, 130, 'Ne touche pas à l’aimant !', 310),
+      texte: "Ce matin, Papi Hamid répare la barrière. Dans sa boîte à outils, il y a un gros <b>aimant</b> rouge. « Il attrape tout ce qui est en <b>fer</b>. Je vais chercher du bois… Surtout, Poupou, <b>ne touche pas</b> à l’aimant ! » « Promis, Papi ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 30, 110) +
+        u('table', 480, 330, 260) + u('tartine', 560, 320, 80) + u('cuillere', 680, 300, 20, { rot: 20 }) +
+        poupouAimant('poupou', 150, 330, 140) +
+        u('cuillere', 312, 374, 24, { rot: 80 }) +
+        u('fourchette', 420, 340, 24, { rot: 60 }) + file(520, 356) +
+        ondes(330, 418) +
+        bulle(60, 170, 'Il est magique !', 210) +
+        titre('CLING !', 430, 140, 64, '#E8483F', -4),
+      texte: "Mais Poupou est trop curieuse. « Il attrape <b>TOUT</b> ? Juste un tout petit essai… » Elle approche l’aimant de la table. <b>CLING !</b> Une cuillère saute dessus. <b>CLING !</b> Une fourchette s’envole aussi ! « Waouh, il est <b>magique</b> ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 650, 50, 100) +
+        poupouAimant('poupououps', 60, 340, 130) +
+        u('cuillere', 210, 386, 22, { rot: 80 }) + u('fourchette', 214, 420, 22, { rot: 100 }) +
+        u('gamellevide', 300, 330, 100, { rot: -50 }) + file(430, 344) +
+        `<g fill="#F59A3C" stroke="#B3530A" stroke-width="2"><circle cx="400" cy="300" r="9"/><circle cx="430" cy="270" r="7"/><circle cx="380" cy="270" r="6"/><circle cx="455" cy="300" r="5"/></g>` +
+        caramelSoupe('caramelsurpris', 470, 330, 200, { flip: true }) +
+        bulle(560, 190, 'Ma soupe !', 150) +
+        titre('CLANG ! SPLATCH !', 400, 120, 58, '#E8483F', -4),
+      texte: "Caramel mange sa soupe aux carottes dans sa <b>gamelle</b> en fer. Poupou s’approche… <b>CLANG !</b> La gamelle s’envole vers l’aimant ! Et la soupe ? <b>SPLATCH !</b> Sur la tête de Caramel ! « Ma soupe ! » « Oh oh… »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 30, 110) +
+        poupouAimant('poupououps', 40, 330, 140) +
+        u('cuillere', 200, 380, 22, { rot: 80 }) + u('fourchette', 204, 414, 22, { rot: 100 }) +
+        vache('margueritesurprise', 196, 296, 250, { flip: true, rot: -8 }) +
+        caramelSoupe('caramel', 560, 370, 160, { flip: true }) +
+        bulle(380, 150, 'Meuh ?! Ma cloche !', 250) +
+        titre('DING ! DING !', 400, 110, 56, '#B36BD9', -4),
+      texte: "« Viens, Caramel, on va voir ce que l’aimant attrape encore ! » <b>DING !</b> La <b>cloche</b> de Marguerite colle à l’aimant ! Marguerite est obligée de suivre Poupou, sur la pointe des sabots. « Meuh ?! Je ne peux plus m’arrêter ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 650, 50, 100) +
+        poupouAimant('poupousouffle', 60, 310, 170) +
+        tas(244, 418, true, 1.45) +
+        ondes(470, 320) +
+        bulle(470, 180, 'Coin ! C’est un manège !', 290) +
+        titre('CLING ! CLANG ! CLONG !', 400, 110, 50, '#E8483F', -3),
+      texte: "<b>CLING ! CLANG ! CLONG !</b> L’aimant attrape la casserole, la passoire, l’arrosoir… et le <b>seau</b> où Coin-Coin faisait la sieste ! « Coin ? Coin-coin ! C’est un <b>manège</b> ! » Poupou tire, tire… mais rien ne se décolle !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) +
+        poupouAimant('poupououps', 20, 330, 130) +
+        tas(163, 410, false) +
+        canardSeau(230, 376, 80, -8) +
+        vache('marguerite', 300, 270, 230, { flip: true }) +
+        caramelSoupe('caramelsurpris', 575, 366, 150, { flip: true }) + u('brouette', 520, 400, 240, { flip: true }) +
+        file(800, 420) +
+        titre('BOUM !', 650, 300, 44, '#B36BD9', 8) +
+        titre('BRRRRR !', 400, 110, 60, '#3F8EDB', -4),
+      texte: "<b>BRRRRR !</b> Même la <b>brouette</b> roule toute seule vers l’aimant ! Caramel court après sa gamelle… <b>BOUM !</b> Il tombe dedans. Quelle drôle de parade : une poule, des casseroles, un canard dans un seau, une vache et un cochon en brouette !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) +
+        poupouAimant('poupououps', 40, 330, 140) +
+        tas(194, 417, false) +
+        ondes(370, 340) +
+        papi('hamidsurpris', 420, 220, 130, { flip: true, rot: -14 }) + surprise(478, 196) +
+        u('bois', 560, 170, 140, { rot: 30 }) + u('bois', 640, 300, 110, { rot: -50 }) +
+        bulle(560, 110, 'Ouh là là là !', 200) +
+        titre('TCHAC !', 300, 150, 60, '#E8483F', -6),
+      texte: "Papi Hamid revient avec son bois. <b>TCHAC !</b> Les boucles en fer de sa <b>salopette</b> collent à l’aimant ! Papi avance tout seul, sur la pointe des pieds. Son bois s’envole partout. « Ouh là là là ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 30, 110) +
+        u('brouette', 20, 400, 220, { rot: 160 }) +
+        vache('margueritesurprise', 60, 250, 230, { rot: -20 }) +
+        u('caramelsurpris', 250, 360, 160, { rot: 170 }) + u('caramelsoupe', 250, 360, 160, { rot: 170 }) +
+        u('casserole', 380, 470, 120, { rot: -14 }) + u('passoire', 200, 470, 80, { rot: 12 }) +
+        canardSeau(380, 360, 80, 30) +
+        u('arrosoir', 140, 220, 80, { rot: -30 }) + u('gamellevide', 300, 300, 80, { rot: 40 }) +
+        u('poupououps', 240, 250, 110) + u('aimant', 330, 300, 48, { rot: -20 }) +
+        u('chapeau', 520, 470, 90, { rot: 12 }) +
+        u('hamidsurpris', 600, 230, 130, { flip: true }) + surprise(642, 216) +
+        bulle(420, 130, 'POUPOU ?!', 160) +
+        titre('PATATRA !', 260, 120, 66, '#E8483F', -4),
+      texte: "<b>PATATRA !</b> Tout le monde dégringole en un gros tas ! Papi Hamid se relève, sans son chapeau, et ouvre de <b>grands yeux</b> : une vache à l’envers, un cochon les pattes en l’air, un canard dans un seau… « POUPOU ?! Qu’est-ce que c’est que cette <b>parade de casseroles</b> ? »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 650, 50, 100) +
+        u('bottefoin', 20, 340, 200) +
+        u('casserole', 230, 470, 110) + u('passoire', 350, 476, 70) + u('seau', 420, 450, 70) + u('aimant', 230, 420, 54) +
+        u('poupououps', 300, 350, 110) +
+        papi('hamid', 560, 230, 130, { flip: true }) +
+        bulle(250, 270, 'Pardon, Papi…', 190) +
+        bulle(380, 140, 'Ma clé est dans le foin !', 300),
+      texte: "Poupou baisse la tête : « <b>Pardon</b>, Papi. Je voulais juste voir si l’aimant attrapait <b>tout</b>… » Papi décolle les casseroles une par une. Puis il soupire : « Ce matin, j’ai perdu la petite <b>clé</b> de mon coffre à biscuits dans la <b>botte de foin</b>. Je ne la trouverai jamais ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 620, 30, 80) +
+        u('bottefoin', 120, 340, 260) + u('pailles', 140, 300, 70, { rot: -20 }) +
+        u('cle', 300, 270, 80, { rot: -30 }) + file(420, 270) +
+        u('aimant', 330, 216, 66, { flip: true, rot: 8 }) +
+        papi('hamid', 400, 210, 130, { flip: true }) +
+        u('poupourit', 560, 360, 110, { flip: true }) +
+        coeurs(680, 300) +
+        bulle(520, 120, 'Bravo, Poupou !', 210) +
+        titre('CLING !', 200, 170, 60, '#E8483F', -6),
+      texte: "Poupou a une idée : « L’aimant attrape tout ce qui est en fer… même les <b>clés</b> ! » Papi promène l’aimant au-dessus du foin. Frrr… frrr… <b>CLING !</b> La petite clé saute hors de la paille ! « Bravo, Poupou ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 650, 50, 100) +
+        u('boiteoutils', 600, 420, 160) + u('aimant', 640, 362, 74, { rot: -8 }) +
+        papi('hamid', 450, 230, 130) +
+        vache('marguerite', 20, 250, 230) +
+        u('caramel', 220, 380, 150) + u('gamelle', 320, 470, 90) +
+        u('poupou', 372, 362, 110, { flip: true }) +
+        u('coincoin', 160, 460, 60) + u('passoire', 100, 476, 60) +
+        titre('ding !', 110, 300, 32, '#B36BD9', -8) +
+        bulle(420, 120, 'On fera les essais ensemble !', 360),
+      texte: "Tout le monde <b>répare</b> : Poupou rend sa gamelle à Caramel et lui essuie le museau, Coin-Coin rapporte la passoire. Papi range l’aimant dans sa boîte : « La prochaine fois, Poupou, on fera les <b>essais ensemble</b> ! »"
+    },
+    {
+      scene: () => decor('coucher', u('soleil', 600, 240, 140)) +
+        u('coffreouvert', 300, 330, 200) +
+        u('cle', 470, 470, 60) +
+        papi('hamid', 40, 220, 130) +
+        vache('marguerite', 580, 230, 210, { flip: true }) +
+        u('poupourit', 190, 370, 110) + u('biscuit', 280, 380, 40, { rot: -10 }) +
+        u('caramel', 520, 410, 150, { flip: true }) + u('biscuit', 500, 410, 40, { rot: 12 }) +
+        u('coincoin', 400, 470, 64, { flip: true }) +
+        bulle(260, 160, 'Encore un tour de manège ?', 360) +
+        titre('Ha ha ha !', 400, 110, 56, '#E8483F', -3),
+      texte: "Clic ! Papi ouvre le coffre : il est plein de <b>biscuits de Noël</b> en forme d’étoile ! Tout le monde goûte au soleil couchant. « Miam ! » Coin-Coin demande : « On peut refaire un tour de <b>manège</b> ? » Et tout le monde éclate de rire."
+    }
+  ]
+});
+</script>
+</body>
+</html>

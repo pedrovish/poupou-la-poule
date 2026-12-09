@@ -729,5 +729,15 @@
     "objet": "pirouette",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "chadia",
+    "numero": 44,
+    "titre": "Poupou et le gros aimant",
+    "resume": "CLING ! CLANG ! Papi Hamid a dit « ne touche pas à l’aimant »… mais Poupou veut voir s’il attrape TOUT ! Une gamelle qui s’envole, un cochon plein de soupe, une vache qui suit sa cloche, un canard en manège, un Papi sur la pointe des pieds… Que va dire Papi Hamid ?",
+    "date": "2026-12-09",
+    "fichier": "/histoires/44-le-gros-aimant.html",
+    "couleur": "#FDE3E1",
+    "objet": "aimant"
   }
 ]

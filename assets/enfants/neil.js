@@ -5,5 +5,6 @@ ajouterPlanche('/assets/enfants/neil.svg', {
   pimgauche: 160 / 120, pomgauche: 160 / 120, pingouinviogauche: 160 / 120, pablogauche: 180 / 220, gustavegauche: 200 / 240,
   oumi: 140 / 200, oumirit: 140 / 200,
   lou: 180 / 160, lourit: 180 / 160, loutriste: 180 / 160, loucoupe: 180 / 160, louhourra: 180 / 160, coquillage: 50 / 60, tresor: 80 / 160,
-  pablogardien: 180 / 220, pablogardienrit: 180 / 220, pablogardientriste: 180 / 220, pablogardientete: 180 / 220, boubou: 180 / 150, boubourit: 180 / 150, tikarhume: 180 / 160
+  pablogardien: 180 / 220, pablogardienrit: 180 / 220, pablogardientriste: 180 / 220, pablogardientete: 180 / 220, boubou: 180 / 150, boubourit: 180 / 150, tikarhume: 180 / 160,
+  perle: 160 / 200, perlerit: 160 / 200, perletriste: 160 / 200, poussin: 130 / 100, poussinrit: 130 / 100, poussingonfle: 130 / 100, poussinvio: 130 / 100, poussinviorit: 130 / 100, medaille: 90 / 60
 });

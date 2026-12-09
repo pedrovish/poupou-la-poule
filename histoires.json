@@ -730,6 +730,18 @@
     "neige": true
   },
   {
+    "enfant": "neil",
+    "numero": 6,
+    "titre": "Pablo et Perle, la petite championne",
+    "resume": "BOING ! Perle, la petite sœur de Pablo, est toute blanche, toute ronde… et elle veut jouer au Tournoi des Petits ! Avec Pablo comme entraîneur et deux bébés pingouins rigolos, saura-t-elle trouver son talent face au tir canon de Boubou ?",
+    "date": "2026-12-09",
+    "fichier": "/histoires/neil/06-perle-la-petite-championne.html",
+    "couleur": "#E2F2FF",
+    "objet": "perlerit",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
+  },
+  {
     "enfant": "lina",
     "numero": 5,
     "titre": "Mila et l’écureuil qui ne tenait pas en place",

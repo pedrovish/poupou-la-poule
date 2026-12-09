@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pablo et Perle, la petite championne</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/neil.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la banquise : ciel, icebergs au loin, la mer ('jour' | 'coucher' | 'neige' = ciel gris de neige)
+const banquise = (m = 'jour', derriere = '') => {
+  const c = m === 'coucher' ? ['#FF9E7A', '#FFE0A8'] : m === 'neige' ? ['#A9BDD6', '#E8F0F8'] : ['#8FD3FF', '#E4F6FF'];
+  return `<defs><linearGradient id="cielneil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+    `<rect width="800" height="560" fill="url(#cielneil)"/>${derriere}` +
+    `<path d="M-10 322 L60 250 L100 280 L150 230 L220 322Z M520 322 L590 262 L630 290 L700 240 L790 322Z" fill="#F4FAFF" stroke="#9CC7E6" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M150 230 L170 270 L140 300 M700 240 L690 280 L720 300" fill="none" stroke="#C9E2F4" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect y="318" width="800" height="44" fill="${m === 'neige' ? '#5E9CCB' : '#4FA7E0'}"/>` +
+    `<g fill="none" stroke="#BFE3F7" stroke-width="3" stroke-linecap="round"><path d="M40 334 q12 -6 24 0 M300 340 q12 -6 24 0 M560 332 q12 -6 24 0 M720 344 q12 -6 24 0"/></g>`;
+};
+// la glace (devant la mer)
+const glace = () =>
+  `<path d="M0 356 C160 340 320 360 460 348 C600 336 700 354 800 344 L800 560 L0 560Z" fill="#F4FAFF" stroke="#9CC7E6" stroke-width="3"/>` +
+  `<path d="M0 446 C200 426 420 458 800 432 L800 560 L0 560Z" fill="#E3F1FB"/>` +
+  `<g fill="none" stroke="#C9E2F4" stroke-width="4" stroke-linecap="round"><path d="M70 400 l30 8 M240 480 l40 -6 M520 400 l36 6 M660 500 l40 -8 M380 520 l30 4"/></g>`;
+// les lignes du terrain peintes sur la glace
+const terrain = () => `<g fill="none" stroke="#7FB8E0" stroke-width="4" opacity=".8"><ellipse cx="400" cy="470" rx="130" ry="34"/><path d="M400 372 L400 560"/></g>`;
+// tas de neige
+const neige = (x, y, k = 1) => `<g fill="#fff" stroke="#9CC7E6" stroke-width="3"><circle cx="${x}" cy="${y}" r="${40 * k}"/><circle cx="${x + 42 * k}" cy="${y + 10 * k}" r="${34 * k}"/><circle cx="${x - 40 * k}" cy="${y + 14 * k}" r="${30 * k}"/></g><rect x="${x - 70 * k}" y="${y + 14 * k}" width="${150 * k}" height="${32 * k}" fill="#fff"/>`;
+// petits flocons qui volent : [x, y]
+const flocons = pts => pts.map(([x, y]) => `<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M${x - 8} ${y} h16 M${x} ${y - 8} v16 M${x - 6} ${y - 6} l12 12 M${x + 6} ${y - 6} l-12 12"/></g>`).join('');
+// il neige à gros flocons sur toute la scène
+const chute = () => flocons([[40, 60], [150, 130], [260, 40], [380, 110], [500, 50], [620, 120], [740, 60], [90, 220], [330, 210], [560, 230], [700, 200], [200, 300]]) +
+  [[100, 90], [210, 180], [300, 80], [440, 170], [540, 140], [660, 40], [760, 150], [30, 160], [470, 250], [620, 290], [130, 270], [390, 30]]
+    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#fff" opacity=".9"/>`).join('');
+// petites traces de pattes dans la neige, de (x1, y1) à (x2, y2)
+const traces = (x1, y1, x2, y2, n = 6) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t + (i % 2 ? 10 : -10);
+    s += `<g fill="#B9D3E8"><ellipse cx="${x}" cy="${y}" rx="9" ry="6"/><circle cx="${x + 9}" cy="${y - 7}" r="3"/><circle cx="${x + 12}" cy="${y}" r="3"/><circle cx="${x + 9}" cy="${y + 7}" r="3"/></g>`;
+  }
+  return s;
+};
+// le long sillon laissé par quelqu'un qui glisse sur le ventre
+const sillon = (d) => `<path d="${d}" fill="none" stroke="#C9DEEE" stroke-width="34" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#B0CDE4" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22"/>`;
+// un gros glaçon pour se cacher derrière
+const glacon = (x, y, w = 200, h = 150) => `<path d="M${x} ${y + h} L${x + 10} ${y + 40} L${x + w * .3} ${y} L${x + w * .6} ${y + 24} L${x + w * .85} ${y + 6} L${x + w} ${y + h}Z" fill="#E6F3FC" stroke="#8DBEE0" stroke-width="4" stroke-linejoin="round"/>` +
+  `<path d="M${x + w * .3} ${y + 14} L${x + w * .36} ${y + 70} L${x + w * .26} ${y + 110} M${x + w * .85} ${y + 20} L${x + w * .8} ${y + 80}" fill="none" stroke="#C3E0F3" stroke-width="5" stroke-linecap="round"/>`;
+// le ballon caché sous la neige : une grosse boule blanche
+const boule = (x, y, r = 50) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#9CC7E6" stroke-width="4"/>` +
+  `<path d="M${x - r * .1} ${y - r * .25} l${r * .22} ${r * .02} l${r * .06} ${r * .2} l${-r * .16} ${r * .14} l${-r * .18} ${-r * .1}Z" fill="#2E3440"/>` +
+  `<path d="M${x - r * .6} ${y - r * .35} q${r * .2} ${-r * .3} ${r * .5} ${-r * .38}" fill="none" stroke="#E3F1FB" stroke-width="6" stroke-linecap="round"/>`;
+// le petit drapeau du coin du terrain
+const drapeau = (x, y) => `<path d="M${x} ${y} v-110" stroke="#6B3A1E" stroke-width="6" stroke-linecap="round"/><path d="M${x + 2} ${y - 108} l46 16 l-46 18Z" fill="#FF8A1F" stroke="#C25E00" stroke-width="3" stroke-linejoin="round"/>`;
+// des petites étincelles qui brillent
+const brille = pts => pts.map(([x, y, k = 1]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#FFF6B0" stroke="#E0B400" stroke-width="2" stroke-linejoin="round"/>`).join('');
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const etoiles = (x, y) => `<g fill="#FFD43B" stroke="#E39A1C" stroke-width="2">${[[0, 0], [30, -18], [60, 0]].map(([a, b]) => `<path transform="translate(${x + a} ${y + b})" d="M0 -10 L3 -3 L10 -3 L4 2 L6 10 L0 5 L-6 10 L-4 2 L-10 -3 L-3 -3Z"/>`).join('')}</g>`;
+// traits de vitesse vers la gauche
+const file = (x, y) => `<g stroke="#9CC7E6" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} h-56 M${x - 14} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+// tableau des scores
+const score = (x, y, a, b) => `<g><rect x="${x}" y="${y}" width="230" height="64" rx="14" fill="#2E3440" stroke="#1C2128" stroke-width="4"/>` +
+  `<text x="${x + 60}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#FF8A1F">GLAÇONS</text>` +
+  `<text x="${x + 170}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#C9A6F2">MORSES</text>` +
+  `<text x="${x + 115}" y="${y + 54}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#FFD43B">${a} - ${b}</text></g>`;
+// pointillés d'une passe
+const passe = (x1, y1, x2, y2, haut = 60) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - haut} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>`;
+// un petit banc de glace au bord du terrain
+const banc = (x, y, w = 200) => `<rect x="${x}" y="${y}" width="${w}" height="26" rx="10" fill="#E6F3FC" stroke="#8DBEE0" stroke-width="4"/>` +
+  `<rect x="${x + 14}" y="${y + 24}" width="26" height="34" rx="6" fill="#D2E8F7" stroke="#8DBEE0" stroke-width="4"/><rect x="${x + w - 40}" y="${y + 24}" width="26" height="34" rx="6" fill="#D2E8F7" stroke="#8DBEE0" stroke-width="4"/>`;
+// petits traits qui montrent que ça rebondit
+const rebond = (x, y) => `<g fill="none" stroke="#FF8A1F" stroke-width="4" stroke-linecap="round"><path d="M${x - 30} ${y - 6} q-8 -10 -4 -22 M${x + 30} ${y - 6} q8 -10 4 -22 M${x} ${y - 34} v-14"/></g>`;
+
+// tableau des scores du Tournoi des Petits
+const scoreP = (x, y, a, b) => `<g><rect x="${x}" y="${y}" width="250" height="64" rx="14" fill="#2E3440" stroke="#1C2128" stroke-width="4"/>` +
+  `<text x="${x + 62}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#7CC8F2">FLOCONS</text>` +
+  `<text x="${x + 182}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#C9A6F2">P’TITS MORSES</text>` +
+  `<text x="${x + 125}" y="${y + 54}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#FFD43B">${a} - ${b}</text></g>`;
+// une pancarte en bois plantée dans la neige
+const pancarte = (x, y, l1, l2) => `<path d="M${x + 110} ${y + 90} v90" stroke="#8A5A33" stroke-width="12" stroke-linecap="round"/>` +
+  `<rect x="${x}" y="${y}" width="220" height="96" rx="14" fill="#F2C38B" stroke="#8A5A33" stroke-width="5"/>` +
+  `<text x="${x + 110}" y="${y + 40}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#8A3B12">${l1}</text>` +
+  `<text x="${x + 110}" y="${y + 74}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#3F8EDB">${l2}</text>`;
+// petits traits de vitesse vers la droite (quelqu’un qui va vers la gauche)
+const fileG = (x, y) => `<g stroke="#9CC7E6" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} h56 M${x + 14} ${y + 26} h70 M${x} ${y + 52} h50"/></g>`;
+// un petit pont : pointillés qui passent sous quelqu’un
+const pont = (x1, x2, y) => `<path d="M${x1} ${y} Q${(x1 + x2) / 2} ${y + 24} ${x2} ${y}" fill="none" stroke="#FF8A1F" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>`;
+
+lancerHistoire({
+  numero: 6,
+  enfant: 'neil',
+  prenom: 'Neil',
+  sous: 'Une aventure de Pablo le phoque footballeur',
+  titre: "Pablo et Perle, la petite championne",
+  morale: "Quand on est petit, on n’y arrive pas toujours du premier coup. Mais avec de l’entraînement, une équipe et quelqu’un qui croit en nous, chacun trouve son talent… et le plus important, c’est de s’amuser ensemble !",
+  couverture: () => banquise('jour', u('soleil', 660, 30, 80)) + glace() + terrain() +
+    u('pablorit', 70, 290, 230) +
+    u('perlerit', 380, 350, 190) + u('ballonfoot', 534, 286, 50) + rebond(559, 286) +
+    u('poussinrit', 620, 360, 80) + u('poussin', 700, 376, 76) +
+    titre('PABLO ET PERLE', 400, 92, 60, '#FF8A1F', -3) + titre('LA PETITE CHAMPIONNE', 410, 160, 50, '#3F8EDB', 2),
+  fin: () => banquise('coucher', u('soleil', 120, 150, 120)) + glace() + flocons([[80, 80], [700, 60], [620, 180], [160, 200]]) +
+    u('pablorit', 60, 330, 230) +
+    u('perlerit', 330, 370, 170) + u('medaille', 445, 400, 40) +
+    u('poussinrit', 540, 380, 76) + u('medaille', 563, 440, 30) +
+    u('poussinrit', 630, 384, 76) + u('medaille', 653, 444, 30) +
+    bulle(400, 230, 'Une vraie championne !', 310) + coeurs(250, 300),
+  pages: [
+    {
+      scene: () => banquise('jour', u('soleil', 660, 30, 80)) + glace() + terrain() +
+        u('perle', 60, 370, 160) + quoi(250, 360, .8) +
+        u('pablorit', 380, 310, 220) + u('ballonfoot', 574, 246, 48) + rebond(598, 246) +
+        titre('HOP ! HOP !', 600, 190, 42, '#FF8A1F', 6) +
+        bulle(30, 240, 'Moi aussi, je veux jouer !', 290),
+      texte: "Sur la banquise, Pablo le phoque s’entraîne : <b>HOP, HOP, HOP</b>, il jongle avec le ballon sur son nez. Une petite boule toute blanche le regarde avec de grands yeux : c’est <b>Perle</b>, sa petite sœur. Les bébés phoques sont tout blancs et tout doux ! « Moi aussi, je veux jouer au foot ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() +
+        pancarte(40, 200, 'TOURNOI', 'DES PETITS') +
+        u('nanouk', 290, 220, 130) +
+        u('pablorit', 470, 330, 180) +
+        u('perlerit', 40, 420, 130) + u('poussinrit', 170, 400, 66) + u('poussinrit', 230, 410, 66) +
+        bulle(480, 200, 'Je serai votre entraîneur !', 300),
+      texte: "Justement, Nanouk, l’ours polaire arbitre, a une grande nouvelle : « Samedi, c’est le <b>Tournoi des Petits</b> ! » Perle sautille. <b>Titi</b> et <b>Toto</b>, deux bébés pingouins tout duveteux, aussi ! Pablo gonfle la poitrine : « Je serai votre <b>entraîneur</b> ! » L’entraîneur, c’est celui qui aide son équipe à progresser."
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() +
+        u('perletriste', 60, 380, 170, { rot: -12 }) + u('ballonfoot', 190, 290, 46) + rebond(213, 290) +
+        titre('BOING !', 160, 250, 46, '#FF8A1F', -6) +
+        u('poussin', 520, 340, 70, { rot: 150 }) + u('poussin', 600, 330, 70, { rot: -160 }) + neige(590, 420, 1.1) +
+        flocons([[500, 330], [560, 300], [680, 320]]) + titre('FLOUCH !', 600, 270, 50, '#8E5BD0', 4) +
+        u('pablo', 300, 300, 150),
+      texte: "Premier entraînement. Perle veut jongler comme son grand frère : elle lance le ballon sur son nez… <b>BOING</b> ! Il lui retombe sur la tête. Titi et Toto, eux, courent tous les deux après le même ballon, se cognent… et <b>FLOUCH</b> ! Les voilà dans la neige, les pattes en l’air."
+    },
+    {
+      scene: () => banquise('coucher', u('soleil', 120, 180, 110)) + glace() +
+        u('perletriste', 160, 380, 170) +
+        u('pablo', 400, 330, 220) +
+        bulle(40, 220, 'Je suis trop petite…', 250) +
+        bulle(420, 190, 'Chacun a son talent !', 270),
+      texte: "Perle a les larmes aux yeux : « Je suis trop petite. Je n’y arriverai jamais… » Pablo se couche tout près d’elle : « Moi, je n’ai pas de pieds, et tout le monde croyait que je ne pourrais pas jouer. Mais j’ai trouvé mon talent : ma tête ! <b>Chacun a son talent</b>. On va trouver le tien. »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() +
+        u('nanouk', 300, 250, 140) + pont(250, 560, 448) +
+        file(530, 400) + u('perlerit', 540, 380, 130) + u('ballonfoot', 690, 440, 44) +
+        titre('ZIOUM !', 640, 330, 48, '#FF8A1F', 5) +
+        u('pablorit', 20, 330, 180) + bulle(30, 200, 'Un petit pont !', 210),
+      texte: "Le lendemain, Nanouk joue l’adversaire. Perle se couche sur le ventre et glisse en poussant le ballon… <b>ZIOUM</b> ! Elle passe entre les pattes de Nanouk ! « Un <b>petit pont</b> ! » crie Pablo. Faire passer le ballon entre les jambes de l’adversaire et le récupérer derrière lui : voilà le talent de Perle !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() +
+        u('cage', 20, 250, 250) + u('poussingonfle', 140, 300, 110) + u('ballonfoot', 270, 290, 46) + rebond(293, 290) +
+        titre('BOING !', 280, 250, 46, '#FF8A1F', 6) +
+        u('poussinrit', 420, 370, 76) + titre('tap-tap-tap', 460, 350, 28, '#3F8EDB', -4) +
+        u('pablorit', 560, 320, 200) + bulle(440, 200, 'Bravo, les Petits Flocons !', 340),
+      texte: "Et les jumeaux ? Quand Toto voit arriver le ballon, il gonfle toutes ses plumes et devient une grosse boule… <b>BOING</b> ! Le ballon rebondit dessus. « Voilà notre <b>gardien</b> ! » Titi, lui, court partout avec ses petites pattes, <b>tap-tap-tap</b> : il est toujours là pour recevoir les passes. Les Petits Flocons sont prêts !"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 80, 30, 80)) + glace() + terrain() +
+        banc(10, 400, 300) + u('tikarit', 14, 302, 88) + u('lourit', 100, 302, 88) + u('pimrit', 190, 328, 54) + u('pomrit', 248, 328, 54) +
+        bulle(60, 200, 'Allez, les Petits !', 230) +
+        u('perle', 290, 400, 130) + u('poussin', 420, 410, 58) + u('poussin', 470, 420, 58) +
+        u('boubou', 560, 360, 110, { flip: true }) + u('poussinvio', 680, 400, 58, { flip: true }) + u('poussinvio', 736, 412, 58, { flip: true }),
+      texte: "Samedi, c’est le Tournoi des Petits ! Tika, Lou, Pim et Pom sont venus encourager. En face des Petits Flocons, il y a les <b>Petits Morses</b> : deux bébés pingouins à l’écharpe violette… et <b>Boubou</b>, le petit ours polaire au tir de canon ! Perle avale sa salive."
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + scoreP(275, 20, 0, 1) +
+        u('cage', 20, 250, 250) + u('ballonfoot', 60, 330, 42) +
+        u('poussin', 200, 330, 70, { rot: -20 }) + quoi(290, 320, .8) +
+        u('perletriste', 330, 400, 130) +
+        titre('BOUM !', 560, 270, 52, '#8E5BD0', -4) + file(530, 330) +
+        u('boubou', 560, 300, 130, { flip: true }) + u('nanouk', 690, 262, 100),
+      texte: "<b>PRRRT</b> ! C’est le <b>coup d’envoi</b>. Boubou s’élance et <b>BOUM</b> ! Son tir part comme une fusée. Toto n’a même pas le temps de se gonfler… Un à zéro pour les Petits Morses. Perle baisse le museau."
+    },
+    {
+      scene: () => banquise('jour') + glace() + scoreP(275, 20, 0, 1) +
+        u('poisson', 200, 470, 70) + u('poisson', 540, 476, 60, { flip: true }) +
+        u('pablorit', 290, 300, 220) +
+        u('perlerit', 40, 380, 140) + u('poussinrit', 560, 360, 72) + u('poussinrit', 640, 372, 72) +
+        bulle(300, 160, 'Amusez-vous !', 200),
+      texte: "C’est la <b>mi-temps</b> : la petite pause au milieu du match. Pablo réunit son équipe autour d’un bon poisson : « Toto, la grosse boule. Titi, les petites pattes rapides. Et toi, Perle ? » Perle sourit : « Le petit pont ! » « Bravo ! Et surtout… amusez-vous ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + scoreP(275, 20, 1, 1) +
+        u('boubou', 160, 300, 130, { flip: true }) + pont(130, 330, 440) +
+        u('perlerit', 300, 380, 120) + passe(420, 440, 560, 420, 40) +
+        u('poussinrit', 540, 360, 72) +
+        u('cage', 560, 250, 230) + u('ballonfoot', 680, 350, 40) + u('poussinvio', 700, 330, 66, { flip: true, rot: 25 }) +
+        titre('BUUUT !', 660, 220, 52, '#FF8A1F', 4),
+      texte: "Perle glisse sur le ventre avec le ballon. Boubou écarte ses grosses pattes pour l’arrêter… <b>ZIOUM</b>, <b>petit pont</b> ! Perle fait une passe à Titi, qui court, <b>tap-tap-tap</b>, et pousse le ballon dans le but. <b>BUUUT</b> ! C’est une <b>passe décisive</b> : la passe qui fait marquer son copain. Un partout !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + scoreP(20, 20, 2, 1) +
+        u('poussingonfle', 40, 330, 90) + titre('BOING !', 90, 310, 36, '#FF8A1F', -6) + passe(140, 340, 420, 270, 90) +
+        u('perlerit', 340, 330, 160, { rot: -15 }) + u('ballonfoot', 470, 250, 44) + passe(510, 270, 650, 330, 30) +
+        u('cage', 560, 250, 230) + u('ballonfoot', 660, 330, 40) + u('poussinvio', 700, 360, 66, { flip: true, rot: 30 }) +
+        titre('BUUUT !', 640, 210, 54, '#FF8A1F', -4),
+      texte: "<b>Dernière minute</b> ! Boubou tire de toutes ses forces : <b>BOUM</b> ! Toto gonfle toutes ses plumes… <b>BOING</b>, le ballon rebondit et vole très haut. Perle le rattrape sur son nez, comme son grand frère, et d’un petit coup de tête… <b>BUUUT</b> ! <b>PRRRT</b>, c’est fini : deux à un !"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 660, 30, 80)) + glace() + confettis(14) +
+        u('nanouk', 640, 200, 120) +
+        u('boubourit', 470, 330, 120) + u('medaille', 520, 410, 34) +
+        u('perlerit', 260, 380, 160) + u('medaille', 355, 410, 38) +
+        u('pablorit', 10, 340, 200) +
+        u('poussinrit', 214, 470, 54) + u('poussinrit', 596, 452, 54) + u('poussinviorit', 412, 470, 54) +
+        bulle(200, 230, 'Ton petit pont, c’est magique !', 380),
+      texte: "Les deux équipes se serrent la nageoire : c’est le <b>fair-play</b>. Boubou rit : « Ton petit pont, c’est magique ! » Nanouk donne une <b>médaille</b> à tous les petits joueurs. Pablo serre sa sœur très fort : « Tu vois ? Tu as trouvé ton talent. Tu es une vraie championne ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le petit poussin</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.96, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Piou le poussin, posé sur le sol g
+const piou = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.96, o);
+// Mimi, posée sur le sol g ; avec { piou: true }, Piou est assis sur sa tête
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  const pw = 0.3 * w;
+  return u(id, x, y, w, o) + (o.piou ? u(o.piou === true ? 'piou' : o.piou, x + 0.65 * w - 0.5 * pw, y + 0.2 * w - 0.92 * pw, pw) : '');
+};
+const bobo = (id, x, g, w, o = {}) => pose(id, x, g, w, 180 / 200, 0.96, o);
+const coincoin = (x, g, w, o = {}) => pose('coincoin', x, g, w, 1, 0.95, o);
+const marguerite = (x, g, w, o = {}) => pose('marguerite', x, g, w, 240 / 300, 0.97, o);
+const cocotte = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.97, o);
+// le jardin : soleil, deux arbres et des fleurs
+const fleurs = () => u('fleur', 300, 440, 34) + u('fleur', 700, 470, 30) + u('fleur', 30, 470, 30);
+const jardin = (moment = 'jour') => decor(moment, moment === 'jour' ? u('soleil', 640, 40, 90) : '') +
+  u('arbre', -70, 150, 200) + u('arbre', 670, 150, 200) + fleurs();
+
+lancerHistoire({
+  numero: 7,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le petit poussin",
+  morale: "Piou a retrouvé sa maman, et Mimi a un nouvel ami. Piou piou… Ron ron… Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => jardin() +
+    cocotte('cocotte', 470, 515, 250, { flip: true }) +
+    mimi('mimirit', 60, 520, 250, { piou: true }) +
+    titre('Piou piou !', 400, 130, 66, '#E3A817', -4),
+  fin: () => decor('nuit', u('lune', 620, 60, 90)) +
+    u('couffin', 60, 360, 360) +
+    mimi('mimidort', 80, 440, 170) +
+    u('couverture', 85, 405, 235) +
+    cocotte('cocottedort', 500, 515, 220, { flip: true }) +
+    piou('pioudort', 520, 515, 80, { flip: true }) +
+    zz(120, 320) + coeurs(620, 300),
+  pages: [
+    {
+      scene: () => jardin() +
+        piou('piou', 500, 505, 140, { flip: true }) +
+        mimi('mimisurprise', 60, 520, 250) +
+        titre('Piou piou !', 580, 300, 52, '#E3A817', 5),
+      texte: "Mimi joue dans le jardin. Oh ! Qui est là, dans l’herbe ? Un tout petit <b>poussin</b> !"
+    },
+    {
+      scene: () => jardin() +
+        piou('pioutriste', 470, 505, 170, { flip: true }) +
+        mimi('mimi', 50, 520, 240) +
+        bulle(480, 200, 'Maman ?', 150),
+      texte: "Le poussin s’appelle <b>Piou</b>. Piou est triste : « Où est ma maman ? »"
+    },
+    {
+      scene: () => jardin() +
+        bobo('bobo', 450, 510, 250, { flip: true }) +
+        mimi('mimi', 50, 520, 240, { piou: true }) +
+        titre('Ouaf ! Non !', 590, 220, 50, '#3F8EDB', 4),
+      texte: "Hop ! Piou monte sur la tête de Mimi. « Bobo, tu as vu la maman de Piou ? » « Ouaf ! Non ! »"
+    },
+    {
+      scene: () => jardin() +
+        u('mare', 520, 405, 260) +
+        coincoin(440, 520, 200, { flip: true }) +
+        mimi('mimi', 50, 520, 240, { piou: true }) +
+        titre('Coin coin ! Non !', 530, 230, 46, '#E3A817', 4),
+      texte: "« Coin-Coin, tu as vu la maman de Piou ? » « Coin coin ! Non ! »"
+    },
+    {
+      scene: () => jardin() +
+        marguerite(450, 515, 300, { flip: true }) +
+        mimi('mimi', 40, 520, 240, { piou: true }) +
+        titre('Meuh ! Non !', 590, 200, 52, '#8E5BD6', 4),
+      texte: "« Marguerite, tu as vu la maman de Piou ? » « Meuh ! Non ! »"
+    },
+    {
+      scene: () => jardin() +
+        cocotte('cocotte', 480, 500, 240, { flip: true }) +
+        u('buisson', 400, 350, 300) +
+        mimi('mimisurprise', 50, 520, 240, { piou: true }) +
+        titre('Cot cot cot !', 560, 200, 56, '#E8553E', -4),
+      texte: "Écoute… « Cot cot cot ! » Qui est derrière le <b>buisson</b> ?"
+    },
+    {
+      scene: () => jardin() +
+        cocotte('cocotte', 470, 515, 260, { flip: true }) +
+        piou('piou', 430, 518, 120) +
+        mimi('mimirit', 30, 520, 230) +
+        coeurs(370, 340) +
+        titre('Maman !', 400, 130, 64, '#FF5C8A', -4),
+      texte: "C’est <b>Maman Cocotte</b> ! « Maman ! » Piou court vite. Un gros <b>câlin</b> !"
+    },
+    {
+      scene: () => jardin('coucher') +
+        cocotte('cocotte', 470, 515, 250, { flip: true }) +
+        piou('piou', 600, 515, 100, { flip: true }) +
+        mimi('mimirit', 50, 520, 240) +
+        titre('Merci, Mimi !', 400, 140, 56, '#FF5C8A', -3),
+      texte: "« Merci, Mimi ! » dit Maman Cocotte. « Au revoir, Piou ! » « Piou piou ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

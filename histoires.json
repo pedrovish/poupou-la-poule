@@ -809,5 +809,16 @@
     "heros": "paillette",
     "planche": "/assets/enfants/chadia.svg",
     "neige": true
+  },
+  {
+    "enfant": "bahia",
+    "numero": 7,
+    "titre": "Mimi et le petit poussin",
+    "resume": "Piou piou ! Un tout petit poussin a perdu sa maman. Hop, Piou monte sur la tête de Mimi, et on demande à Bobo, à Coin-Coin, à Marguerite… Mais qui fait « cot cot cot » derrière le buisson ?",
+    "date": "2026-12-10",
+    "fichier": "/histoires/bahia/07-le-petit-poussin.html",
+    "couleur": "#FFF4C2",
+    "objet": "piou",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

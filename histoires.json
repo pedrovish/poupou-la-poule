@@ -856,5 +856,17 @@
     "objet": "zigzag",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 7,
+    "titre": "Brrr, Nono !",
+    "resume": "Oh, la neige ! Brrr… Hop le bonnet, hop l’écharpe, hop les moufles ! Pouf dans la neige… Coucou, bonhomme !",
+    "date": "2026-12-10",
+    "fichier": "/histoires/yazan/07-brrr-nono.html",
+    "couleur": "#E3F1FC",
+    "objet": "bonnet",
+    "planche": "/assets/enfants/yazan.svg",
+    "neige": true
   }
 ]

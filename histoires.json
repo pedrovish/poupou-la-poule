@@ -832,5 +832,17 @@
     "couleur": "#FFF4C2",
     "objet": "piou",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 7,
+    "titre": "Pablo et le bandeau porte-bonheur",
+    "resume": "FFFOUUU ! Juste avant le Grand Match d’Hiver, le vent emporte le bandeau rouge de Pablo au-dessus de la mer… Sans son porte-bonheur, Pablo rate tout ! Saura-t-il retrouver son talent face aux Morses ? Et qui rapportera le bandeau ?",
+    "date": "2026-12-10",
+    "fichier": "/histoires/neil/07-le-bandeau-porte-bonheur.html",
+    "couleur": "#FFE3E0",
+    "objet": "bandeau",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

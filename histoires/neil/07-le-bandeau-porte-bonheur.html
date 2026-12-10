@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pablo et le bandeau porte-bonheur</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/neil.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la banquise : ciel, icebergs au loin, la mer ('jour' | 'coucher' | 'neige' = ciel gris de neige)
+const banquise = (m = 'jour', derriere = '') => {
+  const c = m === 'coucher' ? ['#FF9E7A', '#FFE0A8'] : m === 'neige' ? ['#A9BDD6', '#E8F0F8'] : ['#8FD3FF', '#E4F6FF'];
+  return `<defs><linearGradient id="cielneil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+    `<rect width="800" height="560" fill="url(#cielneil)"/>${derriere}` +
+    `<path d="M-10 322 L60 250 L100 280 L150 230 L220 322Z M520 322 L590 262 L630 290 L700 240 L790 322Z" fill="#F4FAFF" stroke="#9CC7E6" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M150 230 L170 270 L140 300 M700 240 L690 280 L720 300" fill="none" stroke="#C9E2F4" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect y="318" width="800" height="44" fill="${m === 'neige' ? '#5E9CCB' : '#4FA7E0'}"/>` +
+    `<g fill="none" stroke="#BFE3F7" stroke-width="3" stroke-linecap="round"><path d="M40 334 q12 -6 24 0 M300 340 q12 -6 24 0 M560 332 q12 -6 24 0 M720 344 q12 -6 24 0"/></g>`;
+};
+// la glace (devant la mer)
+const glace = () =>
+  `<path d="M0 356 C160 340 320 360 460 348 C600 336 700 354 800 344 L800 560 L0 560Z" fill="#F4FAFF" stroke="#9CC7E6" stroke-width="3"/>` +
+  `<path d="M0 446 C200 426 420 458 800 432 L800 560 L0 560Z" fill="#E3F1FB"/>` +
+  `<g fill="none" stroke="#C9E2F4" stroke-width="4" stroke-linecap="round"><path d="M70 400 l30 8 M240 480 l40 -6 M520 400 l36 6 M660 500 l40 -8 M380 520 l30 4"/></g>`;
+// les lignes du terrain peintes sur la glace
+const terrain = () => `<g fill="none" stroke="#7FB8E0" stroke-width="4" opacity=".8"><ellipse cx="400" cy="470" rx="130" ry="34"/><path d="M400 372 L400 560"/></g>`;
+// tas de neige
+const neige = (x, y, k = 1) => `<g fill="#fff" stroke="#9CC7E6" stroke-width="3"><circle cx="${x}" cy="${y}" r="${40 * k}"/><circle cx="${x + 42 * k}" cy="${y + 10 * k}" r="${34 * k}"/><circle cx="${x - 40 * k}" cy="${y + 14 * k}" r="${30 * k}"/></g><rect x="${x - 70 * k}" y="${y + 14 * k}" width="${150 * k}" height="${32 * k}" fill="#fff"/>`;
+// petits flocons qui volent : [x, y]
+const flocons = pts => pts.map(([x, y]) => `<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M${x - 8} ${y} h16 M${x} ${y - 8} v16 M${x - 6} ${y - 6} l12 12 M${x + 6} ${y - 6} l-12 12"/></g>`).join('');
+// le petit drapeau du coin du terrain
+const drapeau = (x, y) => `<path d="M${x} ${y} v-110" stroke="#6B3A1E" stroke-width="6" stroke-linecap="round"/><path d="M${x + 2} ${y - 108} l46 16 l-46 18Z" fill="#FF8A1F" stroke="#C25E00" stroke-width="3" stroke-linejoin="round"/>`;
+// des petites étincelles qui brillent
+const brille = pts => pts.map(([x, y, k = 1]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#FFF6B0" stroke="#E0B400" stroke-width="2" stroke-linejoin="round"/>`).join('');
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const etoiles = (x, y) => `<g fill="#FFD43B" stroke="#E39A1C" stroke-width="2">${[[0, 0], [30, -18], [60, 0]].map(([a, b]) => `<path transform="translate(${x + a} ${y + b})" d="M0 -10 L3 -3 L10 -3 L4 2 L6 10 L0 5 L-6 10 L-4 2 L-10 -3 L-3 -3Z"/>`).join('')}</g>`;
+// traits de vitesse vers la gauche
+const file = (x, y) => `<g stroke="#9CC7E6" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} h-56 M${x - 14} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+// tableau des scores
+const score = (x, y, a, b) => `<g><rect x="${x}" y="${y}" width="230" height="64" rx="14" fill="#2E3440" stroke="#1C2128" stroke-width="4"/>` +
+  `<text x="${x + 60}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#FF8A1F">GLAÇONS</text>` +
+  `<text x="${x + 170}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#C9A6F2">MORSES</text>` +
+  `<text x="${x + 115}" y="${y + 54}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#FFD43B">${a} - ${b}</text></g>`;
+// pointillés d'une passe
+const passe = (x1, y1, x2, y2, haut = 60) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - haut} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>`;
+// un petit banc de glace au bord du terrain
+const banc = (x, y, w = 200) => `<rect x="${x}" y="${y}" width="${w}" height="26" rx="10" fill="#E6F3FC" stroke="#8DBEE0" stroke-width="4"/>` +
+  `<rect x="${x + 14}" y="${y + 24}" width="26" height="34" rx="6" fill="#D2E8F7" stroke="#8DBEE0" stroke-width="4"/><rect x="${x + w - 40}" y="${y + 24}" width="26" height="34" rx="6" fill="#D2E8F7" stroke="#8DBEE0" stroke-width="4"/>`;
+// petits traits qui montrent que ça rebondit
+const rebond = (x, y) => `<g fill="none" stroke="#FF8A1F" stroke-width="4" stroke-linecap="round"><path d="M${x - 30} ${y - 6} q-8 -10 -4 -22 M${x + 30} ${y - 6} q8 -10 4 -22 M${x} ${y - 34} v-14"/></g>`;
+
+// une pancarte en bois plantée dans la neige
+const pancarte = (x, y, l1, l2) => `<path d="M${x + 110} ${y + 90} v90" stroke="#8A5A33" stroke-width="12" stroke-linecap="round"/>` +
+  `<rect x="${x}" y="${y}" width="220" height="96" rx="14" fill="#F2C38B" stroke="#8A5A33" stroke-width="5"/>` +
+  `<text x="${x + 110}" y="${y + 40}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#8A3B12">${l1}</text>` +
+  `<text x="${x + 110}" y="${y + 74}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#3F8EDB">${l2}</text>`;
+// petits traits de vitesse vers la droite (quelqu’un qui va vers la gauche)
+const fileG = (x, y) => `<g stroke="#9CC7E6" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} h56 M${x + 14} ${y + 26} h70 M${x} ${y + 52} h50"/></g>`;lancerHistoire({
+  numero: 7,
+  enfant: 'neil',
+  prenom: 'Neil',
+  sous: 'Une aventure de Pablo le phoque footballeur',
+  titre: "Pablo et le bandeau porte-bonheur",
+  morale: "Un porte-bonheur, c’est joli et ça fait plaisir. Mais la vraie chance, on la porte en soi : c’est tout ce qu’on a appris en s’entraînant… et les copains qui croient en nous !",
+  couverture: () => banquise('jour', u('soleil', 40, 200, 70)) + glace() + terrain() +
+    vent(430, 190, .8) + u('bandeau', 600, 210, 120, { rot: 18 }) + brille([[590, 220], [740, 290, .8]]) +
+    u('pablosans', 230, 310, 240) + quoi(530, 330, .9) +
+    u('pim', 40, 360, 100) + u('pomgauche', 660, 370, 100) +
+    titre('PABLO ET LE BANDEAU', 400, 88, 54, '#FF8A1F', -3) + titre('PORTE-BONHEUR', 410, 156, 54, '#E63B3B', 2),
+  fin: () => banquise('coucher', u('soleil', 120, 150, 120)) + glace() + flocons([[80, 80], [700, 60], [620, 180], [160, 200]]) +
+    u('gustavegauche', 560, 300, 210) +
+    u('pablorit', 230, 320, 230) +
+    u('perlerit', 30, 390, 150) +
+    bulle(250, 220, 'Merci, les copains !', 260) + coeurs(520, 250),
+  pages: [
+    {
+      scene: () => banquise('jour', u('soleil', 660, 30, 80)) + glace() + terrain() +
+        pancarte(30, 150, 'GRAND MATCH', 'D’HIVER') +
+        u('pablorit', 270, 300, 230) + brille([[430, 310], [480, 296, .8], [520, 318, .6]]) +
+        u('pimgauche', 560, 350, 96) + u('pomgauche', 660, 360, 96) +
+        bulle(270, 190, 'Mon bandeau porte-bonheur !', 390),
+      texte: "Ce matin, c’est le <b>Grand Match d’Hiver</b> : les Glaçons contre les Morses ! Pablo le phoque noue son <b>bandeau rouge</b> autour de sa tête. « Avec mon bandeau <b>porte-bonheur</b>, je marque à tous les coups ! » Pim et Pom rigolent : ils l’ont déjà entendu cent fois."
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() +
+        vent(40, 150, 1.1) + u('bandeau', 560, 120, 130, { rot: 25 }) + titre('FFFOUUU !', 330, 100, 56, '#3F8EDB', -5) +
+        u('pablosans', 180, 320, 230) + quoi(440, 330, .9) +
+        u('pomgauche', 640, 360, 100) + u('ballonfoot', 600, 470, 46),
+      texte: "Pendant l’<b>échauffement</b> (on bouge doucement pour réveiller ses muscles), un grand coup de vent souffle sur la banquise : <b>FFFOUUU</b> ! Le bandeau s’envole de la tête de Pablo… Il monte, il tourbillonne, et il file très loin, au-dessus de la mer !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() +
+        u('bandeau', 690, 50, 50, { rot: 30 }) +
+        u('pablosanstriste', 60, 310, 230) +
+        u('nanouk', 470, 160, 150) +
+        bulle(20, 210, 'Je ne sais plus marquer…', 330) +
+        bulle(400, 90, 'On le cherchera après !', 300),
+      texte: "« Mon bandeau ! » Pablo veut glisser vers la mer, mais Nanouk, l’ours polaire arbitre, l’arrête gentiment : « On ne va jamais tout seul au bord de l’eau. Après le match, on le cherchera <b>tous ensemble</b>. » Pablo baisse la tête : « Sans mon bandeau, je ne sais plus marquer… »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() +
+        u('pim', 20, 360, 100) + passe(120, 400, 420, 440, 50) +
+        u('pablosanstriste', 230, 340, 200, { rot: -14 }) + neige(330, 480, .7) + titre('FLOUCH !', 250, 330, 44, '#8E5BD0', -6) +
+        u('ballonfoot', 440, 150, 46) + passe(480, 430, 466, 200, 10) + titre('OUPS !', 500, 130, 40, '#FF8A1F', 6) +
+        u('cage', 550, 250, 240) + u('gustavegauche', 580, 270, 180),
+      texte: "<b>PRRRT</b> ! C’est le <b>coup d’envoi</b>. Pim fait une belle passe à Pablo. Mais Pablo pense à son bandeau au lieu de regarder le ballon… <b>TOC</b> ! Le ballon rebondit sur sa joue et s’envole bien au-dessus du but. Et Pablo glisse tout droit dans un tas de neige : <b>FLOUCH</b> !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + score(285, 20, 0, 1) +
+        u('cage', 20, 250, 250) + u('ballonfoot', 70, 330, 42) +
+        u('tikasaute', 120, 300, 170, { rot: -8 }) +
+        titre('BOUM !', 560, 250, 54, '#8E5BD0', -4) + passe(520, 400, 120, 360, 50) +
+        u('boubou', 520, 290, 150, { flip: true }),
+      texte: "Chez les Morses, <b>Boubou</b>, le petit ours polaire, s’élance : <b>BOUM</b> ! Son tir de canon file comme une fusée. Tika, la gardienne, plonge de toutes ses forces… trop tard ! <b>Un à zéro</b> pour les Morses. Pablo soupire : « C’est la faute du vent… »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(285, 20, 0, 1) +
+        banc(20, 430, 330) + u('pablosanstriste', 60, 290, 230) +
+        u('tikarit', 370, 320, 170) + u('perle', 610, 390, 150) +
+        bulle(360, 230, 'Le bandeau, il ne joue pas au foot !', 420),
+      texte: "C’est la <b>mi-temps</b>, la petite pause au milieu du match. Perle, la petite sœur de Pablo, vient le voir : « Dis, ton talent, il est dans ton bandeau… ou dans ta tête ? » Tika sourit : « Le bandeau, il ne joue pas au foot. C’est <b>toi</b> qui joues, Pablo ! »"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 660, 30, 80)) + glace() + terrain() +
+        u('pablosansrit', 80, 290, 240) +
+        bulle(280, 170, 'Je regarde le ballon, rien que le ballon !', 500) +
+        u('ballonfoot', 560, 420, 50) + u('pimrit', 640, 340, 100),
+      texte: "Pablo réfléchit. Pour jongler sur son nez, il s’est entraîné tous les jours. Pour faire ses têtes, il a appris à <b>regarder le ballon, rien que le ballon</b>. Tout ça, c’est dans sa tête, pas dans un bandeau ! Il prend une grande inspiration : « Allez, les Glaçons, on y retourne ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + score(285, 20, 0, 1) +
+        file(300, 380) + u('pablosansrit', 300, 320, 220) + u('ballonfoot', 486, 318, 46) + rebond(509, 318) +
+        titre('ZIOUM !', 420, 280, 50, '#FF8A1F', -4) +
+        u('pingouinviogauche', 640, 360, 110, { rot: 14 }) + etoiles(640, 330),
+      texte: "<b>PRRRT</b>, la deuxième mi-temps commence ! Pablo glisse sur le ventre, le ballon sur le nez : <b>HOP, HOP, ZIOUM</b> ! Il fait danser le ballon devant les Morses : c’est un <b>dribble</b>. Le pingouin violet tourne sur lui-même et ne sait plus où est passé le ballon !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + score(285, 20, 1, 1) +
+        drapeau(40, 470) + u('pimrit', 80, 360, 100) + passe(170, 380, 410, 300, 110) +
+        u('pablosanstete', 290, 300, 220) + passe(470, 300, 740, 290, 40) +
+        u('cage', 550, 250, 240) + u('gustave', 570, 330, 160, { rot: 16 }) + u('ballonfoot', 736, 276, 42) +
+        titre('BUUUT !', 650, 220, 56, '#FF8A1F', 4),
+      texte: "Le ballon sort près du petit drapeau : <b>corner</b> pour les Glaçons ! On tire depuis le coin du terrain. Pim envoie le ballon très haut. Pablo ne regarde que lui, plisse les yeux… et <b>BOING</b>, quelle tête ! Gustave plonge… <b>BUUUT</b> ! Un partout, et sans bandeau !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + score(20, 20, 2, 1) +
+        u('pablosanstete', 30, 310, 210) + passe(220, 330, 420, 380, 90) +
+        u('pomrit', 400, 350, 110) + u('ballonfoot', 490, 470, 40) + passe(530, 480, 610, 300, 30) +
+        u('cage', 550, 250, 240) + u('gustave', 640, 340, 150, { rot: 24 }) + u('ballonfoot', 596, 276, 40) +
+        titre('BUUUT !', 600, 200, 56, '#FF8A1F', -4),
+      texte: "<b>Dernière minute</b> ! Pablo a le ballon, mais il voit Pom, tout seul, juste devant le but. Alors, d’un petit coup de tête, il lui passe le ballon. Pom tire : <b>BUUUT</b> ! C’est une <b>passe décisive</b>, la passe qui fait marquer son copain. <b>PRRRT</b> : deux à un, c’est gagné !"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 80, 30, 80)) +
+        u('oumirit', 520, 190, 210) + u('bandeau', 704, 280, 64, { rot: 12 }) + brille([[700, 266, .7], [784, 296, .7]]) +
+        glace() +
+        u('lourit', 330, 350, 150) + titre('PLOUF !', 560, 150, 46, '#3F8EDB', -6) +
+        u('pablosansrit', 40, 320, 230) +
+        bulle(300, 250, 'Je l’ai vu flotter !', 260),
+      texte: "Gustave serre la nageoire de Pablo : « Bravo, champion ! » C’est le <b>fair-play</b>. Soudain, <b>PLOUF</b> ! Oumi, la petite orque, sort de l’eau… avec le bandeau rouge sur le nez ! Lou la loutre, avec ses yeux de lynx, l’avait vu flotter sur les vagues, et Oumi est allée le chercher en nageant."
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 660, 30, 80)) + u('orque', 600, 250, 150) + glace() + confettis(14) +
+        u('tikarit', 20, 330, 150) + u('perlerit', 170, 400, 130) +
+        u('pablorit', 300, 300, 230) +
+        u('pimrit', 560, 360, 90) + u('pomrit', 660, 360, 90) +
+        bulle(250, 190, 'Le vrai porte-bonheur, c’est vous !', 400),
+      texte: "Pablo remet son bandeau, tout content. « Merci, Oumi ! Merci, Lou ! » Puis il regarde ses copains : « Je l’aime toujours, mon bandeau. Mais maintenant, je sais : ma chance, c’est tout ce que j’ai appris… et <b>le vrai porte-bonheur, c’est vous</b> ! » Et toute l’équipe crie : « Hip hip hip, hourra ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

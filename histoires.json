@@ -844,5 +844,17 @@
     "objet": "bandeau",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 7,
+    "titre": "Mila et le papillon de travers",
+    "resume": "Il neige, et Tilou rêve de papillons… Pour aider, Gribouille finit en cachette le modèle de Mila avec les crayons magiques : POP ! Voici Zigzag, un papillon avec une grande aile d’un côté et deux toutes petites de l’autre, qui tourne en rond ! Un secret de Mamie, un petit miroir et une énigme de Zélie l’aideront-ils à voler droit ?",
+    "date": "2026-12-10",
+    "fichier": "/histoires/lina/07-le-papillon-de-travers.html",
+    "couleur": "#FFE9CC",
+    "objet": "zigzag",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

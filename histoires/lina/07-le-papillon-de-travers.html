@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et le papillon de travers</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+const foret = (op = .55) => [[520, 250, 60], [585, 236, 70], [660, 254, 56], [720, 240, 66], [30, 256, 50]].map(([x, y, w]) => u('sapin', x, y, w, { op })).join('');
+// la maison de Mamie Lavande, avec son toit enneigé
+const maison = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<rect x="10" y="70" width="180" height="120" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="5"/>` +
+  `<path d="M-6 76 L100 0 L206 76Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M-6 76 L100 0 L206 76 Q190 86 172 76 Q150 90 130 76 Q110 88 90 76 Q70 90 50 76 Q30 88 10 78 Q2 84 -6 76Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  `<rect x="140" y="10" width="24" height="44" fill="#B98A5A" stroke="#6B3A1E" stroke-width="4"/><rect x="136" y="4" width="32" height="12" rx="5" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+  `<rect x="30" y="100" width="50" height="46" rx="6" fill="#FFE38A" stroke="#6B3A1E" stroke-width="4"/><path d="M55 100 V146 M30 123 H80" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M110 190 V130 Q135 104 160 130 V190Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="4"/><circle cx="150" cy="160" r="4" fill="#FFD43B"/></g>`;
+// le salon de Mamie : sa porte, sa fenêtre (avec ce qu'on voit dehors) et son plancher ; le sapin du n°3 dans le coin
+const salon = (dehors = '', nuit = false) => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` +
+  `<rect x="40" y="200" width="120" height="226" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="5"/><rect x="58" y="220" width="84" height="80" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><rect x="58" y="318" width="84" height="88" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><circle cx="142" cy="316" r="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="2.5"/>` +
+  `<defs><clipPath id="vitre"><rect x="540" y="60" width="200" height="170" rx="10"/></clipPath></defs>` +
+  `<g clip-path="url(#vitre)"><rect x="540" y="60" width="200" height="170" fill="${nuit ? '#2B3A70' : '#BFE3F7'}"/>` +
+  `<path d="M540 196 C600 180 660 194 740 178 L740 230 L540 230Z" fill="#F4FAFF"/>` + dehors +
+  [[570, 90], [610, 130], [700, 150], [725, 92], [585, 165]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + `</g>` +
+  `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+  `<path d="M640 60 V230 M540 145 H740" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="200" y="440" width="260" height="70" rx="35" fill="#D9475E" opacity=".35"/>`;
+// un rebord de fenêtre (pour s'asseoir et regarder la neige)
+const banquette = () => `<rect x="520" y="236" width="240" height="24" rx="8" fill="#B07A45" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<rect x="530" y="260" width="220" height="160" fill="#C99BC0" stroke="#6B3A1E" stroke-width="4"/><rect x="540" y="272" width="200" height="60" rx="18" fill="#E8C3DD" stroke="#9C5F8F" stroke-width="3"/>`;
+// une assiette de biscuits à la cannelle
+const biscuits = (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="10" rx="46" ry="12" fill="#fff" stroke="#6B3A1E" stroke-width="3.5"/>` +
+  [[-22, 0], [0, -4], [22, 0], [-10, -12], [12, -14]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="12" fill="#E3A15A" stroke="#8B5A2B" stroke-width="2.5"/><circle cx="${a - 3}" cy="${b - 2}" r="2" fill="#8B5A2B"/><circle cx="${a + 4}" cy="${b + 3}" r="1.8" fill="#8B5A2B"/>`).join('') + `</g>`;
+// une gomme
+const gomme = (x, y, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="0" width="56" height="26" rx="6" fill="#FF9FC0" stroke="#6B3A1E" stroke-width="3"/><rect x="34" y="0" width="22" height="26" rx="5" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3"/></g>`;
+// un crayon tenu à la main (petit)
+const crayon = (x, y, rot = -30, c = '#2B1B10') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="-6" width="64" height="12" rx="3" fill="${c}" stroke="#6B3A1E" stroke-width="2.5"/><path d="M64 -6 L80 0 L64 6Z" fill="#F2D2A9" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M75 -2 L80 0 L75 2Z" fill="${c}"/></g>`;
+
+
+// ——— outils repris du n°6 ———
+// une page du carnet bleu (contenu en coordonnées de la scène)
+const pageCarnet = (x, y, w, h, contenu = '') => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` +
+  Array.from({ length: Math.floor((w - 20) / 36) }, (_, i) => `<circle cx="${x + 28 + i * 36}" cy="${y + 14}" r="5" fill="#EADCF7" stroke="#7A7A7A" stroke-width="2.5"/>`).join('') + contenu + `</g>`;
+// la lampe du salon, avec sa lumière chaude
+const lampe = (x, y) => `<g transform="translate(${x} ${y})"><circle cx="0" cy="-30" r="70" fill="#FFE38A" opacity=".28"/>` +
+  `<rect x="-4" y="-20" width="8" height="70" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="2.5"/><ellipse cx="0" cy="52" rx="26" ry="8" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M-34 -10 L-22 -56 L22 -56 L34 -10Z" fill="#FFD66B" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/><path d="M-30 -18 H30" stroke="#E8A93A" stroke-width="3"/></g>`;
+// une feuille de papier ordinaire (pour les essais)
+const feuille = (x, y, w, h, rot = 0, contenu = '') => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 5}" y="${y + 6}" width="${w}" height="${h}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/>${contenu}</g>`;
+
+// ——— n°7 : Zigzag, le papillon de travers ———
+// une moitié de papillon en papier, le pli (l'axe) en x = 0 ; elle s'étend vers la droite (x de 0 à 62, y de -10 à 82)
+const DEMI = 'M0 6 C5 6 8 10 8 16 C14 0 50 -6 60 10 C66 26 46 40 10 42 C36 46 54 58 46 72 C40 82 20 78 9 62 L8 74 C7 80 3 82 0 82';
+const demi = (t, fill = '#FFFEF8', stroke = '#6B3A1E', dash = '') => `<g transform="${t}"><path d="${DEMI}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''} vector-effect="non-scaling-stroke"/>` +
+  `<path d="M3 6 C6 -4 12 -10 20 -10" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''} vector-effect="non-scaling-stroke"/></g>`;
+// un papillon de papier découpé et colorié (les mêmes motifs des deux côtés)
+const motifs = (c2) => `<circle cx="36" cy="18" r="7" fill="${c2}" stroke="#6B3A1E" stroke-width="1.5"/><circle cx="28" cy="62" r="5" fill="${c2}" stroke="#6B3A1E" stroke-width="1.5"/><circle cx="52" cy="12" r="2.6" fill="#fff"/>`;
+const papPap = (x, y, k = 1, c1 = '#FF9FC0', c2 = '#FFD43B', rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">` +
+  demi('', c1) + `<g>${motifs(c2)}</g>` + demi('scale(-1 1)', c1) + `<g transform="scale(-1 1)">${motifs(c2)}</g>` +
+  `<ellipse cx="0" cy="44" rx="5" ry="34" fill="#9C6B43" stroke="#6B3A1E" stroke-width="1.5"/></g>`;
+// le papillon « à l'envers » de Tilou : les ailes se rejoignent au milieu, le corps est coupé en deux sur les bords
+const papEnvers = (x, y, k = 1, c1 = '#9FD8FF', rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">` +
+  demi('translate(72 0) scale(-1.16 1)', c1) + demi('translate(-72 0) scale(1.16 1)', c1) +
+  `<path d="M72 12 A5 32 0 0 1 72 76 Z M-72 12 A5 32 0 0 0 -72 76 Z" fill="#9C6B43" stroke="#6B3A1E" stroke-width="1.5"/></g>`;
+// le modèle de Mila dans le carnet : le corps entier, deux antennes et une seule aile (à droite)
+const esquisse = (x, y, k = 1) => demi(`translate(${x} ${y}) scale(${k})`, 'none') +
+  `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 6 C-5 6 -8 10 -8 16 L-8 74 C-7 80 -3 82 0 82 M-3 6 C-6 -4 -12 -10 -20 -10" fill="none" stroke="#6B3A1E" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g>`;
+// une feuille pliée en deux, le pli (en pointillés rouges) à gauche ; type 'A' (corps contre le pli) ou 'B' (corps contre le bord ouvert)
+const plie = (x, y, type, k = 1.4) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<rect x="4" y="4" width="72" height="104" fill="#000" opacity=".1"/><rect x="0" y="0" width="72" height="104" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2"/>` +
+  (type === 'A' ? demi('translate(0 16)', 'none', '#6B3A1E', '4 4') : demi('translate(72 16) scale(-1.16 1)', 'none', '#6B3A1E', '4 4')) +
+  `<path d="M0 0 V104" stroke="#E8553E" stroke-width="3" stroke-dasharray="6 4"/></g>`;
+// des pointillés qui montrent un vol (d = chemin)
+const vol = (d, c = '#8E5BD0') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="3.5" stroke-dasharray="3 10" stroke-linecap="round"/>`;
+// une boucle de vol (looping) autour d'un point
+const boucle = (cx, cy, rx, ry, c) => vol(`M${cx - rx} ${cy} a${rx} ${ry} 0 1 1 ${2 * rx} 0 a${rx} ${ry} 0 1 1 ${-2 * rx} 0`, c);
+// une feuille à petits carreaux
+const carreaux = (x, y, w, h, pas = 14) => {
+  let s = '';
+  for (let i = pas; i < w; i += pas) s += `M${x + i} ${y} V${y + h} `;
+  for (let j = pas; j < h; j += pas) s += `M${x} ${y + j} H${x + w} `;
+  return `<path d="${s}" stroke="#BFD9F2" stroke-width="1.2"/>`;
+};
+// le petit miroir de poche de Zélie, posé debout sur l'axe
+const miroir = (x, y, h = 60) => `<g><rect x="${x - 5}" y="${y}" width="10" height="${h}" rx="3" fill="#CFE6F5" stroke="#6B3A1E" stroke-width="2.5"/><path d="M${x - 1} ${y + 6} V${y + h * .5}" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>`;
+// une ficelle de guirlande avec des papillons de papier
+const COULEURS = [['#FF9FC0', '#FFD43B'], ['#FFD43B', '#3F8EDB'], ['#9FE0B4', '#FF9FC0'], ['#C9A6F2', '#FFD43B'], ['#FFB878', '#9FD8FF']];
+const guirlande = (x1, x2, y, n, k = .34, envers = -1) => {
+  let s = `<path d="M${x1} ${y} Q${(x1 + x2) / 2} ${y + 30} ${x2} ${y}" fill="none" stroke="#C0392B" stroke-width="3"/>`;
+  for (let i = 0; i < n; i++) {
+    const t = (i + .5) / n, px = x1 + (x2 - x1) * t, py = y + 2 * 30 * t * (1 - t) + 2;
+    s += i === envers ? papEnvers(px, py, k * .62, '#9FD8FF', (i % 2 ? 6 : -6)) : papPap(px, py, k, ...COULEURS[i % COULEURS.length], i % 2 ? 6 : -6);
+  }
+  return s;
+};
+// des ciseaux à bouts ronds
+const ciseaux = (x, y, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 L46 -10 M0 0 L46 10" stroke="#9AA7B5" stroke-width="7" stroke-linecap="round"/><path d="M0 0 L46 -10 M0 0 L46 10" stroke="#DDE6EE" stroke-width="3" stroke-linecap="round"/>` +
+  `<circle cx="-14" cy="-10" r="10" fill="none" stroke="#E8553E" stroke-width="6"/><circle cx="-14" cy="10" r="10" fill="none" stroke="#E8553E" stroke-width="6"/><circle cx="0" cy="0" r="3" fill="#6B3A1E"/></g>`;
+// un crayon orange magique (petit, tenu à la main)
+const ORANGE = '#FF9F1C';
+// Gribouille après son plongeon dans les crayons magiques : les mains bleues, les pieds violets (calque posé sur le dessin)
+const gribBleu = (x, y, w, flip = false) => u('gribouillecouleurs', x, y, w, { flip }) +
+  `<g transform="translate(${flip ? x + w : x} ${y}) scale(${flip ? -w / 200 : w / 200} ${w / 200})" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">` +
+  `<path d="M22 84 q-4 -8 -12 -6 M178 84 q4 -8 12 -6" stroke="#3F8EDB"/><path d="M74 168 q-8 2 -12 0 q4 -6 12 0 M126 168 q8 2 12 0 q-4 -6 -12 0" stroke="#B36BD9"/></g>`;
+// le salon de jour, sous la neige, un peu de neige qui tombe derrière la vitre
+const dehorsNeige = (extra = '') => `<path d="M540 170 C600 150 660 166 740 150 L740 230 L540 230Z" fill="#F4FAFF"/>` + extra;
+
+lancerHistoire({
+  numero: 7,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et le papillon de travers",
+  morale: "Ce qui est de travers n’est pas raté : c’est un dessin qui n’est pas encore fini. Avec un axe, quelques repères et un peu de patience, on retrouve l’équilibre… et on peut même garder un petit papillon à l’envers, juste pour le plaisir de rire ensemble.<br><br><b>🎨 Défi dessin pour Lina :</b> plie une feuille en deux puis déplie-la : le pli sera ton <b>axe de symétrie</b>. Dessine la moitié d’un papillon d’un côté, place des points de repère (le bout des ailes, le creux entre elles), puis reporte chaque point de l’autre côté, à la même distance du pli et à la même hauteur. Relie les points, puis vérifie avec un petit miroir posé debout sur l’axe ! Bonus : décore les deux ailes avec exactement les mêmes motifs… et invente un « papillon à l’envers », rien que pour rire.",
+  couverture: () => salon(dehorsNeige(flocons(0)), false) + guirlande(560, 780, 40, 3, .3) +
+    lampe(150, 290) + boucle(400, 230, 130, 70, '#8E5BD0') +
+    u('papillontravers', 300, 160, 200, { rot: -12 }) +
+    pageCarnet(30, 400, 200, 120, esquisse(118, 436, .9)) +
+    gribBleu(170, 440, 80) +
+    u('milasurprise', 470, 300, 150) + surprise(548, 304) +
+    tilou('tilou', 620, 390, 100, { flip: true }) + titre('Hi hi !', 690, 380, 28, '#3E9B5A', 8) +
+    etincelles([[250, 300, .7], [520, 180, .6], [270, 170, .6]]) +
+    titre('Le papillon', 260, 82, 58, '#E8553E', -3) + titre('de travers', 300, 140, 50, '#2F6FB8', -3),
+  fin: () => salon(`<circle cx="700" cy="100" r="22" fill="#FFF6C8"/>` + u('lapinneigeecharpe', 560, 132, 64), true) +
+    `<rect width="800" height="560" fill="#2B1B4A" opacity=".08"/>` + guirlande(540, 740, 66, 5, .28, 2) +
+    lampe(330, 300) + u('table', 200, 330, 340) +
+    boucle(470, 160, 60, 34, '#E8553E') + u('zigzag', 420, 116, 100) +
+    u('mamie', 20, 236, 150) + u('milarit', 170, 260, 140) +
+    tilou('tilou', 600, 320, 110, { flip: true }) + u('zelie', 330, 450, 104) +
+    u('gribouillecouleurs', 480, 470, 66) + coeurs(250, 200),
+  pages: [
+    {
+      scene: () => salon(dehorsNeige(), false) + flocons(0) + banquette() +
+        u('tilou', 600, 116, 104) + titre('Pfff…', 700, 120, 26, '#6F93BD', 6) +
+        u('table', 200, 330, 340) +
+        pageCarnet(300, 260, 170, 110, esquisse(376, 290, .85)) +
+        u('mamie', 20, 236, 150) + u('miladessine', 140, 250, 140) +
+        u('crayons', 480, 300, 70),
+      texte: "Ce samedi de décembre, il neige à gros flocons sur le jardin de Mamie Lavande. Tilou, le nez collé à la vitre, pousse un long soupir : « Je voudrais que ce soit l’été… Il n’y a même plus un seul <b>papillon</b> ! » « Ils ne sont pas tous partis, sourit Mamie. Certains passent l’hiver endormis, les ailes repliées, bien à l’abri dans un coin de remise ou sous une écorce. » Mila a une idée : « Et si on faisait une <b>guirlande de papillons en papier</b> pour la fenêtre ? Ce serait un petit bout d’été pour Noël ! » Elle ouvre son carnet bleu et commence un modèle, au crayon ordinaire : un corps tout fin, deux antennes… et une grande aile, à droite."
+    },
+    {
+      scene: () => salon(dehorsNeige(), false) + u('table', 200, 330, 340) +
+        pageCarnet(250, 230, 210, 130, esquisse(356, 262, 1.05) +
+          `<g transform="translate(352 262) scale(-.55 .6) translate(0 40)"><path d="${DEMI}" fill="none" stroke="#3F8EDB" stroke-width="5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>` +
+          `<path d="M310 330 q10 -8 20 0 q10 8 20 0" fill="none" stroke="#B36BD9" stroke-width="3" stroke-linecap="round"/>`) +
+        u('crayons', 470, 296, 80) + u('crayonbleu', 470, 340, 60, { rot: -10 }) +
+        gribBleu(150, 290, 80) + titre('Zip, zap !', 160, 280, 30, '#3F8EDB', -8) +
+        etincelles([[300, 230, .7], [440, 250, .6], [380, 210, .8]]) + titre('POP !', 380, 180, 56, '#E8553E', -6) +
+        u('tilou', 640, 320, 110, { flip: true }) + surprise(680, 320),
+      texte: "Mila pose son carnet ouvert et file chercher des ciseaux dans le tiroir de la cuisine. Gribouille, qui a tout vu depuis la page voisine, veut lui faire une surprise : finir le papillon lui-même ! Il plonge dans la boîte des <b>crayons magiques</b> et en ressort avec les mains toutes bleues et le bout des pieds violet. Puis il court sur la page en gigotant : zip, zap ! À gauche du corps apparaissent deux toutes petites ailes, une bleue et une violette. Gribouille recule pour admirer son œuvre, très fier de lui… <b>POP !</b>"
+    },
+    {
+      scene: () => salon(dehorsNeige(), false) + lampe(430, 300) + u('table', 260, 330, 340) +
+        boucle(430, 200, 150, 80) + vol('M280 200 q-20 30 0 60') +
+        u('papillontravers', 520, 150, 150, { rot: 14 }) +
+        parole(470, 30, 310, 'J’ai le tournis !', 'g', 26) +
+        u('milasurprise', 30, 262, 140) + surprise(108, 266) + ciseaux(170, 430, -20) +
+        u('mamie', 180, 236, 150) + titre('Ho ho !', 260, 226, 28, '#8E5BD0', -6) +
+        tilou('tilou', 640, 330, 110, { flip: true }) +
+        gribBleu(450, 470, 66, true),
+      texte: "Un papillon s’envole du carnet ! Mais avec une grande aile orange d’un côté et deux petites ailes de l’autre, il ne vole pas droit du tout : il tourne en rond autour de la lampe, comme un manège. « Au secours, <b>j’ai le tournis</b> ! » Mila revient avec les ciseaux et manque de les lâcher. Le papillon finit par atterrir, tout de travers, sur les lunettes de Mamie, qui éclate de rire. « Il vole en zigzag ! s’écrie Tilou. Appelons-le <b>Zigzag</b> ! » Gribouille, tout penaud, rougit de toutes ses couleurs : « Pardon, Mila… je voulais t’aider. » « Je sais, répond Mila doucement. On va réparer ça ensemble. »"
+    },
+    {
+      scene: () => salon(dehorsNeige(), false) + lampe(560, 300) + u('table', 200, 330, 340) +
+        u('papillontravers', 510, 196, 90) +
+        parole(430, 96, 350, 'Je vais tourner dans l’autre sens !', 'g', 20) +
+        feuille(280, 196, 190, 150, -5,
+          `<g transform="translate(375 230) scale(1.05)"><path d="${DEMI}" fill="none" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/></g>` +
+          `<path d="M375 236 C352 176 304 160 298 178 C300 210 338 240 368 250 C336 262 316 300 326 330 C340 336 360 304 370 286" fill="none" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` +
+          `<path d="M375 236 V316" stroke="#6B3A1E" stroke-width="2.5"/>`) +
+        u('mila', 30, 260, 150) + titre('Hmm…', 120, 250, 28, '#8E5BD0', -6) +
+        tilou('tilououps', 640, 330, 104, { flip: true }) + u('crayonrouge', 610, 470, 60, { rot: -20 }),
+      texte: "« Facile ! dit Tilou. Il suffit de lui dessiner une grande aile à gauche, pareille à l’autre ! » Mais Mila se souvient de la règle : un dessin vivant reste lié à sa page, on ne le retouche qu’avec son accord… et seulement après un <b>essai</b> sur une feuille ordinaire. Tilou dessine donc un papillon d’entraînement, à l’œil, très vite. Résultat : l’aile de gauche est plus haute, plus pointue, et elle pend comme une chaussette mouillée ! « Bon… elle n’est pas tout à fait pareille », admet-il en se grattant l’oreille. Zigzag, perché près de la lampe, soupire : « Si on me fait ça, je vais tourner dans l’autre sens ! »"
+    },
+    {
+      scene: () => salon(dehorsNeige(), false) +
+        u('mamie', 20, 236, 150) + u('papillontravers', 150, 400, 80) +
+        `<g>` + cadre(250, 16, 534, 410) +
+        petit('La symétrie', 517, 54, 28, '#8E5BD0') +
+        // l'axe, la moitié dessinée à droite, l'autre moitié à reporter (en pointillés) à gauche
+        `<path d="M420 74 V334" stroke="#E8553E" stroke-width="3" stroke-dasharray="8 6"/>` + petit('axe', 420, 352, 18, '#E8553E') +
+        demi('translate(420 104) scale(2)', '#FFE7C2') + demi('translate(420 104) scale(-2 2)', 'none', '#B9A88F', '5 5') +
+        [[60, 10], [10, 42], [46, 72]].map(([a, b], i) => {
+          const y = 104 + b * 2, xd = 420 + a * 2, xg = 420 - a * 2;
+          return `<path d="M${xg} ${y} H${xd}" stroke="#3F8EDB" stroke-width="2" stroke-dasharray="3 5"/><circle cx="${xd}" cy="${y}" r="6" fill="#3F8EDB"/><circle cx="${xg}" cy="${y}" r="6" fill="#fff" stroke="#3F8EDB" stroke-width="3"/>`;
+        }).join('') +
+        petit('même distance,', 334, 60, 17, '#3F8EDB') + petit('même hauteur', 334, 80, 17, '#3F8EDB') +
+        // des formes symétriques partout
+        `<g transform="translate(600 84)"><path d="M50 0 L80 40 H64 L92 80 H8 L36 40 H20Z" fill="#9FE0B4" stroke="#6B3A1E" stroke-width="3" stroke-linejoin="round"/><rect x="42" y="80" width="16" height="16" fill="#B07A45" stroke="#6B3A1E" stroke-width="3"/></g>` +
+        `<g transform="translate(700 84)"><path d="M40 4 C70 20 74 64 40 96 C6 64 10 20 40 4Z" fill="#FFD43B" stroke="#6B3A1E" stroke-width="3"/><path d="M40 8 V96 M40 40 l14 -10 M40 40 l-14 -10 M40 62 l16 -12 M40 62 l-16 -12" stroke="#6B3A1E" stroke-width="2" fill="none"/></g>` +
+        `<g transform="translate(650 196)"><circle cx="40" cy="44" r="36" fill="#FFE1C9" stroke="#6B3A1E" stroke-width="3"/><circle cx="27" cy="40" r="5" fill="#2B1B10"/><circle cx="53" cy="40" r="5" fill="#2B1B10"/><path d="M28 58 Q40 68 52 58" fill="none" stroke="#6B3A1E" stroke-width="3" stroke-linecap="round"/></g>` +
+        `<path d="M650 84 V180 M740 84 V180 M690 194 V286" stroke="#E8553E" stroke-width="2" stroke-dasharray="5 5"/>` +
+        petit('un sapin, une feuille,', 690, 310, 17) + petit('un visage…', 690, 330, 17) +
+        petit('1. Trace l’axe, tout léger.  2. Place des repères.', 517, 386, 19, '#E8553E') + petit('3. Reporte-les de l’autre côté, puis relie-les !', 517, 410, 19, '#E8553E') + `</g>`,
+      texte: "Mamie Lavande pose son tricot. « Un papillon est <b>symétrique</b>, ma chérie : son côté gauche est le reflet de son côté droit, comme dans un miroir. Pour bien le dessiner, on trace d’abord, tout léger, un <b>axe</b> au milieu. Ensuite, on place des petits points de repère sur le côté déjà dessiné : le bout de l’aile, le creux entre les deux ailes, le bas de l’aile. Puis on reporte chaque point de l’autre côté, <b>à la même distance de l’axe et à la même hauteur</b>. On peut mesurer avec son crayon, ou compter les carreaux. » Elle ajoute avec un clin d’œil : « Un sapin, une feuille, un visage… des formes symétriques, il y en a partout ! »"
+    },
+    {
+      scene: () => salon(dehorsNeige(), false) + u('table', 200, 330, 340) +
+        // la feuille à carreaux de Mila : une moitié dessinée, des points reportés en comptant les carreaux
+        feuille(250, 190, 190, 150, -3, carreaux(250, 190, 190, 150, 13) +
+          `<path d="M345 196 V334" stroke="#E8553E" stroke-width="2.5" stroke-dasharray="6 4"/>` +
+          demi('translate(345 214) scale(1.3)', 'none', '#6B3A1E') + demi('translate(345 214) scale(-1.3 1.3)', 'none', '#B9A88F', '4 4') +
+          [[60, 10], [10, 42], [46, 72]].map(([a, b]) => `<circle cx="${345 - a * 1.3}" cy="${214 + b * 1.3}" r="4.5" fill="#3F8EDB"/>`).join('') +
+          miroir(345, 250, 70)) +
+        u('miladessine', 30, 250, 150) +
+        u('zelie', 470, 410, 120, { flip: true }) +
+        // Tilou décalque contre la vitre
+        `<rect x="590" y="90" width="80" height="100" fill="#FFFEF8" opacity=".85" stroke="#B9A88F" stroke-width="2"/>` + demi('translate(630 110) scale(.9)', 'none', '#6B3A1E') + demi('translate(630 110) scale(-.9 .9)', 'none', '#A08A70', '4 4') +
+        banquette() + u('tilou', 640, 116, 100, { flip: true }) +
+        parole(440, 290, 290, 'Le miroir vérifie !', 'g', 24) +
+        u('papillontravers', 172, 176, 70, { rot: -10 }),
+      texte: "Juste à ce moment, Zélie arrive, l’écharpe pleine de neige, et le problème lui plaît tout de suite. Mila s’entraîne sur une <b>feuille à carreaux</b> : elle dessine une moitié de papillon, puis compte les carreaux entre chaque repère et l’axe — un carreau pour le creux, six pour le bout de l’aile — et les reporte de l’autre côté. Tilou, lui, plie sa feuille en deux, la plaque contre la vitre et décalque sa moitié par transparence. Zélie sort de sa poche un petit miroir et le pose debout sur l’axe : « Regardez ! Le miroir montre l’autre moitié. Si elle ressemble à ton dessin, c’est gagné ! » Le papillon d’entraînement de Mila est presque parfait : une antenne est un peu trop longue, et elle la corrige en deux secondes."
+    },
+    {
+      scene: () => salon(dehorsNeige(), false) + lampe(560, 300) + u('table', 200, 330, 340) +
+        pageCarnet(240, 250, 180, 100, `<path d="M330 262 V342" stroke="#3F8EDB" stroke-width="2" stroke-dasharray="5 5" opacity=".6"/>`) +
+        boucle(380, 160, 120, 60, '#E8553E') +
+        u('zigzag', 300, 100, 150) + titre('POP !', 530, 120, 50, '#E8553E', 6) +
+        etincelles([[290, 130, .8], [470, 110, .7], [300, 240, .6], [460, 230, .7], [380, 80, .5]]) +
+        u('milarit', 30, 260, 150) + crayon(160, 360, -30, ORANGE) +
+        tilou('tilou', 650, 320, 110, { flip: true }) + u('zelie', 500, 440, 110, { flip: true }) +
+        u('gribouillecouleurs', 620, 470, 62, { flip: true }),
+      texte: "« Zigzag, veux-tu que je te retouche ? » demande Mila. Le papillon se pose sur la page et hoche ses antennes. Avec le crayon orange magique, très légèrement, Mila trace l’axe le long de son corps. Elle place un petit point en face de chaque repère de la grande aile, à la même distance et à la même hauteur, puis elle les relie par de belles courbes. Elle reporte aussi les ronds bleus et les points blancs, comme dans un miroir. <b>POP !</b> Zigzag s’envole… tout droit ! Il fait un looping de joie au-dessus de la table, puis un deuxième, exprès cette fois : « Je vole droit ! Et je ne tourne plus que quand je veux ! »"
+    },
+    {
+      scene: () => salon(dehorsNeige(), false) +
+        `<g>` + cadre(230, 16, 550, 360) + petit('Énigme de Zélie', 505, 54, 26, '#8E5BD0') +
+        plie(300, 90, 'A', 1.6) + titre('A', 290, 290, 40, '#E8553E') +
+        plie(540, 90, 'B', 1.6) + titre('B', 530, 290, 40, '#E8553E') +
+        petit('pli', 300, 82, 18, '#E8553E') + petit('pli', 540, 82, 18, '#E8553E') +
+        petit('Laquelle donnera un papillon', 505, 330, 21) + petit('entier, une fois dépliée ?', 505, 356, 21, '#E8553E') + `</g>` +
+        u('zelie', 40, 430, 120) + u('mila', 30, 250, 130) +
+        tilou('tilou', 640, 390, 100, { flip: true }) + ciseaux(600, 500, -30) + quoi(700, 380, .8) +
+        u('zigzag', 170, 360, 80, { rot: -8 }),
+      texte: "Maintenant, place à la guirlande ! Tilou s’apprête à découper, mais Zélie l’arrête avec son air le plus mystérieux : « J’ai une énigme. Voici deux feuilles pliées en deux ; le pli est marqué en rouge. Sur la feuille <b>A</b>, le corps du papillon touche le <b>pli</b>. Sur la feuille <b>B</b>, le corps touche le <b>bord ouvert</b>, et ce sont les bouts des ailes qui touchent le pli. » Elle remonte ses lunettes : « Si on découpe en suivant les pointillés, laquelle donnera un vrai papillon entier quand on la dépliera ? Et l’autre, à quoi ressemblera-t-elle ? » <b>Et toi, as-tu trouvé ?</b>"
+    },
+    {
+      scene: () => salon(dehorsNeige(), false) +
+        `<g>` + cadre(230, 16, 550, 300) +
+        papPap(360, 80, 1.6, '#FF9FC0', '#FFD43B') +
+        `<path d="M360 60 V250" stroke="#E8553E" stroke-width="2.5" stroke-dasharray="6 4"/>` +
+        papEnvers(640, 80, 1.25, '#9FD8FF') +
+        `<path d="M640 60 V250" stroke="#E8553E" stroke-width="2.5" stroke-dasharray="6 4"/>` +
+        petit('A : un vrai papillon', 360, 290, 20, '#3E9B5A') + petit('B : un papillon à l’envers !', 636, 290, 19, '#E8553E') + `</g>` +
+        u('milarit', 30, 260, 140) + u('zelie', 200, 440, 110) +
+        u('mamie', 400, 300, 140, { flip: true }) +
+        tilou('tilou', 620, 330, 110, { flip: true }) + titre('Ha ha ha !', 700, 340, 28, '#3E9B5A', 6) +
+        boucle(150, 210, 50, 30, '#8E5BD0') + u('zigzag', 120, 180, 60),
+      texte: "C’est la feuille <b>A</b> ! Quand on déplie, tout ce qui touchait le pli se retrouve <b>au milieu</b> : le pli devient l’axe de symétrie. Le corps de A se retrouve donc au centre, avec une aile de chaque côté : un papillon parfait. Avec la feuille B, ce sont les ailes qui se rejoignent au milieu… et le corps est coupé en deux moitiés, tout au bord ! Tilou brandit son drôle de papier : « Un <b>papillon à l’envers</b> ! » Tout le monde rit si fort que Zigzag en fait un looping. Tilou décide de le garder quand même : « C’est le papillon le plus original de toute la guirlande ! »"
+    },
+    {
+      scene: () => salon(dehorsNeige(u('lapinneigeecharpe', 650, 132, 70)), false) + guirlande(540, 740, 66, 5, .28, 2) +
+        u('zigzag', 600, 150, 56, { rot: 8 }) + coeurs(560, 300) +
+        u('table', 140, 340, 320) +
+        papPap(250, 320, .45, '#9FE0B4', '#FF9FC0', -10) + papPap(340, 316, .45, '#FFD43B', '#3F8EDB', 8) + ciseaux(400, 320, 10) +
+        u('mamie', 380, 236, 150) +
+        u('miladessine', 20, 260, 140) + tilou('tilou', 560, 384, 96, { flip: true }) +
+        u('zelie', 670, 450, 100, { flip: true }),
+      texte: "Tout l’après-midi, on plie, on découpe et on colorie, aux crayons ordinaires cette fois. Mila décore chaque papillon pareil des deux côtés : un rond ici, un rond là ; un trait ici, un trait là. Mamie tend une ficelle d’un bout à l’autre de la fenêtre, et tous les papillons s’y accrochent, avec le papillon à l’envers bien au milieu. Dehors, un petit lapin blanc à l’écharpe rouge pose le nez contre la vitre : c’est <b>Flocon</b> ! Il ouvre de grands yeux devant tous ces papillons en plein hiver. Zigzag vient se poser contre le carreau, juste en face de lui, et les deux nouveaux amis se font coucou."
+    },
+    {
+      scene: () => salon(`<circle cx="700" cy="100" r="22" fill="#FFF6C8"/>`, true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".1"/>` +
+        guirlande(540, 740, 66, 5, .28, 2) +
+        u('table', 200, 330, 340) +
+        pageCarnet(250, 220, 220, 130,
+          `<path d="M360 232 V342" stroke="#FFC94D" stroke-width="2" stroke-dasharray="4 5"/>` +
+          u('etoile', 274, 262, 40) + u('etoile', 406, 262, 40) +
+          `<path d="M314 282 H342 M378 282 H406" stroke="#3F8EDB" stroke-width="2" stroke-dasharray="3 4"/>`) +
+        u('zigzag', 326, 252, 68) + u('chouette', 424, 298, 38) + u('gribouillecouleurs', 252, 290, 56) +
+        titre('HIP !', 300, 200, 36, '#B36BD9', -8) +
+        u('miladessine', 30, 250, 150) + u('zelie', 620, 330, 120, { flip: true }) + parole(470, 150, 310, 'Un hoquet symétrique !', 'd', 23) +
+        tilou('tilou', 520, 410, 96, { flip: true }),
+      texte: "Le soir venu, Zigzag se demande où il va dormir. « Dehors, il fait bien trop froid pour un papillon, dit Mamie. Les vrais papillons d’hiver dorment à l’abri, sans bouger, jusqu’au printemps. » Alors Zigzag s’installe dans le carnet bleu, entre Gribouille et Plumette, qui dort le jour et promet de veiller sur lui la nuit. Juste avant qu’on ferme le carnet, Gribouille a le hoquet : <b>HIP !</b> Deux petites étoiles dorées apparaissent sur la page, une de chaque côté de Zigzag, exactement à la même distance. « Un <b>hoquet symétrique</b> ! » s’exclame Zélie. Et tout le monde rit en chœur, Tilou plus fort que les autres."
+    }
+  ]
+});
+</script>
+</body>
+</html>

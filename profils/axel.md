@@ -24,6 +24,8 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **L-bard** — le froid (n°5 : « Brrr… L-bard… il fait froid… »)
 - **Lla** — non (n°6 : « Lla ! Lla ! » quand le ballon s’envole)
 - **Afak** — s’il te plaît (n°6 : « Afak, Pilou ! »)
+- **Fin howa ?** — où il est ? (n°7 : « Fin howa ? Où il est ? »)
+- **Hna !** — ici ! (n°7 : « Hna ! Le voilà ! »)
 - *(à venir : Wakha (d’accord), Iyeh (oui), Sghir (petit), Kbir (grand), Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -47,6 +49,9 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `neigevoiture` — calque de neige à superposer à `voiture` (même viewBox) : voiture coincée dans la neige. Fonctions `neige()`, `hiver()`, `flocons()`, `tas()` (gros tas de neige), `pouf()` dans l’histoire n°5 (mettre `neige: true` dans histoires.json) ; `bonhommeneige` et `flocon` viennent de la ferme.
 - `avion` — **Pilou, le petit avion** jaune avec des yeux, des ailes bleues, une hélice rouge, un cœur sur la queue et une petite roue (« VROUUU ! »), il vole partout pour aider. Fonctions `pilou(x, y, largeur, {flip, rot})`, `roue(x, y, largeur)` (point de la petite roue) et `vitesse()` dans l’histoire n°6.
 - `ballon` — le **ballon rouge à pois blancs** de Loulou (sans ficelle : on la dessine avec `ficelle()`). Fonctions `ballon(x, y, w, ax, ay)` (ficelle jusqu’au point ax, ay), `patte()` et `loulouBallon()` (Loulou qui tient son ballon) dans l’histoire n°6.
+- `pieuvre` — **Poulpy, la petite pieuvre** violette aux joues roses, avec plein de grands bras tout doux et bouclés, gentille et patiente (« BLOUP BLOUP ! ») ; variante `pieuvrerit` (yeux fermés, rit). Fonction `bras(x1, y1, x2, y2)` (un long bras qui s’allonge, à dessiner AVANT Poulpy) dans l’histoire n°7.
+- `conque` — le **coquillage qui chante** de Requinou (conque rose : TOUUU !). Fonctions `requinouConque(id, x, y, w)` (Requinou qui souffle dedans) et `notes()` dans l’histoire n°7.
+- `rocher` — gros rocher gris avec un petit trou noir en bas. Fonctions `rocher(x, w)` (posé sur le sable) et `trou(x, w)` (milieu du trou) dans l’histoire n°7.
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
@@ -56,3 +61,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 4. Pimpon et la voiture toute sale — sous la pluie, la petite voiture rouge tombe dans une flaque de boue (SPLATCH !) ; Loulou frotte sans y arriver ; Pimpon le camion de pompiers la lave avec son grand jet d’eau (lma !), arc-en-ciel : zwina !
 5. Toto le chasse-neige — il neige, la petite voiture rouge reste coincée dans un gros tas de neige (POUF !) ; les roues tournent dans le vide, Loulou a froid (l-bard) ; Toto le chasse-neige pousse toute la neige, la voiture repart (Yallah !) et avec la neige on fait un bonhomme de neige : zwin !
 6. Pilou le petit avion — le vent emporte le ballon rouge de Loulou (FFFIOU ! « Lla ! Lla ! ») ; Pilou le petit avion vole tout là-haut, attrape la ficelle avec sa petite roue et le rapporte (« Choukran bzaf ! »), puis fait un grand looping.
+7. Poulpy et le coquillage qui chante — sous la mer, le coquillage qui chante de Requinou roule dans un petit trou sous un rocher (« Fin howa ? ») ; le nez de Requinou et le sous-marin de Loulou sont trop gros (BONK !) ; Poulpy la petite pieuvre glisse un grand bras tout doux et le rapporte (« Hna ! »), puis TOUUU, tout le monde danse.

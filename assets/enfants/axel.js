@@ -6,5 +6,6 @@ ajouterPlanche('/assets/enfants/axel.svg', {
   train: 200 / 300, wagon: 160 / 240, maison: 1,
   pompier: 200 / 300, boue: 150 / 240,
   chasseneige: 200 / 300, neigevoiture: 150 / 240,
-  avion: 200 / 300, ballon: 120 / 100
+  avion: 200 / 300, ballon: 120 / 100,
+  pieuvre: 1, pieuvrerit: 1, conque: 90 / 120, rocher: 180 / 260
 });

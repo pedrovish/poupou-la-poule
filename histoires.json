@@ -649,6 +649,18 @@
     "planche": "/assets/enfants/axel.svg"
   },
   {
+    "enfant": "axel",
+    "numero": 7,
+    "titre": "Poulpy et le coquillage qui chante",
+    "resume": "TOUUU ! Le coquillage de Requinou roule… roule… dans un petit trou ! « Fin howa ? » Mais BLOUP BLOUP, voilà Poulpy la pieuvre : « Mat-khafch ! » Et son grand bras se glisse, tout doux…",
+    "date": "2026-12-10",
+    "fichier": "/histoires/axel/07-poulpy-et-le-coquillage-qui-chante.html",
+    "couleur": "#D6F1FF",
+    "objet": "pieuvre",
+    "planche": "/assets/enfants/axel.svg",
+    "mer": true
+  },
+  {
     "enfant": "neil",
     "numero": 4,
     "titre": "Pablo et la coupe disparue",

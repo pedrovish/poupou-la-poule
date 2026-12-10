@@ -796,5 +796,18 @@
     "couleur": "#DDEBF7",
     "objet": "bottes",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 45,
+    "titre": "Paillette et la petite étoile tombée",
+    "resume": "BOUM ! Étincelle, une toute petite étoile, est tombée du ciel au pays des Nuages-Doux… Un saut dans la neige, une bascule qui chatouille, un paquet cadeau ficelé, des ailes de poule qui font FRRRT ! Paillette et Poupou la ramèneront-elles là-haut avant la nuit ?",
+    "date": "2026-12-10",
+    "fichier": "/histoires/45-la-petite-etoile.html",
+    "couleur": "#E6E4FA",
+    "objet": "etincellerit",
+    "heros": "paillette",
+    "planche": "/assets/enfants/chadia.svg",
+    "neige": true
   }
 ]

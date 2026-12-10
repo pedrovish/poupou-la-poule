@@ -11,5 +11,6 @@ ajouterPlanche('/assets/enfants/chadia.svg', {
   princesse: 280 / 200, princesserit: 280 / 200, princessesurprise: 280 / 200, princesseoups: 280 / 200, princessecalme: 280 / 200,
   princessebrioche: 280 / 200, princessebriocheoups: 280 / 200, princessebriochecalme: 280 / 200, princessebal: 280 / 200, pistache: 140 / 160, pistacherit: 140 / 160, pistachesurpris: 140 / 160,
   paillettebabouches: 220 / 240, pailletteritbabouches: 220 / 240, banane: 0.5, lustre: 170 / 220, lustrebananes: 170 / 220,
-  baguettemagique: 200 / 60, brioche: 0.8
+  baguettemagique: 200 / 60, brioche: 0.8,
+  etincelle: 1, etincelletriste: 1, etincellerit: 1, nuagedoudoudort: 180 / 300, ailespoule: 220 / 240
 });

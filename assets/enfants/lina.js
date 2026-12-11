@@ -18,5 +18,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°6 : Plumette la chouette (en fil de fer, en hachures, qui vole) et Ombeline la chevêche du tilleul (éveillée, endormie)
   chouettecontour: 200 / 160, chouette: 200 / 160, chouettevole: 180 / 240, cheveche: 200 / 160, chevechedort: 200 / 160,
   // n°7 : Zigzag le papillon (symétrique, qui sourit) et sa version de travers (une grande aile, deux petites, le tournis)
-  zigzag: 160 / 200, papillontravers: 160 / 200
+  zigzag: 160 / 200, papillontravers: 160 / 200,
+  // n°8 : les Scintilles (petites étoiles vivantes : dorée, rose, bleue, qui rit), Croissant la lune de Tilou (contente, qui rit, endormie), le grattoir magique
+  scintille: 1, scintillerose: 1, scintillebleue: 1, scintillerit: 1, croissant: 1, croissantrit: 1, croissantdort: 1, grattoir: 0.2
 });

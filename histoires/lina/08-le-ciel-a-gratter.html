@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et le ciel à gratter</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+const foret = (op = .55) => [[520, 250, 60], [585, 236, 70], [660, 254, 56], [720, 240, 66], [30, 256, 50]].map(([x, y, w]) => u('sapin', x, y, w, { op })).join('');
+// la maison de Mamie Lavande, avec son toit enneigé
+const maison = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<rect x="10" y="70" width="180" height="120" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="5"/>` +
+  `<path d="M-6 76 L100 0 L206 76Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M-6 76 L100 0 L206 76 Q190 86 172 76 Q150 90 130 76 Q110 88 90 76 Q70 90 50 76 Q30 88 10 78 Q2 84 -6 76Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  `<rect x="140" y="10" width="24" height="44" fill="#B98A5A" stroke="#6B3A1E" stroke-width="4"/><rect x="136" y="4" width="32" height="12" rx="5" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+  `<rect x="30" y="100" width="50" height="46" rx="6" fill="#FFE38A" stroke="#6B3A1E" stroke-width="4"/><path d="M55 100 V146 M30 123 H80" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M110 190 V130 Q135 104 160 130 V190Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="4"/><circle cx="150" cy="160" r="4" fill="#FFD43B"/></g>`;
+// le salon de Mamie : sa porte, sa fenêtre (avec ce qu'on voit dehors) et son plancher ; le sapin du n°3 dans le coin
+const salon = (dehors = '', nuit = false) => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` +
+  `<rect x="40" y="200" width="120" height="226" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="5"/><rect x="58" y="220" width="84" height="80" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><rect x="58" y="318" width="84" height="88" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><circle cx="142" cy="316" r="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="2.5"/>` +
+  `<defs><clipPath id="vitre"><rect x="540" y="60" width="200" height="170" rx="10"/></clipPath></defs>` +
+  `<g clip-path="url(#vitre)"><rect x="540" y="60" width="200" height="170" fill="${nuit ? '#2B3A70' : '#BFE3F7'}"/>` +
+  `<path d="M540 196 C600 180 660 194 740 178 L740 230 L540 230Z" fill="#F4FAFF"/>` + dehors +
+  [[570, 90], [610, 130], [700, 150], [725, 92], [585, 165]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + `</g>` +
+  `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+  `<path d="M640 60 V230 M540 145 H740" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="200" y="440" width="260" height="70" rx="35" fill="#D9475E" opacity=".35"/>`;
+// un rebord de fenêtre (pour s'asseoir et regarder la neige)
+const banquette = () => `<rect x="520" y="236" width="240" height="24" rx="8" fill="#B07A45" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<rect x="530" y="260" width="220" height="160" fill="#C99BC0" stroke="#6B3A1E" stroke-width="4"/><rect x="540" y="272" width="200" height="60" rx="18" fill="#E8C3DD" stroke="#9C5F8F" stroke-width="3"/>`;
+// une assiette de biscuits à la cannelle
+const biscuits = (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="10" rx="46" ry="12" fill="#fff" stroke="#6B3A1E" stroke-width="3.5"/>` +
+  [[-22, 0], [0, -4], [22, 0], [-10, -12], [12, -14]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="12" fill="#E3A15A" stroke="#8B5A2B" stroke-width="2.5"/><circle cx="${a - 3}" cy="${b - 2}" r="2" fill="#8B5A2B"/><circle cx="${a + 4}" cy="${b + 3}" r="1.8" fill="#8B5A2B"/>`).join('') + `</g>`;
+// une gomme
+const gomme = (x, y, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="0" width="56" height="26" rx="6" fill="#FF9FC0" stroke="#6B3A1E" stroke-width="3"/><rect x="34" y="0" width="22" height="26" rx="5" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3"/></g>`;
+// un crayon tenu à la main (petit)
+const crayon = (x, y, rot = -30, c = '#2B1B10') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="-6" width="64" height="12" rx="3" fill="${c}" stroke="#6B3A1E" stroke-width="2.5"/><path d="M64 -6 L80 0 L64 6Z" fill="#F2D2A9" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M75 -2 L80 0 L75 2Z" fill="${c}"/></g>`;
+
+
+
+// ——— outils repris des n°6 et 7 ———
+// une page du carnet bleu (contenu en coordonnées de la scène)
+const pageCarnet = (x, y, w, h, contenu = '') => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` +
+  Array.from({ length: Math.floor((w - 20) / 36) }, (_, i) => `<circle cx="${x + 28 + i * 36}" cy="${y + 14}" r="5" fill="#EADCF7" stroke="#7A7A7A" stroke-width="2.5"/>`).join('') + contenu + `</g>`;
+// la lampe du salon, avec sa lumière chaude
+const lampe = (x, y) => `<g transform="translate(${x} ${y})"><circle cx="0" cy="-30" r="70" fill="#FFE38A" opacity=".28"/>` +
+  `<rect x="-4" y="-20" width="8" height="70" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="2.5"/><ellipse cx="0" cy="52" rx="26" ry="8" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M-34 -10 L-22 -56 L22 -56 L34 -10Z" fill="#FFD66B" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/><path d="M-30 -18 H30" stroke="#E8A93A" stroke-width="3"/></g>`;
+// une feuille de papier ordinaire (pour les essais)
+const feuille = (x, y, w, h, rot = 0, contenu = '') => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 5}" y="${y + 6}" width="${w}" height="${h}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/>${contenu}</g>`;
+
+// ——— n°8 : le ciel à gratter ———
+// la carte à gratter : six bandes de craie grasse, recouvertes de noir ; ce qui est gratté (formes blanches du masque) laisse voir les couleurs
+const BANDES = ['#FFD43B', '#FF9F1C', '#FF6F91', '#B36BD9', '#3F8EDB', '#4CC38A'];
+let nCarte = 0;
+const bandes = (x, y, w, h) => BANDES.map((c, i) => `<rect x="${x}" y="${y + i * h / 6}" width="${w}" height="${h / 6 + 1}" fill="${c}"/>`).join('');
+// etat : 'couleurs' (avant le noir), 'noire' (recouverte : on voit seulement ce qui est gratté), 'moitie' (le noir à moitié passé)
+const carte = (x, y, w, h, gratte = '', etat = 'noire', rot = 0) => {
+  const id = 'grat' + (++nCarte);
+  let s = `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 6}" y="${y + 7}" width="${w}" height="${h}" fill="#000" opacity=".15"/>`;
+  if (etat === 'couleurs') {
+    s += bandes(x, y, w, h) + `<g stroke="#fff" stroke-width="2" opacity=".35" fill="none">` +
+      Array.from({ length: 6 }, (_, i) => `<path d="M${x + 10} ${y + 8 + i * h / 6} q${w / 4} 6 ${w / 2} 0 t${w / 2 - 20} 0"/>`).join('') + `</g>`;
+  } else if (etat === 'moitie') {
+    s += bandes(x, y, w, h) + `<path d="M${x} ${y} H${x + w * .62} Q${x + w * .55} ${y + h * .5} ${x + w * .66} ${y + h} H${x}Z" fill="#1B1726"/>`;
+  } else {
+    s += `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000"/>${gratte}</mask></defs>` +
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1B1726"/><g mask="url(#${id})">${bandes(x, y, w, h)}</g>`;
+  }
+  return s + `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#6B3A1E" stroke-width="3"/></g>`;
+};
+// une petite étoile grattée (blanche dans le masque)
+const etoileG = (cx, cy, r = 9) => {
+  let d = '';
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r;
+    d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1);
+  }
+  return `<path d="${d}Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
+};
+const ligneG = (d, ep = 3) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${ep}" stroke-linecap="round" stroke-linejoin="round"/>`;
+// le croissant de lune gratté par Tilou
+const croissantG = (cx, cy, r) => `<path d="M${cx + r * .3} ${cy - r} A${r} ${r} 0 1 0 ${cx + r * .3} ${cy + r} A${r * .78} ${r * .9} 0 1 1 ${cx + r * .3} ${cy - r}Z" fill="#fff"/>`;
+
+// la constellation du Lièvre (dessin simplifié, tourné vers la droite) : 9 étoiles dans une boîte de 100 × 80
+const LIEVRE = [[64, 2], [82, 0], [76, 26], [96, 32], [52, 40], [6, 42], [14, 78], [46, 66], [80, 74]];
+const LIENS = [[0, 2], [1, 2], [2, 3], [2, 4], [4, 5], [5, 6], [6, 7], [7, 8], [4, 8]];
+const pt = (x, y, k) => ([a, b]) => [x + a * k, y + b * k];
+// les étoiles grattées seules, puis avec les traits fins qui les relient
+const lievreG = (x, y, k, traits = false, r = 8) => {
+  const P = LIEVRE.map(pt(x, y, k));
+  return (traits ? LIENS.map(([i, j]) => ligneG(`M${P[i][0]} ${P[i][1]} L${P[j][0]} ${P[j][1]}`, 2.2)).join('') : '') + P.map(([a, b]) => etoileG(a, b, r)).join('');
+};
+// les mêmes points dessinés « en vrai » (petits points brillants, traits en pointillés)
+const lievrePoints = (x, y, k, traits = false, c = '#FFF6C8', r = 5) => {
+  const P = LIEVRE.map(pt(x, y, k));
+  return (traits ? LIENS.map(([i, j]) => `<path d="M${P[i][0]} ${P[i][1]} L${P[j][0]} ${P[j][1]}" stroke="${c}" stroke-width="2" stroke-dasharray="4 5" opacity=".8"/>`).join('') : '') +
+    P.map(([a, b]) => `<circle cx="${a}" cy="${b}" r="${r + 4}" fill="${c}" opacity=".25"/><circle cx="${a}" cy="${b}" r="${r}" fill="${c}"/>`).join('');
+};
+// Orion, le géant de l'hiver : ses trois étoiles bien alignées (la « ceinture ») et ses quatre coins
+const orion = (x, y, k = 1, c = '#FFF6C8') => [[0, 0, 4], [40, -50, 5], [8, -112, 4.5], [46, -100, 3.5], [16, -56, 3.5], [24, -60, 3.5], [32, -64, 3.5]]
+  .map(([a, b, r]) => `<circle cx="${x + a * k}" cy="${y + b * k}" r="${(r + 4) * k}" fill="${c}" opacity=".22"/><circle cx="${x + a * k}" cy="${y + b * k}" r="${r * k}" fill="${c}"/>`).join('');
+// des Scintilles vivantes : [x, y, largeur, couleur 0 = or, 1 = rose, 2 = bleue, 3 = rit]
+const SC = ['scintille', 'scintillerose', 'scintillebleue', 'scintillerit'];
+const scintilles = pts => pts.map(([x, y, w, c = 0, rot = 0]) => u(SC[c], x, y, w, { rot })).join('');
+// un lampion au bout de son bâton (x, y = la main qui le tient)
+const lampion = (x, y, c = 'lampion') => `<ellipse cx="${x + 40}" cy="${y + 70}" rx="46" ry="10" fill="#FFB347" opacity=".35"/>` + halo(x + 44, y - 46, 34, '#FFD27A', .35) + u('lampionbaton', x - 8, y - 85, 60) + u(c, x + 24, y - 78, 40);
+// la boîte de gouache noire et un pinceau
+const gouache = (x, y) => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="44" height="40" rx="8" fill="#2B2733" stroke="#6B3A1E" stroke-width="3"/><rect x="6" y="-8" width="32" height="12" rx="4" fill="#5A5566" stroke="#6B3A1E" stroke-width="3"/><circle cx="22" cy="22" r="8" fill="#fff" opacity=".25"/></g>`;
+// une craie grasse
+const craie = (x, y, c, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="0" width="38" height="12" rx="5" fill="${c}" stroke="#6B3A1E" stroke-width="2.5"/><rect x="10" y="0" width="16" height="12" fill="#fff" opacity=".45"/></g>`;
+// un rayon de lumière dans la nuit (halo doux)
+const halo = (x, y, r, c = '#FFE38A', op = .3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}"/>`;
+// la carte terminée : le Lièvre gratté, avec ses traits et un petit croissant (en coordonnées de la carte)
+const carteLievre = (x, y, w, h, rot = 0) => carte(x, y, w, h, lievreG(x + w * .14, y + h * .18, w * .0068, true, w * .045), 'noire', rot);
+// la fenêtre du salon, la nuit, avec la carte posée contre la vitre (elle brille)
+const vitreCarte = () => `<rect x="566" y="106" width="70" height="56" fill="#FFE38A" opacity=".25"/>` + carteLievre(570, 110, 62, 48);
+// des pointillés qui montrent un vol (d = chemin)
+const vol = (d, c = '#8E5BD0') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="3.5" stroke-dasharray="3 10" stroke-linecap="round"/>`;
+
+// le ciel du soir derrière la vitre du salon : quelques étoiles, Orion en haut
+const cielVitre = (extra = '') => orion(600, 160, .7) + extra;
+const nuitSalon = (extra = '') => salon(cielVitre(extra), true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".1"/>`;
+
+lancerHistoire({
+  numero: 8,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et le ciel à gratter",
+  morale: "Une lumière brille d’autant plus qu’il y a du noir autour d’elle : parfois, pour dessiner la lumière, il ne faut rien ajouter… mais enlever. Et chaque étoile a sa place : avec de la patience et de bons yeux, on finit toujours par trouver où elle va.<br><br><b>🎨 Défi dessin pour Lina :</b> fabrique ta propre <b>carte à gratter</b> ! Colorie toute une feuille épaisse avec des craies grasses de toutes les couleurs, en appuyant bien. Avec l’aide d’un adulte, recouvre-la de gouache noire mélangée à une goutte de savon liquide, puis laisse sécher. Avec un bâtonnet en bois ou un vieux stylo vide, gratte tout doucement un ciel d’hiver : une lune, des étoiles… et ta propre constellation en forme de lapin ! Bonus : noircis un carré au crayon à papier, puis dessine une lune et des étoiles avec ta <b>gomme</b>.",
+  couverture: () => nuitSalon() + lampe(150, 300) + halo(150, 270, 110, '#FFE38A', .12) +
+    u('table', 230, 330, 340) +
+    carte(300, 220, 200, 150, lievreG(328, 247, 1.36, true, 9) + etoileG(470, 240, 7) + etoileG(320, 350, 6)) +
+    u('croissantrit', 110, 140, 96) +
+    scintilles([[250, 250, 46, 0, -10], [520, 190, 40, 1, 12], [610, 150, 36, 2, -6], [470, 300, 34, 3, 8]]) +
+    u('grattoir', 470, 352, 80, { rot: -24 }) +
+    u('milasurprise', 520, 300, 150) + surprise(598, 304) +
+    tilou('tilou', 30, 380, 100) + titre('Hi hi !', 90, 372, 28, '#3E9B5A', -8) +
+    titre('Le ciel', 300, 74, 62, '#3F8EDB', -3) + titre('à gratter', 330, 140, 56, '#E8553E', -3),
+  fin: () => hiver('nuit', orion(120, 180, .9) + lievrePoints(200, 220, .9, true, '#FFF6C8', 3.5)) + flocons(8) +
+    maison(430, 150, 1.1) + `<rect x="463" y="260" width="55" height="51" fill="#FFE38A" opacity=".5"/>` + carteLievre(466, 262, 50, 38) +
+    u('maisonnoisette', 690, 268, 90) +
+    u('lapinneigeecharpe', 330, 300, 90) + coeurs(330, 280) +
+    u('lune', 610, 70, 70),
+  pages: [
+    {
+      scene: () => nuitSalon() + lampe(330, 300) + u('table', 200, 330, 340) +
+        u('lampion', 300, 300, 44) + u('lampionjaune', 350, 296, 44) + u('lampionbleu', 400, 300, 44) +
+        banquette() + u('tilou', 600, 116, 104) + titre('Déjà ?!', 700, 120, 28, '#E8553E', 6) +
+        u('mamie', 20, 236, 150) + u('mila', 160, 260, 140) + titre('Hmm…', 250, 250, 26, '#8E5BD0', -6),
+      texte: "Il est à peine cinq heures, et pourtant, derrière la fenêtre de Mamie Lavande, il fait déjà nuit noire. « Ce n’est pas juste, ronchonne Tilou, la nuit nous vole tout l’après-midi ! » Mamie sort trois lampions de papier d’un grand carton : « En décembre, les nuits sont les plus longues de l’année. Alors ce soir, on fera une <b>promenade aux lampions</b> dans le jardin, pour faire un peu de lumière ! » Mila a aussitôt une idée : elle va dessiner un grand <b>ciel étoilé</b> et le poser contre la vitre, pour que la promenade brille jusque dans la maison. Elle file chercher ses crayons ordinaires."
+    },
+    {
+      scene: () => nuitSalon() + lampe(560, 300) + u('table', 200, 330, 340) +
+        feuille(270, 200, 210, 160, -4, `<rect x="282" y="212" width="186" height="136" fill="#2F3F86"/>` +
+          [[310, 240], [360, 260], [420, 232], [446, 290], [330, 310], [390, 320], [300, 280]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="7" fill="#9AA0B8" stroke="#7E86A3" stroke-width="2"/>`).join('')) +
+        u('crayonbleu', 460, 352, 60, { rot: -16 }) +
+        u('mila', 30, 260, 150) + titre('Pfff…', 110, 250, 28, '#6F93BD', -6) +
+        tilou('tilououps', 610, 330, 104, { flip: true }) + parole(440, 200, 340, 'Des petits pois fatigués ?', 'd', 22) +
+        u('gribouillecouleurs', 500, 460, 66, { flip: true }),
+      texte: "Mila colorie tout le fond de sa feuille en bleu nuit, bien serré. Puis elle prend son crayon blanc pour dessiner les étoiles par-dessus… mais le blanc n’accroche presque pas sur le bleu. Ses étoiles sont toutes grises, toutes ternes. « On dirait des <b>petits pois fatigués</b> », lâche Tilou. Puis il voit la tête de sa sœur et ajoute vite : « Pardon… des petits pois très jolis quand même. » Mila soupire. Même en appuyant très fort, elle n’arrive pas à faire briller une seule étoile. Gribouille, qui adore les couleurs vives, penche la tête, tout perplexe."
+    },
+    {
+      scene: () => nuitSalon() + u('mamie', 20, 236, 150) +
+        `<g>` + cadre(196, 16, 588, 410) +
+        petit('Dessiner la lumière… en l’enlevant !', 490, 54, 26, '#8E5BD0') +
+        // 1. la gomme sur le crayon gris
+        `<rect x="222" y="80" width="170" height="150" rx="6" fill="#8D8D96" stroke="#6B3A1E" stroke-width="3"/>` +
+        `<g stroke="#77777F" stroke-width="2">${Array.from({ length: 12 }, (_, i) => `<path d="M${228 + i * 14} 86 l-8 138"/>`).join('')}</g>` +
+        `<circle cx="300" cy="140" r="30" fill="#FFFEF8"/><circle cx="314" cy="132" r="26" fill="#8D8D96"/>` +
+        etoileG(250, 108, 9) + etoileG(360, 106, 7) + etoileG(356, 190, 8) + etoileG(250, 196, 6) +
+        gomme(320, 210, -20) + petit('avec la gomme', 307, 256, 18, '#3F8EDB') + petit('sur du crayon gris', 307, 276, 18, '#3F8EDB') +
+        // 2. la carte à gratter en trois étapes
+        carte(420, 80, 100, 76, '', 'couleurs') + titre('1', 432, 76, 28, '#E8553E') +
+        carte(540, 80, 100, 76, '', 'noire') + titre('2', 552, 76, 28, '#E8553E') +
+        carte(660, 80, 100, 76, etoileG(690, 106, 10) + etoileG(736, 130, 8) + croissantG(724, 104, 14) + ligneG('M676 142 q14 -8 26 0', 3)) + titre('3', 672, 76, 28, '#E8553E') +
+        u('grattoir', 700, 150, 70, { rot: -30 }) +
+        petit('craies de couleur', 470, 182, 16) + petit('tout en noir', 590, 182, 16) + petit('on gratte !', 710, 182, 16) +
+        petit('la carte à gratter', 590, 214, 20, '#3F8EDB') +
+        // 3. le contraste
+        `<rect x="430" y="240" width="140" height="100" rx="8" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/><circle cx="500" cy="290" r="18" fill="#FFF3B0" stroke="#E6C84B" stroke-width="2"/>` +
+        `<rect x="600" y="240" width="140" height="100" rx="8" fill="#1B1726" stroke="#6B3A1E" stroke-width="2.5"/>` + halo(670, 290, 34, '#FFF3B0', .25) + `<circle cx="670" cy="290" r="18" fill="#FFF3B0" stroke="#E6C84B" stroke-width="2"/>` +
+        petit('même étoile…', 500, 360, 17) + petit('…bien plus brillante !', 670, 360, 17, '#E8553E') +
+        petit('Pour qu’une lumière brille, il faut du foncé tout autour.', 490, 400, 19, '#E8553E') + `</g>` +
+        u('crayons', 40, 440, 90),
+      texte: "Mamie Lavande s’approche en souriant. « Ma chérie, une lumière ne brille que s’il y a du <b>foncé tout autour</b>. Et souvent, pour dessiner une lumière, on ne l’ajoute pas : on l’<b>enlève</b> ! » Elle noircit un petit carré au crayon gris, tout doucement, puis, avec le coin de sa gomme, elle y fait apparaître une lune et des étoiles. Mila en reste bouche bée. « Et il y a encore mieux, continue Mamie : la <b>carte à gratter</b>. On colorie d’abord la feuille avec des craies grasses de toutes les couleurs, on recouvre tout de noir, et quand c’est sec, on gratte. Chaque trait gratté devient une lumière de couleur ! »"
+    },
+    {
+      scene: () => nuitSalon() + lampe(330, 300) + u('table', 200, 330, 340) +
+        carte(270, 236, 190, 130, '', 'moitie') + gouache(214, 326) + u('pinceau', 452, 240, 24, { rot: 30 }) +
+        craie(270, 366, '#FF6F91', -14) + craie(400, 362, '#4CC38A', 10) + craie(340, 368, '#FFD43B', 20) +
+        u('mamie', 470, 236, 150) +
+        u('miladessine', 20, 260, 140) +
+        u('crayons', 130, 450, 110) + halo(206, 470, 34, '#FFE38A', .45) + u('grattoir', 160, 446, 90, { rot: -18 }) + etincelles([[150, 440, .5], [250, 450, .6], [196, 420, .4]]) +
+        u('zelie', 590, 456, 100, { flip: true }) + tilou('tilou', 690, 330, 100, { flip: true }),
+      texte: "Toute la famille se met au travail. Mila, Tilou et Zélie, qui vient d’arriver avec son bonnet plein de neige, colorient une grande carte avec des craies grasses : une bande jaune, une orange, une rose, une violette, une bleue, une verte. Puis Mamie la recouvre de gouache noire mélangée à une goutte de savon liquide : « Grâce au savon, la peinture s’enlèvera plus facilement. » Pendant que la carte sèche, Mila range la boîte des <b>crayons magiques</b>… et découvre, tout au fond, un objet qu’elle n’avait jamais remarqué : un petit <b>bâton de bois</b>, avec une étoile gravée sur le manche. « Un <b>grattoir magique</b>, chuchote-t-elle. Il est fait pour ça ! »"
+    },
+    {
+      scene: () => nuitSalon() + lampe(560, 300) + u('table', 200, 330, 340) +
+        carte(270, 236, 200, 130) +
+        u('grattoir', 380, 330, 80, { rot: -30 }) +
+        etincelles([[300, 250, .5], [450, 280, .5]]) +
+        scintilles([[280, 140, 44, 0, -8], [340, 90, 38, 2, 6], [410, 130, 42, 1, -4], [480, 80, 36, 0, 10], [520, 160, 40, 2, -6], [230, 80, 36, 1, 4], [380, 30, 34, 0, 0], [600, 210, 34, 1, -8], [170, 140, 30, 2, 6]]) +
+        titre('POP !', 600, 110, 50, '#E8553E', 6) + titre('POP !', 160, 190, 34, '#3F8EDB', -6) +
+        u('milasurprise', 30, 260, 150) + surprise(108, 264) +
+        u('zelie', 470, 450, 104, { flip: true }) + tilou('tilou', 640, 330, 110, { flip: true }),
+      texte: "Quand la carte est sèche, Mila pose la pointe du grattoir sur le noir et trace une toute petite étoile. Le noir s’en va, et l’étoile apparaît, jaune comme un bouton d’or. Elle en gratte une deuxième, rose, puis une troisième, bleue… En tout, elle sème <b>neuf étoiles</b> un peu partout sur la carte. Soudain : <b>POP ! POP ! POP !</b> Les étoiles se décollent de la carte et s’envolent dans le salon, en pétillant comme des bulles ! Elles ont de petits yeux ronds et des sourires minuscules. « Des <b>Scintilles</b> ! » s’écrie Zélie, émerveillée. Mais sur la table, la carte est redevenue… toute noire."
+    },
+    {
+      scene: () => nuitSalon() + lampe(400, 300) + halo(400, 250, 90, '#FFE38A', .15) +
+        u('croissantrit', 340, 150, 110) + u('gribouillecouleurs', 392, 196, 44) +
+        u('table', 140, 340, 320) + carte(210, 250, 180, 120, ligneG('M330 300 l10 6', 3)) + titre('crac', 360, 286, 20, '#E8553E', 8) +
+        scintilles([[560, 70, 36, 0], [620, 120, 34, 1, 8], [690, 80, 36, 2, -6], [250, 120, 34, 0, 6], [180, 70, 32, 1]]) +
+        tilou('tilou', 20, 330, 110) + titre('Un croissant !', 120, 310, 30, '#3E9B5A', -6) +
+        u('milarit', 560, 260, 140, { flip: true }) + u('zelie', 470, 450, 100, { flip: true }),
+      texte: "« À moi ! » Tilou attrape le grattoir et dessine une grosse lune en forme de croissant. Il appuie si fort que le papier fait <b>crac</b> ! « Doucement, souffle Mila, on gratte tout léger, sinon on troue la carte. » Trop tard : <b>POP !</b> Une petite lune s’échappe à son tour, coiffée d’un bonnet de nuit bleu. Elle se balance au-dessus de la lampe comme dans un hamac, et Gribouille saute dedans en riant. « On dirait un <b>croissant</b> du petit-déjeuner, pouffe Tilou. Je t’appelle <b>Croissant</b> ! » La petite lune bâille, ravie : « Croissant… j’aime bien. Ça sent bon le beurre ! »"
+    },
+    {
+      scene: () => salon('', true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".1"/>` + LIEVRE.map(([a, b], i) => u(SC[i % 3], 566 + a * 1.5 - 11, 80 + b * 1.5 - 11, 22)).join('') +
+        u('table', 140, 340, 320) + carte(210, 250, 180, 120) +
+        scintilles([[620, 260, 34, 1, -10], [700, 300, 30, 0, 8], [520, 230, 32, 2, 6], [470, 150, 30, 0], [660, 330, 30, 2, -6], [740, 250, 28, 1]]) +
+        vol('M470 170 Q520 240 560 180 T640 150', '#FFD43B') +
+        u('croissant', 330, 120, 80) +
+        u('mila', 20, 260, 150) + titre('?', 120, 250, 40, '#3F8EDB', -8) +
+        u('zelie', 360, 450, 110) + u('mamie', 560, 300, 140, { flip: true }),
+      texte: "Mila essaie encore : elle gratte une étoile, puis une autre. Mais chaque fois, POP, la nouvelle étoile s’envole, et la carte redevient noire. « Je n’aurai jamais mon ciel pour la promenade », murmure-t-elle, un peu découragée. Zélie, elle, ne quitte pas les Scintilles des yeux. Elles volent jusqu’à la fenêtre, se collent contre la vitre en formant toujours le même dessin… puis elles se dispersent et recommencent. « Elles ne jouent pas, dit Zélie en sortant sa loupe. Elles <b>cherchent quelque chose</b>. Et regardez : elles se tournent toujours vers le même coin du ciel. »"
+    },
+    {
+      scene: () => nuitSalon() +
+        `<g>` + cadre(220, 16, 564, 410) + petit('Énigme de Zélie', 502, 54, 26, '#8E5BD0') +
+        `<rect x="250" y="76" width="300" height="250" rx="12" fill="#1F2C66" stroke="#8B5A2B" stroke-width="6"/>` +
+        lievrePoints(302, 116, 2, false, '#FFF6C8', 6) +
+        petit('les 9 Scintilles sur la vitre', 400, 350, 18, '#3F8EDB') +
+        `<rect x="580" y="76" width="180" height="250" rx="12" fill="#1F2C66" stroke="#8B5A2B" stroke-width="6"/>` +
+        orion(640, 206, 1) + lievrePoints(614, 234, .55, false, '#FFF6C8', 3) +
+        petit('le ciel dehors', 670, 350, 18, '#3F8EDB') +
+        petit('Quel animal dessinent les Scintilles ?', 502, 384, 21) + petit('Indice : deux longues oreilles… et trois étoiles alignées !', 502, 410, 18, '#E8553E') + `</g>` +
+        u('zelie', 40, 430, 110) + u('scintille', 120, 330, 40, { rot: -10 }) + quoi(130, 300, .8),
+      texte: "Zélie dessine sur un papier les neuf points que forment les Scintilles sur la vitre. Puis elle colle son nez au carreau et regarde le vrai ciel, au-dessus du jardin. « Voici mon énigme ! Les Scintilles se rangent toujours de la même façon, comme si elles <b>recopiaient</b> quelque chose. Relie les points dans ta tête : quel <b>animal</b> dessinent-elles ? Et où ont-elles bien pu voir ce dessin ? » Elle ajoute un indice, avec son air le plus mystérieux : « Cherchez deux longues oreilles… et, juste au-dessus, trois étoiles bien alignées. » <b>Et toi, as-tu trouvé ?</b>"
+    },
+    {
+      scene: () => salon(orion(604, 120, .62) + lievrePoints(580, 150, .58, true, '#FFF6C8', 3), true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".1"/>` +
+        `<g>` + cadre(150, 26, 360, 236) +
+        lievrePoints(210, 66, 2.3, true, '#3F8EDB', 6) + petit('le Lièvre !', 250, 80, 24, '#E8553E') + `</g>` +
+        scintilles([[520, 300, 30, 0], [560, 280, 28, 1], [600, 300, 30, 2], [640, 280, 28, 0], [680, 300, 30, 1]]) +
+        u('mamie', 20, 236, 150) + u('milarit', 200, 290, 130) + u('zelie', 360, 450, 104) +
+        tilou('tilou', 630, 330, 110, { flip: true }),
+      texte: "Un animal aux grandes oreilles, avec des pattes pour courir : c’est un <b>lièvre</b>, le cousin sauvage des lapins ! Et les Scintilles l’ont vu dans le ciel. « Bravo, Zélie, sourit Mamie. Ces trois étoiles alignées, c’est la ceinture d’<b>Orion</b>, le grand géant de l’hiver. Et juste en dessous, il y a une constellation plus discrète : le <b>Lièvre</b>. Il y a très longtemps, les gens ont relié ces étoiles avec des traits imaginaires, comme un jeu de points à relier. » Mila comprend enfin : « J’ai gratté mes étoiles n’importe où ! Elles n’avaient pas de dessin où se ranger, alors elles sont parties chercher leur place. »"
+    },
+    {
+      scene: () => nuitSalon() + lampe(560, 300) + u('table', 200, 330, 340) +
+        carte(260, 226, 200, 140, lievreG(288, 252, 1.36, true, 9)) +
+        u('grattoir', 420, 330, 70, { rot: -30 }) +
+        scintilles([[300, 150, 34, 0, -6], [380, 120, 30, 1, 6], [450, 160, 32, 2]]) + vol('M330 170 Q330 210 320 240', '#FFD43B') + vol('M400 150 Q420 200 400 250', '#FF9FC0') +
+        titre('POP !', 520, 140, 40, '#E8553E', 6) +
+        u('miladessine', 30, 250, 150) +
+        u('croissant', 600, 110, 70) + u('zelie', 480, 450, 104, { flip: true }) + tilou('tilou', 650, 340, 104, { flip: true }),
+      texte: "« Scintilles, voulez-vous que je vous dessine votre maison ? » demande Mila. Les petites étoiles hochent la tête toutes ensemble. Alors Mila reprend le grattoir et, cette fois, elle gratte <b>tout léger</b>, comme une caresse. Elle trace le Lièvre avec des traits très fins : les deux oreilles, la tête, le dos, les pattes. Puis, au bout de chaque trait, elle laisse une petite place ronde. <b>POP !</b> La première Scintille plonge dans sa place, puis la deuxième, puis toutes les autres, chacune à son étoile. Sur le noir, un lièvre de lumière multicolore se met à briller. « Ça, c’est un vrai ciel ! » s’écrie Tilou."
+    },
+    {
+      scene: () => hiver('nuit', orion(140, 170, .8) + lievrePoints(110, 200, .7, true, '#FFF6C8', 3)) + flocons(10) +
+        maison(430, 150, 1.1) + `<rect x="463" y="260" width="55" height="51" fill="#FFE38A" opacity=".5"/>` + carteLievre(466, 262, 50, 38) +
+        mila('milarit', 20, 280, 120) + lampion(110, 380, 'lampionjaune') +
+        tilou('tilou', 160, 330, 90) + lampion(234, 412, 'lampion') +
+        u('mamie', 270, 270, 120) + lampion(366, 372, 'lampionbleu') +
+        u('zelie', 330, 430, 84) +
+        u('lapinneigeecharpe', 640, 360, 80, { flip: true }) + coeurs(650, 340) +
+        u('pirouetterit', 720, 380, 70, { flip: true }),
+      texte: "Au moment de la promenade, Mila pose la carte contre la vitre, et toute la famille sort dans le jardin enneigé, lampions à la main. Les lampions font des ronds de lumière orangée sur la neige, et derrière eux, à la fenêtre, le lièvre d’étoiles scintille de toutes ses couleurs. Un petit lapin blanc à l’écharpe rouge sort du bois en bondissant : c’est <b>Flocon</b> ! « Un lapin d’étoiles, comme moi ! » Pirouette accourt de la Maison-Noisette en faisant une pirouette de joie. Mamie montre le ciel du bout de son lampion : « Et là-haut, voici les trois étoiles d’Orion… et, juste en dessous, le vrai Lièvre. »"
+    },
+    {
+      scene: () => salon(`<circle cx="700" cy="100" r="22" fill="#FFF6C8"/>`, true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".16"/>` +
+        vitreCarte() + u('table', 200, 330, 340) +
+        pageCarnet(250, 220, 220, 130) +
+        halo(360, 250, 70, '#FFE98A', .3) +
+        u('croissantdort', 326, 190, 70) + u('gribouillecouleurs', 270, 284, 56) + u('zigzag', 352, 298, 52) + u('chouette', 420, 282, 44) +
+        u('miladessine', 30, 250, 150) + u('mamie', 560, 236, 150, { flip: true }) +
+        tilou('tilou', 470, 410, 90, { flip: true }) + titre('Chut…', 520, 400, 24, '#8E5BD0', 6),
+      texte: "Le soir, au moment d’ouvrir le carnet bleu, Croissant demande d’une petite voix : « Est-ce que je peux rester avec vous ? Les Scintilles ont leur ciel… moi, j’aimerais bien une maison aussi. » Mila sourit : « Tu seras la <b>veilleuse</b> du carnet. » Croissant se suspend au-dessus de Gribouille, de Zigzag et de Plumette, et sa douce lumière jaune éclaire toute la page. « Dis, Mamie, demande Tilou, est-ce que Croissant deviendra une pleine lune ? » « Les vraies lunes changent de forme chaque soir, répond Mamie, mais lui, il est parfait comme il est. » Et Croissant s’endort en ronronnant, juste comme un chat."
+    }
+  ]
+});
+</script>
+</body>
+</html>

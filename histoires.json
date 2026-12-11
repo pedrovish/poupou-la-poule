@@ -913,5 +913,17 @@
     "objet": "flocondor",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 8,
+    "titre": "Mila et le ciel à gratter",
+    "resume": "En décembre, la nuit tombe dès cinq heures ! Pour la promenade aux lampions, Mila fabrique une carte à gratter… avec un grattoir magique trouvé au fond de la boîte. POP ! Ses neuf étoiles s’envolent dans le salon, et Tilou fait naître une petite lune en bonnet de nuit. Mais où les Scintilles veulent-elles aller ? L’énigme de Zélie se cache dans le ciel d’hiver…",
+    "date": "2026-12-11",
+    "fichier": "/histoires/lina/08-le-ciel-a-gratter.html",
+    "couleur": "#DDE3F7",
+    "objet": "croissant",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

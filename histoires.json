@@ -890,5 +890,16 @@
     "couleur": "#FDF0C8",
     "objet": "boitegrelots",
     "neige": true
+  },
+  {
+    "enfant": "axel",
+    "numero": 8,
+    "titre": "Gégé la grue et la grande étoile",
+    "resume": "HOP ! HOP ! L’étoile du sapin va tout en haut, mais Loulou est trop sghir… Mais VROUM VROUM, voilà Gégé la grue : « Mat-khafch, Loulou ! » Monte, monte, monte…",
+    "date": "2026-12-11",
+    "fichier": "/histoires/axel/08-gege-la-grue-et-la-grande-etoile.html",
+    "couleur": "#FFF0C2",
+    "objet": "grue",
+    "planche": "/assets/enfants/axel.svg"
   }
 ]

@@ -26,7 +26,10 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Afak** — s’il te plaît (n°6 : « Afak, Pilou ! »)
 - **Fin howa ?** — où il est ? (n°7 : « Fin howa ? Où il est ? »)
 - **Hna !** — ici ! (n°7 : « Hna ! Le voilà ! »)
-- *(à venir : Wakha (d’accord), Iyeh (oui), Sghir (petit), Kbir (grand), Nmout b-dahk (je meurs de rire)…)*
+- **Sghir** — petit (n°8 : « Ana sghir… je suis trop petit »)
+- **Ana** — moi, je (n°8 : « Ana sghir »)
+- **Kbir / Kbira** — grand / grande (n°8 : Gégé la grue, toute kbira)
+- *(à venir : Wakha (d’accord), Iyeh (oui), Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
 6 à 8 pages, **1 à 2 phrases très courtes** par page (5 à 12 mots). Onomatopées (VROUM, BIP BIP, BOUM, PLOUF, TIC TAC TOC), répétitions (« roule, roule, roule »), un grand personnage bien lisible par page, peu d’éléments dans le décor, gros mot-son écrit dans la scène. Vocabulaire du tout-petit.
@@ -52,6 +55,8 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `pieuvre` — **Poulpy, la petite pieuvre** violette aux joues roses, avec plein de grands bras tout doux et bouclés, gentille et patiente (« BLOUP BLOUP ! ») ; variante `pieuvrerit` (yeux fermés, rit). Fonction `bras(x1, y1, x2, y2)` (un long bras qui s’allonge, à dessiner AVANT Poulpy) dans l’histoire n°7.
 - `conque` — le **coquillage qui chante** de Requinou (conque rose : TOUUU !). Fonctions `requinouConque(id, x, y, w)` (Requinou qui souffle dedans) et `notes()` dans l’histoire n°7.
 - `rocher` — gros rocher gris avec un petit trou noir en bas. Fonctions `rocher(x, w)` (posé sur le sable) et `trou(x, w)` (milieu du trou) dans l’histoire n°7.
+- `grue` — **Gégé la grue** : camion-grue jaune avec des yeux, des bandes jaunes et noires, un gyrophare orange, trois roues de chaque côté et de petits pieds (« VROUM VROUM ! »), toute kbira, elle soulève tout doucement. Le grand bras se dessine à part : fonctions `gege(x, y, w, tx, ty, cable)` (camion + bras du pivot jusqu’au bout tx, ty + câble + crochet), `crochet()` (point où l’on pend un objet) dans l’histoire n°8.
+- `sapinloulou` — le **sapin décoré** de Loulou (boules, guirlandes dorées, sans étoile), planté dans l’herbe ; `etoilenoel` — la **grande étoile** qui sourit, avec un petit anneau pour la pendre. Fonctions `sapin(x, w)`, `pointe()`, `etoile(ax, ay, w)` (pendue par l’anneau), `enHaut()` (l’étoile posée en haut, avec halo la nuit), `lumieres()` et `halo()` dans l’histoire n°8.
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
@@ -62,3 +67,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 5. Toto le chasse-neige — il neige, la petite voiture rouge reste coincée dans un gros tas de neige (POUF !) ; les roues tournent dans le vide, Loulou a froid (l-bard) ; Toto le chasse-neige pousse toute la neige, la voiture repart (Yallah !) et avec la neige on fait un bonhomme de neige : zwin !
 6. Pilou le petit avion — le vent emporte le ballon rouge de Loulou (FFFIOU ! « Lla ! Lla ! ») ; Pilou le petit avion vole tout là-haut, attrape la ficelle avec sa petite roue et le rapporte (« Choukran bzaf ! »), puis fait un grand looping.
 7. Poulpy et le coquillage qui chante — sous la mer, le coquillage qui chante de Requinou roule dans un petit trou sous un rocher (« Fin howa ? ») ; le nez de Requinou et le sous-marin de Loulou sont trop gros (BONK !) ; Poulpy la petite pieuvre glisse un grand bras tout doux et le rapporte (« Hna ! »), puis TOUUU, tout le monde danse.
+8. Gégé la grue et la grande étoile — Loulou décore son sapin mais la grande étoile va tout en haut ; il saute (HOP ! HOP !), trop haut (« Ana sghir… ») ; la grue de Dédé est trop courte ; Gégé la grue, toute kbira, lève son grand bras et pose l’étoile (TIC ! « Safi ! »), et la nuit l’étoile brille : zwina !

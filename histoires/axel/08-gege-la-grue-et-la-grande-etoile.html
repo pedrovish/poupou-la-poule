@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gégé la grue et la grande étoile</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const nuages = () => u('nuage', 30, 30, 140) + u('nuage', 560, 50, 120);
+// le sapin de Loulou, posé sur l’herbe (bas du tronc à y = yb) ; pointe() = le haut du sapin
+const sapin = (x, w, yb = 450) => u('sapinloulou', x, yb - 1.25 * w, w);
+const pointe = (x, w, yb = 450) => [x + w / 2, yb - 1.25 * w + 0.15 * w];
+// les petites lumières du sapin, la nuit
+const lumieres = (x, w, yb = 450) => {
+  const y0 = yb - 1.25 * w, k = w / 200;
+  return `<g fill="#FFF3A8" stroke="#FFD43B" stroke-width="2">` +
+    [[72, 82], [100, 98], [126, 78], [50, 138], [100, 162], [150, 134], [28, 198], [100, 222], [172, 194]]
+      .map(([a, b]) => `<circle cx="${x + a * k}" cy="${y0 + b * k}" r="${6 * k}"/><circle cx="${x + a * k}" cy="${y0 + b * k}" r="${14 * k}" fill="#FFF3A8" stroke="none" opacity=".35"/>`).join('') + `</g>`;
+};
+// la grande étoile ; on la pend par son petit anneau au point (ax, ay)
+const etoile = (ax, ay, w, o = {}) => u('etoilenoel', ax - w / 2, ay - 0.092 * w, w, o);
+// la grande étoile posée tout en haut du sapin, avec son halo la nuit
+const enHaut = (x, w, ew, nuit = false) => { const [px, py] = pointe(x, w), ay = py - 0.8 * ew; return (nuit ? halo(px, ay + 0.54 * ew, 0.62 * ew) : '') + etoile(px, ay, ew); };
+// un halo doré qui brille
+const halo = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFE27A" opacity=".3"/><circle cx="${cx}" cy="${cy}" r="${r * 0.75}" fill="#FFF1B0" opacity=".9"/>` +
+  `<g stroke="#FFE27A" stroke-width="5" stroke-linecap="round"><path d="M${cx - r - 14} ${cy} h-18 M${cx + r + 14} ${cy} h18 M${cx} ${cy - r - 14} v-18 M${cx - r * 0.8} ${cy - r * 0.8} l-12 -12 M${cx + r * 0.8} ${cy - r * 0.8} l12 -12"/></g>`;
+// Gégé la grue : le camion, puis son grand bras (du pivot au bout), le câble et le crochet
+const pivot = (x, y, w) => [x + 0.2667 * w, y + 0.2867 * w];
+const brasGrue = (px, py, tx, ty, k, cable) => {
+  const mx = px + (tx - px) * 0.56, my = py + (ty - py) * 0.56, hy = ty + cable;
+  const trait = (x1, y1, x2, y2, e, c) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#8A6200" stroke-width="${e + 8 * k}" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="${e}" stroke-linecap="round"/>`;
+  return `<path d="M${tx} ${ty} V${hy}" stroke="#4A3A30" stroke-width="${3.5 * k}"/>` +
+    `<path d="M${tx} ${hy} v${8 * k} a${8 * k} ${8 * k} 0 1 1 ${-12 * k} ${6 * k}" fill="none" stroke="#7B8A96" stroke-width="${6 * k}" stroke-linecap="round"/>` +
+    trait(mx, my, tx, ty, 16 * k, '#FFE27A') + trait(px, py, mx, my, 26 * k, '#FFD43B') +
+    `<circle cx="${tx}" cy="${ty}" r="${9 * k}" fill="#C9D3DB" stroke="#4A3A30" stroke-width="${3 * k}"/>` +
+    `<circle cx="${px}" cy="${py}" r="${16 * k}" fill="#FFC21A" stroke="#8A6200" stroke-width="${4 * k}"/><circle cx="${px}" cy="${py}" r="${5 * k}" fill="#8A6200"/>`;
+};
+// le point où l’on accroche l’étoile, sous le crochet
+const crochet = (tx, ty, k, cable) => [tx - 6 * k, ty + cable + 20 * k];
+const gege = (x, y, w, tx, ty, cable = 40) => { const k = w / 300; return u('grue', x, y, w) + brasGrue(...pivot(x, y, w), tx, ty, k, cable); };
+// des traits de vitesse
+const vitesse = (x, y, c = '#fff') => `<g stroke="${c}" stroke-width="7" stroke-linecap="round" opacity=".9"><path d="M${x} ${y} h-60 M${x - 16} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+// petits traits : Loulou saute !
+const saut = (x, y) => `<g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".95"><path d="M${x - 40} ${y} l-14 18 M${x} ${y + 6} v22 M${x + 40} ${y} l14 18"/></g>`;
+
+lancerHistoire({
+  numero: 8,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Gégé la grue et la grande étoile",
+  morale: "Quand on est trop petit, un grand ami peut nous aider&nbsp;! <b>Choukran</b>, Gégé&nbsp;!",
+  couverture: () => decor('jour') + nuages() +
+    sapin(120, 230) +
+    gege(430, 240, 330, 235, 50, 22) + etoile(...crochet(235, 50, 1.1, 22), 80) +
+    u('loulourit', 20, 330, 170) +
+    titre('VROUM !', 600, 170, 80, '#FFB020', -6),
+  fin: () => decor('nuit', u('lune', 330, 40, 70)) +
+    sapin(60, 220) + lumieres(60, 220) + enHaut(60, 220, 84, true) +
+    gege(450, 250, 310, 540, 160, 26) +
+    u('loulourit', 280, 330, 160) +
+    coeurs(330, 300) + bulle(470, 60, 'Bslama, Gégé !', 220),
+  pages: [
+    {
+      scene: () => decor('jour') + nuages() +
+        u('maison', 590, 210, 190) +
+        sapin(320, 230) +
+        u('boitedeco', 560, 390, 120) +
+        u('loulourit', 80, 290, 200) +
+        bulle(60, 190, 'Zwin !', 120),
+      texte: "<b>Loulou</b> décore son <b>sapin</b>&nbsp;: des boules, des guirlandes… «&nbsp;<b>Zwin</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => decor('jour') + nuages() +
+        sapin(460, 260) +
+        u('loulou', 140, 190, 200, { rot: -8 }) + etoile(292, 288, 66, { rot: -10 }) +
+        saut(240, 410) +
+        titre('HOP ! HOP !', 230, 140, 72, '#E8483F', -6),
+      texte: "Il reste la grande <b>étoile</b>, tout en haut&nbsp;! Loulou saute&nbsp;: <b>HOP</b>&nbsp;! <b>HOP</b>&nbsp;!"
+    },
+    {
+      scene: () => decor('jour') + nuages() +
+        sapin(460, 260) +
+        u('louloutriste', 120, 290, 200) + etoile(360, 400, 70, { rot: 20 }) +
+        bulle(60, 190, 'Ana sghir…', 170) +
+        titre('Ouin…', 300, 130, 70, '#7FB8EC', -4),
+      texte: "Trop haut… «&nbsp;<b>Ana sghir</b>… je suis trop petit.&nbsp;» Loulou est tout triste."
+    },
+    {
+      scene: () => decor('jour') + nuages() +
+        sapin(15, 220) +
+        u('depanneuse', 230, 280, 330) + etoile(248, 372, 72) +
+        u('louloutriste', 600, 320, 160) +
+        titre('BIP BIP…', 470, 150, 70, '#FF9F1C', -5) +
+        titre('Trop court !', 470, 230, 52, '#E8483F', -5),
+      texte: "<b>BIP BIP</b>&nbsp;! Dédé la dépanneuse essaie avec sa grue… Oh non, trop court&nbsp;!"
+    },
+    {
+      scene: () => decor('jour') + nuages() +
+        gege(330, 240, 340, 300, 160, 30) + vitesse(320, 400) +
+        u('louloutriste', 40, 330, 170) +
+        titre('VROUM VROUM !', 560, 130, 56, '#FFB020', -5) +
+        bulle(30, 220, 'Mat-khafch, Loulou !', 270),
+      texte: "<b>VROUM VROUM</b>&nbsp;! Voici <b>Gégé la grue</b>, toute <b>kbira</b>, toute grande&nbsp;! «&nbsp;<b>Mat&#8209;khafch</b>, Loulou&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => decor('jour') + nuages() +
+        sapin(130, 240) +
+        gege(450, 230, 320, 400, 120, 60) + etoile(...crochet(400, 120, 320 / 300, 60), 84) +
+        `<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".95"><path d="M330 300 v-50 m-14 14 l14 -14 l14 14"/><path d="M470 320 v-50 m-14 14 l14 -14 l14 14"/></g>` +
+        u('loulou', 10, 360, 140) +
+        titre('Monte, monte…', 560, 515, 52, '#FFB020', -4),
+      texte: "Gégé lève son grand bras… avec l’étoile&nbsp;! Monte, monte, monte…"
+    },
+    {
+      scene: () => decor('jour') + nuages() +
+        sapin(200, 230) +
+        gege(470, 240, 310, pointe(200, 230)[0] + 6, pointe(200, 230)[1] - 0.8 * 84 - 20 * 310 / 300 - 30, 30) +
+        enHaut(200, 230, 84) +
+        u('loulourit', 10, 340, 160) +
+        titre('TIC !', 160, 120, 76, '#E8483F', -6) +
+        bulle(610, 120, 'Safi !', 110) +
+        bulle(10, 250, 'Choukran bzaf !', 230),
+      texte: "<b>TIC</b>&nbsp;! L’étoile est tout en haut. «&nbsp;<b>Safi</b>&nbsp;!&nbsp;» «&nbsp;<b>Choukran bzaf</b>, Gégé&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => decor('nuit', u('lune', 640, 60, 90)) +
+        sapin(270, 250) + lumieres(270, 250) + enHaut(270, 250, 92, true) +
+        u('loulourit', 40, 330, 180) +
+        gege(560, 320, 220, 600, 210, 20) +
+        titre('Zwina !', 170, 160, 70, '#FFD43B', -6),
+      texte: "La nuit, l’étoile brille, brille… «&nbsp;<b>Zwina</b>&nbsp;!&nbsp;» Youpi&nbsp;!"
+    }
+  ]
+});
+</script>
+</body>
+</html>

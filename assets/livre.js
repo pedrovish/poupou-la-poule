@@ -63,7 +63,8 @@
     trognon: 1.5, sapindecore: 1.5, boitedeco: 0.75, poupoufarine: 1, caramelfarine: 180 / 220, coincoinfarine: 1, sapinfarine: 1.3,
     appareilphoto: 240 / 140, flash: 1, hamidpullsurpris: 256 / 160, caramelroi: 180 / 220, margueriteboules: 240 / 300,
     aimant: 1, cuillere: 3.5, fourchette: 3.5, gamelle: 0.5, gamellevide: 0.5, caramelsoupe: 180 / 220, margueritecloche: 240 / 300,
-    cle: 50 / 120, coffre: 0.8, coffreouvert: 0.8, biscuit: 1, boiteoutils: 110 / 180
+    cle: 50 / 120, coffre: 0.8, coffreouvert: 0.8, biscuit: 1, boiteoutils: 110 / 180,
+    boitegrelots: 140 / 200, couronnenoel: 170 / 160
   };
 
   // planches supplémentaires (une par enfant) : id du dessin -> fichier SVG

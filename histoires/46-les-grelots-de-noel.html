@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et les grelots de Noël</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w);
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// les collines toutes blanches de neige (par-dessus le décor)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>` +
+  `<g fill="#C9DDEE"><ellipse cx="120" cy="490" rx="40" ry="5"/><ellipse cx="420" cy="520" rx="56" ry="6"/><ellipse cx="680" cy="480" rx="44" ry="5"/></g>`;
+// des flocons qui tombent (n petits flocons, et quelques gros)
+const flocons = (n = 22, gros = true) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 330 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  if (gros) s += u('flocon', 40, 230, 30, { rot: 10 }) + u('flocon', 330, 170, 26) + u('flocon', 720, 250, 28, { rot: 20 });
+  return s;
+};
+// un toit de neige sur la grange (x, y, largeur)
+const toitNeige = (x, y, w) => { const k = w / 260;
+  return `<path d="M${x + 4 * k} ${y + 92 * k} L${x + 130 * k} ${y + 2 * k} L${x + 256 * k} ${y + 92 * k} C${x + 240 * k} ${y + 102 * k} ${x + 230 * k} ${y + 86 * k} ${x + 214 * k} ${y + 84 * k} L${x + 130 * k} ${y + 22 * k} L${x + 46 * k} ${y + 84 * k} C${x + 30 * k} ${y + 90 * k} ${x + 20 * k} ${y + 102 * k} ${x + 4 * k} ${y + 92 * k}Z" fill="#fff" stroke="#C9DDEE" stroke-width="3" stroke-linejoin="round"/>`; };
+
+/* ---- les grelots ---- */
+// un grelot (centre x, haut y, taille) avec de petits traits qui vibrent
+const gr = (cx, y, s, son = true) => u('grelot', cx - s / 2, y, s) + (son ?
+  `<g fill="none" stroke="#F2B705" stroke-width="${Math.max(2.5, s / 12)}" stroke-linecap="round"><path d="M${cx - s * .75} ${y + s * .3} q-${s * .18} ${s * .25} 0 ${s * .5} M${cx + s * .75} ${y + s * .3} q${s * .18} ${s * .25} 0 ${s * .5}"/></g>` : '');
+// x d'un point d'un dessin (fraction fx de la largeur), retourné si flip
+const px = (x, w, fx, o) => o.flip ? x + w - fx * w : x + fx * w;
+// Caramel avec un grelot au bout de sa queue en tire-bouchon
+const caramelG = (id, x, y, w, o = {}) => u(id, x, y, w, o) + gr(px(x, w, 0.1, o), y + 0.33 * w, 0.15 * w, o.son !== false);
+// Marguerite avec un grelot sur chaque corne et un au bout de la queue
+const vacheG = (id, x, y, w, o = {}) => u(id, x, y, w, o) +
+  gr(px(x, w, 0.765, o), y + 0.06 * w, 0.075 * w, false) + gr(px(x, w, 0.95, o), y + 0.08 * w, 0.075 * w, false) +
+  gr(px(x, w, 0.1, o), y + 0.6 * w, 0.08 * w, o.son !== false);
+// Coin-Coin avec un grelot à chaque patte
+const canardG = (id, x, y, w, o = {}) => u(id, x, y, w, o) +
+  gr(px(x, w, 0.33, o), y + 0.88 * w, 0.2 * w, false) + gr(px(x, w, 0.56, o), y + 0.88 * w, 0.2 * w, o.son !== false);
+// Flocon le mouton, des grelots plein la laine (un sur la tête)
+const moutonG = (id, x, y, w, o = {}) => u(id, x, y, w, o) +
+  gr(px(x, w, 0.25, o), y + 0.22 * w, 0.12 * w, false) + gr(px(x, w, 0.48, o), y + 0.16 * w, 0.12 * w, false) +
+  gr(px(x, w, 0.2, o), y + 0.5 * w, 0.12 * w, false) + gr(px(x, w, 0.42, o), y + 0.5 * w, 0.12 * w, false) +
+  gr(px(x, w, 0.78, o), y + 0.08 * w, 0.11 * w, o.son !== false);
+// de la neige tombée sur le dos de Caramel (même place que caramel)
+const neigeDos = (x, y, w, o = {}) => { const k = w / 220, X = v => o.flip ? x + w - v * k : x + v * k;
+  return `<path d="M${X(40)} ${y + 70 * k} C${X(40)} ${y + 30 * k} ${X(100)} ${y + 20 * k} ${X(130)} ${y + 44 * k} C${X(150)} ${y + 10 * k} ${X(210)} ${y + 20 * k} ${X(200)} ${y + 70 * k} C${X(170)} ${y + 82 * k} ${X(150)} ${y + 64 * k} ${X(130)} ${y + 76 * k} C${X(100)} ${y + 88 * k} ${X(70)} ${y + 72 * k} ${X(40)} ${y + 70 * k}Z" fill="#fff" stroke="#C9DDEE" stroke-width="3" stroke-linejoin="round"/>`; };
+// des notes de musique qui dansent
+const notes = (x, y) => u('note', x, y, 30, { rot: -12 }) + u('note', x + 40, y - 30, 24, { rot: 10 }) + u('note', x + 76, y + 4, 28, { rot: -4 });
+
+lancerHistoire({
+  numero: 46,
+  titre: "Poupou et les grelots de Noël",
+  morale: "Avant de prendre les affaires de Papi ou de décorer les copains, on demande… Et après une bêtise, on dit pardon et on aide à tout réparer !",
+  couverture: () => decor('jour') + u('nuage', 40, 40, 120) + u('nuage', 640, 30, 110) + neige() +
+    u('grange', 10, 150, 220) + toitNeige(10, 150, 220) +
+    caramelG('caramel', 210, 360, 170, { rot: -8 }) +
+    u('poupourit', 390, 340, 130) + gr(545, 390, 40) +
+    canardG('coincoin', 470, 450, 80) +
+    vacheG('marguerite', 560, 260, 220, { flip: true }) +
+    notes(300, 250) +
+    titre('DRELIN ! DRELIN !', 400, 110, 68, '#E8483F', -4),
+  fin: () => decor('nuit', u('lune', 640, 60, 80)) + neige() +
+    u('grange', 20, 150, 260) + toitNeige(20, 150, 260) + u('couronnenoel', 118, 238, 64) +
+    u('poupou', 330, 380, 110) + u('poupoudort', 330, 380, 110) +
+    u('caramel', 460, 390, 150, { flip: true }) + u('caramelendormi', 460, 390, 150, { flip: true }) +
+    u('mouton', 610, 400, 140, { flip: true }) + gr(px(610, 140, 0.78, { flip: true }), 411, 16, false) +
+    u('coincoin', 250, 450, 64) + u('coincoindort', 250, 450, 64) +
+    titre('z', 450, 360, 30, '#FFF6C8') + titre('z', 470, 335, 38, '#FFF6C8') + titre('Z', 496, 305, 46, '#FFF6C8') +
+    titre('Bonne nuit !', 400, 110, 56, '#FFD43B', -3),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('soleil', 380, 30, 80) + neige() +
+        u('grange', 20, 150, 240) + toitNeige(20, 150, 240) +
+        u('boitegrelots', 330, 400, 150) +
+        u('poupou', 230, 360, 110) +
+        papi('hamid', 540, 230, 130, { flip: true }) +
+        bulle(380, 120, 'Attends-moi, Poupou !', 270),
+      texte: "Cette nuit, il a <b>neigé</b> sur la ferme ! Papi Hamid sort une boîte pleine de <b>grelots</b> dorés. « Tout à l’heure, on les accroche à la porte de la grange, pour Noël. Attends-moi, Poupou, je vais chercher mes outils ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 30, 110) + neige() +
+        u('boitegrelots', 40, 410, 130) +
+        u('poupourit', 170, 350, 120) + gr(300, 350, 40) +
+        caramelG('caramel', 430, 360, 190, { rot: 6 }) +
+        notes(330, 250) +
+        bulle(520, 180, 'Hi hi, ça chatouille !', 250) +
+        titre('DRELIN !', 220, 140, 64, '#E8483F', -6),
+      texte: "Poupou secoue un grelot : <b>DRELIN !</b> « Une porte qui chante, c’est joli… mais une ferme <b>ENTIÈRE</b> qui chante, c’est encore mieux ! » Elle accroche un grelot à la queue en tire-bouchon de Caramel. Il remue les fesses : <b>DRELIN, DRELIN !</b>"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 650, 50, 100) + neige() +
+        u('bottefoin', 520, 380, 200) +
+        vacheG('margueritesurprise', 230, 250, 280) +
+        u('poupou', 90, 370, 110) +
+        bulle(470, 140, 'Meuh ! Trop de bruit !', 270) +
+        titre('DING-DONG !', 230, 130, 58, '#B36BD9', -6),
+      texte: "Ensuite, un grelot sur chaque corne de Marguerite, et un au bout de sa queue. Mais quand Marguerite mâche son foin… <b>DING-DONG ! DING-DONG !</b> « Meuh ! Je ne m’entends plus manger ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 30, 110) + neige() +
+        u('poupourit', 80, 360, 120) +
+        canardG('coincoin', 300, 350, 130, { rot: -10 }) +
+        `<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M290 380 q-30 24 0 48 M450 380 q30 24 0 48"/></g>` +
+        notes(460, 300) +
+        bulle(440, 150, 'Coin ! Drelin ! Coin !', 260) +
+        titre('DRELIN ! DRELIN !', 400, 110, 54, '#E8483F', -4),
+      texte: "« À toi, Coin-Coin ! » Un grelot à chaque patte. À chaque pas : <b>DRELIN !</b> Coin-Coin trouve ça si rigolo qu’il se met à danser… et il ne peut plus s’arrêter ! « Coin ! Drelin ! Coin ! Drelin ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 650, 50, 100) + neige() +
+        u('poupourit', 60, 370, 110) +
+        moutonG('mouton', 220, 320, 220, { rot: -6 }) +
+        u('boitegrelots', 120, 460, 90) +
+        u('buisson', 600, 320, 160) +
+        `<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M214 420 h-34 M210 450 h-46"/></g>` +
+        bulle(430, 180, 'Je suis un mouton-maracas !', 350) +
+        titre('CHIKA-CHIKA !', 400, 110, 58, '#3F8EDB', -4),
+      texte: "Et <b>Flocon</b>, le petit mouton tout bouclé ? Poupou cache des grelots <b>partout</b> dans sa laine. Flocon se secoue : <b>CHIKA-CHIKA-DRELIN !</b> C’est un mouton-<b>maracas</b> ! Tout content, il part en sautillant au fond du pré."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 500, 40, 120) + neige() +
+        u('grange', 10, 140, 230) +
+        `<g fill="#fff" stroke="#C9DDEE" stroke-width="3"><ellipse cx="220" cy="300" rx="16" ry="11"/><ellipse cx="250" cy="330" rx="12" ry="9"/><ellipse cx="205" cy="340" rx="10" ry="7"/></g>` +
+        u('caramelsurpris', 110, 360, 180) + neigeDos(110, 360, 180) + gr(128, 420, 27) +
+        vacheG('marguerite', 320, 250, 230, { rot: 8 }) +
+        canardG('coincoin', 560, 420, 80, { rot: 12 }) +
+        u('poupou', 650, 370, 110, { flip: true }) +
+        notes(560, 280) +
+        titre('FLOUMP !', 330, 260, 48, '#3F8EDB', -8) +
+        titre('DING-DONG-DRELIN !', 480, 110, 52, '#E8483F', -3),
+      texte: "Maintenant, toute la ferme fait <b>DRELIN-DING-DONG-CHIKA !</b> Caramel danse, Marguerite secoue la tête, Coin-Coin tourne en rond. Ça fait tellement de bruit que la neige du toit dégringole… <b>FLOUMP !</b> Voilà un cochon tout <b>blanc</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 600, 30, 110) + neige() +
+        u('bottefoin', 560, 360, 200) +
+        `<g><rect x="40" y="470" width="130" height="60" rx="7" fill="#C98B4E" stroke="#7A4A22" stroke-width="4"/><path d="M76 470 V530 M134 470 V530" stroke="#E8483F" stroke-width="7"/></g>` +
+        titre('vide !', 105, 456, 30, '#7A4A22', -6) +
+        papi('hamidsurpris', 330, 250, 130, { rot: 28 }) + surprise(420, 256) +
+        gr(345, 482, 30, false) +
+        `<g fill="none" stroke="#3F8EDB" stroke-width="5" stroke-linecap="round" opacity=".7"><path d="M300 300 a110 40 0 0 0 200 20 M480 270 l22 50 l-46 8"/></g>` +
+        `<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M300 470 h-60 M310 500 h-90 M300 530 h-50"/></g>` +
+        u('boiteoutils', 170, 380, 100, { rot: -30 }) +
+        titre('ZIOUUU !', 560, 150, 64, '#3F8EDB', -4),
+      texte: "Papi Hamid revient avec ses outils. Il regarde dans la boîte : elle est <b>vide</b> ! Et sous sa botte roule le dernier grelot… <b>ZIOUUU !</b> Papi glisse sur la neige et tourne comme une toupie, tout droit vers la botte de foin !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + neige() +
+        u('bottefoin', 280, 330, 240) +
+        u('hamidsurpris', 330, 180, 130, { rot: -8 }) + surprise(372, 166) + u('chapeau', 560, 470, 90, { rot: 14 }) +
+        `<g stroke="#E9C46A" stroke-width="5" stroke-linecap="round"><path d="M300 330 l-16 -26 M330 320 l-6 -30 M480 320 l10 -30 M508 334 l20 -24"/></g>` +
+        caramelG('caramelsurpris', 40, 370, 170) + neigeDos(40, 370, 170) +
+        vacheG('margueritesurprise', 540, 240, 230, { flip: true }) +
+        canardG('coincoin', 220, 460, 64) +
+        u('poupououps', 600, 400, 100, { flip: true }) +
+        titre('POUF !', 160, 140, 64, '#E8483F', -6) +
+        bulle(420, 100, 'POUPOU ?! Mes grelots ?!', 310),
+      texte: "<b>POUF !</b> Papi atterrit dans le foin. Il ouvre de <b>grands yeux</b> : un cochon tout blanc qui fait drelin, une vache qui fait ding-dong, un canard qui danse tout seul… « POUPOU ?! Mais où sont passés <b>mes grelots</b> ? »"
+    },
+    {
+      scene: () => decor('pluie') + neige() + flocons(34) +
+        u('grange', 20, 150, 220) + toitNeige(20, 150, 220) +
+        u('poupououps', 250, 370, 110) +
+        papi('hamidsurpris', 420, 220, 130, { flip: true }) +
+        u('buisson', 600, 340, 180) +
+        `<path d="M604 370 C620 330 700 320 776 360 C760 372 720 360 700 370 C670 360 640 376 604 370Z" fill="#fff" stroke="#C9DDEE" stroke-width="3"/>` +
+        titre('?', 700, 300, 60, '#3F8EDB', -10) + titre('?', 740, 270, 44, '#E8553E', 12) +
+        bulle(180, 140, 'Pardon, Papi…', 190) +
+        bulle(420, 100, 'Où est Flocon ?', 210),
+      texte: "Poupou baisse la tête : « <b>Pardon</b>, Papi. Je voulais que toute la ferme chante pour Noël… » Mais la neige se remet à tomber. Papi compte ses animaux : « Où est <b>Flocon</b> ? » Un mouton blanc dans la neige blanche… on ne le voit plus du tout !"
+    },
+    {
+      scene: () => decor('pluie') + neige() + flocons(26, false) +
+        u('poupou', 60, 380, 100) +
+        papi('hamid', 170, 230, 120) +
+        vacheG('marguerite', 290, 300, 190, { son: false }) +
+        u('buisson', 560, 330, 200) +
+        `<path d="M564 362 C590 320 690 310 756 350 C736 364 700 350 680 362 C650 350 610 370 564 362Z" fill="#fff" stroke="#C9DDEE" stroke-width="3"/>` +
+        moutonG('mouton', 600, 380, 150, { flip: true }) +
+        titre('chika-chika… drelin…', 600, 280, 30, '#3F8EDB', -4) +
+        bulle(60, 120, 'Chut ! Écoutez…', 210) +
+        titre('Le voilà !', 470, 130, 48, '#E8483F', -4),
+      texte: "« Chut ! Écoutez… » Tout le monde tend l’oreille. Tout au fond du pré : <b>chika-chika… drelin…</b> Ce sont les grelots de Flocon ! On suit la petite musique… et le voilà, qui joue à sauter dans la neige derrière un buisson !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 130) + u('nuage', 650, 50, 100) + neige() +
+        u('grange', 20, 140, 260) + toitNeige(20, 140, 260) + u('couronnenoel', 120, 230, 64) +
+        papi('hamid', 300, 210, 130) +
+        u('poupourit', 440, 360, 110, { flip: true }) + gr(436, 366, 30, false) +
+        u('caramel', 560, 390, 160, { flip: true }) +
+        u('mouton', 280, 420, 120) + gr(px(280, 120, 0.78, {}), 430, 14, false) +
+        coeurs(620, 330) +
+        bulle(360, 110, 'On décorera ensemble !', 290),
+      texte: "Poupou <b>répare</b> : elle décroche les grelots un par un et brosse la neige de Caramel. Elle les tend à Papi, qui les accroche sur une belle <b>couronne</b>, pour la porte de la grange. Flocon, lui, garde un grelot : « Comme ça, on te retrouvera toujours ! »"
+    },
+    {
+      scene: () => decor('coucher', u('soleil', 600, 240, 140)) + neige() +
+        u('grange', 20, 140, 260) + toitNeige(20, 140, 260) + u('couronnenoel', 120, 230, 64) +
+        vent(220, 200, 0.6) + titre('drelin…', 260, 190, 30, '#E8483F', -6) +
+        papi('hamid', 300, 220, 130) +
+        u('poupourit', 430, 370, 110) +
+        u('caramelsurpris', 560, 390, 160, { flip: true }) +
+        u('coincoin', 470, 470, 60) +
+        bulle(420, 150, 'Encore DRELIN dans ma tête !', 360) +
+        titre('Ha ha ha !', 400, 100, 56, '#E8483F', -3),
+      texte: "Le soir, quand le vent souffle, la couronne chante tout doucement : <b>drelin, drelin…</b> Caramel remue la queue : « J’ai encore DRELIN dans ma tête ! » Et tout le monde éclate de <b>rire</b>."
+    }
+  ]
+});
+</script>
+</body>
+</html>

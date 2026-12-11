@@ -868,5 +868,16 @@
     "objet": "bonnet",
     "planche": "/assets/enfants/yazan.svg",
     "neige": true
+  },
+  {
+    "enfant": "chadia",
+    "numero": 46,
+    "titre": "Poupou et les grelots de Noël",
+    "resume": "DRELIN ! DRELIN ! Poupou trouve la boîte de grelots de Papi Hamid et décide que TOUTE la ferme doit chanter pour Noël ! Un cochon qui fait drelin des fesses, une vache ding-dong, un canard qui ne peut plus s’arrêter de danser, un mouton-maracas… Que va dire Papi Hamid ?",
+    "date": "2026-12-11",
+    "fichier": "/histoires/46-les-grelots-de-noel.html",
+    "couleur": "#FDF0C8",
+    "objet": "boitegrelots",
+    "neige": true
   }
 ]

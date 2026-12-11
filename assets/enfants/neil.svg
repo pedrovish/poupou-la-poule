@@ -937,4 +937,13 @@
   <path d="M50 14 L54 22 M72 10 L72 19 M94 14 L90 22 M50 46 L54 38 M94 46 L90 38" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
   <circle cx="32" cy="38" r="7" fill="#E63B3B" stroke="#8A1F1F" stroke-width="3"/>
 </symbol>
+<symbol id="flocondor" viewBox="0 0 60 90">
+  <path d="M14 0 L24 0 L34 36 L26 40Z" fill="#E63B3B" stroke="#8A1F1F" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M46 0 L36 0 L26 36 L34 40Z" fill="#3F8EDB" stroke="#1F5C99" stroke-width="2.5" stroke-linejoin="round"/>
+  <g fill="none" stroke="#9A6A00" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(0 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g><g transform="rotate(60 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g><g transform="rotate(120 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g><g transform="rotate(180 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g><g transform="rotate(240 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g><g transform="rotate(300 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g></g>
+  <g fill="none" stroke="#FFD43B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(0 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g><g transform="rotate(60 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g><g transform="rotate(120 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g><g transform="rotate(180 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g><g transform="rotate(240 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g><g transform="rotate(300 30 62)"><path d="M30 62 V38 M30 46 L23 40 M30 46 L37 40"/></g></g>
+  <circle cx="30" cy="62" r="11" fill="#FFD43B" stroke="#9A6A00" stroke-width="3"/>
+  <circle cx="30" cy="62" r="5" fill="#FFF3A6"/>
+  <path d="M25 57 Q27 54 31 54" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+</symbol>
 </svg>

@@ -901,5 +901,17 @@
     "couleur": "#FFF0C2",
     "objet": "grue",
     "planche": "/assets/enfants/axel.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 8,
+    "titre": "Pablo et les Jeux de la Banquise",
+    "resume": "ZIOUM ! Aux Jeux de la Banquise, Pablo est le roi de la glissade… mais sa petite sœur Perle file dans un tas de neige ! La victoire ou Perle ? Puis vient le relais du ballon, en zigzag, et un duel de dernière seconde contre Boubou !",
+    "date": "2026-12-11",
+    "fichier": "/histoires/neil/08-les-jeux-de-la-banquise.html",
+    "couleur": "#FFF1C9",
+    "objet": "flocondor",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

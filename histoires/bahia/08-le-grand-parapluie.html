@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le grand parapluie</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.96, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Mimi, posée sur le sol g, avec ses calques ; avec { parapluie: k }, Mimi tient le grand parapluie (largeur k × w)
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  const corps = u(id, x, y, w) + (o.avec || []).map(e => u(e, x, y, w)).join('');
+  if (!o.parapluie) return corps;
+  // le manche passe derrière Mimi, la patte de Mimi le tient par-dessus
+  const W = o.parapluie * w, px = x + 0.83 * w, py = y + 0.73 * w;
+  return u('grandparapluie', px - 0.5 * W, py - 300 / 300 * W, W) + corps + u('mimipatte', x, y, w);
+};
+// Bobo, posé sur le sol g ; avec { piou: true }, Piou est assis sur sa tête
+const bobo = (id, x, g, w, o = {}) => {
+  const y = g - 0.96 * 180 / 200 * w;
+  const pw = 0.3 * w;
+  return u(id, x, y, w, o) + (o.piou ? u(o.piou === true ? 'piou' : o.piou, x + (o.flip ? 0.25 : 0.45) * w, y + 0.05 * w - 0.8 * pw, pw, { flip: o.flip }) : '');
+};
+const piou = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.96, o);
+const coincoin = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.95, o);
+// des gouttes qui tombent autour d’un ami mouillé
+const gouttes = (pts, w = 22) => pts.map(([x, y]) => u('goutte', x, y, w)).join('');
+// la pluie : ciel gris, nuages, gouttes
+const pluie = () => decor('pluie') + u('pluiegouttes', 0, 0, 800) +
+  u('nuagegris', 20, 20, 220) + u('nuagegris', 560, 10, 240) + u('nuagegris', 330, -20, 160);
+// le jardin après la pluie : soleil et arc-en-ciel
+const soleil = (moment = 'jour') => decor(moment, u('arcenciel', 160, 70, 480)) + u('soleil', 640, 30, 100);
+// une flaque, et des éclaboussures si splash
+const flaque = (x, y, w, splash = false) => u('flaque', x, y, w) + (splash ? u('eclabousse', x + 0.1 * w, y - 0.45 * w, 0.8 * w) : '');
+
+lancerHistoire({
+  numero: 8,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le grand parapluie",
+  morale: "Plic ploc fait la pluie, ron ron fait Mimi. Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => pluie() +
+    flaque(560, 470, 200) +
+    mimi('mimirit', 70, 520, 220, { parapluie: 2.1 }) +
+    bobo('boborit', 320, 515, 210, { piou: true }) +
+    titre('Plic ploc !', 610, 230, 62, '#3F8EDB', 5),
+  fin: () => decor('nuit') + u('pluiegouttes', 0, 0, 800, { op: 0.5 }) + u('nuagegris', 560, 30, 200, { op: 0.6 }) +
+    u('couffin', 60, 360, 360) +
+    mimi('mimidort', 80, 440, 170) +
+    u('couverture', 85, 405, 235) +
+    bobo('bobodort', 470, 515, 230, { flip: true }) +
+    zz(130, 320) + titre('Plic ploc…', 600, 200, 40, '#CFE4FF', -4),
+  pages: [
+    {
+      scene: () => pluie() +
+        flaque(470, 470, 260) +
+        mimi('mimi', 140, 520, 250, { parapluie: 1.45 }) +
+        titre('Plic ploc !', 610, 260, 60, '#3F8EDB', 5),
+      texte: "Plic ploc ! Il <b>pleut</b>. Mimi ouvre son grand <b>parapluie</b> rouge."
+    },
+    {
+      scene: () => pluie() +
+        mimi('mimisurprise', 40, 520, 230, { parapluie: 1.45 }) +
+        bobo('bobo', 430, 515, 240, { flip: true }) +
+        gouttes([[420, 330], [700, 300], [600, 250], [720, 400]]) +
+        bulle(560, 190, 'Ouaf…', 120),
+      texte: "Oh ! <b>Bobo</b> est tout mouillé. « Bobo, viens sous le parapluie ! »"
+    },
+    {
+      scene: () => pluie() +
+        mimi('mimi', 30, 520, 210, { parapluie: 2.1 }) +
+        bobo('boborit', 270, 515, 210) +
+        piou('pioutriste', 590, 515, 130, { flip: true }) +
+        gouttes([[580, 330], [710, 340], [650, 290]], 18) +
+        titre('Piou piou…', 650, 260, 40, '#E3A817', 4),
+      texte: "Hop ! Bobo est au sec. Et <b>Piou</b> ? Piou est tout mouillé aussi…"
+    },
+    {
+      scene: () => pluie() +
+        mimi('mimirit', 120, 520, 220, { parapluie: 2.1 }) +
+        bobo('boborit', 370, 515, 220, { piou: true }) +
+        titre('1', 230, 270, 54, '#FF5C8A') + titre('2', 610, 380, 54, '#3F8EDB') + titre('3', 560, 270, 54, '#E3A817'),
+      texte: "« Viens, Piou ! » Hop, sur la tête de Bobo ! <b>Un, deux, trois</b> amis sous le parapluie."
+    },
+    {
+      scene: () => pluie() +
+        mimi('mimisurprise', 20, 520, 200, { parapluie: 1.45 }) +
+        flaque(380, 450, 380, true) +
+        coincoin('coincoin', 450, 485, 220, { flip: true }) +
+        titre('Coin coin !', 570, 220, 52, '#E3A817', 4),
+      texte: "« Coin-Coin, viens au sec ! » « Coin coin ! Non merci ! » Coin-Coin <b>adore</b> la pluie !"
+    },
+    {
+      scene: () => soleil() +
+        mimi('mimisurprise', 90, 520, 230, { parapluie: 1.45 }) +
+        bobo('bobo', 380, 515, 230, { piou: true }) +
+        titre('Oh !', 640, 300, 64, '#FF5C8A', 6),
+      texte: "Oh ! La pluie s’arrête. Le <b>soleil</b> revient… et voilà un <b>arc-en-ciel</b> !"
+    },
+    {
+      scene: () => soleil() +
+        flaque(120, 440, 560, true) +
+        mimi('mimirit', 150, 520, 210) +
+        bobo('boborit', 330, 515, 200) +
+        coincoin('coincoin', 560, 505, 150, { flip: true }) +
+        titre('Splash !', 400, 330, 60, '#3F8EDB', -4),
+      texte: "Hop ! Tout le monde saute dans la <b>flaque</b>. Splash ! Hi hi hi !"
+    },
+    {
+      scene: () => soleil('coucher') +
+        mimi('mimirit', 110, 515, 290, { avec: ['mimiserviette'] }) +
+        bobo('boborit', 420, 515, 240, { flip: true }) +
+        coeurs(380, 280),
+      texte: "Oh, Mimi est toute <b>mouillée</b> ! Vite, une serviette… et un gros <b>câlin</b>. « Ron ron… »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

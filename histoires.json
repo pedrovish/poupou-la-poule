@@ -834,6 +834,17 @@
     "planche": "/assets/enfants/bahia.svg"
   },
   {
+    "enfant": "bahia",
+    "numero": 8,
+    "titre": "Mimi et le grand parapluie",
+    "resume": "Plic ploc ! Il pleut et Mimi ouvre son grand parapluie rouge. Hop, Bobo au sec ! Hop, Piou aussi ! Mais Coin-Coin dit « non merci »… Et quand le soleil revient : splash dans la flaque !",
+    "date": "2026-12-11",
+    "fichier": "/histoires/bahia/08-le-grand-parapluie.html",
+    "couleur": "#DCEBFA",
+    "objet": "grandparapluie",
+    "planche": "/assets/enfants/bahia.svg"
+  },
+  {
     "enfant": "neil",
     "numero": 7,
     "titre": "Pablo et le bandeau porte-bonheur",

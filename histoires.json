@@ -925,5 +925,16 @@
     "objet": "croissant",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 8,
+    "titre": "Boing, Nono !",
+    "resume": "Oh ! Une balle rouge ! Boing, boing… Roule, roule la balle bleue, hop la balle jaune ! Un, deux, trois balles… Encore !",
+    "date": "2026-12-11",
+    "fichier": "/histoires/yazan/08-boing-nono.html",
+    "couleur": "#FFE3DC",
+    "objet": "ballerouge",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

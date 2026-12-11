@@ -6,5 +6,6 @@ ajouterPlanche('/assets/enfants/yazan.svg', {
   voiture: 150 / 240, camion: 190 / 300, train: 210 / 340, avion: 150 / 280,
   tambour: 170 / 200, maracas: 1, trompette: 140 / 240, xylophone: 170 / 260, coffre: 200 / 240,
   bottes: 170 / 220, nuagepluie: 200 / 260, bottesnono: 1,
-  bonnet: 160 / 200, echarpe: 160 / 240, moufles: 170 / 220, bonnetnono: 1, echarpenono: 1, mouflesnono: 1, mouflesrit: 1
+  bonnet: 160 / 200, echarpe: 160 / 240, moufles: 170 / 220, bonnetnono: 1, echarpenono: 1, mouflesnono: 1, mouflesrit: 1,
+  ballerouge: 1, ballebleue: 1, ballejaune: 1, panierballes: 200 / 260
 });

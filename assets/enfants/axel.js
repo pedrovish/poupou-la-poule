@@ -8,5 +8,6 @@ ajouterPlanche('/assets/enfants/axel.svg', {
   chasseneige: 200 / 300, neigevoiture: 150 / 240,
   avion: 200 / 300, ballon: 120 / 100,
   pieuvre: 1, pieuvrerit: 1, conque: 90 / 120, rocher: 180 / 260,
-  grue: 200 / 300, sapinloulou: 256 / 200, etoilenoel: 130 / 120
+  grue: 200 / 300, sapinloulou: 256 / 200, etoilenoel: 130 / 120,
+  tortue: 180 / 260, tortuerit: 180 / 260, alguessousmarin: 180 / 260
 });

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miam miam, Tata la tortue !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le fond de la mer : eau bleue, rayons de soleil, sable, algues
+const mer = (algues = true) =>
+  `<defs><linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD6F7"/><stop offset="1" stop-color="#2F8FCF"/></linearGradient></defs>` +
+  `<rect width="800" height="560" fill="url(#eau)"/>` +
+  `<g fill="#fff" opacity=".13"><path d="M120 0 h70 L120 420 h-40Z"/><path d="M380 0 h60 L420 420 h-50Z"/><path d="M640 0 h70 L740 420 h-50Z"/></g>` +
+  `<path d="M0 0 h800 v14 q-50 12 -100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0Z" fill="#B8ECFF" opacity=".7"/>` +
+  (algues ? u('algue', 18, 300, 70) + u('algue', 730, 320, 60) : '') +
+  `<path d="M0 448 C180 420 380 458 560 436 C660 424 740 434 800 426 L800 560 L0 560Z" fill="#F4D99B" stroke="#D9B86E" stroke-width="3"/>` +
+  `<g fill="#E3C27F"><circle cx="90" cy="500" r="5"/><circle cx="260" cy="520" r="4"/><circle cx="430" cy="505" r="5"/><circle cx="610" cy="525" r="4"/><circle cx="720" cy="490" r="5"/></g>`;
+// des bulles qui montent
+const bulles = (x, y, k = 1) => `<g fill="#E8F9FF" fill-opacity=".55" stroke="#fff" stroke-width="2.5">` +
+  `<circle cx="${x}" cy="${y}" r="${9 * k}"/><circle cx="${x + 14 * k}" cy="${y - 26 * k}" r="${6 * k}"/><circle cx="${x + 2 * k}" cy="${y - 50 * k}" r="${11 * k}"/><circle cx="${x + 18 * k}" cy="${y - 78 * k}" r="${5 * k}"/></g>`;
+// Loulou assis dans son petit sous-marin (id du visage de Loulou)
+const enSousMarin = (id, x, y, w, o = {}) => o.flip
+  ? u(id, x + w - 0.1885 * w - 0.46 * w, y + 0.069 * w, 0.46 * w, { flip: true }) + u('sousmarin', x, y, w, o)
+  : u(id, x + 0.1885 * w, y + 0.069 * w, 0.46 * w) + u('sousmarin', x, y, w, o);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+
+// le sous-marin avec les algues emmêlées autour de l’hélice (op = un peu moins d’algues)
+const coince = (id, x, y, w, op = 1, o = {}) => enSousMarin(id, x, y, w, o) + u('alguessousmarin', x, y, w, { op, flip: o.flip });
+// un point du sous-marin (coordonnées de son dessin 260×180)
+const pt = (x, y, w, px, py) => [x + px * w / 260, y + py * w / 260];
+// l’hélice qui tourne : petits traits ronds derrière le sous-marin
+const tourne = (x, y, w) => { const [cx, cy] = pt(x, y, w, 10, 128); return `<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".95">` +
+  `<path d="M${cx - 18} ${cy - 30} a34 34 0 0 0 0 60"/><path d="M${cx - 40} ${cy - 44} a52 52 0 0 0 0 88"/><path d="M${cx - 62} ${cy - 14} h-30 M${cx - 62} ${cy + 16} h-24"/></g>`; };
+// une algue que Tata mange, du point (x1, y1) jusqu’à sa bouche (x2, y2)
+const brinAlgue = (x1, y1, x2, y2) => { const d = `M${x1} ${y1} C${x1 - 30} ${y1 + 30} ${x2 + 40} ${y2 + 40} ${x2} ${y2}`;
+  return `<g fill="none" stroke-linecap="round"><path d="${d}" stroke="#2F7A45" stroke-width="13"/><path d="${d}" stroke="#5DBB6E" stroke-width="7"/></g>`; };
+// la bouche de Tata (dessin tortue 260×180, placé en x, y, largeur w)
+const bouche = (x, y, w) => [x + 242 * w / 260, y + 106 * w / 260];
+// les algues qui bougent autour du sous-marin, page 2
+const grandesAlgues = () => u('algue', 120, 250, 80, { rot: -10 }) + u('algue', 200, 280, 70, { rot: 12 });
+
+lancerHistoire({
+  numero: 9,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Miam miam, Tata la tortue\u00a0!",
+  morale: "Quand on est coincé, un ami arrive… et parfois, il a très faim&nbsp;! <b>Choukran</b>, Tata&nbsp;!",
+  couverture: () => mer() + bulles(330, 240) + bulles(740, 200, 0.7) +
+    u('tortuerit', 20, 280, 260) +
+    enSousMarin('loulourit', 300, 280, 250) +
+    u('requinourit', 560, 120, 220) +
+    titre('MIAM MIAM !', 400, 140, 84, '#2F9A55', -5),
+  fin: () => mer() + bulles(400, 200) + bulles(720, 280, 0.7) +
+    u('baleine', 450, 30, 320, { flip: true }) +
+    u('tortuerit', 30, 300, 230) +
+    enSousMarin('loulourit', 280, 290, 230) +
+    u('requinourit', 540, 300, 220) +
+    coeurs(250, 260) + bulle(40, 150, 'Bslama, Tata !', 230),
+  pages: [
+    {
+      scene: () => mer() + bulles(350, 330, 0.8) + bulles(720, 330, 0.7) +
+        u('poisson', 560, 60, 80) +
+        enSousMarin('loulourit', 40, 250, 290) +
+        u('requinou', 440, 250, 280) +
+        titre('GLOU GLOU !', 560, 180, 64, '#3F8EDB', -5) +
+        bulle(60, 140, 'Chouf, Requinou !', 240),
+      texte: "Sous la mer, Loulou se promène dans son petit <b>sous-marin</b>. GLOU GLOU&nbsp;! «&nbsp;<b>Chouf</b>, Requinou&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer(false) + grandesAlgues() + u('algue', 20, 270, 80, { rot: 8 }) +
+        coince('louloutriste', 180, 250, 320) +
+        bulles(600, 260, 0.7) +
+        titre('CRRR !', 560, 180, 100, '#E8483F', 6),
+      texte: "<b>OH NON</b>&nbsp;! Les algues s’emmêlent autour de l’hélice… <b>CRRR</b>&nbsp;!"
+    },
+    {
+      scene: () => mer() + bulles(130, 200, 0.7) +
+        coince('louloutriste', 90, 260, 300) +
+        u('requinoutriste', 362, 262, 260, { flip: true }) +
+        titre('Pousse, pousse…', 400, 150, 60, '#7FB8EC', -4) +
+        titre('Ouin…', 140, 520, 56, '#7FB8EC', -4),
+      texte: "Le sous-marin ne bouge plus. Requinou pousse, pousse, pousse… Rien&nbsp;!"
+    },
+    {
+      scene: () => mer() + bulles(420, 240) + bulles(740, 180, 0.7) +
+        u('tortue', 330, 210, 330) +
+        coince('louloutriste', 20, 300, 260) +
+        titre('PLOUF PLOUF !', 270, 110, 60, '#2F9A55', -5) +
+        bulle(440, 130, 'Mat-khafch, Loulou !', 290),
+      texte: "Mais… <b>PLOUF PLOUF</b>&nbsp;! Voici <b>Tata</b>, la tortue de mer. «&nbsp;<b>Mat&#8209;khafch</b>, Loulou&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer() + bulles(700, 200, 0.7) +
+        coince('loulou', 300, 240, 300) +
+        brinAlgue(...pt(300, 240, 300, 12, 126), ...bouche(20, 250, 270)) +
+        u('tortuerit', 20, 250, 270) +
+        titre('MIAM MIAM MIAM…', 400, 140, 60, '#2F9A55', -4),
+      texte: "Tata adore les algues&nbsp;! <b>MIAM MIAM MIAM</b>… elle mange, mange, mange."
+    },
+    {
+      scene: () => mer() + bulles(150, 130, 0.7) +
+        tourne(380, 250, 290) + enSousMarin('loulourit', 380, 250, 290) +
+        u('tortuerit', 20, 280, 260) +
+        bulle(40, 150, 'Bnin ! C’est bon !', 250) +
+        titre('VROUM !', 560, 180, 86, '#FFB020', -6),
+      texte: "«&nbsp;<b>Bnin</b>&nbsp;! C’est bon&nbsp;!&nbsp;» <b>Safi</b>&nbsp;! L’hélice tourne&nbsp;: VROUM&nbsp;!"
+    },
+    {
+      scene: () => mer() + bulles(700, 300, 0.7) +
+        u('tortuerit', 380, 260, 280) +
+        enSousMarin('loulourit', 120, 270, 270) +
+        coeurs(330, 220) +
+        bulle(40, 110, 'Choukran bzaf, Tata !', 290),
+      texte: "«&nbsp;<b>Choukran bzaf</b>, Tata&nbsp;!&nbsp;» Et un gros câlin tout doux."
+    },
+    {
+      scene: () => mer() + bulles(760, 260, 0.6) +
+        u('tortuerit', 470, 230, 260) +
+        tourne(200, 290, 240) + enSousMarin('loulourit', 200, 290, 240) +
+        u('requinourit', 10, 120, 200) +
+        bulle(440, 90, 'Yallah, on joue ?', 240) +
+        bulle(240, 225, 'Wakha !', 140),
+      texte: "«&nbsp;<b>Yallah</b>, on joue&nbsp;?&nbsp;» «&nbsp;<b>Wakha</b>&nbsp;! D’accord&nbsp;!&nbsp;» GLOU GLOU, youpi&nbsp;!"
+    }
+  ]
+});
+</script>
+</body>
+</html>

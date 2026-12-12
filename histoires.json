@@ -960,5 +960,17 @@
     "couleur": "#FFEBD2",
     "objet": "biscuitetoiledore",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "axel",
+    "numero": 9,
+    "titre": "Miam miam, Tata la tortue !",
+    "resume": "CRRR ! Les algues s’emmêlent autour de l’hélice du sous-marin de Loulou… il ne bouge plus ! Mais PLOUF PLOUF, voilà Tata la tortue : « Mat-khafch, Loulou ! » Et elle adore les algues… MIAM MIAM MIAM !",
+    "date": "2026-12-12",
+    "fichier": "/histoires/axel/09-miam-miam-tata-la-tortue.html",
+    "couleur": "#D6F1FF",
+    "objet": "tortue",
+    "planche": "/assets/enfants/axel.svg",
+    "mer": true
   }
 ]

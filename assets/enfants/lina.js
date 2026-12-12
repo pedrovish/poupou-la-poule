@@ -20,5 +20,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°7 : Zigzag le papillon (symétrique, qui sourit) et sa version de travers (une grande aile, deux petites, le tournis)
   zigzag: 160 / 200, papillontravers: 160 / 200,
   // n°8 : les Scintilles (petites étoiles vivantes : dorée, rose, bleue, qui rit), Croissant la lune de Tilou (contente, qui rit, endormie), le grattoir magique
-  scintille: 1, scintillerose: 1, scintillebleue: 1, scintillerit: 1, croissant: 1, croissantrit: 1, croissantdort: 1, grattoir: 0.2
+  scintille: 1, scintillerose: 1, scintillebleue: 1, scintillerit: 1, croissant: 1, croissantrit: 1, croissantdort: 1, grattoir: 0.2,
+  // n°9 : Pompon le petit bonhomme de neige du carnet (yeux tout en haut / triste ; retouché avec son bonnet : content, qui rit) et ses calques
+  pompon: 220 / 160, pompontriste: 220 / 160, pomponcontent: 220 / 160, pomponrit: 220 / 160, pomponcorps: 220 / 160, pomponbras: 220 / 160, pomponbrashaut: 220 / 160, pomponbonnet: 220 / 160
 });

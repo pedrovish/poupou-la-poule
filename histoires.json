@@ -984,5 +984,17 @@
     "objet": "plume",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 9,
+    "titre": "Mila et le bonhomme qui regardait le ciel",
+    "resume": "Pendant que Mila a le dos tourné, Tilou finit son plan de bonhomme de neige… avec un crayon magique ! POP ! Un petit bonhomme saute du carnet, mais ses yeux sont plantés tout en haut de la tête : il ne voit que le ciel ! Où s’est-il caché ? Une énigme de Zélie et un secret de portraitiste de Mamie l’aideront-ils enfin à voir ses amis ?",
+    "date": "2026-12-12",
+    "fichier": "/histoires/lina/09-le-bonhomme-qui-regardait-le-ciel.html",
+    "couleur": "#E3EEFB",
+    "objet": "pomponcontent",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

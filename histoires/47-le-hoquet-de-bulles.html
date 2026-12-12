@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perle et le hoquet de bulles</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/chadia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const HIC = (x, y, t = 54, rot = -6) => titre('HIC !', x, y, t, '#8E5BD0', rot);
+// le fond de la mer : eau, rayons de lumière, sable (sol vers y≈440)
+const mer = (nuit = false) => {
+  const c = nuit ? ['#2C4F94', '#132A5C'] : ['#8EDCF5', '#3C9AD6'];
+  return `<defs><linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+    `<rect width="800" height="560" fill="url(#eau)"/>` +
+    `<g fill="#fff" opacity="${nuit ? .07 : .14}"><path d="M110 0 h70 L130 440 h-50Z"/><path d="M390 0 h60 L430 440 h-50Z"/><path d="M640 0 h70 L740 440 h-50Z"/></g>` +
+    `<path d="M0 0 h800 v14 q-50 12 -100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0Z" fill="#CFF3FF" opacity="${nuit ? .3 : .7}"/>` +
+    `<path d="M0 448 C180 420 380 458 560 436 C660 424 740 434 800 426 L800 560 L0 560Z" fill="${nuit ? '#C9B27E' : '#F4D99B'}" stroke="${nuit ? '#A8925F' : '#D9B86E'}" stroke-width="3"/>` +
+    `<g fill="${nuit ? '#B39C6A' : '#E3C27F'}"><circle cx="90" cy="500" r="5"/><circle cx="260" cy="520" r="4"/><circle cx="430" cy="505" r="5"/><circle cx="610" cy="525" r="4"/><circle cx="720" cy="490" r="5"/></g>`;
+};
+// des bulles qui montent : [x, y, rayon]
+const bulles = pts => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#E8FAFF" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${Math.max(1.5, r * .22)}" fill="#fff"/>`).join('');
+const bullesFond = () => bulles([[60, 120, 8], [80, 80, 5], [300, 200, 6], [520, 90, 9], [540, 50, 5], [760, 230, 7], [700, 120, 5]]);
+// une grosse bulle de hoquet, centrée en (x, y), de rayon r
+const grosseBulle = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#E8FAFF" fill-opacity=".22" stroke="#fff" stroke-width="4"/>` +
+  `<circle cx="${x}" cy="${y}" r="${r - 4}" fill="none" stroke="#9FDDF5" stroke-width="2" opacity=".8"/>` +
+  `<path d="M${x - r * .7} ${y - r * .25} A${r * .75} ${r * .75} 0 0 1 ${x - r * .2} ${y - r * .72}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/>` +
+  `<circle cx="${x + r * .55}" cy="${y + r * .5}" r="${Math.max(3, r * .07)}" fill="#fff" opacity=".8"/>`;
+// un ami enfermé dans une bulle : le dessin (x, y, largeur w, hauteur h) puis la bulle par-dessus
+const dansBulle = (id, x, y, w, h, o = {}) => u(id, x, y, w, o) + grosseBulle(x + w / 2, y + h / 2, Math.max(w, h) * .62);
+// des méduses-lanternes qui brillent : [x, y, largeur]
+const meduses = pts => `<defs><radialGradient id="lueurmeduse"><stop offset="0" stop-color="#FFE3F2" stop-opacity=".9"/><stop offset=".5" stop-color="#FFB8DD" stop-opacity=".35"/><stop offset="1" stop-color="#FFB8DD" stop-opacity="0"/></radialGradient></defs>` +
+  pts.map(([x, y, w]) => `<circle cx="${x + w / 2}" cy="${y + w * .4}" r="${w * .9}" fill="url(#lueurmeduse)"/>` + u('meduse', x, y, w)).join('');
+// des petites miettes de biscuit
+const miettes = (x, y) => `<g fill="#F2C27B" stroke="#6B3A1E" stroke-width="1.5"><circle cx="${x}" cy="${y}" r="4"/><circle cx="${x + 16}" cy="${y + 10}" r="3"/><circle cx="${x - 10}" cy="${y + 16}" r="3.5"/><circle cx="${x + 6}" cy="${y + 26}" r="2.5"/></g>`;
+// petits traits de tournis
+const tournis = (x, y) => `<g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M${x} ${y} a14 8 0 1 1 28 0 a10 6 0 1 1 -20 0"/><path d="M${x + 44} ${y - 18} a10 6 0 1 1 20 0"/></g>`;
+const decorFond = () => u('algues', 20, 210, 90) + u('corail', 690, 300, 110) + u('etoilemer', 600, 455, 50);
+
+lancerHistoire({
+  numero: 47,
+  titre: "Perle et le hoquet de bulles",
+  sous: 'Une histoire magique pour Chadia',
+  morale: "Quand on mange trop vite, le ventre fait des surprises ! Et quand tout va de travers, on respire doucement, comme les vagues… avec un ami tout près.",
+  couverture: () => mer() + bullesFond() + u('algues', 20, 210, 90) + u('corail', 690, 300, 110) +
+    meduses([[60, 60, 60], [680, 50, 64]]) +
+    u('perlehic', 110, 215, 210) +
+    dansBulle('pomponrit', 390, 70, 120, 120) +
+    dansBulle('pinco', 560, 210, 110, 86) +
+    bulles([[330, 230, 22], [360, 180, 14]]) +
+    HIC(420, 380, 62, -8) +
+    titre('HIC ! HIC !', 400, 520, 60, '#E8553E', -3),
+  fin: () => mer(true) + bulles([[90, 120, 7], [130, 80, 4], [700, 140, 8], [720, 90, 5]]) +
+    u('lune', 660, 30, 70, { op: .7 }) + meduses([[250, 40, 46], [560, 60, 42]]) +
+    u('maisoncoquillage', 20, 215, 240) +
+    u('perlerit', 250, 225, 200) +
+    u('pomponrit', 430, 290, 160) +
+    u('zou', 600, 230, 80) + u('pinco', 620, 365, 120, { flip: true }) +
+    bulle(270, 140, 'Bonne nuit, Chadia !', 290) + coeurs(450, 250),
+  pages: [
+    {
+      scene: () => mer() + bullesFond() + u('algues', 700, 200, 90) +
+        u('maisoncoquillage', 30, 215, 250) +
+        u('perlerit', 320, 210, 210) +
+        u('note', 540, 160, 40, { rot: -10 }) + u('note', 600, 110, 34, { rot: 12 }) + u('note', 650, 180, 30) +
+        meduses([[530, 260, 50], [640, 300, 46]]) +
+        titre('La la laaa !', 470, 100, 50, '#E8553E', -6),
+      texte: "Tout au fond de la mer, ce soir, c’est le grand <b>Concert de l’hiver</b> ! Les <b>méduses</b> s’allument comme des lanternes. Et c’est <b>Perle</b>, la petite sirène, qui va chanter la <b>chanson des vagues</b>. « La la laaa ! » Elle répète déjà."
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() +
+        u('perlerit', 90, 215, 210) +
+        u('biscuit', 280, 250, 40, { rot: 20 }) + u('biscuit', 320, 205, 34, { rot: -15 }) + miettes(262, 300) +
+        `<ellipse cx="360" cy="440" rx="60" ry="12" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>` + u('biscuit', 342, 412, 34) +
+        u('pompon', 430, 270, 170, { flip: true }) +
+        titre('GLOUP ! GLOUP !', 300, 120, 54, '#E8553E', -5) +
+        bulle(560, 200, 'Doucement, Perle !', 230),
+      texte: "Toc, toc ! <b>Pompon</b>, la petite pieuvre, apporte des <b>biscuits en étoile</b> pour donner des forces à Perle. Mais Perle veut aller vite, toujours trop vite ! <b>GLOUP ! GLOUP ! GLOUP !</b> Elle avale tous les biscuits d’un coup. « Doucement, Perle ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() +
+        u('perlehic', 150, 215, 210) +
+        grosseBulle(450, 170, 60) + bulles([[372, 240, 14], [340, 275, 9]]) +
+        HIC(440, 360, 70, 6) +
+        u('pompon', 520, 290, 150, { flip: true }) +
+        titre('BLOUP !', 450, 70, 54, '#3F8EDB', -4),
+      texte: "Soudain : <b>HIC !</b> Une grosse <b>bulle</b> sort de la bouche de Perle et monte, monte… <b>BLOUP !</b> Puis encore : <b>HIC !</b> Perle ouvre de grands yeux. « Oh non… J’ai le <b>hoquet</b> ! Et ce n’est pas un hoquet normal : c’est un <b>hoquet de bulles</b> ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() +
+        u('perlehic', 90, 215, 200) +
+        u('note', 300, 200, 34, { rot: -10 }) +
+        dansBulle('poissonrose', 420, 130, 110, 73) +
+        u('poissonturquoise', 600, 280, 80, { flip: true }) + titre('Hi hi !', 650, 260, 32, '#E8553E', 8) +
+        HIC(390, 340, 54, -8) +
+        bulle(170, 100, 'La la… HIC !', 210),
+      texte: "Perle essaie de chanter quand même : « La la… <b>HIC !</b> » Une bulle s’envole… et attrape un petit <b>poisson rose</b> au passage ! Le voilà qui nage en rond dans sa bulle, comme dans un <b>bocal</b>. « Hé ! Je suis un poisson-bocal ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() + u('algues', 20, 210, 90) +
+        u('rocher', 470, 390, 220) +
+        u('perlerit', 80, 215, 200) +
+        dansBulle('pomponrit', 440, 60, 140, 140) +
+        HIC(330, 260, 56, -6) +
+        titre('BOUH !', 640, 330, 54, '#E8553E', 8) +
+        bulle(170, 100, 'Tu es trop mignon !', 240),
+      texte: "Pompon a une idée : « Quand on a peur, le hoquet s’en va ! » Il se met derrière un rocher et… « <b>BOUH !</b> » Mais une petite pieuvre rose, ça ne fait pas peur du tout ! Perle éclate de rire… <b>HIC !</b> Et hop, Pompon s’envole dans une bulle, avec ses <b>huit bras</b> qui gigotent !"
+    },
+    {
+      scene: () => mer() + bullesFond() + u('algues', 20, 210, 90) + u('etoilemer', 600, 455, 50) +
+        dansBulle('pomponrit', 600, 30, 100, 100) +
+        u('perlerit', 90, 215, 200) +
+        titre('Guili-guili !', 300, 420, 36, '#E8553E', -6) +
+        dansBulle('pinco', 450, 170, 130, 101) + bulles([[380, 250, 22], [420, 320, 14]]) +
+        HIC(330, 150, 48, -10) + HIC(620, 330, 40, 8),
+      texte: "Alors <b>Pinço</b> le petit crabe arrive en marchant de côté. « Moi, je vais te <b>chatouiller</b> ! » <b>Guili-guili-guili !</b> Perle rit, rit, rit… <b>HIC ! HIC ! HIC !</b> Trois bulles ! Et dans la plus grosse : Pinço ! Il marche de côté… dans sa bulle. « Je suis un <b>crabe-ballon</b> ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() + u('corail', 690, 300, 110) +
+        dansBulle('pomponrit', 40, 20, 90, 90) + dansBulle('pinco', 640, 40, 100, 78) +
+        u('perlesurprise', 100, 215, 200, { rot: -10 }) + tournis(170, 220) +
+        `<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M330 330 a40 20 0 1 1 80 0"/><path d="M340 360 a30 14 0 1 0 60 0"/></g>` +
+        dansBulle('zou', 430, 170, 90, 138) +
+        HIC(320, 190, 50, -6) +
+        titre('ZOUIII !', 560, 400, 54, '#E8553E', 6),
+      texte: "<b>Zou</b> le petit hippocampe crie : « Il faut tourner <b>dix fois</b> sur soi-même ! » Zou et Perle tournent, tournent… <b>ZOUIII !</b> Perle a la tête qui fait des ronds. « Ça va mieux ? » Elle ouvre la bouche… <b>HIC !</b> Oh oh ! Zou s’envole dans une bulle, lui aussi !"
+    },
+    {
+      scene: () => mer() + bullesFond() +
+        u('perlesurprise', 60, 215, 200) +
+        u('poissonturquoise', 260, 300, 90, { flip: true }) + u('poissonrose', 270, 380, 80, { flip: true }) +
+        bulle(220, 160, 'Bois un grand verre d’eau !', 330) +
+        titre('Mais… on est DANS l’eau !', 400, 70, 42, '#E8553E', -3) +
+        grosseBulle(660, 330, 105) +
+        u('poissonrose', 600, 280, 70) + u('poissonturquoise', 660, 330, 70, { flip: true }) + u('etoilemer', 620, 370, 50),
+      texte: "Les petits poissons ont une idée : « Bois un grand verre d’eau ! » Perle cherche partout… « Mais… on est <b>DANS l’eau</b> ! » Alors elle ouvre une très grande bouche : <b>GLOUUUP !</b> et… <b>HIIIC !</b> C’est la bulle la plus <b>GÉANTE</b> de toute la mer ! Dedans : deux poissons et une étoile de mer."
+    },
+    {
+      scene: () => mer() + bullesFond() + u('algues', 20, 210, 90) +
+        dansBulle('pomponrit', 60, 40, 110, 110) + dansBulle('pinco', 250, 70, 110, 86) +
+        dansBulle('zou', 440, 40, 70, 108) + dansBulle('poissonrose', 590, 60, 100, 67) +
+        u('perlehic', 280, 215, 200) + HIC(540, 330, 54, 6) +
+        u('etoilemer', 600, 455, 50) +
+        bulle(20, 330, 'Au secours… c’est rigolo !', 330),
+      texte: "Maintenant, il y a des bulles <b>partout</b> ! Une pieuvre-bulle, un crabe-bulle, un hippocampe-bulle, des poissons-bulles… Tout le monde flotte doucement au-dessus de Perle. « Au secours… c’est <b>rigolo</b> ! » Et Perle fait toujours : <b>HIC ! HIC !</b>"
+    },
+    {
+      scene: () => mer() + bullesFond() +
+        u('scenecoquille', 220, 190, 360) +
+        meduses([[40, 90, 60], [130, 40, 50], [640, 40, 56], [720, 250, 46]]) +
+        u('pomponrit', 60, 300, 140) + u('zou', 150, 200, 60) + u('pinco', 600, 375, 110, { flip: true }) +
+        u('perleoups', 300, 200, 190) +
+        bulles([[300, 140, 14], [520, 120, 18]]) + titre('POP ! POP !', 400, 90, 50, '#E8553E', -4) +
+        bulle(420, 170, 'Pardon, j’ai mangé trop vite…', 370),
+      texte: "Les bulles descendent vers la grande <b>scène-coquillage</b>, et touchent les méduses : <b>POP ! POP ! POP !</b> Tout le monde atterrit en douceur. Mais Perle est toute triste. « Pardon, les amis. J’ai mangé <b>trop vite</b>… Et maintenant, je ne peux pas chanter ! <b>HIC !</b> »"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() +
+        u('perlerit', 200, 215, 200) +
+        u('pomponrit', 330, 300, 150, { flip: true }) + coeurs(500, 280) +
+        `<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"><path d="M480 170 q30 -24 60 0 t60 0"/><path d="M500 210 q24 -18 48 0 t48 0"/></g>` +
+        titre('Inspire… souffle…', 560, 120, 42, '#3F8EDB', -4),
+      texte: "Pompon fait un gros <b>câlin</b> à Perle, avec ses huit bras. « On va respirer comme les <b>vagues</b>. Inspire… tout doucement… Souffle… tout doucement… » Une fois. Deux fois. Trois fois. Perle écoute… plus rien ! « Le hoquet est <b>parti</b> ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() +
+        u('scenecoquille', 220, 190, 360) +
+        meduses([[40, 90, 60], [130, 40, 50], [640, 50, 56], [710, 140, 50]]) +
+        u('perlerit', 300, 200, 190) +
+        u('note', 260, 150, 36, { rot: -12 }) + u('note', 520, 130, 34, { rot: 10 }) + u('note', 560, 200, 28) +
+        u('pomponrit', 40, 300, 140) + u('zou', 160, 240, 70) +
+        u('poissonrose', 560, 250, 70) + u('poissonturquoise', 650, 290, 70, { flip: true }) +
+        u('pinco', 600, 375, 110, { flip: true }) + titre('HIC !', 700, 360, 38, '#8E5BD0', 10) +
+        confettis(12) +
+        titre('La la laaa !', 400, 90, 56, '#E8553E', -4),
+      texte: "Le concert commence ! Perle chante la <b>chanson des vagues</b>, tout doucement, et les méduses brillent de toutes leurs couleurs. Tout le monde chante avec elle. Et à la fin… un tout petit « <b>HIC !</b> » C’est Pinço ! « Oups ! J’ai mangé les miettes de biscuits trop vite ! » <b>HA HA HA !</b>"
+    }
+  ]
+});
+</script>
+</body>
+</html>

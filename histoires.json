@@ -936,5 +936,18 @@
     "couleur": "#FFE3DC",
     "objet": "ballerouge",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 47,
+    "titre": "Perle et le hoquet de bulles",
+    "resume": "HIC ! BLOUP ! Ce soir, Perle la petite sirène doit chanter au grand Concert de l’hiver… mais elle a avalé ses biscuits trop vite ! Un poisson-bocal, une pieuvre-bulle, un crabe-ballon, la bulle la plus géante de la mer… Le hoquet partira-t-il à temps ?",
+    "date": "2026-12-12",
+    "fichier": "/histoires/47-le-hoquet-de-bulles.html",
+    "couleur": "#DDF3FB",
+    "objet": "meduse",
+    "heros": "perle",
+    "planche": "/assets/enfants/chadia.svg",
+    "mer": true
   }
 ]

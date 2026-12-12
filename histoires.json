@@ -949,5 +949,16 @@
     "heros": "perle",
     "planche": "/assets/enfants/chadia.svg",
     "mer": true
+  },
+  {
+    "enfant": "bahia",
+    "numero": 9,
+    "titre": "Mimi et les petits biscuits",
+    "resume": "Pouf ! Bobo est tout blanc de farine ! Mimi la petite chatte fait des biscuits : un cœur, une lune… mais où est l’étoile ? Regarde bien la queue de Mimi ! Ding, c’est prêt : miam !",
+    "date": "2026-12-12",
+    "fichier": "/histoires/bahia/09-les-petits-biscuits.html",
+    "couleur": "#FFEBD2",
+    "objet": "biscuitetoiledore",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

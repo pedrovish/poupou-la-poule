@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et les petits biscuits</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.96, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Mimi, posée sur le sol g, avec ses calques (farine, étoile sur la queue, patte…) par-dessus
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return [id, ...(o.avec || [])].map(e => u(e, x, y, w, { flip: o.flip })).join('');
+};
+// Bobo, posé sur le sol g, avec ses calques (farine…)
+const bobo = (id, x, g, w, o = {}) => {
+  const y = g - 0.96 * 180 / 200 * w;
+  return [id, ...(o.avec || [])].map(e => u(e, x, y, w, { flip: o.flip })).join('');
+};
+const marguerite = (x, g, w, o = {}) => pose('marguerite', x, g, w, 240 / 300, 0.97, o);
+// la petite table basse : renvoie le dessin et la hauteur du plateau (dessus)
+const table = (x, g, w) => {
+  const h = w * 100 / 340, y = g - 0.94 * h;
+  return { svg: u('tablebasse', x, y, w), dessus: y + 0.07 * h };
+};
+// un dessin posé sur le dessus d’une table (ou d’une plaque) à la hauteur d
+const sur = (id, x, d, w, ratio, pied = 0.9, o = {}) => u(id, x, d - pied * ratio * w, w, o);
+// la plaque du four, avec ses biscuits (crus ou dorés)
+const plaque = (x, d, w, biscuits) => {
+  const h = w * 50 / 320, top = d - 0.8 * h, b = 0.24 * w;
+  return biscuits.map((id, i) => u(id, x + 0.12 * w + i * 0.27 * w, top + 0.3 * h - 0.92 * b, b, { rot: [-8, 4, -4][i] })).join('') +
+    u('plaque', x, top, w);
+};
+// la fenêtre : il neige dehors (jour) ou la lune brille (nuit)
+const neige = () => [[480, 70], [540, 150], [600, 90], [660, 170], [700, 60], [520, 210], [640, 40]]
+  .map(([x, y], i) => u('flocon', x, y, i % 2 ? 18 : 24)).join('') +
+  `<path d="M460 214 C520 196 620 204 700 196 V240 H460Z" fill="#fff"/>`;
+const lunefenetre = () => u('lune', 610, 70, 70) + `<g fill="#FFF6C8"><circle cx="500" cy="80" r="3"/><circle cx="540" cy="170" r="2.5"/><circle cx="670" cy="190" r="3"/></g>` +
+  `<path d="M460 214 C520 196 620 204 700 196 V240 H460Z" fill="#DDE6F5"/>`;
+// la cuisine : un mur crème, des carreaux bleus, une grande fenêtre et un sol à damier
+const cuisine = (moment = 'jour') => {
+  const nuit = moment === 'nuit';
+  const mur = nuit ? '#E6D7BD' : '#FFF5E1', carreau = nuit ? '#B9CBE0' : '#CFE6FA';
+  const ciel = nuit ? ['#1E2A5A', '#34437E'] : ['#A9C6E0', '#E6EEF6'];
+  let car = '', sol = '';
+  for (let x = 0; x < 800; x += 40) for (let y = 270; y < 400; y += 40) if ((x + y) % 80 === 0) car += `<rect x="${x}" y="${y}" width="40" height="40"/>`;
+  for (let x = 0; x < 800; x += 80) for (let y = 410; y < 560; y += 50) if ((x / 80 + (y - 410) / 50) % 2 === 0) sol += `<rect x="${x}" y="${y}" width="80" height="50"/>`;
+  return `<rect width="800" height="560" fill="${mur}"/>` +
+    `<rect x="0" y="270" width="800" height="130" fill="${carreau}" opacity=".55"/><g fill="${carreau}">${car}</g>` +
+    `<path d="M0 270 H800" stroke="#6B3A1E" stroke-width="3" opacity=".35"/>` +
+    `<defs><linearGradient id="cielc${moment}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ciel[0]}"/><stop offset="1" stop-color="${ciel[1]}"/></linearGradient>` +
+    `<clipPath id="vitrec"><rect x="460" y="40" width="240" height="190" rx="14"/></clipPath></defs>` +
+    `<rect x="460" y="40" width="240" height="190" rx="14" fill="url(#cielc${moment})"/>` +
+    `<g clip-path="url(#vitrec)">${nuit ? lunefenetre() : neige()}</g>` +
+    `<rect x="460" y="40" width="240" height="190" rx="14" fill="none" stroke="#6B3A1E" stroke-width="8"/>` +
+    `<path d="M580 40 V230 M460 135 H700" stroke="#6B3A1E" stroke-width="6"/>` +
+    `<rect x="446" y="226" width="268" height="16" rx="6" fill="#F2C98A" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M450 30 Q510 60 580 30 Q650 60 710 30" fill="#FF8FB0" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/>` +
+    `<rect x="0" y="398" width="800" height="14" fill="#F2C98A" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<rect x="0" y="412" width="800" height="148" fill="#FFF1DC"/><g fill="#F6C9B0">${sol}</g>`;
+};
+
+lancerHistoire({
+  numero: 9,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et les petits biscuits",
+  morale: "Une étoile, un cœur, une lune… et un gros câlin. Miam, ron ron&nbsp;! Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => {
+    const t = table(270, 520, 300);
+    return cuisine() + t.svg + plaque(290, t.dessus, 260, ['biscuitetoiledore', 'biscuitcoeurdore', 'biscuitlunedore']) +
+      mimi('mimirit', 40, 525, 250, { avec: ['mimifarine'] }) +
+      bobo('boborit', 590, 525, 200, { flip: true, avec: ['bobofarine'] }) +
+      titre('Miam !', 300, 150, 76, '#E8553E', -5);
+  },
+  fin: () => {
+    const t = table(560, 530, 220);
+    return cuisine('nuit') +
+      t.svg + sur('biscuitlunedore', 640, t.dessus, 60, 1, 0.85, { rot: -10 }) +
+      u('couffin', 60, 380, 360) +
+      mimi('mimidort', 80, 460, 170) +
+      u('couverture', 85, 425, 235) +
+      bobo('bobodort', 400, 540, 170, { flip: true }) +
+      zz(130, 340) + coeurs(380, 330);
+  },
+  pages: [
+    {
+      scene: () => cuisine() +
+        marguerite(440, 525, 320, { flip: true }) +
+        mimi('mimi', 50, 525, 260) +
+        bulle(250, 120, 'Miaou, oui !', 190),
+      texte: "Brr&nbsp;! Il neige dehors. Dans la cuisine, Marguerite dit&nbsp;: «&nbsp;On fait des <b>biscuits</b>&nbsp;?&nbsp;» «&nbsp;Miaou, oui&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => cuisine() +
+        u('sacfarine', 290, 445, 110, { rot: 75 }) +
+        mimi('mimirit', 20, 525, 240) +
+        bobo('boborit', 450, 525, 280, { flip: true, avec: ['bobofarine'] }) +
+        u('nuagefarine', 470, 150, 250, { op: 0.8 }) +
+        titre('Pouf !', 300, 140, 72, '#E8553E', -6),
+      texte: "Pouf&nbsp;! Le sac de <b>farine</b> fait pouf… et Bobo est tout <b>blanc</b>&nbsp;! Hi hi hi&nbsp;!"
+    },
+    {
+      scene: () => {
+        const t = table(330, 548, 360);
+        return cuisine() + t.svg +
+          sur('patebiscuit', 360, t.dessus, 300, 70 / 260, 0.9) +
+          sur('biscuitcoeur', 560, t.dessus - 22, 70, 1, 0.9, { rot: -6 }) +
+          sur('biscuitlune', 610, t.dessus - 18, 64, 1, 0.9, { rot: 8 }) +
+          mimi('mimisurprise', 120, 525, 270, { avec: ['mimiqueueetoile', 'mimipatte'] }) +
+          sur('rouleau', 348, t.dessus - 14, 170, 60 / 240, 0.9) +
+          titre('Où ?', 640, 330, 60, '#8E5BD6', 6);
+      },
+      texte: "Roule, roule la <b>pâte</b>. Un <b>cœur</b>, une <b>lune</b>… Oh&nbsp;! Où est l’<b>étoile</b>&nbsp;?"
+    },
+    {
+      scene: () => cuisine() +
+        mimi('mimirit', 70, 525, 270, { avec: ['mimiqueueetoile'] }) +
+        bobo('boborit', 450, 525, 270, { flip: true, avec: ['bobofarine'] }) +
+        titre('Ouaf ! Ouaf !', 560, 150, 52, '#3F8EDB', 4),
+      texte: "«&nbsp;Ouaf&nbsp;! Ouaf&nbsp;!&nbsp;» Bobo a vu&nbsp;: l’étoile est collée sur la <b>queue</b> de Mimi&nbsp;! Hi hi hi&nbsp;!"
+    },
+    {
+      scene: () => {
+        const t = table(330, 530, 380);
+        return cuisine() + t.svg +
+          plaque(360, t.dessus, 320, ['biscuitetoile', 'biscuitcoeur', 'biscuitlune']) +
+          mimi('mimirit', 40, 525, 260) +
+          titre('1', 420, 300, 54, '#FF5C8A') + titre('2', 505, 300, 54, '#3F8EDB') + titre('3', 590, 300, 54, '#E3A817');
+      },
+      texte: "Hop, sur la plaque&nbsp;! <b>Un, deux, trois</b> biscuits."
+    },
+    {
+      scene: () => cuisine() +
+        u('fourcuisine', 520, 525 - 0.98 * 260 / 220 * 220, 220) +
+        marguerite(250, 525, 280, { flip: true }) +
+        mimi('mimi', 20, 525, 200) +
+        titre('Tic tac…', 400, 110, 56, '#8E5BD6', -4),
+      texte: "Marguerite met les biscuits dans le <b>four</b>. C’est chaud&nbsp;: pas touche&nbsp;! Mimi attend… tic tac, tic tac…"
+    },
+    {
+      scene: () => {
+        const t = table(250, 530, 360);
+        return cuisine() + t.svg +
+          plaque(275, t.dessus, 300, ['biscuitetoiledore', 'biscuitcoeurdore', 'biscuitlunedore']) +
+          mimi('mimisurprise', 30, 525, 250) +
+          bobo('bobo', 600, 525, 190, { flip: true, avec: ['bobofarine'] }) +
+          titre('Ding !', 380, 150, 76, '#E8553E', -5);
+      },
+      texte: "Ding&nbsp;! Les biscuits sont tout <b>dorés</b>. Mmm… ça sent bon&nbsp;!"
+    },
+    {
+      scene: () => cuisine() +
+        marguerite(540, 525, 270, { flip: true }) +
+        u('biscuitlunedore', 540, 384, 46, { rot: -10 }) +
+        mimi('mimirit', 60, 525, 250) +
+        u('biscuitetoiledore', 230, 360, 70, { rot: -10 }) +
+        bobo('boborit', 270, 525, 230, { avec: ['bobofarine'] }) +
+        u('biscuitcoeurdore', 480, 436, 44, { rot: 8 }) +
+        titre('Miam !', 400, 120, 66, '#E8553E', -4) + coeurs(330, 230),
+      texte: "Un biscuit pour chacun… Croc&nbsp;! <b>Miam</b>&nbsp;! Et un gros <b>câlin</b>. «&nbsp;Ron ron…&nbsp;»"
+    }
+  ]
+});
+</script>
+</body>
+</html>

@@ -996,5 +996,16 @@
     "objet": "pomponcontent",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 9,
+    "titre": "Où est doudou, Nono ?",
+    "resume": "Où est doudou ? Dans le coffre ? Non ! Dans le panier ? Non ! Sous la table ? Non ! Oh, deux oreilles… Coucou, doudou ! Câlin !",
+    "date": "2026-12-12",
+    "fichier": "/histoires/yazan/09-ou-est-doudou-nono.html",
+    "couleur": "#E6F3FB",
+    "objet": "doudoulapin",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

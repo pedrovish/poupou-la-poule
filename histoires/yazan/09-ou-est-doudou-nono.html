@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Où est doudou, Nono ?</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la chambre de Nono, le jour : mur à pois, fenêtre ensoleillée, parquet et tapis
+const chambre = () => {
+  let pois = '', lattes = '';
+  for (let y = 40; y < 370; y += 64) for (let x = (y / 64) % 2 ? 72 : 36; x < 800; x += 72)
+    pois += `<circle cx="${x}" cy="${y}" r="6"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#FFF0D6"/>` +
+    `<g fill="#FFD9A8" opacity=".8">${pois}</g>` +
+    `<rect x="560" y="50" width="170" height="150" rx="14" fill="#BFE6FF" stroke="#C98A44" stroke-width="10"/>` +
+    `<circle cx="690" cy="92" r="22" fill="#FFD43B"/>` +
+    `<path d="M645 50 V200 M560 125 H730" stroke="#C98A44" stroke-width="8"/>` +
+    `<rect y="372" width="800" height="16" fill="#F2C48A" stroke="#C98A44" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#D9A06A"/>` +
+    `<g stroke="#C08452" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#9FD8B4" stroke="#6FBF8E" stroke-width="5"/>`;
+};
+// la même chambre, la nuit (pour la fin)
+const chambreNuit = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#4F7F6A" stroke="#5E9A7E" stroke-width="5"/>`;
+};
+// un gros point d’interrogation
+const quoi = (x, y, t = 90) => titre('?', x, y, t, '#7A4FB8', 8);
+
+lancerHistoire({
+  numero: 9,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Où est doudou, Nono ?',
+  morale: 'Coucou, doudou… et un gros câlin ! 💛',
+  couverture: () => chambre() +
+    u('coeur', 150, 230, 60, { rot: -12 }) + u('coeur', 610, 260, 50, { rot: 12 }) +
+    u('nonocalin', 250, 210, 300) +
+    titre('Doudou !', 400, 120, 88, '#3F8EDB', -4),
+  fin: () => chambreNuit() + u('lune', 700, 50, 70) +
+    u('lit', 140, 210, 500) + u('nonolit', 140, 210, 500) +
+    u('doudoulapin', 345, 268, 76) +
+    titre('z', 322, 292, 40, '#FFF6C8') + titre('z', 292, 256, 30, '#FFF6C8') +
+    titre('Bonne nuit, doudou !', 390, 160, 52, '#FFD43B'),
+  pages: [
+    {
+      scene: () => chambre() + u('nono', 290, 250, 240) +
+        quoi(200, 250, 110) + quoi(610, 300, 80) +
+        titre('Doudou ?', 340, 140, 88, '#3F8EDB', -4),
+      texte: "Où est <b>doudou</b> ?"
+    },
+    {
+      scene: () => chambre() + u('nono', 60, 290, 200) +
+        u('coffre', 330, 240, 300) +
+        titre('Non !', 420, 170, 96, '#E8553E', 5),
+      texte: "Dans le <b>coffre</b> ? Non !"
+    },
+    {
+      scene: () => chambre() + u('nono', 60, 290, 200) +
+        u('panierballes', 330, 250, 300) +
+        titre('Non !', 420, 170, 96, '#E8553E', -5),
+      texte: "Dans le <b>panier</b> ? Non !"
+    },
+    {
+      scene: () => chambre() + u('nono', 50, 300, 190) +
+        u('table', 300, 290, 330) +
+        titre('Non !', 420, 170, 96, '#E8553E', 5),
+      texte: "Sous la <b>table</b> ? Non !"
+    },
+    {
+      scene: () => chambre() + u('nono', 50, 290, 200) +
+        u('doudoulapin', 400, 296, 150) + u('oreiller', 310, 330, 330) +
+        titre('Oh !', 300, 170, 100, '#FF9F43', -6),
+      texte: "Oh ! Deux <b>oreilles</b> !"
+    },
+    {
+      scene: () => chambre() +
+        u('coeur', 190, 170, 64, { rot: -12 }) + u('coeur', 600, 180, 56, { rot: 12 }) + u('coeur', 660, 300, 36) +
+        u('nonocalin', 240, 220, 300) +
+        titre('Coucou, doudou !', 370, 120, 66, '#FF6F91', -3),
+      texte: "Coucou, <b>doudou</b> ! Câlin !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

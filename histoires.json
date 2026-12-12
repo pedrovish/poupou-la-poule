@@ -972,5 +972,17 @@
     "objet": "tortue",
     "planche": "/assets/enfants/axel.svg",
     "mer": true
+  },
+  {
+    "enfant": "neil",
+    "numero": 9,
+    "titre": "Pablo et les Macareux Pirates",
+    "resume": "OHÉ ! Un bateau pirate accoste sur la banquise : ce sont les Macareux Pirates, des oiseaux qui sautent si haut qu’ils marquent de la tête ! 0-2… Comment Pablo et les Glaçons vont-ils remonter ? Et que cache le coffre au trésor ?",
+    "date": "2026-12-12",
+    "fichier": "/histoires/neil/09-les-macareux-pirates.html",
+    "couleur": "#DCEBFF",
+    "objet": "plume",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

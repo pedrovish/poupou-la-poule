@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pablo et les Jeux de la Banquise</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/neil.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la banquise : ciel, icebergs au loin, la mer ('jour' | 'coucher' | 'neige' = ciel gris de neige)
+const banquise = (m = 'jour', derriere = '') => {
+  const c = m === 'coucher' ? ['#FF9E7A', '#FFE0A8'] : m === 'neige' ? ['#A9BDD6', '#E8F0F8'] : ['#8FD3FF', '#E4F6FF'];
+  return `<defs><linearGradient id="cielneil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+    `<rect width="800" height="560" fill="url(#cielneil)"/>${derriere}` +
+    `<path d="M-10 322 L60 250 L100 280 L150 230 L220 322Z M520 322 L590 262 L630 290 L700 240 L790 322Z" fill="#F4FAFF" stroke="#9CC7E6" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M150 230 L170 270 L140 300 M700 240 L690 280 L720 300" fill="none" stroke="#C9E2F4" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect y="318" width="800" height="44" fill="${m === 'neige' ? '#5E9CCB' : '#4FA7E0'}"/>` +
+    `<g fill="none" stroke="#BFE3F7" stroke-width="3" stroke-linecap="round"><path d="M40 334 q12 -6 24 0 M300 340 q12 -6 24 0 M560 332 q12 -6 24 0 M720 344 q12 -6 24 0"/></g>`;
+};
+// la glace (devant la mer)
+const glace = () =>
+  `<path d="M0 356 C160 340 320 360 460 348 C600 336 700 354 800 344 L800 560 L0 560Z" fill="#F4FAFF" stroke="#9CC7E6" stroke-width="3"/>` +
+  `<path d="M0 446 C200 426 420 458 800 432 L800 560 L0 560Z" fill="#E3F1FB"/>` +
+  `<g fill="none" stroke="#C9E2F4" stroke-width="4" stroke-linecap="round"><path d="M70 400 l30 8 M240 480 l40 -6 M520 400 l36 6 M660 500 l40 -8 M380 520 l30 4"/></g>`;
+// les lignes du terrain peintes sur la glace
+const terrain = () => `<g fill="none" stroke="#7FB8E0" stroke-width="4" opacity=".8"><ellipse cx="400" cy="470" rx="130" ry="34"/><path d="M400 372 L400 560"/></g>`;
+// petits flocons qui volent : [x, y]
+const flocons = pts => pts.map(([x, y]) => `<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M${x - 8} ${y} h16 M${x} ${y - 8} v16 M${x - 6} ${y - 6} l12 12 M${x + 6} ${y - 6} l-12 12"/></g>`).join('');
+// le petit drapeau du coin du terrain
+const drapeau = (x, y) => `<path d="M${x} ${y} v-110" stroke="#6B3A1E" stroke-width="6" stroke-linecap="round"/><path d="M${x + 2} ${y - 108} l46 16 l-46 18Z" fill="#FF8A1F" stroke="#C25E00" stroke-width="3" stroke-linejoin="round"/>`;
+// des petites étincelles qui brillent
+const brille = pts => pts.map(([x, y, k = 1]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#FFF6B0" stroke="#E0B400" stroke-width="2" stroke-linejoin="round"/>`).join('');
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// traits de vitesse vers la gauche
+const file = (x, y) => `<g stroke="#9CC7E6" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} h-56 M${x - 14} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+// tableau des scores : les Glaçons contre les Macareux Pirates
+const score = (x, y, a, b) => `<g><rect x="${x}" y="${y}" width="230" height="64" rx="14" fill="#2E3440" stroke="#1C2128" stroke-width="4"/>` +
+  `<text x="${x + 58}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#FF8A1F">GLAÇONS</text>` +
+  `<text x="${x + 170}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#8FC1FF">MACAREUX</text>` +
+  `<text x="${x + 115}" y="${y + 54}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#FFD43B">${a} - ${b}</text></g>`;
+// pointillés d’une passe ou d’un tir
+const passe = (x1, y1, x2, y2, haut = 60) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - haut} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>`;
+// un petit banc de glace au bord du terrain
+const banc = (x, y, w = 200) => `<rect x="${x}" y="${y}" width="${w}" height="26" rx="10" fill="#E6F3FC" stroke="#8DBEE0" stroke-width="4"/>` +
+  `<rect x="${x + 14}" y="${y + 24}" width="26" height="34" rx="6" fill="#D2E8F7" stroke="#8DBEE0" stroke-width="4"/><rect x="${x + w - 40}" y="${y + 24}" width="26" height="34" rx="6" fill="#D2E8F7" stroke="#8DBEE0" stroke-width="4"/>`;
+// l’ombre sur la glace de quelqu’un qui saute, et les petits traits du saut
+const ombre = (x, y, l = 50) => `<ellipse cx="${x}" cy="${y}" rx="${l}" ry="${l / 6}" fill="#000" opacity=".12"/><g fill="none" stroke="#9CC7E6" stroke-width="4" stroke-linecap="round"><path d="M${x - l / 2} ${y - 14} v-22 M${x} ${y - 18} v-30 M${x + l / 2} ${y - 14} v-22"/></g>`;
+// petits traits qui montrent que ça rebondit
+const rebond = (x, y) => `<g fill="none" stroke="#FF8A1F" stroke-width="4" stroke-linecap="round"><path d="M${x - 30} ${y - 6} q-8 -10 -4 -22 M${x + 30} ${y - 6} q8 -10 4 -22 M${x} ${y - 34} v-14"/></g>`;
+
+lancerHistoire({
+  numero: 9,
+  enfant: 'neil',
+  prenom: 'Neil',
+  sous: 'Une aventure de Pablo le phoque footballeur',
+  titre: "Pablo et les Macareux Pirates",
+  morale: "On peut être très différents et devenir de super copains. Chacun a son talent… et le plus beau trésor, c’est de jouer ensemble !",
+  couverture: () => banquise('jour') + u('bateau', 480, 168, 260) + glace() +
+    u('pablorit', 40, 330, 230) + u('ballonfoot', 236, 300, 44) + rebond(258, 300) +
+    u('plumeritgauche', 470, 340, 120) + u('coffre', 620, 410, 130) + brille([[620, 410], [760, 420, .8], [700, 390, .6]]) +
+    titre('PABLO ET LES', 400, 88, 54, '#FF8A1F', -3) + titre('MACAREUX PIRATES', 410, 156, 54, '#3F8EDB', 2),
+  fin: () => banquise('coucher', u('soleil', 110, 150, 120)) + u('bateau', 480, 168, 260) + u('plumeritgauche', 530, 220, 64) + glace() +
+    flocons([[80, 70], [700, 60], [620, 170], [300, 120]]) +
+    u('louhourra', 300, 360, 150) + u('pablorit', 30, 330, 230) +
+    bulle(240, 240, 'À bientôt, les Pirates !', 290) + coeurs(420, 330),
+  pages: [
+    {
+      scene: () => banquise('jour', u('soleil', 120, 30, 80)) + u('bateau', 600, 248, 110) + brille([[590, 250, .8], [720, 240, .8]]) + glace() +
+        u('pablo', 360, 340, 220) + u('ballonfoot', 552, 300, 44) + rebond(574, 300) + titre('1, 2, 3…', 470, 250, 36, '#FF8A1F', -4) +
+        u('louhourra', 40, 350, 160) + bulle(120, 240, 'Regardez, là-bas !', 230),
+      texte: "Ce matin, Pablo le phoque jongle avec le ballon sur son nez : un, deux, trois… Soudain, Lou la loutre crie : « Regardez, là-bas ! » Avec ses yeux de lynx, elle a vu quelque chose sur la mer : une grande voile blanche… avec un <b>poisson</b> dessiné dessus !"
+    },
+    {
+      scene: () => banquise('jour') + u('bateau', 330, 112, 380) + u('macareuxrit', 545, 218, 70) + u('macareux', 625, 218, 70) + glace() +
+        u('pim', 20, 380, 90) + u('pom', 110, 400, 90) +
+        u('plume', 250, 350, 115) + bulle(270, 250, 'Ohé, les Glaçons !', 230),
+      texte: "C’est un <b>bateau pirate</b> ! Mais pas de méchants pirates : ce sont des <b>macareux</b>, de drôles d’oiseaux au gros bec orange. Le chef saute sur la glace : « Ohé, les Glaçons ! Je suis le <b>Capitaine Plume</b>. Voici mon équipage : les Macareux Pirates, les meilleurs footballeurs des sept mers ! »"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 660, 30, 80)) + glace() +
+        u('pablorit', 30, 340, 220) +
+        u('coffre', 300, 400, 130) + brille([[300, 400], [440, 410, .8]]) +
+        u('plumegauche', 450, 350, 115) + bulle(380, 240, 'On vous défie !', 210) +
+        u('nanouk', 640, 320, 130, { flip: true }),
+      texte: "Le capitaine pose un gros <b>coffre</b> sur la glace. « On vous défie ! L’équipe qui gagne le match ouvrira le coffre au trésor ! » Pablo frétille : « Un match contre des pirates ? D’accord ! » Nanouk, l’ours polaire arbitre, sort son sifflet."
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(20, 20, 0, 1) +
+        u('nanouk', 30, 260, 110) + titre('PRRRT !', 100, 230, 40, '#E63B3B', -6) +
+        ombre(430, 450) + u('macareuxsaute', 380, 225, 100) + u('ballonfoot', 478, 196, 40) + passe(500, 216, 660, 380, 20) +
+        u('cage', 550, 300, 240) + u('ballonfoot', 650, 372, 40) + u('tikasaute', 580, 400, 140, { flip: true }) +
+        titre('BUUUT !', 620, 160, 54, '#3F8EDB', 4),
+      texte: "<b>PRRRT</b> ! C’est le <b>coup d’envoi</b>, le tout premier coup de pied du match. Les macareux battent des ailes et sautent très haut, comme s’ils volaient ! L’un d’eux reprend le ballon de la tête, par-dessus Tika la gardienne… <b>BUUUT</b> ! 0 à 1 pour les Pirates."
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(285, 20, 0, 2) +
+        u('pablotriste', 20, 370, 190) +
+        u('pom', 230, 420, 90, { rot: -70 }) + titre('PATATRAS !', 300, 380, 36, '#8E5BD0', -8) +
+        ombre(480, 450) + u('plumesaute', 420, 215, 110) + u('ballonfoot', 528, 196, 40) + passe(550, 220, 680, 380, 10) +
+        u('cage', 570, 300, 220) + u('ballonfoot', 670, 372, 38),
+      texte: "Et ça recommence ! Pom saute pour attraper le ballon, mais il ne décolle pas du tout… <b>PATATRAS</b>, il glisse sur les fesses ! Le Capitaine Plume, lui, s’envole et marque de la tête : 0 à 2. Pablo baisse le nez : « Ils sautent si haut… Et nous, on ne sait pas voler ! »"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 660, 30, 80)) + glace() + titre('MI-TEMPS', 400, 80, 48, '#3F8EDB', -3) +
+        banc(30, 470, 330) + u('pim', 40, 352, 90) + u('tika', 136, 316, 140) + u('pom', 268, 352, 90) +
+        u('nanouk', 330, 200, 130) + bulle(150, 150, 'Où êtes-vous les plus forts ?', 330) +
+        u('pablorit', 520, 340, 230) + bulle(510, 250, 'Sur la glace !', 200),
+      texte: "C’est la <b>mi-temps</b>, la petite pause au milieu du match. Nanouk s’approche : « Les macareux sont très forts dans les airs. Mais vous, les Glaçons, où êtes-vous les plus forts ? » Pablo réfléchit… puis il sourit : « Sur la glace ! On va jouer en <b>glissant</b>, le ballon tout près du sol ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(550, 20, 0, 2) +
+        ombre(330, 430, 40) + u('macareuxsaute', 280, 170, 95) + ombre(520, 420, 40) + u('plumesaute', 470, 150, 95) +
+        file(250, 390) + u('pablo', 250, 360, 220) + u('ballonfoot', 440, 428, 40) +
+        titre('ZIOUM !', 150, 330, 50, '#FF8A1F', -6),
+      texte: "Deuxième mi-temps ! Pablo garde le ballon tout contre la glace et file à plat ventre : <b>ZIOUM</b> ! Les macareux sautent, sautent… mais le ballon passe juste en dessous ! Pablo fait danser le ballon devant eux : c’est un <b>dribble</b>."
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(285, 20, 1, 2) +
+        u('pablorit', 20, 360, 200) + passe(210, 440, 330, 460, 30) +
+        u('pimrit', 330, 340, 100) + passe(430, 450, 650, 380, 50) +
+        u('cage', 560, 300, 220) + u('ballonfoot', 650, 372, 38) +
+        titre('BOUM !', 470, 330, 48, '#FF8A1F', -6) + titre('On remonte !', 160, 200, 40, '#3F8EDB', -3),
+      texte: "Pablo glisse le ballon à Pim, tout seul devant le but. <b>BOUM</b> ! 1 à 2 ! Cette passe qui fait marquer son copain, c’est une <b>passe décisive</b>. Les Glaçons crient de joie : « On remonte ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(550, 20, 2, 2) +
+        u('cage', 10, 300, 230, { flip: true }) +
+        u('tikasaute', 60, 300, 210) + u('ballonfoot', 250, 300, 44) + rebond(272, 300) + titre('ARRÊTÉ !', 160, 250, 46, '#4CAF50', -5) +
+        u('plumegauche', 470, 360, 110) + passe(470, 420, 300, 330, 30) +
+        u('pomrit', 640, 380, 95) + titre('2 - 2 !', 690, 350, 38, '#FF8A1F', 6),
+      texte: "Le Capitaine Plume tente un grand tir… mais Tika fait son fameux <b>plongeon du renard</b> : arrêté ! Elle relance vite le ballon à Pom, qui glisse sur le ventre et marque : 2 à 2 ! Nanouk lève sa patte : « Attention, il reste une toute petite minute ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(20, 20, 3, 2) +
+        drapeau(70, 480) + u('pim', 90, 370, 80) +
+        passe(170, 420, 420, 470, 70) +
+        ombre(430, 430, 40) + u('plumesaute', 380, 160, 100) +
+        u('pablotete', 230, 372, 220) + passe(460, 460, 660, 390, 30) +
+        u('cage', 560, 300, 220) + u('ballonfoot', 650, 372, 38) +
+        titre('BUUUT !', 620, 170, 58, '#FF8A1F', 4),
+      texte: "Dernière minute : <b>corner</b> pour les Glaçons ! Pim tire le ballon depuis le coin du terrain. Le Capitaine Plume saute très haut… mais Pablo, lui, glisse tout en bas et donne un petit coup de tête au ras de la glace : <b>BOING… BUUUT</b> ! 3 à 2 ! <b>PRRRT</b> : le match est fini !"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 660, 30, 80)) + glace() + confettis(12) +
+        u('pablorit', 20, 350, 210) + u('plumeritgauche', 230, 360, 115) + coeurs(200, 300) +
+        u('coffreouvert', 400, 390, 150) + brille([[400, 400], [560, 390, .8], [480, 370, .7]]) +
+        u('pimrit', 580, 380, 90) + u('macareuxritgauche', 680, 380, 90) +
+        bulle(300, 190, 'Le trésor, c’est le goûter partagé !', 420),
+      texte: "Pablo serre l’aile du capitaine : « Bravo, vous avez super bien joué ! » C’est le <b>fair-play</b>. Plume rit : « Bravo à vous ! Allez, ouvrez le coffre ! » Dedans, il y a… des <b>poissons</b> pour tout le monde et un <b>ballon tout neuf</b> ! « Le vrai trésor, dit Plume, c’est le goûter partagé avec de nouveaux copains ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() +
+        u('pablorit', 20, 350, 200) + bulle(60, 250, 'Comme ça !', 160) +
+        file(300, 430) + u('macareuxrit', 290, 390, 110, { rot: 60 }) +
+        file(470, 450) + u('plumerit', 470, 405, 110, { rot: 60 }) + titre('FLOUCH !', 420, 380, 44, '#8E5BD0', -6) +
+        ombre(690, 460, 45) + u('pomrit', 640, 260, 100) + titre('HOP !', 700, 240, 44, '#FF8A1F', 8),
+      texte: "Avant de repartir, tout le monde s’amuse. Pablo apprend aux macareux à glisser sur le ventre… <b>FLOUCH</b> ! Et les macareux apprennent aux Glaçons à sauter. Pom décolle un tout petit peu : « <b>HOP</b> ! Regardez, je vole ! » Tout le monde éclate de rire."
+    }
+  ]
+});
+</script>
+</body>
+</html>

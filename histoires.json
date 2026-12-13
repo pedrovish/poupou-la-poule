@@ -1041,5 +1041,17 @@
     "objet": "loulouhurle",
     "planche": "/assets/enfants/axel.svg",
     "nuit": true
+  },
+  {
+    "enfant": "neil",
+    "numero": 10,
+    "titre": "Pablo et Filou, le remplaçant éclair",
+    "resume": "BOING ! Le jour de la Coupe de l’Hiver, Pablo se fait un bobo à la nageoire : interdit de jouer ! Son remplaçant ? Filou, un petit lièvre timide qui court plus vite que le vent… mais qui oublie le ballon derrière lui ! Depuis le banc, Pablo saura-t-il l’aider à gagner ?",
+    "date": "2026-12-13",
+    "fichier": "/histoires/neil/10-le-remplacant-eclair.html",
+    "couleur": "#FFE9D6",
+    "objet": "filourit",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

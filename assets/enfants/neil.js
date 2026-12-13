@@ -10,5 +10,6 @@ ajouterPlanche('/assets/enfants/neil.svg', {
   pablosans: 180 / 220, pablosansrit: 180 / 220, pablosanstriste: 180 / 220, pablosanstete: 180 / 220, bandeau: 70 / 120,
   flocondor: 90 / 60,
   plume: 160 / 120, plumerit: 160 / 120, plumesaute: 160 / 120, macareux: 160 / 120, macareuxrit: 160 / 120, macareuxsaute: 160 / 120, bateau: 240 / 300, coffre: 110 / 140, coffreouvert: 130 / 140,
-  plumegauche: 160 / 120, plumeritgauche: 160 / 120, macareuxritgauche: 160 / 120
+  plumegauche: 160 / 120, plumeritgauche: 160 / 120, macareuxritgauche: 160 / 120,
+  pablobobo: 180 / 220, pablobobotriste: 180 / 220, filou: 180 / 140, filourit: 180 / 140, filoutimide: 180 / 140, filoucourt: 160 / 180
 });

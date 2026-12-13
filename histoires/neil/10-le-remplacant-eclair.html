@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pablo et Filou, le remplaçant éclair</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/neil.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la banquise : ciel, icebergs au loin, la mer ('jour' | 'coucher' | 'neige' = ciel gris de neige)
+const banquise = (m = 'jour', derriere = '') => {
+  const c = m === 'coucher' ? ['#FF9E7A', '#FFE0A8'] : m === 'neige' ? ['#A9BDD6', '#E8F0F8'] : ['#8FD3FF', '#E4F6FF'];
+  return `<defs><linearGradient id="cielneil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+    `<rect width="800" height="560" fill="url(#cielneil)"/>${derriere}` +
+    `<path d="M-10 322 L60 250 L100 280 L150 230 L220 322Z M520 322 L590 262 L630 290 L700 240 L790 322Z" fill="#F4FAFF" stroke="#9CC7E6" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M150 230 L170 270 L140 300 M700 240 L690 280 L720 300" fill="none" stroke="#C9E2F4" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect y="318" width="800" height="44" fill="${m === 'neige' ? '#5E9CCB' : '#4FA7E0'}"/>` +
+    `<g fill="none" stroke="#BFE3F7" stroke-width="3" stroke-linecap="round"><path d="M40 334 q12 -6 24 0 M300 340 q12 -6 24 0 M560 332 q12 -6 24 0 M720 344 q12 -6 24 0"/></g>`;
+};
+// la glace (devant la mer)
+const glace = () =>
+  `<path d="M0 356 C160 340 320 360 460 348 C600 336 700 354 800 344 L800 560 L0 560Z" fill="#F4FAFF" stroke="#9CC7E6" stroke-width="3"/>` +
+  `<path d="M0 446 C200 426 420 458 800 432 L800 560 L0 560Z" fill="#E3F1FB"/>` +
+  `<g fill="none" stroke="#C9E2F4" stroke-width="4" stroke-linecap="round"><path d="M70 400 l30 8 M240 480 l40 -6 M520 400 l36 6 M660 500 l40 -8 M380 520 l30 4"/></g>`;
+// les lignes du terrain peintes sur la glace
+const terrain = () => `<g fill="none" stroke="#7FB8E0" stroke-width="4" opacity=".8"><ellipse cx="400" cy="470" rx="130" ry="34"/><path d="M400 372 L400 560"/></g>`;
+// petits flocons qui volent : [x, y]
+const flocons = pts => pts.map(([x, y]) => `<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M${x - 8} ${y} h16 M${x} ${y - 8} v16 M${x - 6} ${y - 6} l12 12 M${x + 6} ${y - 6} l-12 12"/></g>`).join('');
+// le petit drapeau du coin du terrain
+const drapeau = (x, y) => `<path d="M${x} ${y} v-110" stroke="#6B3A1E" stroke-width="6" stroke-linecap="round"/><path d="M${x + 2} ${y - 108} l46 16 l-46 18Z" fill="#FF8A1F" stroke="#C25E00" stroke-width="3" stroke-linejoin="round"/>`;
+// des petites étincelles qui brillent
+const brille = pts => pts.map(([x, y, k = 1]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#FFF6B0" stroke="#E0B400" stroke-width="2" stroke-linejoin="round"/>`).join('');
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// traits de vitesse vers la gauche
+const file = (x, y) => `<g stroke="#9CC7E6" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} h-56 M${x - 14} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+// tableau des scores : les Glaçons contre les Morses
+const score = (x, y, a, b) => `<g><rect x="${x}" y="${y}" width="230" height="64" rx="14" fill="#2E3440" stroke="#1C2128" stroke-width="4"/>` +
+  `<text x="${x + 58}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#FF8A1F">GLAÇONS</text>` +
+  `<text x="${x + 170}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#C9A3FF">MORSES</text>` +
+  `<text x="${x + 115}" y="${y + 54}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#FFD43B">${a} - ${b}</text></g>`;
+// pointillés d’une passe ou d’un tir
+const passe = (x1, y1, x2, y2, haut = 60) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - haut} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>`;
+// des petites étoiles quand on se cogne
+const bobo = (x, y) => [[0, 0, 26, -10], [36, -22, 20, 14], [64, 4, 22, 20]].map(([dx, dy, w, r]) => u('etoile', x + dx, y + dy, w, { rot: r })).join('');
+// les guirlandes de la Coupe de l’Hiver
+const guirlandes = () => u('guirlande', -10, 6, 420) + u('guirlande', 390, 6, 420);
+// un petit banc de glace au bord du terrain
+const banc = (x, y, w = 200) => `<rect x="${x}" y="${y}" width="${w}" height="26" rx="10" fill="#E6F3FC" stroke="#8DBEE0" stroke-width="4"/>` +
+  `<rect x="${x + 14}" y="${y + 24}" width="26" height="34" rx="6" fill="#D2E8F7" stroke="#8DBEE0" stroke-width="4"/><rect x="${x + w - 40}" y="${y + 24}" width="26" height="34" rx="6" fill="#D2E8F7" stroke="#8DBEE0" stroke-width="4"/>`;
+// l’ombre sur la glace de quelqu’un qui saute, et les petits traits du saut
+const ombre = (x, y, l = 50) => `<ellipse cx="${x}" cy="${y}" rx="${l}" ry="${l / 6}" fill="#000" opacity=".12"/><g fill="none" stroke="#9CC7E6" stroke-width="4" stroke-linecap="round"><path d="M${x - l / 2} ${y - 14} v-22 M${x} ${y - 18} v-30 M${x + l / 2} ${y - 14} v-22"/></g>`;
+// petits traits qui montrent que ça rebondit
+const rebond = (x, y) => `<g fill="none" stroke="#FF8A1F" stroke-width="4" stroke-linecap="round"><path d="M${x - 30} ${y - 6} q-8 -10 -4 -22 M${x + 30} ${y - 6} q8 -10 4 -22 M${x} ${y - 34} v-14"/></g>`;
+
+lancerHistoire({
+  numero: 10,
+  enfant: 'neil',
+  prenom: 'Neil',
+  sous: 'Une aventure de Pablo le phoque footballeur',
+  titre: "Pablo et Filou, le remplaçant éclair",
+  morale: "Quand on a un bobo, on se repose… et on peut quand même aider son équipe : encourager, donner un bon conseil, croire en ses copains. Ça aussi, c’est jouer ensemble !",
+  couverture: () => banquise('jour') + guirlandes() + glace() + terrain() +
+    banc(30, 470, 220) + u('pablobobo', 40, 320, 190) + titre('Vas-y !', 130, 300, 34, '#FF8A1F', -6) +
+    file(420, 360) + u('filoucourt', 400, 300, 220) + u('ballonfoot', 620, 440, 44) +
+    titre('PABLO ET FILOU,', 400, 110, 52, '#FF8A1F', -3) + titre('LE REMPLAÇANT ÉCLAIR', 410, 178, 50, '#3F8EDB', 2),
+  fin: () => banquise('coucher', u('soleil', 110, 150, 120)) + glace() +
+    flocons([[80, 70], [700, 60], [620, 170], [300, 120]]) +
+    u('pablorit', 40, 340, 220) + u('ballonfoot', 236, 312, 44) + rebond(258, 312) +
+    u('filourit', 470, 330, 140) + coeurs(380, 330) +
+    bulle(200, 200, 'Guéri ! Demain, on joue ensemble ?', 460),
+  pages: [
+    {
+      scene: () => banquise('jour', u('soleil', 660, 60, 80)) + guirlandes() + glace() +
+        file(250, 380) + u('pablo', 240, 340, 200, { rot: 8 }) + titre('ZIOUM !', 160, 300, 46, '#FF8A1F', -6) +
+        u('monticule', 520, 430, 240) + u('monticule', 560, 402, 160),
+      texte: "C’est le grand jour de la <b>Coupe de l’Hiver</b> ! Des guirlandes brillent tout autour du terrain. Pablo le phoque s’entraîne à glisser sur le ventre, comme une fusée : <b>ZIOUM</b> ! Mais ce matin, la glace est toute lisse… Pablo va beaucoup trop vite !"
+    },
+    {
+      scene: () => banquise('jour') + guirlandes() + glace() +
+        u('pablotriste', 250, 340, 200) + u('monticule', 360, 474, 220) + bobo(390, 320) +
+        titre('BOING !', 420, 270, 52, '#E63B3B', 6) + bulle(30, 220, 'Aïe, ma nageoire !', 260) +
+        u('pimgauche', 630, 360, 80) + u('pomgauche', 690, 380, 80),
+      texte: "<b>BOING</b> ! Pablo rentre tout droit dans un tas de neige. « Aïe, ma nageoire ! » Pim et Pom arrivent en courant : « Ça va, Pablo ? » Pablo dit la vérité : il a un petit bobo. Il faut appeler un grand !"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 120, 50, 80)) + guirlandes() + glace() +
+        u('pablobobotriste', 60, 350, 210) + bulle(40, 250, 'Qui va jouer à ma place ?', 350) +
+        u('nanouk', 470, 270, 140, { flip: true }) + bulle(400, 170, 'Aujourd’hui : repos !', 300),
+      texte: "Nanouk, l’ours polaire arbitre, regarde la nageoire. « Ce n’est pas grave, juste une petite bosse. Voilà un pansement. Mais quand on a un bobo, on se repose : aujourd’hui, pas de match ! » Pablo baisse le nez : « Mais… qui va jouer à ma place ? »"
+    },
+    {
+      scene: () => banquise('jour') + guirlandes() + glace() +
+        u('pablobobo', 20, 360, 190) + u('pim', 220, 370, 80) +
+        u('monticule', 470, 470, 260) + u('filoutimide', 520, 326, 130) +
+        bulle(380, 230, 'Moi… je cours très vite.', 340),
+      texte: "Une toute petite voix répond : « Moi… je cours très vite. » C’est <b>Filou</b>, un petit lièvre tout blanc, arrivé sur la banquise cette semaine. Ses grandes oreilles tremblent : il n’a jamais joué un vrai match !"
+    },
+    {
+      scene: () => banquise('jour') + guirlandes() + glace() + terrain() +
+        file(470, 380) + u('filoucourt', 440, 330, 200) + flocons([[420, 330], [380, 420], [340, 360], [460, 470]]) +
+        titre('ZIOUM !', 560, 270, 52, '#FF8A1F', 6) +
+        u('pablobobo', 20, 360, 190) + bulle(20, 240, 'Tu seras notre remplaçant !', 380),
+      texte: "Pour montrer, Filou fait le tour du terrain en un clin d’œil : <b>ZIOUM</b> ! Les flocons volent partout. « Waouh ! dit Pablo. Tu seras notre <b>remplaçant</b> ! » Le remplaçant, c’est le joueur qui prend la place d’un copain. Tika lui donne un maillot orange : le n°11 !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(285, 20, 0, 1) +
+        u('cage', 10, 300, 220, { flip: true }) + u('ballonfoot', 90, 380, 38) + u('tikasaute', 100, 400, 130, { flip: true }) +
+        u('boubou', 250, 360, 120, { flip: true }) + titre('BUUUT !', 160, 250, 46, '#8E5BD0', -5) +
+        file(590, 380) + u('filoucourt', 580, 340, 190) + titre('Oups !', 680, 300, 40, '#FF8A1F', 8),
+      texte: "<b>PRRRT</b>, coup d’envoi ! Filou démarre comme une fusée… mais il court si vite qu’il <b>oublie le ballon</b> derrière lui ! Boubou, le petit ours des Morses, le récupère et tire très fort. <b>BUUUT</b> ! 0 à 1 pour les Morses."
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 660, 40, 80)) + glace() + titre('MI-TEMPS', 400, 80, 48, '#3F8EDB', -3) +
+        banc(30, 470, 250) + u('pablobobo', 50, 322, 180) + u('ballonfoot', 214, 298, 40) + rebond(234, 298) +
+        bulle(40, 170, 'Emmène le ballon avec toi !', 380) +
+        u('filoutimide', 440, 326, 130) + bulle(470, 250, 'Je suis nul…', 170),
+      texte: "C’est la <b>mi-temps</b>, la petite pause au milieu du match. Filou baisse les oreilles : « Je suis nul… » Pablo, assis sur le banc, lui sourit : « Mais non, tu es super rapide ! Seulement, le ballon est ton copain : emmène-le avec toi. Des tout petits coups, <b>tap-tap-tap</b> ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(550, 20, 0, 1) +
+        u('pingouinviogauche', 120, 370, 90, { rot: -20 }) + titre('Hein ?', 150, 340, 34, '#8E5BD0', -6) +
+        u('filoucourt', 260, 340, 190) + u('ballonfoot', 450, 460, 38) + titre('tap-tap-tap !', 380, 320, 34, '#FF8A1F', -4) +
+        u('boubou', 560, 370, 110, { flip: true }),
+      texte: "Deuxième mi-temps ! Cette fois, Filou pousse le ballon tout doucement : <b>tap-tap-tap</b>… Le ballon reste collé à ses pattes ! Il fait danser le ballon devant les Morses : c’est un <b>dribble</b>. Le pingouin violet tourne, tourne… et ne voit plus rien !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(285, 20, 1, 1) +
+        u('filourit', 30, 330, 120) + passe(140, 440, 380, 440, 50) +
+        u('pomrit', 380, 370, 95) + passe(470, 450, 660, 390, 40) +
+        u('cage', 560, 300, 220) + u('ballonfoot', 650, 372, 38) + u('gustavegauche', 620, 400, 150, { rot: -12 }) +
+        titre('BUUUT !', 640, 240, 52, '#FF8A1F', 5) + titre('1 - 1 !', 130, 250, 40, '#3F8EDB', -5),
+      texte: "Filou voit Pom tout seul et lui glisse le ballon. Pom tire : <b>BUUUT</b> ! 1 à 1 ! Cette passe qui fait marquer son copain, c’est une <b>passe décisive</b>. Sur le banc, Pablo frappe la glace avec sa queue : « Bravo, Filou ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(550, 20, 1, 1) +
+        banc(20, 470, 330) + u('pablobobo', 30, 322, 180) + u('louhourra', 200, 330, 140) + u('perlerit', 290, 380, 110) +
+        bulle(60, 170, 'Fi-lou ! Fi-lou !', 240) +
+        u('filoutimide', 530, 320, 130) + titre('Ouf…', 600, 290, 34, '#8E5BD0', 6),
+      texte: "Plus qu’une minute ! Filou est tout essoufflé, et ses oreilles retombent. Alors, sur le banc, Pablo lance un grand cri : « <b>Fi-lou ! Fi-lou !</b> » Lou la loutre et Perle, la petite sœur de Pablo, crient avec lui. Les oreilles de Filou se redressent d’un coup !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(20, 20, 2, 1) +
+        file(260, 370) + u('filoucourt', 240, 330, 190) + passe(420, 460, 640, 380, 30) +
+        u('cage', 550, 300, 230) + u('ballonfoot', 640, 372, 38) +
+        u('gustavegauche', 450, 400, 170, { rot: -12 }) + flocons([[460, 400], [500, 380], [620, 400]]) + titre('FLOUCH !', 520, 360, 40, '#8E5BD0', -8) +
+        titre('BUUUT !', 640, 240, 58, '#FF8A1F', 4) + titre('PRRRT !', 150, 200, 38, '#E63B3B', -5),
+      texte: "Filou file comme l’éclair, le ballon tout près de lui : tap-tap-tap… Gustave, l’énorme gardien des Morses, plonge… <b>FLOUCH</b>, dans la neige ! Filou pousse doucement le ballon : <b>BUUUT</b> ! 2 à 1 ! <b>PRRRT</b> : le match est fini !"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 660, 40, 80)) + glace() + confettis(12) +
+        u('pablobobo', 20, 350, 200) + u('filourit', 210, 330, 130) + coeurs(170, 290) +
+        bulle(110, 180, 'Merci, Pablo ! C’est grâce à toi !', 450) +
+        u('loucoupe', 390, 350, 140) + brille([[420, 350], [500, 340, .8]]) +
+        u('boubourit', 550, 360, 110, { flip: true }) + u('gustavegauche', 610, 400, 170),
+      texte: "Les Glaçons serrent la patte des Morses : « Bravo, quel beau match ! » C’est le <b>fair-play</b>. Puis Filou court vers Pablo : « Merci ! C’est grâce à toi ! » Pablo rit : « C’est toi qui as couru ! Moi, j’ai juste crié très fort ! » Et Lou apporte la Coupe de l’Hiver à toute l’équipe."
+    }
+  ]
+});
+</script>
+</body>
+</html>

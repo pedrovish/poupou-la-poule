@@ -1029,5 +1029,17 @@
     "couleur": "#EFE4FF",
     "objet": "dessinpattes",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "axel",
+    "numero": 10,
+    "titre": "Aouuu ! Loulou chante à la lune",
+    "resume": "Chouf, l-qmer ! Baba Loup chante à la lune : AOUUUUU ! Loulou essaie aussi… « aou… » Oh, tout petit ! Mais Baba Loup a une idée : « Mat-khafch, Loulou ! On chante ensemble ? »",
+    "date": "2026-12-13",
+    "fichier": "/histoires/axel/10-loulou-chante-a-la-lune.html",
+    "couleur": "#C9D2F2",
+    "objet": "loulouhurle",
+    "planche": "/assets/enfants/axel.svg",
+    "nuit": true
   }
 ]

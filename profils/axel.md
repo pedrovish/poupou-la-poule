@@ -31,6 +31,8 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Kbir / Kbira** — grand / grande (n°8 : Gégé la grue, toute kbira)
 - **Bnin** — délicieux, c’est bon (n°9 : « Bnin ! C’est bon ! » dit Tata en mangeant les algues)
 - **Wakha** — d’accord (n°9 : « Wakha ! D’accord ! »)
+- **L-qmer** — la lune (n°10 : « Chouf, l-qmer ! La lune ! », « Tsbah ala khir, l-qmer ! »)
+- **Baba** — papa (n°10 : Baba Loup, le papa de Loulou)
 - *(à venir : Iyeh (oui), Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -61,6 +63,8 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `sapinloulou` — le **sapin décoré** de Loulou (boules, guirlandes dorées, sans étoile), planté dans l’herbe ; `etoilenoel` — la **grande étoile** qui sourit, avec un petit anneau pour la pendre. Fonctions `sapin(x, w)`, `pointe()`, `etoile(ax, ay, w)` (pendue par l’anneau), `enHaut()` (l’étoile posée en haut, avec halo la nuit), `lumieres()` et `halo()` dans l’histoire n°8.
 - `tortue` — **Tata, la tortue de mer** : grande tortue verte à carapace bombée (écailles vert clair), bord crème, grosse tête ronde aux joues roses, gentille et gourmande : elle adore manger les algues (« PLOUF PLOUF ! », « MIAM MIAM MIAM ! ») ; variante `tortuerit` (yeux fermés, bouche ouverte, rit). Fonctions `bouche(x, y, w)` (point de sa bouche) et `brinAlgue()` (une algue qu’elle mange) dans l’histoire n°9.
 - `alguessousmarin` — calque d’algues emmêlées autour de l’hélice, à superposer à `sousmarin` (même viewBox). Fonctions `coince(id, x, y, w)` (Loulou dans son sous-marin coincé), `pt()` et `tourne()` (l’hélice qui tourne : VROUM !) dans l’histoire n°9.
+- `loulouhurle` — Loulou qui **chante à la lune** (tête levée, yeux fermés, bouche ronde : AOUUU !).
+- `babaloup` — **Baba Loup**, le papa de Loulou : grand loup gris plus foncé, sourcils, foulard bleu à pois blancs, doux et rassurant (on le dessine plus grand que Loulou, ~1,5×). Variantes : `babalouphurle` (chante à la lune), `babalouprit` (yeux fermés, rit). Fonctions `nuit(x, y, w)` (décor de nuit avec `pleinelune` de la ferme), `etoiles()`, `notes()` (notes de musique) et `chant()` (arcs du chant qui sort de la bouche) dans l’histoire n°10 (mettre `nuit: true` dans histoires.json).
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
@@ -73,3 +77,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 7. Poulpy et le coquillage qui chante — sous la mer, le coquillage qui chante de Requinou roule dans un petit trou sous un rocher (« Fin howa ? ») ; le nez de Requinou et le sous-marin de Loulou sont trop gros (BONK !) ; Poulpy la petite pieuvre glisse un grand bras tout doux et le rapporte (« Hna ! »), puis TOUUU, tout le monde danse.
 8. Gégé la grue et la grande étoile — Loulou décore son sapin mais la grande étoile va tout en haut ; il saute (HOP ! HOP !), trop haut (« Ana sghir… ») ; la grue de Dédé est trop courte ; Gégé la grue, toute kbira, lève son grand bras et pose l’étoile (TIC ! « Safi ! »), et la nuit l’étoile brille : zwina !
 9. Miam miam, Tata la tortue ! — sous la mer, les algues s’emmêlent autour de l’hélice du sous-marin de Loulou (CRRR !) ; Requinou pousse, pousse, rien ; Tata la tortue de mer arrive (« Mat-khafch ! ») et mange toutes les algues (MIAM MIAM, « Bnin ! ») ; l’hélice tourne (Safi ! VROUM !), « Choukran bzaf », et on joue (« Yallah ! » « Wakha ! »).
+10. Aouuu ! Loulou chante à la lune — la nuit, Baba Loup chante à la lune (AOUUUUU !) ; Loulou essaie mais ne fait qu’un tout petit « aou… », il est triste ; Tchoutchou et Pimpon essaient (TCHOU TCHOU ! PIN-PON ! ce n’est pas AOUUU) ; Baba Loup : « Mat-khafch ! On chante ensemble ? » ; grande respiration et AOUUUUUU tous les deux ; « Mezyan, Loulou ! », « Tsbah ala khir, l-qmer ! ».

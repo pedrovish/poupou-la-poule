@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aouuu ! Loulou chante à la lune</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// la grosse lune ronde (derrière les collines) et quelques étoiles qui brillent
+const lune = (x = 520, y = 40, w = 220) => u('pleinelune', x, y, w);
+const nuit = (lx, ly, lw) => decor('nuit', lune(lx, ly, lw));
+const etoiles = (pts = [[40, 290], [250, 70], [410, 160], [740, 60], [720, 300]]) =>
+  pts.map(([x, y], i) => u('etoile', x, y, i % 2 ? 30 : 40, { rot: i * 12 })).join('');
+// des petites notes de musique qui montent vers la lune
+const notes = (x, y, k = 1) => u('note', x, y, 34 * k, { rot: -10 }) + u('note', x + 44 * k, y - 50 * k, 28 * k, { rot: 12 }) + u('note', x + 10 * k, y - 100 * k, 24 * k, { rot: -6 });
+// le chant qui sort de la bouche : des arcs blancs
+const chant = (x, y, k = 1) => `<g fill="none" stroke="#FFF6C8" stroke-width="${6 * k}" stroke-linecap="round" opacity=".9">` +
+  `<path d="M${x} ${y} q${14 * k} ${-14 * k} ${30 * k} ${-6 * k}"/><path d="M${x + 6 * k} ${y - 22 * k} q${22 * k} ${-22 * k} ${46 * k} ${-10 * k}"/><path d="M${x + 12 * k} ${y - 46 * k} q${30 * k} ${-30 * k} ${62 * k} ${-14 * k}"/></g>`;
+
+lancerHistoire({
+  numero: 10,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Aouuu ! Loulou chante à la lune",
+  morale: "On n’est pas trop petit&nbsp;: avec quelqu’un qu’on aime, on y arrive&nbsp;! <b>Mezyan</b>, Loulou&nbsp;!",
+  couverture: () => nuit(470, 30, 260) + etoiles([[40, 300], [760, 330], [30, 190]]) +
+    u('babalouphurle', 390, 210, 260) +
+    u('loulouhurle', 170, 290, 180) +
+    notes(320, 250) +
+    titre('AOUUU !', 230, 140, 96, '#FFD43B', -6),
+  fin: () => nuit(40, 40, 160) + etoiles([[260, 60], [420, 130], [560, 50], [740, 120]]) +
+    u('maison', 520, 200, 250) +
+    u('babalouprit', 80, 250, 230) +
+    u('loulourit', 330, 320, 150) +
+    coeurs(290, 270) +
+    bulle(330, 170, 'Tsbah ala khir, l-qmer !', 300),
+  pages: [
+    {
+      scene: () => nuit(480, 170, 260) + etoiles() +
+        u('loulourit', 130, 260, 220) +
+        bulle(90, 130, 'Chouf, l-qmer !', 220),
+      texte: "Le soir, la grosse lune ronde se lève. «&nbsp;<b>Chouf</b>, <b>l&#8209;qmer</b>&nbsp;! La lune&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => nuit(560, 40, 200) + etoiles([[40, 280], [200, 230], [740, 300]]) +
+        u('babalouphurle', 470, 200, 260) + chant(700, 220) +
+        u('loulou', 90, 290, 180) +
+        titre('AOUUUUU !', 340, 150, 84, '#FFD43B', -5),
+      texte: "Sur la colline, <b>Baba Loup</b>, le papa de Loulou, chante à la lune&nbsp;: <b>AOUUUUU</b>&nbsp;!"
+    },
+    {
+      scene: () => nuit(560, 40, 200) + etoiles() +
+        u('loulouhurle', 250, 250, 240) +
+        titre('aou…', 560, 250, 40, '#7FB8EC', -6),
+      texte: "Loulou essaie aussi. «&nbsp;aou…&nbsp;» Oh&nbsp;! Tout petit, tout petit."
+    },
+    {
+      scene: () => decor('nuit') + etoiles([[120, 80], [380, 60], [650, 110]]) +
+        u('louloutriste', 260, 250, 250) +
+        titre('Ouin…', 600, 230, 64, '#7FB8EC', -4),
+      texte: "Loulou est tout <b>triste</b>. «&nbsp;Je ne sais pas chanter… Je suis trop petit.&nbsp;»"
+    },
+    {
+      scene: () => nuit(330, 40, 140) + etoiles([[60, 80], [720, 60]]) +
+        u('train', 10, 250, 280) +
+        u('pompier', 510, 255, 280) +
+        u('loulou', 305, 310, 170) +
+        titre('TCHOU TCHOU !', 190, 205, 42, '#4CAF50', -4) +
+        titre('PIN-PON !', 660, 200, 50, '#E8483F', 6),
+      texte: "Tchoutchou et Pimpon essaient aussi. <b>TCHOU TCHOU</b>&nbsp;! <b>PIN-PON</b>&nbsp;! Hi hi… ce n’est pas AOUUU&nbsp;!"
+    },
+    {
+      scene: () => nuit(50, 40, 170) + etoiles([[300, 70], [740, 60], [260, 250]]) +
+        u('babaloup', 380, 180, 300) +
+        u('loulou', 130, 300, 180) +
+        coeurs(330, 300) +
+        bulle(420, 90, 'Mat-khafch, Loulou !', 280),
+      texte: "Baba Loup arrive. «&nbsp;<b>Mat&#8209;khafch</b>, Loulou&nbsp;! On chante <b>ensemble</b>&nbsp;?&nbsp;»"
+    },
+    {
+      scene: () => nuit(20, 170, 220) + etoiles([[60, 60], [740, 300], [740, 60]]) +
+        u('babalouphurle', 400, 190, 290) +
+        u('loulouhurle', 150, 280, 200) +
+        chant(300, 330) + chant(630, 230) +
+        titre('AOUUUUUU !', 400, 170, 100, '#FFD43B', -4),
+      texte: "Une grande respiration… et tous les deux&nbsp;: <b>AOUUUUUU</b>&nbsp;! C’est fort, fort, fort&nbsp;!"
+    },
+    {
+      scene: () => nuit(560, 30, 200) + etoiles([[60, 80], [250, 50], [330, 200], [740, 260], [30, 250]]) +
+        u('babalouprit', 420, 200, 270) +
+        u('loulourit', 160, 280, 200) +
+        notes(80, 260, 0.9) + coeurs(370, 290) +
+        bulle(380, 120, 'Mezyan, Loulou !', 230),
+      texte: "«&nbsp;<b>Mezyan</b>, Loulou&nbsp;! Très bien&nbsp;!&nbsp;» Loulou sait chanter&nbsp;! Il est tout <b>content</b>."
+    }
+  ]
+});
+</script>
+</body>
+</html>

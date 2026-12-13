@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coucou, papillon !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le vol du papillon : un chemin pointillé tout léger
+const vol = (d) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 16" opacity=".95"/>`;
+// le papillon (rose et jaune) ; b = bleu
+const pap = (x, y, w = 70, rot = 0, b) => u(b ? 'papillonbleu' : 'papillon', x, y, w, { rot });
+// le jardin : herbe, petit soleil et deux fleurs
+const jardin = () => decor('jour') + u('soleil', 670, 30, 100) +
+  u('fleur', 30, 400, 44) + u('fleur', 735, 420, 40);
+// la chambre de Nono, la nuit (pour la fin)
+const chambre = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#B05A6E" stroke="#C25E78" stroke-width="5"/>`;
+};
+
+lancerHistoire({
+  numero: 10,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Coucou, papillon !',
+  morale: 'Hop, hop, le papillon… et un gros bisou ! 💛',
+  couverture: () => jardin() +
+    vol('M720 330 Q690 250 640 240') + pap(540, 150, 110, 12) +
+    u('nonorit', 120, 220, 280) +
+    titre('Coucou !', 330, 130, 88, '#FF6F91', -5),
+  fin: () => chambre() + u('lune', 690, 30, 70) +
+    u('lit', 140, 210, 500) + u('nonolit', 140, 210, 500) +
+    u('fleur', 650, 300, 90) + u('papillondort', 650, 262, 90) +
+    titre('z', 370, 310, 40, '#FFF6C8') + titre('z', 400, 275, 30, '#FFF6C8') +
+    titre('Bonne nuit, papillon !', 400, 140, 54, '#FFD43B'),
+  pages: [
+    {
+      scene: () => jardin() + u('nono', 60, 260, 240) +
+        u('fleur', 520, 330, 110) +
+        vol('M700 300 Q650 160 560 200') + pap(490, 160, 110, -8) +
+        titre('Oh !', 420, 140, 100, '#FF9F43', -6),
+      texte: "Oh ! Coucou, <b>papillon</b> !"
+    },
+    {
+      scene: () => jardin() + u('nonooh', 230, 170, 290) +
+        vol('M700 160 Q600 120 510 230') + pap(451, 238, 74, 18) +
+        titre('Le nez !', 190, 150, 84, '#E8553E', -5),
+      texte: "Hop ! Sur le <b>nez</b> !"
+    },
+    {
+      scene: () => jardin() + u('nono', 230, 170, 290) +
+        vol('M650 120 Q500 60 390 190') + pap(323, 152, 76, -12) +
+        titre('L’oreille !', 620, 200, 78, '#3F8EDB', 4),
+      texte: "Hop ! Sur l’<b>oreille</b> !"
+    },
+    {
+      scene: () => jardin() + vol('M110 170 Q200 250 340 340') +
+        u('nonorit', 230, 170, 290) + pap(336, 330, 76, 6) +
+        titre('Guili guili !', 400, 110, 80, '#7A4FB8', -3),
+      texte: "Hop ! Sur le <b>ventre</b> ! Guili guili !"
+    },
+    {
+      scene: () => jardin() + u('nonooh', 230, 170, 290) +
+        vol('M680 250 Q560 330 460 410') + pap(376, 398, 76, -6) +
+        titre('Le pied !', 610, 190, 84, '#2E9E5B', 5),
+      texte: "Hop ! Sur le <b>pied</b> !"
+    },
+    {
+      scene: () => jardin() + u('nonobisou', 180, 200, 270) +
+        u('coeur', 450, 250, 50, { rot: 12 }) + u('coeur', 515, 205, 36, { rot: -10 }) +
+        vol('M560 230 Q590 200 610 215') + pap(600, 160, 96, 14) +
+        titre('Au revoir !', 300, 120, 80, '#FF6F91', -4),
+      texte: "Au revoir, papillon ! <b>Bisou</b> !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

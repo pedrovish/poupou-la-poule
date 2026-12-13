@@ -8,5 +8,6 @@ ajouterPlanche('/assets/enfants/yazan.svg', {
   bottes: 170 / 220, nuagepluie: 200 / 260, bottesnono: 1,
   bonnet: 160 / 200, echarpe: 160 / 240, moufles: 170 / 220, bonnetnono: 1, echarpenono: 1, mouflesnono: 1, mouflesrit: 1,
   ballerouge: 1, ballebleue: 1, ballejaune: 1, panierballes: 200 / 260,
-  doudoulapin: 180 / 140, nonocalin: 1
+  doudoulapin: 180 / 140, nonocalin: 1,
+  nonooh: 1, nonobisou: 1, papillondort: 100 / 120
 });

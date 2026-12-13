@@ -1065,5 +1065,17 @@
     "objet": "zoumrit",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 10,
+    "titre": "Coucou, papillon !",
+    "resume": "Oh ! Un papillon ! Hop, sur le nez ! Hop, sur l’oreille ! Hop, sur le ventre, guili guili ! Hop, sur le pied ! Au revoir, papillon… bisou !",
+    "date": "2026-12-13",
+    "fichier": "/histoires/yazan/10-coucou-papillon.html",
+    "couleur": "#FFE4F0",
+    "objet": "papillon",
+    "planche": "/assets/enfants/yazan.svg",
+    "planche_objet": "/assets/personnages.svg"
   }
 ]

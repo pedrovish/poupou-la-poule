@@ -22,5 +22,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°8 : les Scintilles (petites étoiles vivantes : dorée, rose, bleue, qui rit), Croissant la lune de Tilou (contente, qui rit, endormie), le grattoir magique
   scintille: 1, scintillerose: 1, scintillebleue: 1, scintillerit: 1, croissant: 1, croissantrit: 1, croissantdort: 1, grattoir: 0.2,
   // n°9 : Pompon le petit bonhomme de neige du carnet (yeux tout en haut / triste ; retouché avec son bonnet : content, qui rit) et ses calques
-  pompon: 220 / 160, pompontriste: 220 / 160, pomponcontent: 220 / 160, pomponrit: 220 / 160, pomponcorps: 220 / 160, pomponbras: 220 / 160, pomponbrashaut: 220 / 160, pomponbonnet: 220 / 160
+  pompon: 220 / 160, pompontriste: 220 / 160, pomponcontent: 220 / 160, pomponrit: 220 / 160, pomponcorps: 220 / 160, pomponbras: 220 / 160, pomponbrashaut: 220 / 160, pomponbonnet: 220 / 160,
+  // n°10 : Zoum la luge vivante (contente, qui rit, qui a le tournis, endormie) et son corps commun
+  zoumcorps: 140 / 240, zoum: 140 / 240, zoumrit: 140 / 240, zoumvertige: 140 / 240, zoumdort: 140 / 240
 });

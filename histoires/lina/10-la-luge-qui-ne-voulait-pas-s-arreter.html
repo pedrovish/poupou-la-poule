@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et la luge qui ne voulait pas s’arrêter</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+const foret = (op = .55) => [[520, 250, 60], [585, 236, 70], [660, 254, 56], [720, 240, 66], [30, 256, 50]].map(([x, y, w]) => u('sapin', x, y, w, { op })).join('');
+// la maison de Mamie Lavande, avec son toit enneigé
+const maison = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<rect x="10" y="70" width="180" height="120" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="5"/>` +
+  `<path d="M-6 76 L100 0 L206 76Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M-6 76 L100 0 L206 76 Q190 86 172 76 Q150 90 130 76 Q110 88 90 76 Q70 90 50 76 Q30 88 10 78 Q2 84 -6 76Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  `<rect x="140" y="10" width="24" height="44" fill="#B98A5A" stroke="#6B3A1E" stroke-width="4"/><rect x="136" y="4" width="32" height="12" rx="5" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+  `<rect x="30" y="100" width="50" height="46" rx="6" fill="#FFE38A" stroke="#6B3A1E" stroke-width="4"/><path d="M55 100 V146 M30 123 H80" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M110 190 V130 Q135 104 160 130 V190Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="4"/><circle cx="150" cy="160" r="4" fill="#FFD43B"/></g>`;
+// le salon de Mamie : sa porte, sa fenêtre (avec ce qu'on voit dehors) et son plancher ; le sapin du n°3 dans le coin
+const salon = (dehors = '', nuit = false) => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` +
+  `<rect x="40" y="200" width="120" height="226" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="5"/><rect x="58" y="220" width="84" height="80" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><rect x="58" y="318" width="84" height="88" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><circle cx="142" cy="316" r="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="2.5"/>` +
+  `<defs><clipPath id="vitre"><rect x="540" y="60" width="200" height="170" rx="10"/></clipPath></defs>` +
+  `<g clip-path="url(#vitre)"><rect x="540" y="60" width="200" height="170" fill="${nuit ? '#2B3A70' : '#BFE3F7'}"/>` +
+  `<path d="M540 196 C600 180 660 194 740 178 L740 230 L540 230Z" fill="#F4FAFF"/>` + dehors +
+  [[570, 90], [610, 130], [700, 150], [725, 92], [585, 165]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + `</g>` +
+  `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+  `<path d="M640 60 V230 M540 145 H740" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="200" y="440" width="260" height="70" rx="35" fill="#D9475E" opacity=".35"/>`;
+// un rebord de fenêtre (pour s'asseoir et regarder la neige)
+const banquette = () => `<rect x="520" y="236" width="240" height="24" rx="8" fill="#B07A45" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<rect x="530" y="260" width="220" height="160" fill="#C99BC0" stroke="#6B3A1E" stroke-width="4"/><rect x="540" y="272" width="200" height="60" rx="18" fill="#E8C3DD" stroke="#9C5F8F" stroke-width="3"/>`;
+// une assiette de biscuits à la cannelle
+const biscuits = (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="10" rx="46" ry="12" fill="#fff" stroke="#6B3A1E" stroke-width="3.5"/>` +
+  [[-22, 0], [0, -4], [22, 0], [-10, -12], [12, -14]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="12" fill="#E3A15A" stroke="#8B5A2B" stroke-width="2.5"/><circle cx="${a - 3}" cy="${b - 2}" r="2" fill="#8B5A2B"/><circle cx="${a + 4}" cy="${b + 3}" r="1.8" fill="#8B5A2B"/>`).join('') + `</g>`;
+// une gomme
+const gomme = (x, y, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="0" width="56" height="26" rx="6" fill="#FF9FC0" stroke="#6B3A1E" stroke-width="3"/><rect x="34" y="0" width="22" height="26" rx="5" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3"/></g>`;
+// un crayon tenu à la main (petit)
+const crayon = (x, y, rot = -30, c = '#2B1B10') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="-6" width="64" height="12" rx="3" fill="${c}" stroke="#6B3A1E" stroke-width="2.5"/><path d="M64 -6 L80 0 L64 6Z" fill="#F2D2A9" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M75 -2 L80 0 L75 2Z" fill="${c}"/></g>`;
+
+// une page du carnet bleu (contenu en coordonnées de la scène)
+const pageCarnet = (x, y, w, h, contenu = '') => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` +
+  Array.from({ length: Math.floor((w - 20) / 36) }, (_, i) => `<circle cx="${x + 28 + i * 36}" cy="${y + 14}" r="5" fill="#EADCF7" stroke="#7A7A7A" stroke-width="2.5"/>`).join('') + contenu + `</g>`;
+// la lampe du salon, avec sa lumière chaude
+const lampe = (x, y) => `<g transform="translate(${x} ${y})"><circle cx="0" cy="-30" r="70" fill="#FFE38A" opacity=".28"/>` +
+  `<rect x="-4" y="-20" width="8" height="70" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="2.5"/><ellipse cx="0" cy="52" rx="26" ry="8" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M-34 -10 L-22 -56 L22 -56 L34 -10Z" fill="#FFD66B" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/><path d="M-30 -18 H30" stroke="#E8A93A" stroke-width="3"/></g>`;
+// une feuille de papier ordinaire (pour les essais)
+const feuille = (x, y, w, h, rot = 0, contenu = '') => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 5}" y="${y + 6}" width="${w}" height="${h}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/>${contenu}</g>`;
+
+// un halo de lumière douce
+const halo = (x, y, r, c = '#FFE38A', op = .3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}"/>`;
+
+// ——— n°9 : le bonhomme qui regardait le ciel ———
+// le jardin de Mamie sous la neige (repères du n°5 : mangeoire, tilleul, barrière)
+const jardin = (moment = 'jour', derriere = '') => hiver(moment, derriere) +
+  u('arbrenu', 250, 104, 200) + u('barriere', 470, 280, 160) + u('barriere', 630, 276, 160) +
+  `<rect x="121" y="286" width="10" height="100" rx="3" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="3"/>` + u('mangeoire', 81, 200, 90);
+// le pré du concours, derrière le jardin : la forêt au loin, une haie enneigée
+const pre = (moment = 'jour', derriere = '') => hiver(moment, derriere) + foret(.5) +
+  [[-20, 300], [130, 296], [280, 304]].map(([x, y]) => u('buisson', x, y, 170, { op: .9 })).join('') +
+  `<path d="M-20 318 Q60 296 150 316 Q220 296 300 318 Q380 300 450 320" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>`;
+
+// un VRAI bonhomme de neige : de la vraie neige, donc pas de contour ; une ombre bleue à ses pieds.
+// x = milieu, y = le sol ; o.haut = yeux tout en haut, o.seau, o.echarpe (couleur), o.branches, o.ruban
+const vrai = (x, y, k = 1, o = {}) => {
+  const rb = 44 * k, rh = 28 * k, cb = y - rb, ch = cb - rb - rh + 10 * k;
+  const yY = o.haut ? ch - rh * .62 : ch - rh * .02, nY = o.haut ? ch - rh * .3 : ch + rh * .38, bY = o.haut ? ch + rh * .05 : ch + rh * .66;
+  const boule = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#D6E6F8"/><circle cx="${cx - r * .1}" cy="${cy - r * .1}" r="${r * .9}" fill="#fff"/>`;
+  let s = `<ellipse cx="${x + 26 * k}" cy="${y + 2}" rx="${64 * k}" ry="${10 * k}" fill="#A9C6EA" opacity=".85"/>`;
+  s += `<g stroke="#7A4E25" stroke-width="${4 * k}" stroke-linecap="round" fill="none"><path d="M${x - rb * .8} ${cb - rb * .3} l${-30 * k} ${-22 * k} m${10 * k} ${8 * k} l${-4 * k} ${-14 * k}"/><path d="M${x + rb * .8} ${cb - rb * .3} l${30 * k} ${-24 * k} m${-10 * k} ${8 * k} l${12 * k} ${2 * k}"/></g>`;
+  s += boule(x, cb, rb) + boule(x, ch, rh);
+  s += `<g fill="#3A3A44"><circle cx="${x + 4 * k}" cy="${cb - rb * .4}" r="${3.6 * k}"/><circle cx="${x + 5 * k}" cy="${cb}" r="${3.6 * k}"/></g>`;
+  if (o.echarpe) s += `<path d="M${x - rh * .95} ${ch + rh * .8} Q${x} ${ch + rh * 1.2} ${x + rh * .95} ${ch + rh * .8} L${x + rh} ${ch + rh * 1.25} Q${x} ${ch + rh * 1.65} ${x - rh} ${ch + rh * 1.25}Z" fill="${o.echarpe}"/><rect x="${x - rh * .9}" y="${ch + rh * 1.2}" width="${9 * k}" height="${26 * k}" rx="${3 * k}" fill="${o.echarpe}"/>`;
+  s += `<g fill="#3A3A44"><circle cx="${x - 6 * k}" cy="${yY}" r="${3.6 * k}"/><circle cx="${x + 9 * k}" cy="${yY - k}" r="${3.6 * k}"/></g>`;
+  s += `<path d="M${x + 4 * k} ${nY - 3 * k} L${x + 26 * k} ${nY} L${x + 4 * k} ${nY + 3 * k}Z" fill="#FF8C2B"/>`;
+  s += `<g fill="#3A3A44">${[-8, -3, 3, 8].map((d, i) => `<circle cx="${x + 2 * k + d * k}" cy="${bY + (i % 3 ? 2.5 : 0) * k}" r="${1.9 * k}"/>`).join('')}</g>`;
+  if (o.seau) s += `<path d="M${x - 20 * k} ${ch - rh + 6 * k} L${x - 15 * k} ${ch - rh - 22 * k} L${x + 17 * k} ${ch - rh - 22 * k} L${x + 22 * k} ${ch - rh + 6 * k}Z" fill="#6FA8DC"/><rect x="${x - 22 * k}" y="${ch - rh + 2 * k}" width="${44 * k}" height="${6 * k}" rx="${3 * k}" fill="#4F86BF"/>`;
+  if (o.branches) s += `<g stroke="#7A4E25" stroke-width="${3 * k}" stroke-linecap="round" fill="none"><path d="M${x - 6 * k} ${ch - rh + 2 * k} l${-6 * k} ${-16 * k} M${x + 2 * k} ${ch - rh} l${2 * k} ${-18 * k} M${x + 10 * k} ${ch - rh + 2 * k} l${8 * k} ${-14 * k}"/></g>`;
+  if (o.ruban) s += `<g transform="translate(${x + rb * .5} ${cb - rb * .1})"><path d="M0 0 l-8 26 l8 -6 l8 6Z" fill="#E8553E"/><circle cx="0" cy="0" r="${11}" fill="#FFD43B" stroke="#E39A1C" stroke-width="2"/><circle cx="0" cy="0" r="5" fill="#fff" opacity=".6"/></g>`;
+  return s;
+};
+// le banc du jardin, enneigé
+const banc = (x, y) => `<g transform="translate(${x} ${y})"><rect x="10" y="40" width="12" height="50" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="3"/><rect x="198" y="40" width="12" height="50" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<rect x="0" y="0" width="220" height="14" rx="5" fill="#B07A45" stroke="#6B3A1E" stroke-width="3"/><rect x="-6" y="32" width="232" height="16" rx="5" fill="#B07A45" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M-6 34 Q30 22 70 32 Q120 20 170 32 Q200 24 226 34Z" fill="#fff" stroke="#CFE0F3" stroke-width="2"/></g>`;
+// le thermos de chocolat chaud et deux tasses fumantes
+const thermos = (x, y) => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="30" height="62" rx="9" fill="#8E5BD0" stroke="#6B3A1E" stroke-width="3"/><rect x="3" y="-10" width="24" height="14" rx="4" fill="#5A3A8A" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<rect x="40" y="34" width="26" height="28" rx="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="3"/><path d="M48 26 q-6 -8 0 -14 M58 26 q-6 -8 0 -14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/></g>`;
+// un panneau en bois avec deux lignes
+const panneau = (x, y, l1, l2) => `<g><rect x="${x + 86}" y="${y + 60}" width="12" height="90" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="3"/><rect x="${x}" y="${y}" width="184" height="70" rx="10" fill="#C98A4B" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<path d="M${x + 4} ${y + 6} Q${x + 92} ${y - 12} ${x + 180} ${y + 6}" fill="#fff" stroke="#CFE0F3" stroke-width="2"/>` + petit(l1, x + 92, y + 32, 17, '#fff') + petit(l2, x + 92, y + 56, 17, '#FFE38A') + `</g>`;
+// une lettre (A, B, C, D) dans une pastille
+const lettre = (L, x, y, c = '#8E5BD0') => `<circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="#fff" stroke-width="3"/>` + petit(L, x, y + 7, 21, '#fff');
+// la porte du salon grande ouverte sur le jardin enneigé
+const porteOuverte = () => `<rect x="40" y="200" width="120" height="226" fill="#BFE3F7"/><path d="M40 360 Q100 340 160 352 V426 H40Z" fill="#F4FAFF"/>` +
+  [[60, 230], [120, 260], [90, 300], [140, 220]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="4" fill="#fff"/>`).join('') +
+  `<rect x="40" y="200" width="120" height="226" fill="none" stroke="#6B3A1E" stroke-width="5"/><path d="M40 200 L6 186 L6 440 L40 426Z" fill="#B07A45" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/>`;
+
+// ——— n°10 : la luge qui ne voulait pas s'arrêter ———
+// des traits de vitesse DERRIÈRE ce qui bouge (sens = 1 : ça file vers la droite ; -1 : vers la gauche)
+const traits = (x, y, h, n = 4, long = 90, sens = 1, c = '#3F8EDB') => `<g stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".85">` +
+  Array.from({ length: n }, (_, i) => { const yy = y + (n > 1 ? i * h / (n - 1) : 0), d = (i % 2) * 16; return `<path d="M${x - sens * (8 + d)} ${yy} h${-sens * (long - d)}"/>`; }).join('') + `</g>`;
+// un petit nuage de neige soulevée
+const poudre = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" stroke="#BFD6EE" stroke-width="2.5">` +
+  [[0, 0, 16], [20, -6, 12], [-18, -4, 12], [4, -18, 11], [-34, 4, 8], [34, 6, 8]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}"/>`).join('') + `</g>`;
+// la gerbe de neige DEVANT quand on freine (x, y = l'avant de la luge, au sol)
+const gerbe = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<path d="M0 0 Q20 -40 50 -54 M6 0 Q34 -26 64 -28 M2 2 Q30 -6 66 -4" fill="none" stroke="#9FC3E8" stroke-width="4" stroke-linecap="round"/>` +
+  [[48, -56, 6], [60, -40, 5], [66, -26, 6], [70, -8, 5], [38, -66, 4], [74, -46, 4]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" stroke="#BFD6EE" stroke-width="2"/>`).join('') + `</g>`;
+// un fanion sur un bâton (x, y = le bas du bâton) : 'pend', 'arriere' (il file) ou 'avant' (il freine)
+const fanion = (x, y, mode = 'pend', k = 1) => {
+  const t = y - 44 * k, d = { pend: `M${x} ${t} L${x + 8 * k} ${t + 30 * k} L${x} ${t + 26 * k}Z`, arriere: `M${x} ${t} Q${x - 18 * k} ${t + 2 * k} ${x - 36 * k} ${t + 8 * k} L${x} ${t + 16 * k}Z`, avant: `M${x} ${t} Q${x + 18 * k} ${t + 2 * k} ${x + 36 * k} ${t + 8 * k} L${x} ${t + 16 * k}Z` }[mode];
+  return `<path d="M${x} ${y} V${t}" stroke="#6B3A1E" stroke-width="${3 * k}" stroke-linecap="round"/><path d="${d}" fill="#3E9B5A" stroke="#2E6B3A" stroke-width="${2 * k}" stroke-linejoin="round"/>`;
+};
+// la vieille luge en bois du grenier, avec son patin cassé
+const vieilleLuge = (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="80" cy="64" rx="96" ry="6" fill="#000" opacity=".1"/>` +
+  `<g fill="#A97B4F" stroke="#6B3A1E" stroke-width="3"><rect x="20" y="24" width="10" height="34" rx="3"/><rect x="74" y="24" width="10" height="34" rx="3"/></g>` +
+  `<path d="M0 60 H96" stroke="#7D8794" stroke-width="7" stroke-linecap="round"/><path d="M106 70 l46 -6 q18 -4 16 -22" fill="none" stroke="#7D8794" stroke-width="7" stroke-linecap="round" transform="rotate(14 120 62)"/>` +
+  `<path d="M96 60 l6 -5 l-2 8 l7 -4" fill="none" stroke="#E8553E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
+  `<rect x="0" y="12" width="140" height="16" rx="6" fill="#C99A68" stroke="#6B3A1E" stroke-width="3" transform="rotate(4 70 20)"/><path d="M16 20 H60 M76 22 H124" stroke="#A97B4F" stroke-width="2" transform="rotate(4 70 20)"/></g>`;
+// une case de bande dessinée
+const kase = (x, y, w, h, contenu = '', fond = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${fond}" stroke="#2B1B10" stroke-width="3.5"/>` +
+  `<defs><clipPath id="k${x}_${y}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/></clipPath></defs><g clip-path="url(#k${x}_${y})">${contenu}</g>` +
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" stroke="#2B1B10" stroke-width="3.5"/>`;
+// le sol de neige dans une petite case
+const solCase = (x, y, w, h) => `<path d="M${x} ${y + h * .72} Q${x + w / 2} ${y + h * .64} ${x + w} ${y + h * .72} V${y + h} H${x}Z" fill="#EAF3FC" stroke="#CFE0F3" stroke-width="2"/>`;
+// la bande dessinée de Zoum en trois cases : il file, il freine, il se repose (x, y = coin haut gauche ; l = largeur d'une case)
+const bdZoum = (x, y, l, h, fin = 'zoumrit') => {
+  const c = (i) => x + i * (l + 10), lz = l * .62, hz = lz * 140 / 240, sol = y + h * .72;
+  return kase(c(0), y, l, h, solCase(c(0), y, l, h) + traits(c(0) + l * .3, sol - hz * .75, hz * .4, 3, l * .22, 1, '#3F8EDB') + poudre(c(0) + l * .22, sol - 2, l / 300) + u('zoum', c(0) + l * .3, sol - hz * .93, lz, { rot: -5 })) +
+    kase(c(1), y, l, h, solCase(c(1), y, l, h) + u('zoum', c(1) + l * .1, sol - hz * .93, lz, { rot: 6 }) + gerbe(c(1) + l * .1 + lz * .9, sol - 2, l / 240) + titre('SKRIII !', c(1) + l * .5, y + h * .24, l * .15, '#E8553E', -6)) +
+    kase(c(2), y, l, h, solCase(c(2), y, l, h) + u(fin, c(2) + l * .19, sol - hz * .93, lz) + titre(fin === 'zoumdort' ? 'Chut…' : 'Ouf !', c(2) + l * .5, y + h * .24, l * .15, '#3E9B5A', 4));
+};
+// le jardin avec la Maison-Noisette de Pirouette au fond
+const jardinN = (m = 'jour') => jardin(m) + u('maisonnoisette', 640, 226, 130);
+// la petite pente douce du pré
+const pente = (m = 'jour', derriere = '') => decor(m, derriere) + foret(.45) +
+  `<path d="M0 230 C200 240 420 310 800 320 L800 560 L0 560Z" fill="#F4FAFF"/><path d="M0 230 C200 240 420 310 800 320" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 470 C300 450 500 480 800 460 L800 560 L0 560Z" fill="#EAF3FC"/>`;
+
+lancerHistoire({
+  numero: 10,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et la luge qui ne voulait pas s’arrêter",
+  morale: "Un dessin raconte ce qu’on y met : si l’on ne dessine que la vitesse, on n’a que la vitesse ! Pour qu’une histoire tienne debout, il faut aussi penser au moment où l’on freine, et à celui où l’on se repose.<br><br><b>🎨 Défi dessin pour Lina :</b> dessine une <b>petite BD en trois cases</b> d’un personnage qui court ou qui glisse. Case 1 : il file, penché vers l’avant, avec des <b>traits de vitesse derrière lui</b>, un petit nuage de neige ou de poussière, et son écharpe (ou ses oreilles !) qui vole vers l’arrière. Case 2 : il freine, avec une <b>gerbe devant</b>, des petits traits et un gros « SKRIII ! », et l’écharpe qui part en avant. Case 3 : il se repose, tout calme, sans aucun trait. Bonus : dessine le même lapin deux fois, immobile puis en train de courir, et compare.",
+  couverture: () => jardinN('jour') + u('nuage', 470, 40, 150) + u('nuage', 110, 70, 110, { op: .9 }) +
+    traits(330, 340, 70, 4, 130) + poudre(300, 432, 1.1) + poudre(210, 440, .7) +
+    u('zoumrit', 320, 316, 230, { rot: -4 }) + titre('Fiiiouuu !', 460, 290, 34, '#3F8EDB', -6) +
+    tilou('tilou', 40, 330, 110) + titre('Attends-moi !', 100, 316, 24, '#3E9B5A', -6) +
+    mila('milasurprise', 610, 260, 150, { flip: true }) + surprise(640, 270) +
+    titre('La luge qui ne voulait', 400, 82, 48, '#E04E5C', -3) + titre('pas s’arrêter', 400, 140, 50, '#3F8EDB', -3),
+  fin: () => decor('nuit', u('lune', 620, 60, 80)) + neige() + flocons(10) + foret(.4) +
+    maison(250, 168, 1.05) + `<rect x="282" y="274" width="52" height="47" fill="#FFE38A" opacity=".6"/>` + u('zoumdort', 286, 290, 44) +
+    vrai(620, 450, 1, { echarpe: '#D9475E', ruban: true }) + u('lapinneigeecharpe', 90, 380, 80) + coeurs(100, 360) +
+    titre('Bonne nuit, Zoum !', 400, 120, 40, '#FFE38A', -4),
+  pages: [
+    {
+      scene: () => jardinN('jour') + flocons(6) +
+        panneau(250, 110, 'Descente de luge', 'au pré : 15 h !') +
+        mila('mila', 20, 260, 140) + u('mamie', 160, 256, 124) +
+        vieilleLuge(420, 380) + titre('CRAC !', 540, 360, 38, '#E8553E', 8) + etincelles([[600, 380, .5]]) +
+        tilou('tilououps', 590, 330, 110, { flip: true }),
+      texte: "Ce dimanche de décembre, le soleil brille sur la neige du jardin de Mamie Lavande. Cet après-midi, tout le hameau a rendez-vous dans le pré pour la grande <b>descente de luge</b>, sur la petite pente douce, et Tilou en rêve depuis une semaine. Il a sorti du grenier la vieille luge en bois de Mamie, il l’a astiquée, il s’est assis dessus… <b>CRAC !</b> Un patin se casse net. Tilou fixe le patin cassé dans la neige, la lèvre qui tremble. « Elle avait au moins cent ans, soupire Mamie. Elle a bien mérité sa retraite. » Mila, elle, regarde déjà la boîte de crayons qui dépasse de sa poche."
+    },
+    {
+      scene: () => salon() + lampe(560, 300) + u('table', 200, 330, 340) +
+        pageCarnet(250, 196, 240, 150, u('zoum', 280, 250, 180)) +
+        u('crayons', 470, 290, 110) + etincelles([[500, 300, .5], [560, 280, .4]]) +
+        u('miladessine', 20, 250, 150) + titre('On dirait qu’elle est garée…', 370, 150, 26, '#8E5BD0', -3) +
+        u('mamie', 640, 236, 150, { flip: true }) + u('gribouillecouleurs', 520, 446, 70),
+      texte: "« La boîte dit qu’il faut s’en servir pour faire du bien, explique Mila à Mamie. Offrir une luge à Tilou, c’est du bien, non ? » Mamie sourit derrière ses lunettes : « Je crois bien que oui. » Mila s’installe au salon et dessine avec soin une luge rouge, avec de beaux patins dorés recourbés à l’avant, des étoiles sur le côté et une ficelle pour la tirer. Pour faire rire son frère, elle ajoute même à l’avant un petit <b>visage souriant</b>. Pourtant, quelque chose la chiffonne. Sa luge est jolie… mais elle a l’air de <b>dormir sur place</b>. « On dirait qu’elle attend dans un garage, grogne Mila. Moi, je veux une luge qui file ! »"
+    },
+    {
+      scene: () => salon() + u('table', 200, 330, 340) + pageCarnet(250, 196, 240, 150) +
+        traits(400, 376, 66, 4, 150) + u('zoumrit', 400, 356, 210, { rot: -3 }) + titre('Fiiiouuu !', 560, 340, 34, '#3F8EDB', -6) +
+        titre('POP !', 330, 150, 46, '#E8553E', -6) + etincelles([[380, 190, .6], [430, 170, .5]]) +
+        u('pelote', 640, 470, 40) + u('pelote', 690, 456, 34) +
+        u('milasurprise', 20, 250, 150) + surprise(98, 254) +
+        u('tilou', 660, 320, 110, { flip: true }) + titre('Wouah !', 720, 306, 28, '#3E9B5A', 6),
+      texte: "Alors Mila fait comme dans les bandes dessinées : derrière la luge, elle trace quatre grands <b>traits de vitesse</b> et un petit nuage de neige. Elle n’a pas fini son dernier trait que… <b>POP !</b> La luge jaillit du carnet, atterrit sur le tapis et démarre au quart de tour. « Fiiiouuu ! » Elle fait le tour de la table, frôle le fauteuil, renverse le panier de pelotes de Mamie et repart dans l’autre sens, toujours suivie de ses quatre traits bleus. Tilou, qui accourt, ouvre des yeux ronds comme des soucoupes : « Une luge vivante ! Et rapide, en plus ! » Mais la luge, elle, n’a pas l’air de s’amuser tant que ça."
+    },
+    {
+      scene: () => jardinN('jour') + flocons(5) +
+        `<ellipse cx="420" cy="448" rx="230" ry="44" fill="none" stroke="#B9CDE4" stroke-width="10" stroke-dasharray="26 18"/>` +
+        traits(420, 410, 50, 3, 110) + poudre(380, 470, .8) + u('zoumvertige', 410, 392, 170, { rot: -4 }) +
+        parole(300, 280, 380, 'Je ne sais pas m’arrêter !', 'd', 24) +
+        u('pirouetterit', 690, 330, 80, { flip: true }) +
+        mila('milasurprise', 20, 250, 140) + tilou('tilououps', 170, 340, 100),
+      texte: "Pour éviter la casse, Mamie ouvre grand la porte du jardin, et la luge s’engouffre dehors dans une gerbe de neige. Elle tourne autour du tilleul, frôle la mangeoire, passe devant la Maison-Noisette où Pirouette, ravi, applaudit à chaque tour. « Bravo ! Encore ! » Mais la luge crie d’une petite voix essoufflée : « Je ne sais pas <b>m’arrêter</b> ! Mes traits me poussent tout le temps ! » Mila met la main sur sa bouche. Elle a dessiné une luge qui va vite… et seulement ça. Au tour suivant, la luge file droit vers le fond du jardin, passe par le trou de la haie et disparaît."
+    },
+    {
+      scene: () => jardin('jour') + flocons(4) +
+        pageCarnet(250, 190, 250, 170,
+          `<path d="M266 316 Q380 296 486 316" fill="none" stroke="#3E9B5A" stroke-width="16" stroke-linecap="round" opacity=".5"/>` +
+          `<rect x="350" y="272" width="56" height="26" rx="10" fill="#E04E5C" opacity=".85"/>` +
+          `<g stroke="#3F8EDB" stroke-width="3.5" stroke-linecap="round"><path d="M342 276 h-40 M336 286 h-30 M342 296 h-40"/></g>` +
+          `<g fill="none" stroke="#8A8A8A" stroke-width="2.5"><circle cx="292" cy="300" r="7"/><circle cx="282" cy="296" r="5"/></g>` +
+          petit('vu par le trou de la haie !', 375, 250, 17, '#8E5BD0')) +
+        mila('miladessine', 40, 250, 150) + u('zelie', 520, 446, 100) +
+        tilou('tilou', 640, 330, 110, { flip: true }) + titre('À gauche !', 690, 316, 26, '#E8553E', 6) + quoi(600, 300, .7),
+      texte: "Zélie arrive justement avec sa loupe pour la descente de l’après-midi. On lui raconte tout en même temps. « Vite, allons la chercher ! s’écrie Tilou. Mais derrière la haie, le chemin part des deux côtés : à gauche, vers la forêt, et à droite, vers le pré. » Mila ferme les yeux pour se souvenir, puis elle croque en trois secondes ce qu’elle a aperçu par le trou de la haie : une tache rouge, ses traits de vitesse et un petit nuage de neige. « À gauche ! affirme Tilou. Les traits pointent par là, comme des flèches ! » Zélie ajuste ses lunettes : « Pas si vite… »"
+    },
+    {
+      scene: () => jardin('jour') +
+        `<g>` + cadre(150, 14, 636, 432) + petit('Énigme de Zélie', 468, 50, 26, '#8E5BD0') +
+        `<rect x="174" y="70" width="588" height="290" rx="14" fill="#E4F6FF"/><path d="M174 280 Q468 260 762 280 V360 H174Z" fill="#F4FAFF"/>` +
+        [[190, 150, 70], [240, 140, 80], [300, 156, 60]].map(([x, y, w]) => u('sapin', x, y, w)).join('') +
+        `<path d="M630 250 Q690 200 762 214 V280 H600Z" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+        u('buisson', 290, 220, 150) + u('buisson', 520, 224, 150) +
+        `<rect x="420" y="246" width="70" height="30" rx="12" fill="#E04E5C" opacity=".9"/>` + traits(420, 250, 22, 3, 60) + poudre(352, 280, .6) +
+        `<path d="M340 330 Q260 340 210 318" fill="none" stroke="#8E5BD0" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/><path d="M220 306 l-12 12 l16 6" fill="none" stroke="#8E5BD0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<path d="M580 330 Q660 340 720 312" fill="none" stroke="#8E5BD0" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/><path d="M706 304 l16 6 l-10 14" fill="none" stroke="#8E5BD0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
+        lettre('A', 250, 96) + petit('la forêt', 250, 130, 18) + lettre('B', 700, 96) + petit('le pré', 700, 130, 18) +
+        petit('Vers où file la luge : A ou B ?', 468, 398, 22) + petit('Indice : quand Tilou court, où s’envole son écharpe ?', 468, 428, 18, '#E8553E') + `</g>` +
+        u('zelie', 20, 450, 110) + quoi(70, 420, .8),
+      texte: "Voici l’<b>énigme de Zélie</b>. Elle recopie le croquis de Mila en grand : la tache rouge de la luge, juste dans le trou de la haie, avec ses traits bleus et son petit nuage. À gauche, le chemin <b>A</b> mène à la forêt ; à droite, le chemin <b>B</b> descend vers le pré. « Tilou dit que les traits sont des flèches qui montrent la route, rappelle Zélie. Mais réfléchissez : quand vous courez dans la neige, où s’envole votre écharpe ? Et où reste le nuage de neige que vos bottes soulèvent ? » <b>Et toi, sauras-tu trouver de quel côté est partie la luge ?</b>"
+    },
+    {
+      scene: () => pre('jour') + flocons(4) +
+        vrai(110, 440, .7, { seau: true }) + vrai(250, 430, .7, { echarpe: '#D9475E', ruban: true }) +
+        `<ellipse cx="530" cy="452" rx="150" ry="34" fill="none" stroke="#B9CDE4" stroke-width="9" stroke-dasharray="22 16"/>` +
+        traits(500, 424, 36, 3, 80) + u('zoumvertige', 490, 396, 150, { rot: -3 }) + parole(470, 300, 300, 'La tête me tourne…', 'g', 22) +
+        mila('mila', 300, 260, 130, { flip: true }) + tilou('tilououps', 690, 340, 96, { flip: true }) + u('zelie', 380, 456, 86),
+      texte: "C’est le chemin <b>B</b>, vers le pré ! Les traits de vitesse et le nuage de neige restent toujours <b>derrière</b> ce qui avance, comme l’écharpe de Tilou qui vole dans son dos quand il court. Puisqu’ils étaient à gauche de la luge, elle filait vers la droite. Les trois amis courent jusqu’au pré, près des bonshommes du concours d’hier, et la trouvent qui tourne en rond, encore et encore, en traçant un grand cercle dans la neige. « La tête me tourne… gémit-elle. J’adore aller vite, vraiment. Mais j’aimerais tant pouvoir me reposer, rien qu’un petit moment ! » Tilou baisse les oreilles : il ne voulait pas d’une luge malheureuse."
+    },
+    {
+      scene: () => pente('jour') + u('mamie', 10, 220, 150) +
+        `<g>` + cadre(176, 14, 608, 432) + petit('Comment dessiner le mouvement ?', 480, 52, 26, '#8E5BD0') +
+        kase(196, 74, 180, 150, solCase(196, 74, 180, 150) + u('zoum', 226, 128, 120) + fanion(242, 182, 'pend')) +
+        kase(390, 74, 180, 150, solCase(390, 74, 180, 150) + traits(432, 150, 30, 3, 40) + poudre(420, 180, .45) + u('zoum', 436, 128, 120, { rot: -6 }) + fanion(452, 182, 'arriere')) +
+        kase(584, 74, 180, 150, solCase(584, 74, 180, 150) + u('zoum', 600, 128, 120, { rot: 6 }) + fanion(616, 180, 'avant') + gerbe(712, 182, .6) + titre('SKRIII !', 674, 110, 22, '#E8553E', -6)) +
+        petit('immobile', 286, 250, 19) + petit('elle file →', 480, 250, 19, '#3F8EDB') + petit('elle freine !', 674, 250, 19, '#E8553E') +
+        petit('Ça file : des traits et un nuage DERRIÈRE,', 480, 296, 20, '#3F8EDB') +
+        petit('le corps penché en avant, le fanion vole en arrière.', 480, 322, 18, '#3F8EDB') +
+        petit('Ça freine : une gerbe de neige DEVANT, un « SKRIII ! »,', 480, 362, 19, '#E8553E') +
+        petit('et tout ce qui flotte part vers l’avant.', 480, 388, 18, '#E8553E') +
+        petit('Ça se repose : pas un seul trait !', 480, 424, 19, '#3E9B5A') + `</g>`,
+      texte: "Mamie, qui arrivait avec le thermos de chocolat, a tout entendu. Elle prend le carnet et dessine trois petites luges avec un fanion. « Un dessin ne bouge pas, alors on <b>raconte</b> le mouvement. Pour une luge qui file, on met des <b>traits de vitesse derrière</b> elle, un nuage de neige derrière aussi, on la penche un peu vers l’avant, et tout ce qui flotte, fanion, écharpe ou oreilles, vole vers l’<b>arrière</b>. » Elle dessine la deuxième : « Pour freiner, c’est l’inverse : une <b>gerbe de neige devant</b>, un gros “SKRIII !”, et le fanion qui part en avant. » Puis elle tapote la première luge : « Et pour se reposer… on ne met aucun trait. »"
+    },
+    {
+      scene: () => pre('jour') + flocons(3) +
+        pageCarnet(220, 170, 380, 190, bdZoum(240, 196, 110, 140, 'zoum')) + crayon(560, 380, -30, '#E04E5C') +
+        mila('miladessine', 20, 250, 150) +
+        `<ellipse cx="660" cy="470" rx="100" ry="22" fill="none" stroke="#B9CDE4" stroke-width="8" stroke-dasharray="20 14"/>` +
+        traits(640, 448, 24, 2, 60) + u('zoum', 640, 420, 120, { rot: -3 }) + titre('Oui !', 590, 420, 30, '#3E9B5A', -6) +
+        u('zelie', 470, 456, 90) + tilou('tilou', 680, 300, 90, { flip: true }),
+      texte: "Mila a compris. « J’ai dessiné la vitesse, mais je ne t’ai jamais dessiné le moment où l’on <b>freine</b>, ni celui où l’on se <b>repose</b>. » Zélie lève sa loupe : « Dans une bande dessinée, chaque case est un moment différent. Une case pour filer, une case pour freiner… » « … et une case pour souffler ! finit Mila. Veux-tu que je transforme ta page en <b>BD de trois cases</b> ? Tu pourras passer de l’une à l’autre quand tu voudras. Et tu garderas tes traits de vitesse, promis. » « Oui ! » crie la luge à chaque tour. Alors, sur sa page, Mila dessine trois cases : dans la première, la luge file ; dans la deuxième, elle freine dans une gerbe de neige ; dans la troisième, elle se repose, tranquille."
+    },
+    {
+      scene: () => pre('jour') + flocons(4) +
+        u('zoumrit', 330, 360, 190, { rot: 5 }) + gerbe(510, 466, 1.1) + titre('SKRIII !', 430, 330, 42, '#E8553E', -6) +
+        `<g stroke="#E8553E" stroke-width="4" stroke-linecap="round"><path d="M540 380 l14 -6 M546 400 l16 0 M540 420 l14 6"/></g>` +
+        tilou('tilou', 600, 330, 110, { flip: true }) + titre('Il a freiné !', 660, 316, 26, '#3E9B5A', 6) +
+        mila('milarit', 20, 260, 140) + u('zelie', 180, 456, 90) + confettis(8),
+      texte: "Au tour suivant, la luge se penche en arrière, plante ses patins dans la neige et… <b>SKRIII !</b> Elle s’arrête pile devant les bottes de Tilou, dans une magnifique gerbe de neige. Pendant un instant, personne ne dit rien. Puis la luge éclate de rire : « Je me suis arrêtée ! Toute seule ! Et je peux repartir quand je veux ! » Tilou, couvert de neige jusqu’aux oreilles, rit encore plus fort qu’elle. « Je vais t’appeler <b>Zoum</b>, décide-t-il. Parce que tu fais zoum… et aussi skriii, maintenant. » Zélie, très sérieuse, note dans son carnet : « Énigme résolue, luge réparée. »"
+    },
+    {
+      scene: () => pente('jour') + flocons(4) +
+        `<g transform="rotate(14 330 330)">` + traits(250, 300, 60, 3, 110) + poudre(240, 360, .9) + u('tilou', 330, 222, 110) + u('tiloucharpe', 330, 222, 110) + u('zoumrit', 280, 280, 200) + `</g>` +
+            u('mamie', 640, 280, 130, { flip: true }) + u('lapinneigeecharpe', 560, 380, 70, { flip: true }) + u('pirouetterit', 720, 410, 64, { flip: true }) +
+        mila('miladessine', 30, 380, 120) + titre('Youpiii !', 430, 200, 34, '#3E9B5A', 6),
+      texte: "À trois heures, tout le hameau se retrouve en haut de la petite pente douce du pré. Mamie attend en bas, Flocon et Pirouette applaudissent, et Tilou s’installe sur Zoum. « Prêt ? » demande Zoum. « Prêt ! » La luge glisse, de plus en plus vite, et les oreilles de Tilou volent derrière lui comme deux fanions. « Youpiii ! » En bas, juste avant Mamie, Zoum fait un joli <b>SKRIII</b> et s’arrête en douceur. Pendant ce temps, assise au bord de la piste, Mila dessine la scène pour la BD de Noël du hameau : des traits de vitesse derrière, un nuage de neige derrière, les oreilles qui volent en arrière. Cette fois, sa luge file pour de bon… sur le papier."
+    },
+    {
+      scene: () => salon(`<circle cx="700" cy="100" r="22" fill="#FFF6C8"/>`, true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".16"/>` +
+        u('table', 180, 330, 360) +
+        pageCarnet(200, 170, 360, 180, bdZoum(216, 196, 104, 130, 'zoumdort')) +
+        halo(624, 128, 46, '#FFE98A', .35) + u('croissantdort', 594, 98, 60) + u('gribouillecouleurs', 150, 450, 60) +
+        u('miladessine', 20, 250, 150) +
+        u('tilou', 560, 340, 96, { flip: true }) + titre('Bonne nuit, Zoum !', 380, 130, 34, '#8E5BD0', -3) +
+        u('mamie', 660, 236, 140, { flip: true }),
+      texte: "Le soir, Zoum rentre dans le carnet bleu, sur sa page de BD, juste à côté du coin d’hiver de Pompon. Dans la première case, il file ; dans la deuxième, il freine ; et dans la troisième, il dort déjà, bien calé dans la neige dessinée. Croissant veille sur lui de sa petite lumière. Tilou caresse la page du bout de la patte : « Demain, on recommence ? » Un minuscule « zzz » lui répond. Mila referme doucement le carnet. Elle a appris quelque chose d’important aujourd’hui : dans un dessin, comme dans une journée, il faut des moments pour filer… et des moments pour se reposer."
+    }
+  ]
+});
+</script>
+</body>
+</html>

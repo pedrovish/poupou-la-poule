@@ -1053,5 +1053,17 @@
     "objet": "filourit",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 10,
+    "titre": "Mila et la luge qui ne voulait pas s’arrêter",
+    "resume": "CRAC ! La vieille luge de Mamie est cassée. Pour consoler Tilou, Mila en dessine une toute neuve avec les crayons magiques… et lui ajoute des traits de vitesse. POP ! La luge saute du carnet et file, file, sans jamais pouvoir s’arrêter ! Par où est-elle partie ? Une énigme de Zélie et un secret de dessinatrice de BD l’aideront-ils à freiner ?",
+    "date": "2026-12-13",
+    "fichier": "/histoires/lina/10-la-luge-qui-ne-voulait-pas-s-arreter.html",
+    "couleur": "#FCE1E4",
+    "objet": "zoumrit",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

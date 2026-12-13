@@ -64,7 +64,9 @@
     appareilphoto: 240 / 140, flash: 1, hamidpullsurpris: 256 / 160, caramelroi: 180 / 220, margueriteboules: 240 / 300,
     aimant: 1, cuillere: 3.5, fourchette: 3.5, gamelle: 0.5, gamellevide: 0.5, caramelsoupe: 180 / 220, margueritecloche: 240 / 300,
     cle: 50 / 120, coffre: 0.8, coffreouvert: 0.8, biscuit: 1, boiteoutils: 110 / 180,
-    boitegrelots: 140 / 200, couronnenoel: 170 / 160
+    boitegrelots: 140 / 200, couronnenoel: 170 / 160,
+    petitbonhomme: 1.25, petitbonhommefond: 1.25, petitbonhommemi: 1.25, pbbonnet: 1.25, pbbonnetfond: 1.25, bonnetpapi: 0.8,
+    fauteuil: 220 / 240, pantoufles: 70 / 160, serpilliere: 200 / 70
   };
 
   // planches supplémentaires (une par enfant) : id du dessin -> fichier SVG

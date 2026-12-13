@@ -1007,5 +1007,16 @@
     "couleur": "#E6F3FB",
     "objet": "doudoulapin",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 48,
+    "titre": "Poupou et le bonhomme qui avait froid",
+    "resume": "Brrr ! Poupou trouve que le petit bonhomme de neige a bien trop froid… alors elle l’installe au chaud, dans le fauteuil de Papi Hamid ! Des boules de neige au lit, un bonhomme qui fait PLIC PLOC, un canard dans un fauteuil-piscine, des pantoufles qui font SQUICH… Que va dire Papi Hamid ?",
+    "date": "2026-12-13",
+    "fichier": "/histoires/48-le-bonhomme-qui-avait-froid.html",
+    "couleur": "#E3F1FB",
+    "objet": "petitbonhomme",
+    "neige": true
   }
 ]

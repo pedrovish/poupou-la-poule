@@ -3417,4 +3417,135 @@
   <circle cx="80" cy="132" r="9" fill="#C9372C" stroke="#8A1F1F" stroke-width="3"/>
   <use href="#grelot" x="66" y="138" width="28" height="28"/>
 </symbol>
+
+<!-- LE BONHOMME QUI AVAIT FROID (n°48) : petit bonhomme de neige, qui fond au chaud -->
+<symbol id="petitbonhomme" viewBox="0 0 160 200">
+  <ellipse cx="80" cy="192" rx="56" ry="7" fill="#5C7A99" opacity=".18"/>
+  <g fill="none" stroke="#6B3A1E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44 132 L10 108 M24 118 L16 100 M22 117 L4 120"/>
+    <path d="M116 132 L150 108 M136 118 L144 100 M138 117 L156 120"/>
+  </g>
+  <g fill="#fff" stroke="#6B3A1E" stroke-width="4">
+    <circle cx="80" cy="146" r="44"/>
+    <circle cx="80" cy="80" r="32"/>
+  </g>
+  <g fill="#D6E8F5">
+    <path d="M44 166 C56 186 104 188 118 166 C104 178 58 178 44 166Z"/>
+    <path d="M56 94 C64 108 96 110 104 94 C94 102 66 102 56 94Z"/>
+  </g>
+  <g fill="#fff" opacity=".95"><ellipse cx="62" cy="126" rx="9" ry="6" transform="rotate(-30 62 126)"/><ellipse cx="68" cy="64" rx="6" ry="4" transform="rotate(-30 68 64)"/></g>
+  <circle cx="70" cy="74" r="5.5" fill="#2B1B10"/><circle cx="71.8" cy="71.8" r="2" fill="#fff"/>
+  <circle cx="94" cy="74" r="5.5" fill="#2B1B10"/><circle cx="95.8" cy="71.8" r="2" fill="#fff"/>
+  <circle cx="62" cy="88" r="5.5" fill="#FF9FB0" opacity=".85"/><circle cx="104" cy="88" r="5.5" fill="#FF9FB0" opacity=".85"/>
+  <path d="M82 82 L116 87 L82 91Z" fill="#FF8A2B" stroke="#B5561A" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M92 85 l4 1 M102 87 l4 .5" stroke="#B5561A" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M68 96 Q80 106 94 96" fill="none" stroke="#2B1B10" stroke-width="3.5" stroke-linecap="round"/>
+  <g fill="#5A5048" stroke="#2B1B10" stroke-width="1.5"><circle cx="80" cy="130" r="5"/><circle cx="80" cy="150" r="5"/><circle cx="80" cy="170" r="5"/></g>
+</symbol>
+<!-- il fond : tout mou, il fait de grosses gouttes -->
+<symbol id="petitbonhommefond" viewBox="0 0 160 200">
+  <ellipse cx="80" cy="190" rx="70" ry="10" fill="#BFE0F5" stroke="#8DBFE0" stroke-width="3"/>
+  <g fill="none" stroke="#6B3A1E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 150 L12 168 M22 162 L8 152"/>
+    <path d="M120 150 L148 168 M138 162 L152 152"/>
+  </g>
+  <g fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round">
+    <path d="M30 178 C22 140 46 118 80 118 C114 118 138 140 130 178 C124 190 36 190 30 178Z"/>
+    <path d="M52 110 C46 82 60 66 80 66 C100 66 114 82 108 110 C102 124 58 124 52 110Z"/>
+  </g>
+  <g fill="#D6E8F5">
+    <path d="M38 172 C52 186 108 186 122 172 C106 180 54 180 38 172Z"/>
+    <path d="M58 110 C66 120 94 120 102 110 C92 116 68 116 58 110Z"/>
+  </g>
+  <g fill="#BFE0F5" stroke="#6FA8D0" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M54 80 C50 88 48 92 52 95 C56 96 58 92 54 80Z"/>
+    <path d="M110 92 C106 100 104 104 108 107 C112 108 114 104 110 92Z"/>
+    <path d="M38 140 C34 150 32 154 36 157 C40 158 42 154 38 140Z"/>
+    <path d="M126 150 C122 160 120 164 124 167 C128 168 130 164 126 150Z"/>
+  </g>
+  <path d="M64 76 q6 -5 12 0 M86 76 q6 -5 12 0" fill="none" stroke="#2B1B10" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="70" cy="84" r="5" fill="#2B1B10"/><circle cx="71.6" cy="82" r="1.8" fill="#fff"/>
+  <circle cx="92" cy="84" r="5" fill="#2B1B10"/><circle cx="93.6" cy="82" r="1.8" fill="#fff"/>
+  <circle cx="62" cy="97" r="5.5" fill="#FF9FB0" opacity=".85"/><circle cx="100" cy="97" r="5.5" fill="#FF9FB0" opacity=".85"/>
+  <path d="M82 92 L110 106 L80 100Z" fill="#FF8A2B" stroke="#B5561A" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M70 108 q5 -4 10 0 q5 4 10 0" fill="none" stroke="#2B1B10" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#5A5048" stroke="#2B1B10" stroke-width="1.5"><circle cx="80" cy="140" r="5"/><circle cx="80" cy="160" r="5"/></g>
+</symbol>
+<!-- presque fondu : une petite boule toute molle dans une grande flaque -->
+<symbol id="petitbonhommemi" viewBox="0 0 160 200">
+  <ellipse cx="80" cy="184" rx="78" ry="14" fill="#BFE0F5" stroke="#8DBFE0" stroke-width="3"/>
+  <g fill="none" stroke="#6B3A1E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 176 L8 182 M20 180 L10 170"/>
+    <path d="M118 176 L152 184 M140 181 L150 171"/>
+  </g>
+  <g fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round">
+    <path d="M36 182 C30 160 40 132 62 128 C66 118 94 116 100 128 C122 132 132 160 124 182 C110 192 50 192 36 182Z"/>
+  </g>
+  <path d="M44 178 C60 188 102 188 116 178 C100 184 60 184 44 178Z" fill="#D6E8F5"/>
+  <g fill="#BFE0F5" stroke="#6FA8D0" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M44 150 C40 160 38 164 42 167 C46 168 48 164 44 150Z"/>
+    <path d="M116 146 C112 156 110 160 114 163 C118 164 120 160 116 146Z"/>
+  </g>
+  <circle cx="70" cy="146" r="4.5" fill="#2B1B10"/><circle cx="71.4" cy="144.2" r="1.6" fill="#fff"/>
+  <circle cx="90" cy="146" r="4.5" fill="#2B1B10"/><circle cx="91.4" cy="144.2" r="1.6" fill="#fff"/>
+  <circle cx="62" cy="158" r="5" fill="#FF9FB0" opacity=".85"/><circle cx="98" cy="158" r="5" fill="#FF9FB0" opacity=".85"/>
+  <path d="M82 154 L104 172 L78 162Z" fill="#FF8A2B" stroke="#B5561A" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M70 166 Q78 172 86 166" fill="none" stroke="#2B1B10" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<!-- calque : le bonnet vert de Papi Hamid, sur la tête du petit bonhomme (même viewBox) -->
+<symbol id="pbbonnet" viewBox="0 0 160 200">
+  <circle cx="80" cy="22" r="11" fill="#E8483F" stroke="#8A1F1F" stroke-width="3"/>
+  <path d="M50 62 C46 30 114 30 110 62Z" fill="#5DAE6B" stroke="#2F6B3A" stroke-width="3.5" stroke-linejoin="round"/>
+  <g stroke="#3F8A4C" stroke-width="2.5" stroke-linecap="round"><path d="M64 38 V60 M80 33 V60 M96 38 V60"/></g>
+  <rect x="45" y="56" width="70" height="16" rx="8" fill="#7CC98A" stroke="#2F6B3A" stroke-width="3.5"/>
+</symbol>
+<!-- calque : le bonnet de Papi sur le bonhomme qui fond (tout de travers) -->
+<symbol id="pbbonnetfond" viewBox="0 0 160 200">
+  <g transform="rotate(-14 80 70)">
+    <circle cx="80" cy="34" r="11" fill="#E8483F" stroke="#8A1F1F" stroke-width="3"/>
+    <path d="M50 72 C46 40 114 40 110 72Z" fill="#5DAE6B" stroke="#2F6B3A" stroke-width="3.5" stroke-linejoin="round"/>
+    <g stroke="#3F8A4C" stroke-width="2.5" stroke-linecap="round"><path d="M64 48 V70 M80 43 V70 M96 48 V70"/></g>
+    <rect x="45" y="66" width="70" height="16" rx="8" fill="#7CC98A" stroke="#2F6B3A" stroke-width="3.5"/>
+  </g>
+</symbol>
+<!-- le bonnet de Papi tout seul (qui flotte dans la flaque) -->
+<symbol id="bonnetpapi" viewBox="0 0 80 64">
+  <circle cx="40" cy="12" r="10" fill="#E8483F" stroke="#8A1F1F" stroke-width="3"/>
+  <path d="M12 48 C8 18 72 18 68 48Z" fill="#5DAE6B" stroke="#2F6B3A" stroke-width="3.5" stroke-linejoin="round"/>
+  <g stroke="#3F8A4C" stroke-width="2.5" stroke-linecap="round"><path d="M26 26 V46 M40 21 V46 M54 26 V46"/></g>
+  <rect x="7" y="42" width="66" height="16" rx="8" fill="#7CC98A" stroke="#2F6B3A" stroke-width="3.5"/>
+</symbol>
+<!-- le fauteuil de Papi Hamid (vu de face) -->
+<symbol id="fauteuil" viewBox="0 0 240 220">
+  <ellipse cx="120" cy="212" rx="110" ry="7" fill="#6B3A1E" opacity=".15"/>
+  <g fill="#7A4A22" stroke="#4A2A12" stroke-width="3"><rect x="34" y="188" width="16" height="22" rx="4"/><rect x="190" y="188" width="16" height="22" rx="4"/></g>
+  <path d="M44 128 C40 40 52 12 120 12 C188 12 200 40 196 128Z" fill="#4FA3B8" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M62 120 C58 52 70 32 120 32 C170 32 182 52 178 120Z" fill="#66B8CC" stroke="#3D8296" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#3D8296"><circle cx="96" cy="62" r="4"/><circle cx="144" cy="62" r="4"/><circle cx="120" cy="88" r="4"/><circle cx="96" cy="112" r="4"/><circle cx="144" cy="112" r="4"/></g>
+  <rect x="40" y="140" width="160" height="54" rx="12" fill="#4FA3B8" stroke="#6B3A1E" stroke-width="5"/>
+  <path d="M50 120 C50 108 190 108 190 120 L194 146 C150 154 90 154 46 146Z" fill="#7FC9DA" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M10 104 C10 86 58 86 58 104 L58 186 C58 196 10 196 10 186Z" fill="#4FA3B8" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M182 104 C182 86 230 86 230 104 L230 186 C230 196 182 196 182 186Z" fill="#4FA3B8" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="34" cy="100" rx="18" ry="8" fill="#7FC9DA"/><ellipse cx="206" cy="100" rx="18" ry="8" fill="#7FC9DA"/>
+  <path d="M66 168 H174" stroke="#3D8296" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14"/>
+</symbol>
+<!-- les pantoufles de Papi Hamid -->
+<symbol id="pantoufles" viewBox="0 0 160 70">
+  <ellipse cx="80" cy="64" rx="76" ry="5" fill="#6B3A1E" opacity=".15"/>
+  <g stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round">
+    <path d="M6 58 C4 44 14 40 30 40 L52 30 C66 26 78 34 78 48 L78 58 C60 62 24 62 6 58Z" fill="#B5793F"/>
+    <path d="M82 60 C80 46 90 42 106 42 L128 32 C142 28 154 36 154 50 L154 60 C136 64 100 64 82 60Z" fill="#C98B4E"/>
+  </g>
+  <g stroke="#8A1F1F" stroke-width="2.5" opacity=".55"><path d="M36 38 L44 56 M48 32 L58 56 M62 30 L70 56 M112 40 L120 58 M124 34 L134 58 M138 32 L146 58"/></g>
+  <path d="M6 56 C24 60 60 60 78 56" fill="none" stroke="#FFF1D6" stroke-width="4"/>
+  <path d="M82 58 C100 62 136 62 154 58" fill="none" stroke="#FFF1D6" stroke-width="4"/>
+  <g fill="#E8483F" stroke="#8A1F1F" stroke-width="2.5"><circle cx="64" cy="32" r="8"/><circle cx="140" cy="34" r="8"/></g>
+</symbol>
+<!-- la serpillière (balai à franges) -->
+<symbol id="serpilliere" viewBox="0 0 70 200">
+  <rect x="31" y="4" width="9" height="140" rx="4" fill="#C98B4E" stroke="#6B3A1E" stroke-width="3"/>
+  <rect x="20" y="136" width="31" height="14" rx="5" fill="#3F8EDB" stroke="#1F5C99" stroke-width="3"/>
+  <g fill="none" stroke="#8C9DB0" stroke-width="7" stroke-linecap="round"><path d="M24 150 C18 166 10 178 8 192 M32 150 C30 168 26 182 26 194 M40 150 C42 168 46 182 46 194 M48 150 C54 166 60 178 62 192"/></g>
+  <g fill="none" stroke="#CBD6E0" stroke-width="3" stroke-linecap="round"><path d="M24 152 C18 166 10 178 8 190 M32 152 C30 168 26 182 26 192 M40 152 C42 168 46 182 46 192 M48 152 C54 166 60 178 62 190"/></g>
+</symbol>
 </svg>

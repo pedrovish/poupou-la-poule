@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et les pattes de couleur</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// Mimi, posée sur le sol g, avec ses calques (patte peinte, tache bleue…) par-dessus
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return [id, ...(o.avec || [])].map(e => u(e, x, y, w, { flip: o.flip })).join('');
+};
+// Mimi, la patte peinte levée au point (cx, cy) (juste à côté de l’empreinte qu’elle vient de faire)
+const mimiTamponne = (id, cx, cy, w, couleur, avec = []) => {
+  const x = cx - 0.835 * w, y = cy - 0.735 * w;
+  return [id, ...avec, 'mimipatte' + couleur].map(e => u(e, x, y, w)).join('');
+};
+// Bobo, posé sur le sol g, avec ses calques
+const bobo = (id, x, g, w, o = {}) => {
+  const y = g - 0.96 * 180 / 200 * w;
+  return [id, ...(o.avec || [])].map(e => u(e, x, y, w, { flip: o.flip })).join('');
+};
+// les trois pots de peinture posés sur le sol g
+const pots = (x, g, w = 64, ids = ['potrouge', 'potbleu', 'potjaune']) =>
+  ids.map((id, i) => u(id, x + i * (w + 8), g - 0.94 * w, w)).join('');
+// la grande feuille scotchée au mur, et ce qu’on a déjà peint dessus (etape 0 à 5)
+const F = { x: 250, y: 172, w: 320, h: 230 };
+const EMP = { rouge: [300, 352], bleue: [380, 360], jaune: [460, 352] };
+const emp = (c, k = 56) => u('pattepeinte' + c, EMP[c][0] - k / 2, EMP[c][1] - k / 2, k);
+const feuille = (etape = 0) => {
+  let s = `<rect x="${F.x + 6}" y="${F.y + 6}" width="${F.w}" height="${F.h}" rx="6" fill="#000" opacity=".08"/>` +
+    `<rect x="${F.x}" y="${F.y}" width="${F.w}" height="${F.h}" rx="6" fill="#FFFDF7" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/>`;
+  if (etape >= 4) s += u('zigzagbleu', 300, 196, 240) + u('zigzagbleu', 258, 250, 130, { rot: -12 });
+  if (etape >= 1) s += emp('rouge');
+  if (etape >= 2) s += emp('bleue');
+  if (etape >= 3) s += emp('jaune');
+  if (etape >= 5) s += u('pattepeintejaune', 528 - 36, 362 - 36, 72, { rot: 8 });
+  const scotch = (x, y, r) => `<rect x="${x - 22}" y="${y - 8}" width="44" height="16" rx="3" fill="#FFC9D9" stroke="#E58AA6" stroke-width="2" opacity=".95" transform="rotate(${r} ${x} ${y})"/>`;
+  return s + scotch(F.x + 6, F.y + 6, -40) + scotch(F.x + F.w - 6, F.y + 6, 40) + scotch(F.x + 6, F.y + F.h - 6, 40) + scotch(F.x + F.w - 6, F.y + F.h - 6, -40);
+};
+// des gouttes bleues qui volent
+const gouttesBleues = pts => `<g fill="#3F8EDB" stroke="#2A66A8" stroke-width="1.5">${pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+// la salle de jeux : mur lilas à pois, fenêtre (neige le jour, lune la nuit), plancher en bois
+const salle = (moment = 'jour') => {
+  const nuit = moment === 'nuit';
+  const mur = nuit ? '#D9CFEA' : '#F4ECFF', pois = nuit ? '#C6B8E0' : '#E4D5FA';
+  const ciel = nuit ? ['#1E2A5A', '#34437E'] : ['#A9C6E0', '#E6EEF6'];
+  let p = '', planches = '';
+  for (let x = 20; x < 800; x += 60) for (let y = 20; y < 400; y += 60) p += `<circle cx="${x + ((y / 60) % 2) * 30}" cy="${y}" r="5"/>`;
+  for (let y = 440; y < 560; y += 34) planches += `<path d="M0 ${y} H800"/>`;
+  for (let i = 0; i < 12; i++) { const y = 414 + (i % 4) * 34; planches += `<path d="M${(i * 137) % 800} ${y} v34"/>`; }
+  const dehors = nuit
+    ? u('lune', 660, 60, 60) + `<g fill="#FFF6C8"><circle cx="620" cy="80" r="3"/><circle cx="730" cy="170" r="2.5"/><circle cx="640" cy="180" r="3"/></g>`
+    : [[620, 70], [680, 130], [740, 80], [650, 170], [720, 180], [700, 50]].map(([x, y], i) => u('flocon', x, y, i % 2 ? 16 : 22)).join('');
+  return `<rect width="800" height="560" fill="${mur}"/><g fill="${pois}">${p}</g>` +
+    `<defs><linearGradient id="ciels${moment}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ciel[0]}"/><stop offset="1" stop-color="${ciel[1]}"/></linearGradient>` +
+    `<clipPath id="vitres"><rect x="600" y="40" width="170" height="170" rx="14"/></clipPath></defs>` +
+    `<rect x="600" y="40" width="170" height="170" rx="14" fill="url(#ciels${moment})"/>` +
+    `<g clip-path="url(#vitres)">${dehors}<path d="M600 196 C650 184 720 190 770 182 V210 H600Z" fill="${nuit ? '#DDE6F5' : '#fff'}"/></g>` +
+    `<rect x="600" y="40" width="170" height="170" rx="14" fill="none" stroke="#6B3A1E" stroke-width="8"/>` +
+    `<path d="M685 40 V210 M600 125 H770" stroke="#6B3A1E" stroke-width="6"/>` +
+    `<rect x="588" y="206" width="194" height="14" rx="6" fill="#F2C98A" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<rect x="0" y="400" width="800" height="14" fill="#FFFFFF" stroke="#6B3A1E" stroke-width="3" opacity=".9"/>` +
+    `<rect x="0" y="414" width="800" height="146" fill="${nuit ? '#C99A66' : '#E8B983'}"/>` +
+    `<g stroke="#A8743F" stroke-width="3" stroke-linecap="round" opacity=".55">${planches}</g>`;
+};
+
+lancerHistoire({
+  numero: 10,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et les pattes de couleur",
+  morale: "Une patte rouge, une patte bleue, une patte jaune… et un gros câlin. Ron ron&nbsp;! Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => salle() + feuille(5) +
+    mimi('mimirit', 20, 530, 250, { avec: ['mimipatterouge'] }) +
+    bobo('boborit', 560, 530, 210, { flip: true, avec: ['boboqueuebleue'] }) +
+    pots(300, 540, 60) +
+    titre('Pouic !', 410, 120, 76, '#E8553E', -5),
+  fin: () => salle('nuit') +
+    u('dessinpattes', 150, 90, 240, { rot: -3 }) +
+    u('couffin', 60, 380, 360) +
+    mimi('mimidort', 80, 460, 170) +
+    u('couverture', 85, 425, 235) +
+    bobo('bobodort', 420, 540, 170, { flip: true }) +
+    zz(130, 345) + coeurs(400, 340),
+  pages: [
+    {
+      scene: () => salle() + feuille(0) +
+        mimi('mimi', 10, 530, 250) +
+        pots(560, 535, 66) +
+        bulle(420, 110, 'Je fais un dessin !', 260),
+      texte: "Une grande feuille blanche et trois pots de peinture&nbsp;: <b>rouge</b>, <b>bleu</b>, <b>jaune</b>. «&nbsp;Miaou&nbsp;! Je fais un <b>dessin</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => salle() + feuille(1) +
+        mimiTamponne('mimisurprise', EMP.rouge[0] - 48, EMP.rouge[1] + 22, 250, 'rouge') +
+        pots(560, 535, 66) +
+        titre('Pouic !', 440, 130, 80, '#E63B3B', -6),
+      texte: "Mimi trempe sa patte dans le <b>rouge</b>… et pouic&nbsp;! Une patte <b>rouge</b>&nbsp;!"
+    },
+    {
+      scene: () => salle() + feuille(3) +
+        mimi('mimirit', 0, 540, 240, { avec: ['mimipattejaune'] }) +
+        pots(590, 535, 60) +
+        titre('1', EMP.rouge[0], 300, 60, '#E63B3B') + titre('2', EMP.bleue[0], 300, 60, '#3F8EDB') + titre('3', EMP.jaune[0], 300, 60, '#E3A817'),
+      texte: "Et le <b>bleu</b>&nbsp;: pouic&nbsp;! Et le <b>jaune</b>&nbsp;: pouic&nbsp;! <b>Un, deux, trois</b> pattes&nbsp;!"
+    },
+    {
+      scene: () => salle() + feuille(4) +
+        gouttesBleues([[250, 150, 6], [214, 230, 5], [590, 160, 5], [310, 140, 4], [200, 300, 4]]) +
+        mimi('mimisurprise', 0, 535, 220, { avec: ['mimitachebleue'] }) +
+        bobo('boborit', 448, 418, 250, { avec: ['boboqueuebleue'] }) +
+        titre('Flic flac !', 420, 120, 64, '#3F8EDB', -5),
+      texte: "Bobo arrive&nbsp;: «&nbsp;Ouaf&nbsp;! Moi aussi&nbsp;!&nbsp;» Oh&nbsp;! Sa <b>queue</b> est toute bleue… flic flac, flic flac&nbsp;!"
+    },
+    {
+      scene: () => salle() + feuille(4) +
+        mimi('mimitriste', 0, 540, 270, { avec: ['mimitachebleue'] }) +
+        bobo('bobo', 600, 535, 190, { flip: true, avec: ['boboqueuebleue'] }) +
+        titre('Oh non…', 420, 120, 62, '#8E5BD6', -4),
+      texte: "Oh non&nbsp;! Des taches bleues partout&nbsp;! Mimi est <b>triste</b>&nbsp;: «&nbsp;Mon dessin…&nbsp;»"
+    },
+    {
+      scene: () => salle() + feuille(5) +
+        u('potjaune', 470, 540 - 0.94 * 70, 70) +
+        mimi('mimisurprise', 0, 535, 220, { avec: ['mimitachebleue'] }) +
+        bobo('bobo', 506, 406, 270, { flip: true, avec: ['boboqueuebleue', 'bobopattejaune'] }) +
+        titre('Pouic !', 400, 120, 80, '#E3A817', -5),
+      texte: "Bobo a une idée. Il trempe sa grosse patte dans le <b>jaune</b>… et pouic&nbsp;!"
+    },
+    {
+      scene: () => salle() + feuille(5) +
+        mimi('mimirit', 10, 540, 260, { avec: ['mimitachebleue'] }) +
+        bobo('boborit', 540, 540, 240, { flip: true, avec: ['boboqueuebleue'] }) +
+        titre('C’est joli !', 410, 120, 64, '#FF5C8A', -4),
+      texte: "Mimi regarde&nbsp;: «&nbsp;Oh&nbsp;! C’est <b>joli</b>&nbsp;!&nbsp;» Et Bobo rit&nbsp;: Mimi a le nez tout <b>bleu</b>&nbsp;! Hi hi hi&nbsp;!"
+    },
+    {
+      scene: () => salle() + feuille(5) +
+        u('bassine', 150, 540 - 0.95 * 0.55 * 340, 340) +
+        mimi('mimirit', 200, 470, 230, { avec: ['mimimousse'] }) +
+        u('bassinedevant', 150, 540 - 0.95 * 0.55 * 340, 340) +
+        bobo('boborit', 540, 540, 220, { flip: true, avec: ['bobomousse'] }) +
+        u('bulles', 40, 250, 150) + u('bulles', 470, 170, 120) +
+        coeurs(380, 200) + titre('Frotte, frotte !', 400, 110, 56, '#3F8EDB', -3),
+      texte: "Frotte, frotte, plouf&nbsp;! Les pattes sont toutes <b>propres</b>. Et un gros <b>câlin</b>… «&nbsp;Ron ron…&nbsp;»"
+    }
+  ]
+});
+</script>
+</body>
+</html>

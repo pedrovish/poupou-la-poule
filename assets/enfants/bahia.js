@@ -13,5 +13,7 @@ ajouterPlanche('/assets/enfants/bahia.svg', {
   grandparapluie: 350 / 300, mimipatte: 1, pluiegouttes: 400 / 800, nuagegris: 110 / 200,
   biscuitetoile: 1, biscuitcoeur: 1, biscuitlune: 1, biscuitetoiledore: 1, biscuitcoeurdore: 1, biscuitlunedore: 1,
   rouleau: 60 / 240, patebiscuit: 70 / 260, plaque: 50 / 320, tablebasse: 100 / 340, fourcuisine: 260 / 220, nuagefarine: 150 / 220,
-  bobofarine: 180 / 200, mimifarine: 1, mimiqueueetoile: 1
+  bobofarine: 180 / 200, mimifarine: 1, mimiqueueetoile: 1,
+  pattepeinterouge: 1, pattepeintebleue: 1, pattepeintejaune: 1, mimipatterouge: 1, mimipattebleue: 1, mimipattejaune: 1,
+  mimitachebleue: 1, boboqueuebleue: 180 / 200, bobopattejaune: 180 / 200, zigzagbleu: 100 / 200, dessinpattes: 120 / 160
 });

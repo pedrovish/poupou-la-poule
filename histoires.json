@@ -1018,5 +1018,16 @@
     "couleur": "#E3F1FB",
     "objet": "petitbonhomme",
     "neige": true
+  },
+  {
+    "enfant": "bahia",
+    "numero": 10,
+    "titre": "Mimi et les pattes de couleur",
+    "resume": "Pouic ! Une patte rouge, une bleue, une jaune sur la grande feuille. Mais voilà Bobo avec la queue toute bleue… flic flac ! Oh non, le dessin ! Et pourquoi Mimi a-t-elle le nez tout bleu ?",
+    "date": "2026-12-13",
+    "fichier": "/histoires/bahia/10-les-pattes-de-couleur.html",
+    "couleur": "#EFE4FF",
+    "objet": "dessinpattes",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

@@ -15,5 +15,6 @@ ajouterPlanche('/assets/enfants/bahia.svg', {
   rouleau: 60 / 240, patebiscuit: 70 / 260, plaque: 50 / 320, tablebasse: 100 / 340, fourcuisine: 260 / 220, nuagefarine: 150 / 220,
   bobofarine: 180 / 200, mimifarine: 1, mimiqueueetoile: 1,
   pattepeinterouge: 1, pattepeintebleue: 1, pattepeintejaune: 1, mimipatterouge: 1, mimipattebleue: 1, mimipattejaune: 1,
-  mimitachebleue: 1, boboqueuebleue: 180 / 200, bobopattejaune: 180 / 200, zigzagbleu: 100 / 200, dessinpattes: 120 / 160
+  mimitachebleue: 1, boboqueuebleue: 180 / 200, bobopattejaune: 180 / 200, zigzagbleu: 100 / 200, dessinpattes: 120 / 160,
+  cartonrouge: 200 / 210, cartonbleu: 200 / 210, cartonjaune: 200 / 210, wagonfondbleu: 200 / 210, wagonbleu: 200 / 210, wagonfondjaune: 200 / 210, wagonjaune: 200 / 210, locofond: 200 / 340, loco: 200 / 340, vapeur: 100 / 140, mimicasquette: 1, casquettechef: 80 / 100, lilitriste: 105 / 140, lilirit: 105 / 140, lilidort: 105 / 140, lilicasquette: 105 / 140, garedodo: 240 / 180
 });

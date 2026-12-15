@@ -1077,5 +1077,16 @@
     "objet": "papillon",
     "planche": "/assets/enfants/yazan.svg",
     "planche_objet": "/assets/personnages.svg"
+  },
+  {
+    "enfant": "bahia",
+    "numero": 11,
+    "titre": "Mimi et le petit train",
+    "resume": "Tchou tchou ! Trois boîtes en carton, et voilà un train ! « Qui monte ? » Ouaf, Bobo ! Piou piou, Piou ! Mais une toute petite voix dit « Attendez-moi… » Qui va si doucement derrière le train ?",
+    "date": "2026-12-15",
+    "fichier": "/histoires/bahia/11-le-petit-train.html",
+    "couleur": "#D9F2E6",
+    "objet": "loco",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

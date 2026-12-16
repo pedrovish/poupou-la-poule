@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patatras, Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la chambre de Nono, le jour : mur vert d’eau à pois, parquet et tapis jaune
+const chambre = () => {
+  let pois = '', lattes = '';
+  for (let y = 40; y < 370; y += 64) for (let x = (y / 64) % 2 ? 72 : 36; x < 800; x += 72)
+    pois += `<circle cx="${x}" cy="${y}" r="6"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#E2F5F1"/>` +
+    `<g fill="#BDE6DD" opacity=".8">${pois}</g>` +
+    `<rect y="372" width="800" height="16" fill="#F2C48A" stroke="#C98A44" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#D9A06A"/>` +
+    `<g stroke="#C08452" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="380" ry="54" fill="#FFE08A" stroke="#E8BE55" stroke-width="5"/>`;
+};
+// la même chambre, la nuit (pour la fin)
+const chambreNuit = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#A8873F" stroke="#C29E50" stroke-width="5"/>`;
+};
+// la tour : n cubes posés l’un sur l’autre (base au point y), et le toit si on veut
+const CUBES = ['cubecoeur', 'cubeetoile', 'cuberond'];
+const tour = (x, y, w, n, toit) => {
+  const pas = w * 92 / 130;
+  let s = `<ellipse cx="${x + w / 2}" cy="${y}" rx="${w * .56}" ry="${w * .07}" fill="#000" opacity=".13"/>`;
+  for (let i = 0; i < n; i++) s += u(CUBES[i], x, y - w * 124 / 130 - i * pas, w);
+  if (toit) s += u('toitcube', x, y - w * 124 / 130 - n * pas + w * 22 / 130, w);
+  return s;
+};
+// un cube tombé sur le tapis, avec sa petite ombre
+const tombe = (id, x, y, w, rot) =>
+  `<ellipse cx="${x + w / 2}" cy="${y + w * .98}" rx="${w * .52}" ry="${w * .07}" fill="#000" opacity=".13"/>` + u(id, x, y, w, { rot });
+// petits traits tout doux autour de ce qui bouge
+const hop = (d) => `<path d="${d}" fill="none" stroke="#FF9F43" stroke-width="7" stroke-linecap="round"/>`;
+
+lancerHistoire({
+  numero: 11,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Patatras, Nono !',
+  morale: 'Un, deux, trois… patatras ! Encore ! 💛',
+  couverture: () => chambre() + tour(500, 506, 130, 2, true) +
+    u('nonorit', 130, 220, 290) +
+    titre('Patatras !', 400, 125, 92, '#E8553E', -4),
+  fin: () => chambreNuit() + u('lune', 690, 40, 70) +
+    u('lit', 110, 210, 500) + u('nonolit', 110, 210, 500) +
+    tour(640, 512, 100, 3, true) +
+    titre('z', 340, 310, 40, '#FFF6C8') + titre('z', 370, 275, 30, '#FFF6C8') +
+    titre('Bonne nuit, les cubes !', 370, 140, 54, '#FFD43B'),
+  pages: [
+    {
+      scene: () => chambre() + u('nono', 90, 230, 280) + tour(470, 510, 170, 1) +
+        titre('Un !', 400, 150, 110, '#E8553E', -5),
+      texte: "Oh ! <b>Un</b> cube !"
+    },
+    {
+      scene: () => chambre() + tour(440, 510, 150, 2) + u('nonotend', 160, 225, 290) +
+        titre('Deux !', 400, 140, 110, '#3F8EDB', 4),
+      texte: "Hop ! <b>Deux</b> cubes !"
+    },
+    {
+      scene: () => chambre() + tour(460, 510, 140, 3) + u('nonohaut', 182, 220, 290) +
+        titre('Trois !', 240, 150, 100, '#2E9E5B', -4),
+      texte: "Hop ! <b>Trois</b> cubes !"
+    },
+    {
+      scene: () => chambre() + tour(500, 510, 136, 3, true) + u('nonorit', 130, 240, 270) +
+        titre('Oooh !', 250, 160, 110, '#FF9F43', -5),
+      texte: "Oooh ! La <b>grande</b> tour !"
+    },
+    {
+      scene: () => chambre() +
+        hop('M520 250 L500 215 M590 235 L592 195 M655 255 L680 222') +
+        tombe('cubeetoile', 520, 300, 130, -24) +
+        tombe('cuberond', 640, 385, 130, 16) + tombe('cubecoeur', 430, 400, 130, -9) +
+        u('nonorit', 130, 225, 290) + u('toitcube', 259, 191, 100, { rot: 6 }) +
+        titre('Patatras !', 400, 125, 104, '#E8553E', -4),
+      texte: "<b>Patatras</b> ! Ha ha ha !"
+    },
+    {
+      scene: () => chambre() +
+        u('nono', 250, 215, 300) + u('toitcube', 383, 180, 104, { rot: 6 }) +
+        tombe('cubecoeur', 90, 385, 120, -6) + tombe('cubeetoile', 545, 350, 112, 8) + tombe('cuberond', 655, 400, 116, -7) +
+        titre('Encore !', 400, 125, 104, '#FF6F91', 3),
+      texte: "<b>Encore</b>, Nono ! Encore !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

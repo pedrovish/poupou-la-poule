@@ -1147,5 +1147,16 @@
     "objet": "reglissecerf",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 11,
+    "titre": "Patatras, Nono !",
+    "resume": "Oh ! Un cube ! Hop, deux cubes ! Hop, trois cubes ! Oooh, la grande tour… Patatras ! Ha ha ha ! Encore, Nono !",
+    "date": "2026-12-16",
+    "fichier": "/histoires/yazan/11-patatras-nono.html",
+    "couleur": "#DDF3EE",
+    "objet": "cubeetoile",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

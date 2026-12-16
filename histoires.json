@@ -1100,5 +1100,16 @@
     "objet": "berlingotrit",
     "heros": "princesse",
     "planche": "/assets/enfants/chadia.svg"
+  },
+  {
+    "enfant": "bahia",
+    "numero": 12,
+    "titre": "Mimi et le petit éléphant",
+    "resume": "Pouêt ! Voilà Zouzou, le petit éléphant. Un, deux, trois, on joue à cache-cache ! Mais Zouzou est si grand… derrière une toute petite fleur, tout le monde le voit ! Où va-t-on bien se cacher ?",
+    "date": "2026-12-16",
+    "fichier": "/histoires/bahia/12-le-petit-elephant.html",
+    "couleur": "#E6E2FB",
+    "objet": "zouzou",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

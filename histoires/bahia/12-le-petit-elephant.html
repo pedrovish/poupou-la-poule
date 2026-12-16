@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le petit éléphant</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.97, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+const mimi = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.975, o);
+const bobo = (id, x, g, w, o = {}) => pose(id, x, g, w, 0.9, 0.96, o);
+const piou = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.95, o);
+// Coin-Coin ; { dort: true } = les yeux fermés
+const coin = (x, g, w, o = {}) => pose('coincoin', x, g, w, 1, 0.95, o) + (o.dort ? pose('coincoindort', x, g, w, 1, 0.95, o) : '');
+// Zouzou le petit éléphant, posé sur le sol g, avec ses calques (couverture…) par-dessus
+const zouzou = (id, x, g, w, o = {}) => [id, ...(o.avec || [])].map(e => pose(e, x, g, w, 240 / 280, 0.965, { flip: o.flip })).join('');
+// le grand jardin : palmiers, buissons et soleil (lune la nuit)
+const jardin = (moment = 'jour', o = {}) => {
+  const nuit = moment === 'nuit';
+  return decor(moment, nuit ? u('lune', 640, 50, 90) : u('soleil', o.soleil ?? 640, 24, 120) + u('nuage', o.nuage ?? 90, 50, 130, { op: 0.9 })) +
+    (o.palmiers || [[-40, 400, 190], [650, 400, 180]]).map(([x, g, w]) => pose('palmier', x, g, w, 320 / 240)).join('') +
+    (nuit ? '<rect width="800" height="560" fill="#1B2554" opacity=".28"/>' : '');
+};
+const arbre = (x, g, w) => pose('arbre', x, g, w, 1.2, 1);
+const buisson = (x, g, w) => pose('buisson', x, g, w, 0.55, 0.96);
+
+lancerHistoire({
+  numero: 12,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le petit éléphant",
+  morale: "Chut… Zouzou fait dodo, et les amis aussi. Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => jardin('jour', { palmiers: [[640, 400, 190]], soleil: 30, nuage: 480 }) +
+    mimi('mimirit', 20, 535, 250) +
+    zouzou('zouzoucache', 270, 535, 480) +
+    pose('petitefleur', 565, 545, 92, 1.75) +
+    titre('Coucou !', 330, 112, 76, '#FF5C8A', -5),
+  fin: () => jardin('nuit') +
+    piou('pioudort', 432, 182, 110) +
+    zouzou('zouzoudort', 190, 520, 450) +
+    mimi('mimidort', 60, 545, 220) +
+    bobo('bobodort', 560, 545, 220, { flip: true }) +
+    zz(130, 300) + zz(680, 320) + zz(330, 130, 0.9),
+  pages: [
+    {
+      scene: () => jardin('jour', { palmiers: [[-50, 400, 190]], soleil: 160, nuage: 330 }) +
+        mimi('mimi', 20, 535, 230) +
+        zouzou('zouzou', 250, 535, 530, { flip: true }) +
+        titre('Pouêt !', 660, 80, 70, '#7A5FD0', 5),
+      texte: "Pouêt&nbsp;! Voilà <b>Zouzou</b>, le petit éléphant. Zouzou est <b>grand</b>, grand, grand&nbsp;!"
+    },
+    {
+      scene: () => jardin('jour', { palmiers: [[640, 400, 190]], soleil: 30, nuage: 410 }) +
+        coin(170, 530, 430, { dort: true }) +
+        titre('1', 190, 200, 96, '#E8553E', -8) + titre('2', 330, 130, 96, '#3F8EDB') + titre('3', 610, 130, 96, '#E3A817', 8),
+      texte: "On joue à <b>cache-cache</b>&nbsp;! Coin-Coin ferme les yeux et compte&nbsp;: <b>un, deux, trois</b>&nbsp;!"
+    },
+    {
+      scene: () => jardin('jour', { palmiers: [], soleil: 350, nuage: 520 }) +
+        mimi('mimirit', 20, 455, 215) + buisson(10, 535, 270) +
+        bobo('boborit', 530, 525, 230) + arbre(440, 520, 260) +
+        piou('piou', 333, 455, 120) + pose('panier', 305, 535, 170, 110 / 140, 0.95) +
+        titre('Hop !', 130, 130, 64, '#FF5C8A', -6),
+      texte: "Hop, Mimi dans le <b>buisson</b>. Hop, Piou dans le <b>panier</b>. Hop, Bobo derrière l’<b>arbre</b>&nbsp;!"
+    },
+    {
+      scene: () => jardin('jour', { palmiers: [[-50, 400, 190]], soleil: 640, nuage: 180 }) +
+        zouzou('zouzoucache', 130, 530, 540) +
+        pose('petitefleur', 468, 545, 100, 1.75),
+      texte: "Et Zouzou&nbsp;? Zouzou se cache derrière… une toute <b>petite fleur</b>&nbsp;!"
+    },
+    {
+      scene: () => jardin('jour', { palmiers: [], soleil: 30, nuage: 300 }) +
+        coin(0, 540, 260) +
+        zouzou('zouzoucache', 290, 530, 490, { avec: ['zouzoucouverture'] }) +
+        titre('Coin coin !', 190, 235, 60, '#E38A17', -6),
+      texte: "«&nbsp;Coin coin&nbsp;! Je te <b>vois</b>, Zouzou&nbsp;!&nbsp;» Sous la couverture&nbsp;? «&nbsp;Coin coin&nbsp;! Je te <b>vois</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => jardin('jour', { palmiers: [[-50, 400, 190]], soleil: 170, nuage: 620 }) +
+        mimi('mimi', 30, 540, 240) +
+        zouzou('zouzoutriste', 280, 535, 480, { flip: true }) + coeurs(250, 260),
+      texte: "Zouzou est <b>triste</b>&nbsp;: «&nbsp;Je suis trop grand…&nbsp;» «&nbsp;Miaou&nbsp;! dit Mimi. J’ai une <b>idée</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => jardin('jour', { palmiers: [], soleil: 30, nuage: 200 }) +
+        coin(0, 545, 190, { flip: true }) +
+        mimi('mimi', 215, 500, 200) +
+        bobo('bobo', 520, 515, 200, { flip: true }) +
+        piou('piou', 502, 183, 115) +
+        zouzou('zouzou', 250, 535, 470) +
+        bulle(30, 285, 'Où sont-ils ?', 190),
+      texte: "Chut&nbsp;! Coin-Coin <b>cherche</b>. Où est Mimi&nbsp;? Où est Bobo&nbsp;? Où est Piou&nbsp;?"
+    },
+    {
+      scene: () => jardin('jour', { palmiers: [], soleil: 650, nuage: -300 }) +
+        piou('piou', 422, 148, 115) +
+        zouzou('zouzourit', 170, 500, 470) +
+        mimi('mimirit', 20, 545, 240) +
+        bobo('boborit', 540, 545, 240, { flip: true }) +
+        titre('Coucou !', 260, 82, 72, '#FF5C8A', -5) + coeurs(690, 260),
+      texte: "<b>Coucou</b>&nbsp;! Derrière Zouzou&nbsp;! C’est la meilleure cachette. Et un <b>grand</b>, grand câlin&nbsp;!"
+    }
+  ]
+});
+</script>
+</body>
+</html>

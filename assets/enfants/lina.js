@@ -24,5 +24,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°9 : Pompon le petit bonhomme de neige du carnet (yeux tout en haut / triste ; retouché avec son bonnet : content, qui rit) et ses calques
   pompon: 220 / 160, pompontriste: 220 / 160, pomponcontent: 220 / 160, pomponrit: 220 / 160, pomponcorps: 220 / 160, pomponbras: 220 / 160, pomponbrashaut: 220 / 160, pomponbonnet: 220 / 160,
   // n°10 : Zoum la luge vivante (contente, qui rit, qui a le tournis, endormie) et son corps commun
-  zoumcorps: 140 / 240, zoum: 140 / 240, zoumrit: 140 / 240, zoumvertige: 140 / 240, zoumdort: 140 / 240
+  zoumcorps: 140 / 240, zoum: 140 / 240, zoumrit: 140 / 240, zoumvertige: 140 / 240, zoumdort: 140 / 240,
+  // n°11 : Réglisse la petite ombre (contente, qui rit, en boule, en boule triste, essai raté) et ses formes ; la théière ; le chevalier Carotte (de face / de profil) ; Tilou dans le plaid
+  reglisse: 200 / 160, reglisserit: 200 / 160, reglisseboule: 170 / 180, reglisseboulette: 170 / 180, reglisseessai: 220 / 180, reglissecerf: 220 / 210, reglissecygne: 170 / 216, reglisseescargot: 156 / 206, theiere: 130 / 170, chevalierface: 200 / 160, chevalierprofil: 220 / 240, tilouplaid: 200 / 180
 });

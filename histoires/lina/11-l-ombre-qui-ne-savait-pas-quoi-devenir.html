@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et l’ombre qui ne savait pas quoi devenir</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+const foret = (op = .55) => [[520, 250, 60], [585, 236, 70], [660, 254, 56], [720, 240, 66], [30, 256, 50]].map(([x, y, w]) => u('sapin', x, y, w, { op })).join('');
+// la maison de Mamie Lavande, avec son toit enneigé
+const maison = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<rect x="10" y="70" width="180" height="120" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="5"/>` +
+  `<path d="M-6 76 L100 0 L206 76Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M-6 76 L100 0 L206 76 Q190 86 172 76 Q150 90 130 76 Q110 88 90 76 Q70 90 50 76 Q30 88 10 78 Q2 84 -6 76Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  `<rect x="140" y="10" width="24" height="44" fill="#B98A5A" stroke="#6B3A1E" stroke-width="4"/><rect x="136" y="4" width="32" height="12" rx="5" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+  `<rect x="30" y="100" width="50" height="46" rx="6" fill="#FFE38A" stroke="#6B3A1E" stroke-width="4"/><path d="M55 100 V146 M30 123 H80" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M110 190 V130 Q135 104 160 130 V190Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="4"/><circle cx="150" cy="160" r="4" fill="#FFD43B"/></g>`;
+// le salon de Mamie : sa porte, sa fenêtre (avec ce qu'on voit dehors) et son plancher ; le sapin du n°3 dans le coin
+const salon = (dehors = '', nuit = false) => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` +
+  `<rect x="40" y="200" width="120" height="226" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="5"/><rect x="58" y="220" width="84" height="80" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><rect x="58" y="318" width="84" height="88" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><circle cx="142" cy="316" r="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="2.5"/>` +
+  `<defs><clipPath id="vitre"><rect x="540" y="60" width="200" height="170" rx="10"/></clipPath></defs>` +
+  `<g clip-path="url(#vitre)"><rect x="540" y="60" width="200" height="170" fill="${nuit ? '#2B3A70' : '#BFE3F7'}"/>` +
+  `<path d="M540 196 C600 180 660 194 740 178 L740 230 L540 230Z" fill="#F4FAFF"/>` + dehors +
+  [[570, 90], [610, 130], [700, 150], [725, 92], [585, 165]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + `</g>` +
+  `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+  `<path d="M640 60 V230 M540 145 H740" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="200" y="440" width="260" height="70" rx="35" fill="#D9475E" opacity=".35"/>`;
+// un rebord de fenêtre (pour s'asseoir et regarder la neige)
+const banquette = () => `<rect x="520" y="236" width="240" height="24" rx="8" fill="#B07A45" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<rect x="530" y="260" width="220" height="160" fill="#C99BC0" stroke="#6B3A1E" stroke-width="4"/><rect x="540" y="272" width="200" height="60" rx="18" fill="#E8C3DD" stroke="#9C5F8F" stroke-width="3"/>`;
+// une assiette de biscuits à la cannelle
+const biscuits = (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="10" rx="46" ry="12" fill="#fff" stroke="#6B3A1E" stroke-width="3.5"/>` +
+  [[-22, 0], [0, -4], [22, 0], [-10, -12], [12, -14]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="12" fill="#E3A15A" stroke="#8B5A2B" stroke-width="2.5"/><circle cx="${a - 3}" cy="${b - 2}" r="2" fill="#8B5A2B"/><circle cx="${a + 4}" cy="${b + 3}" r="1.8" fill="#8B5A2B"/>`).join('') + `</g>`;
+// une gomme
+const gomme = (x, y, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="0" width="56" height="26" rx="6" fill="#FF9FC0" stroke="#6B3A1E" stroke-width="3"/><rect x="34" y="0" width="22" height="26" rx="5" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3"/></g>`;
+// un crayon tenu à la main (petit)
+const crayon = (x, y, rot = -30, c = '#2B1B10') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="-6" width="64" height="12" rx="3" fill="${c}" stroke="#6B3A1E" stroke-width="2.5"/><path d="M64 -6 L80 0 L64 6Z" fill="#F2D2A9" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M75 -2 L80 0 L75 2Z" fill="${c}"/></g>`;
+
+// une page du carnet bleu (contenu en coordonnées de la scène)
+const pageCarnet = (x, y, w, h, contenu = '') => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` +
+  Array.from({ length: Math.floor((w - 20) / 36) }, (_, i) => `<circle cx="${x + 28 + i * 36}" cy="${y + 14}" r="5" fill="#EADCF7" stroke="#7A7A7A" stroke-width="2.5"/>`).join('') + contenu + `</g>`;
+// la lampe du salon, avec sa lumière chaude
+const lampe = (x, y) => `<g transform="translate(${x} ${y})"><circle cx="0" cy="-30" r="70" fill="#FFE38A" opacity=".28"/>` +
+  `<rect x="-4" y="-20" width="8" height="70" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="2.5"/><ellipse cx="0" cy="52" rx="26" ry="8" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M-34 -10 L-22 -56 L22 -56 L34 -10Z" fill="#FFD66B" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/><path d="M-30 -18 H30" stroke="#E8A93A" stroke-width="3"/></g>`;
+// une feuille de papier ordinaire (pour les essais)
+const feuille = (x, y, w, h, rot = 0, contenu = '') => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 5}" y="${y + 6}" width="${w}" height="${h}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/>${contenu}</g>`;
+
+// un halo de lumière douce
+const halo = (x, y, r, c = '#FFE38A', op = .3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}"/>`;
+
+// une lettre (A, B, C, D) ou un chiffre dans une pastille
+const lettre = (L, x, y, c = '#8E5BD0') => `<circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="#fff" stroke-width="3"/>` + petit(L, x, y + 7, 21, '#fff');
+
+// ——— n°11 : l'ombre qui ne savait pas quoi devenir ———
+// noir(svg) : remplit n'importe quel dessin d'une seule couleur d'ombre, comme derrière un drap
+const noir = (svg, op = 1) => `<defs><filter id="noir" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .22  0 0 0 0 .18  0 0 0 0 .38  0 0 0 2.2 -.8"/></filter></defs><g filter="url(#noir)" opacity="${op}">${svg}</g>`;
+// le salon côté mur, là où l'on installe le théâtre (sombre = la lampe du plafond est éteinte)
+const salonT = (sombre = 0, decorMur = '') => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` + decorMur +
+  `<rect y="408" width="800" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/><rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="180" y="450" width="440" height="74" rx="37" fill="#D9475E" opacity=".35"/>` + (sombre ? `<rect width="800" height="560" fill="#1E1440" opacity="${sombre}"/>` : '');
+// le drap du théâtre d'ombres tendu entre deux poteaux (allume = la lampe brille derrière)
+const drap = (x, y, w, h, contenu = '', allume = true) => `<defs><radialGradient id="lum"><stop offset="0" stop-color="#FFFBE0"/><stop offset=".7" stop-color="#FFEDB0"/><stop offset="1" stop-color="#FFD98A"/></radialGradient></defs>` +
+  (allume ? `<rect x="${x - 26}" y="${y - 22}" width="${w + 52}" height="${h + 48}" rx="40" fill="#FFE38A" opacity=".3"/>` : '') +
+  `<g fill="#B07A45" stroke="#6B3A1E" stroke-width="4"><rect x="${x - 16}" y="${y - 24}" width="14" height="${462 - y}" rx="5"/><rect x="${x + w + 2}" y="${y - 24}" width="14" height="${462 - y}" rx="5"/><rect x="${x - 28}" y="${y - 22}" width="${w + 56}" height="13" rx="6"/></g>` +
+  `<path d="M${x} ${y - 6} H${x + w} V${y + h} q${-w / 8} 12 ${-w / 4} 0 t${-w / 4} 0 t${-w / 4} 0 t${-w / 4} 0Z" fill="${allume ? 'url(#lum)' : '#F3EEFA'}" stroke="#B9A06A" stroke-width="3" stroke-linejoin="round"/>` +
+  `<path d="M${x + 14} ${y} V${y + h - 4} M${x + w - 14} ${y} V${y + h - 4}" stroke="#D9B765" stroke-width="3" opacity=".45"/>` + contenu +
+  [.04, .34, .64, .93].map(a => `<rect x="${x + w * a}" y="${y - 20}" width="10" height="24" rx="3" fill="#FF9FC0" stroke="#6B3A1E" stroke-width="2"/>`).join('');
+// des ciseaux à bouts ronds et des chutes de papier
+const ciseaux = (x, y) => `<g transform="translate(${x} ${y}) rotate(-18)"><path d="M0 0 L46 -12 M0 -12 L46 0" stroke="#8E9BAA" stroke-width="7" stroke-linecap="round"/><circle cx="-9" cy="4" r="9" fill="none" stroke="#E04E5C" stroke-width="5"/><circle cx="-9" cy="-16" r="9" fill="none" stroke="#E04E5C" stroke-width="5"/><circle cx="23" cy="-6" r="2.5" fill="#6B3A1E"/></g>`;
+// une grande feuille scotchée au mur
+const affiche = (x, y, w, h, contenu = '') => `<rect x="${x + 5}" y="${y + 6}" width="${w}" height="${h}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="3"/>` +
+  [[x, y, -40], [x + w, y, 40]].map(([a, b, r]) => `<rect x="${a - 22}" y="${b - 7}" width="44" height="14" fill="#FFE38A" opacity=".85" transform="rotate(${r} ${a} ${b})"/>`).join('') + contenu;
+// une étagère
+const etagere = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="14" rx="4" fill="#B07A45" stroke="#6B3A1E" stroke-width="4"/><path d="M${x + 40} ${y + 14} v22 l-20 -22 M${x + w - 40} ${y + 14} v22 l20 -22" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/>`;
+// deux yeux ouverts dans le noir
+const yeux = (x, y, k = 1) => [-12, 12].map(d => `<circle cx="${x + d * k}" cy="${y}" r="${9 * k}" fill="#fff"/><circle cx="${x + d * k + 2 * k}" cy="${y}" r="${5 * k}" fill="#2B1B10"/>`).join('');
+const sour = (x, y) => `<path d="M${x - 14} ${y} q14 12 28 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+// les yeux de l'ombre quand elle imite Mila (posés sur la tête de la silhouette)
+const oeilOmbre = () => yeux(438, 226, .9);
+const fleche = (x, y, l = 50, c = '#3E9B5A') => `<path d="M${x} ${y} h${l} m-16 -13 l16 13 l-16 13" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+const public_ = () => u('lapinneigeecharpe', 20, 400, 100) + u('pirouetterit', 112, 420, 92) + u('renardrit', 196, 402, 96);
+
+lancerHistoire({
+  numero: 11,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et l’ombre qui ne savait pas quoi devenir",
+  morale: "Pour qu’on te comprenne, pas besoin de mille détails : une <b>silhouette</b> bien choisie raconte déjà toute l’histoire. Et quand on ne sait pas encore qui l’on est, on a le droit d’essayer plein de formes… jusqu’à trouver les siennes !<br><br><b>🎨 Défi dessin pour Lina :</b> invente un personnage et dessine-le <b>deux fois</b>. La première fois, de face, les bras collés au corps. La deuxième, <b>de profil</b>, les bras et les pattes bien écartés, avec un objet qui dit qui il est (un pinceau, un chapeau, une carotte…). Puis colorie les deux <b>entièrement en noir</b> et montre-les à quelqu’un de ta famille : lequel devine-t-on le plus vite ? Bonus : découpe ta plus belle silhouette, colle-la sur une paille, et joue au théâtre d’ombres sur un mur avec une lampe de poche.",
+  couverture: () => salonT(.42) +
+    drap(215, 178, 370, 236, u('reglissecerf', 305, 196, 196) ) +
+    u('milasurprise', 40, 262, 150) + surprise(118, 262) + u('tilou', 640, 330, 112, { flip: true }) + quoi(624, 312, .8) + u('zelie', 250, 462, 104) +
+    titre('L’ombre qui ne savait', 400, 70, 50, '#8E5BD0', -3) + titre('pas quoi devenir', 400, 130, 50, '#E8553E', -3),
+  fin: () => decor('nuit', u('lune', 650, 50, 80)) + neige() + flocons(12) + foret(.4) +
+    maison(220, 84, 1.75) + `<rect x="274" y="261" width="84" height="77" fill="#FFF0B0"/>` + u('croissantrit', 278, 264, 34) + u('reglisserit', 303, 268, 54) + `<rect x="272" y="259" width="88" height="81" rx="8" fill="none" stroke="#6B3A1E" stroke-width="6"/>` +
+    u('lapinneigeecharpe', 90, 384, 90) + coeurs(100, 364) + u('renardrit', 620, 360, 96, { flip: true }) +
+    titre('Bonne nuit, Réglisse !', 330, 60, 38, '#8E5BD0', -3),
+  pages: [
+    {
+      scene: () => salonT(0) + drap(296, 150, 270, 230, '', false) +
+        u('mamie', 130, 246, 155) + u('mila', 10, 260, 140) +
+        u('tabouret', 704, 372, 88) + lampe(748, 316) + u('tilou', 592, 340, 106, { flip: true }) + titre('Un fantôme ?', 660, 222, 26, '#3E9B5A', 5) +
+        u('zelie', 400, 452, 100) + u('gribouillecouleurs', 530, 456, 66),
+      texte: "En décembre, la nuit arrive avant l’heure du goûter. « Dans quelques jours, ce sera même la <b>nuit la plus longue de l’année</b>, annonce Mamie Lavande en suspendant un grand drap blanc entre deux poteaux. Autant en profiter ! » Tilou plisse les yeux : « Tu fabriques un fantôme ? » Mamie éclate de rire. « Mieux que ça : un <b>théâtre d’ombres</b> ! Je place une lampe derrière le drap, on glisse des marionnettes en papier entre les deux, et le public ne voit que leurs ombres. » Mila sent déjà ses pattes la démanger. Les amis sont invités à six heures : il reste tout juste l’après-midi pour inventer un spectacle."
+    },
+    {
+      scene: () => salonT(.34) + drap(330, 130, 300, 250, noir(`<rect x="476" y="330" width="8" height="54"/>` + u('chevalierface', 400, 152, 154))) +
+        `<path d="M160 322 L236 236" stroke="#6B3A1E" stroke-width="10" stroke-linecap="round"/><path d="M160 322 L236 236" stroke="#C99A68" stroke-width="5" stroke-linecap="round"/>` + u('chevalierface', 192, 146, 94) + u('milasurprise', 30, 258, 148) +
+        u('tilou', 660, 330, 110, { flip: true }) + titre('Une patate !', 690, 312, 30, '#E8553E', 5) +
+        u('gribouillecouleurs', 470, 458, 70) + titre('Une cloche ?', 380, 500, 24, '#3F8EDB', -4) + ciseaux(250, 480),
+      texte: "Mila choisit son héros : le vaillant <b>chevalier Carotte</b>, un lapin en armure. Elle le dessine bien de face, les oreilles rabattues sous son casque, sa carotte serrée contre son cœur. Elle colorie chaque bouton, chaque moustache, puis elle le découpe et le colle sur un bâton. Il est superbe ! Mais dès qu’elle le glisse derrière le drap… « Oh, une patate ! » s’écrie Tilou. « Une cloche ? » propose Gribouille. Mila passe la tête de l’autre côté et ses oreilles retombent. Plus de casque, plus de sourire, plus de carotte : sur le drap, il ne reste qu’une grosse tache sombre."
+    },
+    {
+      scene: () => salonT(.16, affiche(370, 120, 270, 262, `<g opacity=".4">` + noir(u('reglisseboule', 400, 172, 200)) + `</g>` + `<path transform="translate(400 172) scale(1.111)" d="M14 150 C4 114 22 76 52 54 C70 16 92 4 114 10 C150 20 174 102 168 150" fill="none" stroke="#2B1B10" stroke-width="5" stroke-linecap="round" stroke-dasharray="330 400"/>`)) +
+        halo(60, 360, 120, '#FFE38A', .3) + lampe(60, 390) + u('tilouplaid', 200, 290, 165) +
+        u('tabouret', 596, 404, 106) + u('zelie', 590, 306, 116, { flip: true }) + crayon(660, 306, 158, '#2B1B10') + u('mamie', 690, 282, 120, { flip: true }) + titre('Ne bouge plus !', 560, 92, 28, '#8E5BD0', -3),
+      texte: "Pour la consoler, Mamie raconte une très vieille légende : « On dit que le tout <b>premier portrait</b> du monde, c’était une ombre ! Une jeune fille a tracé, sur un mur, le contour de l’ombre de son amoureux qui partait en voyage, pour garder un souvenir de lui. » Tilou veut essayer tout de suite. Comme il est frileux, il s’installe devant la lampe enroulé dans son plaid, des oreilles jusqu’aux orteils. « Ne bouge plus », ordonne Zélie, qui ramasse un crayon noir sous la table. Très appliquée, elle suit le bord de l’ombre, millimètre par millimètre, puis elle la remplit. Elle est si concentrée qu’elle ne remarque pas d’où le crayon a roulé… de la boîte des <b>crayons magiques</b>."
+    },
+    {
+      scene: () => salonT(.1, affiche(400, 100, 250, 200, `<path transform="translate(440 130) scale(.95)" d="M14 150 C4 114 22 76 52 54 C70 16 92 4 114 10 C150 20 174 102 168 150 Q92 164 14 150Z" fill="none" stroke="#B9A88F" stroke-width="3" stroke-dasharray="8 8"/>`)) +
+        u('reglisseboule', 330, 316, 160) + titre('POP !', 330, 210, 48, '#E8553E', -6) + etincelles([[320, 330, .7], [500, 330, .6], [400, 296, .5]]) +
+        u('milasurprise', 20, 258, 145) + surprise(96, 260) + u('tilouplaid', 160, 322, 140) +
+        u('zelie', 640, 440, 120, { flip: true }) + titre('Moi ?!', 742, 428, 26, '#8E5BD0', 4) + u('mamie', 530, 244, 145, { flip: true }),
+      texte: "<b>POP !</b> L’ombre se décolle du papier comme une gommette, glisse jusqu’au tapis et ouvre deux grands yeux blancs. Pour une fois, ce n’est la faute ni de Tilou, ni de Gribouille ! Zélie, rouge jusqu’au bout des piquants, regarde le crayon dans sa patte. « Bonjour ! dit l’ombre d’une voix toute douce. J’adore les <b>devinettes</b>. Alors : qui suis-je ? » Tilou l’examine avec attention. « Euh… une patate ? » Le sourire de l’ombre s’efface. « Ah. Peut-être. En fait, je n’en sais rien… je croyais que <i>vous</i>, vous sauriez. » Et, toute gênée, elle s’aplatit contre le mur, file derrière les meubles et disparaît."
+    },
+    {
+      scene: () => salonT(.28) + etagere(390, 300, 386) +
+        noir(u('arrosoir', 420, 116, 90) + u('theiere', 600, 112, 96, { flip: true }) + u('petitsapin', 520, 92, 64) + u('botte', 700, 116, 62), .5) +
+        u('arrosoir', 404, 238, 76) + u('petitsapin', 520, 234, 50) + u('theiere', 600, 238, 80) + u('botte', 706, 238, 52) +
+        `<g opacity=".5">` + noir(u('mila', 100, 150, 170) + u('tilou', 262, 226, 124)) + `</g>` +
+        u('miladessine', 40, 262, 145) + u('tilou', 220, 334, 108) + u('zelie', 350, 448, 116) + quoi(470, 430, .9) + u('mamie', 640, 330, 120, { flip: true }) ,
+      texte: "« Elle est partie parce que j’ai dit patate ? demande Tilou d’une toute petite voix. Je ne voulais pas lui faire de peine. » Il faut la retrouver. Mais où chercher une ombre dans un salon plein d’ombres ? Il y en a partout : sous la table, derrière le fauteuil, au mur, et même une derrière chacun d’eux ! Zélie tapote sa loupe. « Réfléchissons. Pour cacher une feuille, on la glisse dans une forêt. Donc, pour se cacher, une ombre… » « … se glisse parmi les ombres ! » termine Mila. Justement, au-dessus de l’étagère, quatre ombres bien sages se tiennent en rang. <b>Trop</b> sages, peut-être."
+    },
+    {
+      scene: () => salonT(.2) +
+        `<g>` + cadre(150, 14, 636, 432) + petit('Énigme de Zélie', 468, 48, 26, '#8E5BD0') +
+        `<rect x="174" y="62" width="588" height="306" rx="14" fill="#FFF3CF"/>` + etagere(190, 338, 556) +
+        noir(u('arrosoir', 206, 106, 118) + u('petitsapin', 356, 92, 88) + u('theiere', 484, 108, 126, { flip: true }) + u('botte', 646, 100, 86), .72) +
+        u('arrosoir', 222, 254, 100) + u('petitsapin', 368, 248, 66) + u('theiere', 496, 254, 108) + u('botte', 654, 250, 74) +
+        lettre('A', 196, 84) + lettre('B', 346, 84) + lettre('C', 490, 84) + lettre('D', 640, 84) +
+        petit('Quelle ombre n’est pas à sa place ?', 468, 400, 22) + petit('Indice : une vraie ombre copie toujours le contour de son objet.', 468, 428, 17, '#E8553E') + `</g>` +
+        u('zelie', 20, 450, 110) + quoi(70, 420, .8),
+      texte: "Voici l’<b>énigme de Zélie</b>. Sur l’étagère sont posés un arrosoir (A), un petit sapin (B), la théière de Mamie (C) et une botte de Tilou (D), qui n’a d’ailleurs rien à faire là. La lampe les éclaire d’en bas, alors leurs ombres montent sur le mur, juste au-dessus. « Une ombre ne sait pas inventer, explique Zélie. Elle <b>copie le contour</b> de son objet : mêmes bosses, mêmes creux, du même côté. L’une de ces quatre-là s’est trompée en recopiant. » <b>Et toi, sauras-tu trouver l’ombre qui se cache ?</b> Compare bien chaque objet avec celle qui est au-dessus de lui…"
+    },
+    {
+      scene: () => salonT(.2) + etagere(380, 300, 300) + u('theiere', 420, 208, 120) +
+        u('reglisseboulette', 560, 160, 150) + parole(440, 70, 330, 'Je n’ai pas de forme à moi…', 'd', 22) +
+        u('mila', 30, 256, 150) + u('tilououps', 200, 332, 108) + titre('Pardon !', 250, 318, 28, '#3E9B5A', -5) + u('zelie', 330, 448, 112) + u('mamie', 640, 330, 120, { flip: true }),
+      texte: "C’est la <b>C</b> ! Le bec de la théière est à droite, mais celui de l’ombre est à gauche. « Zut, soupire l’ombre en rouvrant les yeux. Je me suis mélangée dans les côtés. » Tilou s’avance aussitôt : « Pardon pour la patate. Et en plus, j’adore les patates. » L’ombre sourit un peu, puis se remet en boule. « Quand je me colle à un objet, c’est facile, je copie. Mais toute seule… je ne sais pas quoi devenir. Je n’ai pas de forme à moi. Personne ne trouvera jamais mes devinettes. » Mila pense à son chevalier Carotte. « Moi non plus, personne ne m’a devinée, dit-elle. On pourrait chercher <b>ensemble</b> ! »"
+    },
+    {
+      scene: () => salonT(0) + u('mamie', 6, 232, 160) +
+        `<g>` + cadre(176, 14, 608, 432) + petit('Le secret des silhouettes', 480, 50, 26, '#8E5BD0') +
+        `<rect x="194" y="66" width="250" height="166" rx="14" fill="#FDE9E4"/><rect x="456" y="66" width="310" height="166" rx="14" fill="#E6F5E6"/>` +
+        u('chevalierface', 204, 74, 92) + fleche(300, 132, 30, '#E8553E') + noir(u('chevalierface', 342, 74, 92)) +
+        u('chevalierprofil', 462, 78, 122) + fleche(586, 132, 30) + noir(u('chevalierprofil', 626, 74, 134)) +
+        petit('de face, tout collé : une patate !', 319, 220, 15, '#E8553E') + petit('de profil, bien écarté : un lapin !', 611, 220, 17, '#2F7D46') +
+        lettre('1', 214, 262) + petit('De PROFIL : on voit le museau et la queue.', 480, 269, 19) +
+        lettre('2', 214, 306) + petit('Des TROUS DE LUMIÈRE : on écarte les bras et les pattes.', 494, 313, 18.5, '#3F8EDB') +
+        lettre('3', 214, 350) + petit('LE détail qui dit tout : des bois, une coquille, un béret…', 492, 357, 18.5, '#8E5BD0') +
+        `<rect x="200" y="382" width="560" height="46" rx="23" fill="#FFE38A"/>` + petit('Le test : colorie tout en noir. On devine encore ? Gagné !', 480, 412, 19.5) + `</g>`,
+      texte: "« Ce que l’on voit sur le drap s’appelle une <b>silhouette</b>, explique Mamie. C’est un dessin sans rien dedans : seul le contour parle. Alors il faut le faire parler fort ! » Elle prend une feuille et compte sur ses doigts. « Un : on dessine <b>de profil</b>, pour que le museau et la queue dépassent. Deux : on <b>écarte</b> les bras, les pattes, les oreilles. Si la lumière passe entre eux, l’œil comprend tout de suite. Trois : on choisit <b>le détail qui dit tout</b>, et on le montre bien. » Elle ajoute avec un clin d’œil : « Les dessinateurs de BD font souvent le test : ils remplissent leur héros de noir. Si on le reconnaît encore, c’est un bon dessin. »"
+    },
+    {
+      scene: () => salonT(.34) + drap(250, 116, 400, 268, u('reglisseessai', 266, 190, 130) + petit('Une patate à antennes ?', 372, 162, 18, '#E8553E') + fleche(404, 290, 36) + u('reglissecerf', 440, 158, 190)) +
+        u('miladessine', 60, 258, 148) + u('tilou', 676, 330, 110, { flip: true }) + titre('Écarte les pattes !', 660, 96, 26, '#3E9B5A', 4) +
+        u('zelie', 420, 450, 116) + titre('Un cerf !', 590, 486, 30, '#8E5BD0', -4),
+      texte: "Tout le monde se met au travail. Mila dessine des animaux de profil, bien écartés, et les noircit pour faire le test. Tilou montre les poses avec son corps : « Regarde, si je croise les bras, je suis un sac. Si je les écarte, je suis Tilou ! » Derrière le drap, l’ombre s’étire, se tortille, pousse deux brindilles sur sa tête. « Une… patate à antennes ? » hésite Zélie. On rit, l’ombre aussi, et elle recommence. Elle allonge le cou. Elle sépare ses quatre pattes, pour laisser passer la lumière. Puis elle déplie, branche après branche, de magnifiques <b>bois</b>. « Un <b>cerf</b> ! » crie Zélie. L’ombre en tremble de joie : on l’a devinée !"
+    },
+    {
+      scene: () => salonT(.42) + drap(310, 110, 400, 280, noir(`<rect x="398" y="284" width="7" height="104"/>` + u('chevalierprofil', 318, 160, 190)) + u('reglissecygne', 560, 130, 122) + `<path d="M552 232 q12 -8 24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="none" stroke="#7C6CC4" stroke-width="4" stroke-linecap="round"/>` + u('reglisseescargot', 516, 252, 168, { flip: true }) + titre('En garde !', 430, 146, 24, '#E8553E', -4)) +
+        public_() + titre('Un escargot !', 160, 384, 28, '#FFD43B', -4) +
+        u('tilou', 690, 400, 100, { flip: true }) + u('gribouillecouleurs', 560, 470, 60),
+      texte: "À six heures, on frappe à la porte : voici Flocon, Pirouette et Paprika, les moustaches pleines de neige. Mamie éteint le plafonnier et le spectacle commence. Mila a redessiné son héros : de profil, oreilles au vent, cape qui vole, la carotte tendue à bout de bras. « Le chevalier Carotte ! » s’exclament les invités, et cette fois, personne ne parle de patate. Sur son chemin, il croise des créatures mystérieuses, toutes jouées par l’ombre. Une coquille ronde, deux petites cornes… « Un escargot ! » Un long cou en forme de S… « Un cygne ! » Pirouette devine si fort qu’il en perd sa noisette."
+    },
+    {
+      scene: () => salonT(0) + drap(310, 110, 400, 280, '', false) + public_() + u('tilou', 690, 400, 100, { flip: true }) + u('mila', 560, 330, 120, { flip: true }) +
+        `<rect width="800" height="560" fill="#140D33" opacity=".86"/>` +
+        yeux(84, 442, .8) + yeux(170, 450, .7) + yeux(254, 436, .75) + yeux(614, 392, .8) + yeux(733, 452, .7) +
+        yeux(430, 250, 1.5) + sour(430, 284) + titre('CLAC !', 600, 90, 44, '#E8553E', 5) + parole(300, 130, 290, 'Je suis toujours là !', 'g', 24) +
+        halo(528, 400, 66, '#FFE98A', .22) + u('croissant', 494, 352, 70) + pageCarnet(474, 408, 108, 60),
+      texte: "Le chevalier lève sa carotte, le public retient son souffle, et soudain… <b>clac !</b> La lampe s’éteint. L’ampoule a rendu l’âme. Plus de lumière, plus de drap, plus de chevalier : on ne voit que des paires d’yeux qui clignent dans le noir. « Et l’ombre ? s’inquiète Flocon. Elle a disparu ? » « Pas du tout, répond une petite voix amusée. Dans le noir, je suis <b>partout</b> ! Seulement, il me faut un peu de lumière pour qu’on me voie. » Mamie cherche une ampoule à tâtons. Mila, elle, a une meilleure idée. Elle ouvre son carnet bleu à la page où dort une certaine petite lune en bonnet de nuit. « <b>Croissant</b> ? On a besoin de toi ! »"
+    },
+    {
+      scene: () => salonT(.42) + drap(300, 96, 420, 300, u('reglissecerf', 362, 98, 282)) +
+        halo(756, 70, 76, '#FFE98A', .4) + u('croissantrit', 718, 26, 82) +
+        public_() + titre('Ooooh !', 130, 380, 36, '#FFD43B', -5) + u('zelie', 420, 468, 96) + etincelles([[330, 130, .6], [690, 360, .6], [680, 200, .4]]),
+      texte: "Croissant bâille, s’étire et se faufile derrière le drap. « Il paraît qu’on m’appelle ? Ça sent la brioche, ici. » Aussitôt, une belle lumière dorée remplit le théâtre. Et comme Croissant sait voler, il découvre un truc formidable : quand il s’<b>approche</b> de l’ombre, elle devient immense ; quand il s’éloigne, elle rapetisse ! Pour le grand final, l’ombre se fait cerf, écarte bien ses pattes, déplie ses bois… et Croissant s’avance, tout doucement. Le cerf grandit, grandit, jusqu’à toucher le haut du drap. « Ooooh ! » souffle la salle entière. Puis les applaudissements éclatent, et l’on tape si fort des pattes que la théière en danse sur son étagère."
+    },
+    {
+      scene: () => salonT(.34) + drap(270, 110, 300, 290, noir(u('miladessine', 320, 138, 190)) + oeilOmbre()) +
+        halo(600, 70, 60, '#FFE98A', .4) + u('croissant', 566, 30, 70) +
+        u('milasurprise', 60, 258, 150) + titre('Oh…', 150, 244, 32, '#FFD43B', -5) + coeurs(214, 270) +
+        u('tilou', 600, 336, 108, { flip: true }) + u('mamie', 680, 250, 118, { flip: true }) + u('zelie', 380, 458, 106),
+      texte: "« Une dernière devinette ! » réclame l’ombre. Elle se rassemble, pousse deux longues oreilles, une queue toute ronde, un petit béret penché… puis un crayon derrière l’oreille et un autre dans la patte. Le silence se fait. <b>Et toi, as-tu deviné ?</b> Mila, elle, a la gorge toute serrée. « C’est… moi ? » « Bien sûr, dit l’ombre. Il me fallait la silhouette de quelqu’un d’important. » Tilou bondit : « Il te faut un nom ! Tu es noire, brillante et tu t’étires dans tous les sens : <b>Réglisse</b> ! » L’ombre goûte le mot en fermant les yeux. « Réglisse… Oui. Ça, c’est une forme qui me va. »"
+    },
+    {
+      scene: () => salon(`<circle cx="700" cy="100" r="22" fill="#FFF6C8"/>`, true) + `<rect width="800" height="560" fill="#2B1B4A" opacity=".16"/>` +
+        u('table', 190, 330, 360) +
+        pageCarnet(210, 150, 330, 200, `<rect x="222" y="178" width="306" height="162" rx="10" fill="#FFF6DC"/>` + u('reglisse', 356, 202, 104) + u('gribouillecouleurs', 236, 280, 58) + u('zigzag', 300, 290, 48) + u('pomponcontent', 466, 270, 48)) +
+        halo(310, 206, 60, '#FFE98A', .5) + u('croissantrit', 270, 168, 76) +
+        u('miladessine', 30, 250, 150) + u('tilou', 560, 340, 96, { flip: true }) + u('mamie', 660, 236, 140, { flip: true }) + titre('Qui suis-je ?', 440, 126, 32, '#8E5BD0', -3),
+      texte: "Les invités sont repartis dans la neige, en s’amusant à regarder leurs ombres s’allonger sous la lune. Dans le carnet bleu, une question se pose : où dormira Réglisse ? « Une ombre a besoin d’une lumière », fait remarquer Zélie. « Et une lumière s’ennuie un peu, toute seule, la nuit », avoue Croissant. L’affaire est vite réglée ! Réglisse s’installe juste sous la petite lune, et pour dormir, elle choisit enfin une forme <b>bien à elle</b> : deux oreilles, une queue ronde et les bras grands ouverts. « Dernière devinette, chuchote-t-elle. Qui suis-je ? » Tilou bâille, sourit et répond sans hésiter : « Facile. Tu es Réglisse. »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

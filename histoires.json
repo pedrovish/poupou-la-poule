@@ -1135,5 +1135,17 @@
     "objet": "ileronfle",
     "planche": "/assets/enfants/neil.svg",
     "mer": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 11,
+    "titre": "Mila et l’ombre qui ne savait pas quoi devenir",
+    "resume": "Ce soir, c’est théâtre d’ombres chez Mamie Lavande ! Mais sur le drap, le beau chevalier de Mila ressemble à… une patate. Et voilà que Zélie trace une ombre avec un crayon magique : POP ! Elle adore les devinettes, mais ne sait pas quelle forme prendre. Où s’est-elle cachée ? Une énigme et le secret des silhouettes l’aideront-ils à trouver qui elle est ?",
+    "date": "2026-12-16",
+    "fichier": "/histoires/lina/11-l-ombre-qui-ne-savait-pas-quoi-devenir.html",
+    "couleur": "#FFEFC2",
+    "objet": "reglissecerf",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

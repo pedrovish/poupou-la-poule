@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ploufi cherche sa Mama</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le fond de la mer : eau bleue, rayons de soleil, sable, algues
+const mer = (algues = true) =>
+  `<defs><linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD6F7"/><stop offset="1" stop-color="#2F8FCF"/></linearGradient></defs>` +
+  `<rect width="800" height="560" fill="url(#eau)"/>` +
+  `<g fill="#fff" opacity=".13"><path d="M120 0 h70 L120 420 h-40Z"/><path d="M380 0 h60 L420 420 h-50Z"/><path d="M640 0 h70 L740 420 h-50Z"/></g>` +
+  `<path d="M0 0 h800 v14 q-50 12 -100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0Z" fill="#B8ECFF" opacity=".7"/>` +
+  (algues ? u('algue', 18, 300, 70) + u('algue', 730, 320, 60) : '') +
+  `<path d="M0 448 C180 420 380 458 560 436 C660 424 740 434 800 426 L800 560 L0 560Z" fill="#F4D99B" stroke="#D9B86E" stroke-width="3"/>` +
+  `<g fill="#E3C27F"><circle cx="90" cy="500" r="5"/><circle cx="260" cy="520" r="4"/><circle cx="430" cy="505" r="5"/><circle cx="610" cy="525" r="4"/><circle cx="720" cy="490" r="5"/></g>`;
+// des bulles qui montent
+const bulles = (x, y, k = 1) => `<g fill="#E8F9FF" fill-opacity=".55" stroke="#fff" stroke-width="2.5">` +
+  `<circle cx="${x}" cy="${y}" r="${9 * k}"/><circle cx="${x + 14 * k}" cy="${y - 26 * k}" r="${6 * k}"/><circle cx="${x + 2 * k}" cy="${y - 50 * k}" r="${11 * k}"/><circle cx="${x + 18 * k}" cy="${y - 78 * k}" r="${5 * k}"/></g>`;
+// Loulou assis dans son petit sous-marin (id du visage de Loulou)
+const enSousMarin = (id, x, y, w, o = {}) => o.flip
+  ? u(id, x + w - 0.1885 * w - 0.46 * w, y + 0.069 * w, 0.46 * w, { flip: true }) + u('sousmarin', x, y, w, o)
+  : u(id, x + 0.1885 * w, y + 0.069 * w, 0.46 * w) + u('sousmarin', x, y, w, o);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+
+// un gros rocher posé sur le sable, et la grande queue bleue qui dépasse derrière (à toi de la trouver !)
+const rocher = (x, w) => u('rocher', x, 474 - 0.6923 * w, w);
+const cachette = (x = 570, w = 226, rot = 0) => u('queuebaleine', x + 0.25 * w, 474 - 1.01 * w, 0.56 * w, { rot }) + rocher(x, w);
+// le petit jet d’eau de Ploufi ou le grand jet de Mama : des traits blancs qui montent
+const jet = (x, y, k = 1) => `<g fill="none" stroke="#fff" stroke-width="${9 * k}" stroke-linecap="round"><path d="M${x - 7 * k} ${y} q${-12 * k} ${-46 * k} ${-50 * k} ${-76 * k} M${x} ${y} v${-100 * k} M${x + 7 * k} ${y} q${12 * k} ${-46 * k} ${50 * k} ${-76 * k}"/></g>`;
+// la queue qui bouge : deux petits arcs
+const bouge = (x, y) => `<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".95"><path d="M${x - 100} ${y - 22} q-16 26 0 52 M${x - 122} ${y - 34} q-24 38 0 76 M${x + 100} ${y - 22} q16 26 0 52 M${x + 122} ${y - 34} q24 38 0 76"/></g>`;
+
+lancerHistoire({
+  numero: 11,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Ploufi cherche sa Mama",
+  morale: "<b>Mama</b> n’est jamais loin. Et avec les amis, on la retrouve&nbsp;! Câlin&nbsp;!",
+  couverture: () => mer() + bulles(330, 240, 0.8) +
+    cachette(515, 275) +
+    enSousMarin('loulou', 30, 290, 250) +
+    u('bebebaleine', 300, 260, 240) +
+    titre('MAMA ?', 330, 160, 100, '#FFD43B', -5),
+  fin: () => mer() + bulles(740, 170, 0.7) +
+    u('baleinerit', 30, 60, 430) +
+    u('bebebaleinerit', 430, 110, 170) +
+    enSousMarin('loulourit', 545, 315, 220, { flip: true }) +
+    coeurs(430, 75) +
+    bulle(578, 246, 'Bslama, Ploufi !', 208),
+  pages: [
+    {
+      scene: () => mer() + bulles(680, 400, 0.8) +
+        u('bebebaleinetriste', 230, 210, 320) +
+        titre('Ouin…', 620, 190, 72, '#7FB8EC', 6) +
+        bulle(110, 110, 'Fin hiya Mama ?', 240),
+      texte: "Voici <b>Ploufi</b>, le bébé baleine. Il est tout <b>triste</b>. «&nbsp;<b>Fin hiya</b> Mama&nbsp;? Où est Mama&nbsp;?&nbsp;»"
+    },
+    {
+      scene: () => mer() + bulles(380, 220, 0.8) +
+        enSousMarin('loulou', 40, 250, 320) +
+        u('bebebaleinetriste', 440, 270, 250, { flip: true }) +
+        titre('GLOU GLOU !', 570, 150, 56, '#FFB020', 5) +
+        bulle(60, 150, 'Mat-khafch, Ploufi !', 270),
+      texte: "GLOU GLOU&nbsp;! Loulou arrive. «&nbsp;<b>Mat&#8209;khafch</b>, Ploufi&nbsp;! On cherche <b>ensemble</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer() + bulles(350, 200, 0.7) +
+        cachette() +
+        enSousMarin('loulou', 10, 330, 185) +
+        u('bebebaleine', 195, 270, 210) +
+        u('poissonbleu', 440, 290, 140, { flip: true }) +
+        bulle(180, 170, 'C’est toi, Mama ?', 230) +
+        titre('LLA !', 510, 260, 70, '#2F9A55', 5),
+      texte: "«&nbsp;C’est toi, Mama&nbsp;?&nbsp;» «&nbsp;<b>Lla</b>&nbsp;! Non&nbsp;! Moi, je suis un petit <b>poisson</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer() + bulles(60, 250, 0.7) +
+        cachette() +
+        enSousMarin('loulou', 10, 330, 185) +
+        u('bebebaleine', 185, 290, 190) +
+        u('requinourit', 380, 262, 210, { flip: true }) +
+        bulle(150, 190, 'C’est toi, Mama ?', 230) +
+        titre('LLA !', 500, 210, 84, '#E8483F', -5),
+      texte: "«&nbsp;C’est toi, Mama&nbsp;?&nbsp;» «&nbsp;<b>Lla</b>&nbsp;! Hi hi&nbsp;! <b>Ana</b>, je suis <b>Requinou</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer() + bulles(60, 250, 0.7) +
+        cachette() +
+        enSousMarin('loulou', 10, 330, 185) +
+        u('bebebaleinetriste', 185, 290, 190) +
+        u('tortuerit', 382, 262, 212, { flip: true }) +
+        bulle(150, 190, 'C’est toi, Mama ?', 230) +
+        titre('LLA !', 490, 210, 84, '#8E5BD0', 5),
+      texte: "«&nbsp;C’est toi, Mama&nbsp;?&nbsp;» «&nbsp;<b>Lla</b>&nbsp;! Ana, je suis <b>Tata</b>, la tortue&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer(false) + u('algue', 18, 300, 70) + bulles(330, 200, 0.7) +
+        cachette(420, 360, 6) + bouge(611, 170) +
+        enSousMarin('loulourit', 10, 320, 210) +
+        u('bebebaleine', 220, 290, 210) +
+        bulle(60, 220, 'Chouf, Ploufi !', 210) +
+        titre('FLIP FLAP !', 220, 120, 68, '#FFD43B', -5),
+      texte: "Oh&nbsp;! <b>FLIP FLAP</b>&nbsp;! «&nbsp;<b>Chouf</b>&nbsp;! Une grande queue bleue, derrière le rocher&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer(false) + bulles(60, 330, 0.7) +
+        u('baleinerit', 270, 120, 510, { flip: true }) +
+        u('bebebaleinerit', 50, 270, 230) +
+        coeurs(215, 225) +
+        titre('IYEH !', 205, 150, 104, '#FF5C7A', -6),
+      texte: "«&nbsp;C’est toi, Mama&nbsp;?&nbsp;» «&nbsp;<b>IYEH</b>&nbsp;! Oui&nbsp;! C’est moi, <b>hbibi</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer() + jet(495, 216, 1.1) + jet(224, 286, 0.5) +
+        u('baleinerit', 290, 170, 360, { flip: true }) +
+        u('bebebaleinerit', 130, 270, 170) +
+        enSousMarin('loulourit', 20, 395, 190) +
+        u('requinourit', 250, 405, 190) +
+        u('tortuerit', 560, 370, 210, { flip: true }) +
+        coeurs(310, 200) +
+        titre('PSCHHHH !', 225, 120, 66, '#3F8EDB', -5),
+      texte: "Un gros <b>câlin</b>, et PSCHHHH&nbsp;! Ploufi est tout content. «&nbsp;<b>Choukran bzaf</b>, les amis&nbsp;!&nbsp;»"
+    }
+  ]
+});
+</script>
+</body>
+</html>

@@ -33,7 +33,10 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Wakha** — d’accord (n°9 : « Wakha ! D’accord ! »)
 - **L-qmer** — la lune (n°10 : « Chouf, l-qmer ! La lune ! », « Tsbah ala khir, l-qmer ! »)
 - **Baba** — papa (n°10 : Baba Loup, le papa de Loulou)
-- *(à venir : Iyeh (oui), Nmout b-dahk (je meurs de rire)…)*
+- **Mama** — maman (n°11 : Baleinette, la Mama de Ploufi)
+- **Fin hiya ?** — où elle est ? (n°11 : « Fin hiya Mama ? Où est Mama ? »)
+- **Iyeh !** — oui (n°11 : « Iyeh ! Oui ! C’est moi, hbibi ! »)
+- *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
 6 à 8 pages, **1 à 2 phrases très courtes** par page (5 à 12 mots). Onomatopées (VROUM, BIP BIP, BOUM, PLOUF, TIC TAC TOC), répétitions (« roule, roule, roule »), un grand personnage bien lisible par page, peu d’éléments dans le décor, gros mot-son écrit dans la scène. Vocabulaire du tout-petit.
@@ -65,6 +68,7 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `alguessousmarin` — calque d’algues emmêlées autour de l’hélice, à superposer à `sousmarin` (même viewBox). Fonctions `coince(id, x, y, w)` (Loulou dans son sous-marin coincé), `pt()` et `tourne()` (l’hélice qui tourne : VROUM !) dans l’histoire n°9.
 - `loulouhurle` — Loulou qui **chante à la lune** (tête levée, yeux fermés, bouche ronde : AOUUU !).
 - `babaloup` — **Baba Loup**, le papa de Loulou : grand loup gris plus foncé, sourcils, foulard bleu à pois blancs, doux et rassurant (on le dessine plus grand que Loulou, ~1,5×). Variantes : `babalouphurle` (chante à la lune), `babalouprit` (yeux fermés, rit). Fonctions `nuit(x, y, w)` (décor de nuit avec `pleinelune` de la ferme), `etoiles()`, `notes()` (notes de musique) et `chant()` (arcs du chant qui sort de la bouche) dans l’histoire n°10 (mettre `nuit: true` dans histoires.json).
+- `bebebaleine` — **Ploufi, le bébé baleine** : tout rond, bleu clair, grands yeux, joues roses, petit jet d’eau ; c’est le bébé de Baleinette. Variantes : `bebebaleinetriste` (larmes), `bebebaleinerit` (yeux fermés, rit). `baleinerit` — Baleinette qui rit (même viewBox que `baleine`). `queuebaleine` — la grande queue bleue dressée, qui dépasse derrière un rocher. Fonctions `cachette(x, w, rot)` (rocher + queue derrière), `bouge(x, y)` (la queue remue) et `jet(x, y, k)` dans l’histoire n°11.
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
@@ -78,3 +82,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 8. Gégé la grue et la grande étoile — Loulou décore son sapin mais la grande étoile va tout en haut ; il saute (HOP ! HOP !), trop haut (« Ana sghir… ») ; la grue de Dédé est trop courte ; Gégé la grue, toute kbira, lève son grand bras et pose l’étoile (TIC ! « Safi ! »), et la nuit l’étoile brille : zwina !
 9. Miam miam, Tata la tortue ! — sous la mer, les algues s’emmêlent autour de l’hélice du sous-marin de Loulou (CRRR !) ; Requinou pousse, pousse, rien ; Tata la tortue de mer arrive (« Mat-khafch ! ») et mange toutes les algues (MIAM MIAM, « Bnin ! ») ; l’hélice tourne (Safi ! VROUM !), « Choukran bzaf », et on joue (« Yallah ! » « Wakha ! »).
 10. Aouuu ! Loulou chante à la lune — la nuit, Baba Loup chante à la lune (AOUUUUU !) ; Loulou essaie mais ne fait qu’un tout petit « aou… », il est triste ; Tchoutchou et Pimpon essaient (TCHOU TCHOU ! PIN-PON ! ce n’est pas AOUUU) ; Baba Loup : « Mat-khafch ! On chante ensemble ? » ; grande respiration et AOUUUUUU tous les deux ; « Mezyan, Loulou ! », « Tsbah ala khir, l-qmer ! ».
+11. Ploufi cherche sa Mama — sous la mer, Ploufi le bébé baleine est triste (« Fin hiya Mama ? ») ; avec Loulou dans son sous-marin, il demande « C’est toi, Mama ? » au petit poisson, à Requinou, à Tata (« Lla ! ») ; la grande queue bleue dépasse derrière le rocher à chaque page (à trouver !) ; FLIP FLAP, c’est Baleinette : « Iyeh ! », gros câlin et PSCHHHH.

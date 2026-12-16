@@ -1111,5 +1111,17 @@
     "couleur": "#E6E2FB",
     "objet": "zouzou",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "axel",
+    "numero": 11,
+    "titre": "Ploufi cherche sa Mama",
+    "resume": "« Fin hiya Mama ? » Ploufi, le bébé baleine, cherche sa maman… Le petit poisson ? Lla ! Requinou ? Lla ! Mais chouf… à qui est cette grande queue bleue, derrière le rocher ?",
+    "date": "2026-12-16",
+    "fichier": "/histoires/axel/11-ploufi-cherche-sa-mama.html",
+    "couleur": "#CDEBFA",
+    "objet": "bebebaleine",
+    "planche": "/assets/enfants/axel.svg",
+    "mer": true
   }
 ]

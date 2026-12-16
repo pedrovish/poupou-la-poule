@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Princesse Rose et le dragon à la chantilly</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/chadia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y) => titre('?', x, y, 44, '#3F8EDB', -10) + titre('?', x + 30, y - 22, 34, '#E8553E', 12);
+// une petite étoile scintillante à 4 branches
+const brille = (x, y, r = 10, c = '#FFD43B') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+const COUL = ['#FF6F9A', '#FFD43B', '#8FC8FF', '#B88DF0', '#8FE0B0', '#FFB36B'];
+// des flocons : [x, y, taille]
+const flocons = pts => pts.map(([x, y, w]) => u('flocon', x, y, w)).join('');
+// la grande salle de bal du château (sol vers y≈430). soir = true : la nuit derrière les fenêtres
+const fenetre = (x, soir) => {
+  const ciel = soir ? '#2E3D78' : '#BFE6FF';
+  const st = soir ? `<g fill="#FFF6C8"><circle cx="${x + 40}" cy="170" r="3"/><circle cx="${x + 100}" cy="150" r="2.5"/><circle cx="${x + 70}" cy="230" r="2.5"/><circle cx="${x + 30}" cy="270" r="2"/><circle cx="${x + 110}" cy="290" r="3"/></g>`
+    : `<path d="M${x + 22} 260 q10 -18 28 -8 q12 -14 28 0 q16 -2 16 12 q-36 8 -72 -4Z" fill="#fff"/>`;
+  return `<path d="M${x} 330 V180 a70 70 0 0 1 140 0 V330Z" fill="${ciel}"/>` + st +
+    `<path d="M${x} 330 V180 a70 70 0 0 1 140 0 V330Z" fill="none" stroke="#C9A6F2" stroke-width="12"/>` +
+    `<path d="M${x} 330 V180 a70 70 0 0 1 140 0 V330Z" fill="none" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<path d="M${x + 70} 110 V330 M${x} 230 H${x + 140}" stroke="#C9A6F2" stroke-width="6"/>` +
+    `<path d="M${x - 14} 334 H${x + 154}" stroke="#6B3A1E" stroke-width="10" stroke-linecap="round"/><path d="M${x - 14} 334 H${x + 154}" stroke="#E6D4FF" stroke-width="5" stroke-linecap="round"/>`;
+};
+const salle = (soir = false) =>
+  `<defs><linearGradient id="mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9F4"/><stop offset="1" stop-color="#FFD3E8"/></linearGradient></defs>` +
+  `<rect width="800" height="560" fill="url(#mur)"/>` +
+  `<g fill="#FFC2D9" opacity=".5">${[90, 250, 400, 550, 710].map(x => `<path d="M${x} 360 l10 14 l-10 14 l-10 -14Z"/>`).join('')}</g>` +
+  fenetre(40, soir) + fenetre(620, soir) +
+  `<path d="M0 40 Q200 90 400 40 Q600 90 800 40" fill="none" stroke="#B88DF0" stroke-width="4"/>` +
+  [40, 100, 160, 220, 280, 340, 460, 520, 580, 640, 700, 760].map((x, i) => {
+    const y = 40 + 50 * Math.sin(Math.PI * ((x % 400) / 400)) * .78;
+    return `<path d="M${x - 14} ${y.toFixed(0)} L${x + 14} ${y.toFixed(0)} L${x} ${(y + 30).toFixed(0)}Z" fill="${COUL[i % COUL.length]}" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }).join('') +
+  `<path d="M0 430 H800 V560 H0Z" fill="#FFF3F8"/>` +
+  `<g stroke="#F6C9DE" stroke-width="3">${Array.from({ length: 12 }, (_, i) => `<path d="M${i * 80 - 120} 560 L${i * 80 - 40} 430 M${i * 80 - 120} 430 L${i * 80 - 40} 560"/>`).join('')}</g>` +
+  `<path d="M0 430 H800" stroke="#6B3A1E" stroke-width="4"/><path d="M0 436 H800" stroke="#fff" stroke-width="4" opacity=".7"/>`;
+const lustre = (sorte = 'lustre') => u(sorte, 290, 0, 220);
+// de la chantilly : une liste de petites boules [x, y, rayon]
+const BLANC = ['#FFFDF8', '#EADCCB'], FRAISE = ['#FFC2D9', '#F391B4'];
+const creme = (pts, [c, o] = BLANC) =>
+  pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 3.5}" fill="#6B3A1E"/>`).join('') +
+  pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('') +
+  pts.filter(p => p[2] > 7).map(([x, y, r]) => `<path d="M${x - r * .45} ${y + r * .3} Q${x} ${y + r * .75} ${x + r * .5} ${y + r * .2}" fill="none" stroke="${o}" stroke-width="3" stroke-linecap="round"/>`).join('');
+// un jet de chantilly qui part de la bouche de Berlingot (x, y) et arrive en (x2, y2)
+const jet = (x, y, x2, y2, gros = 30, c = BLANC) => creme(Array.from({ length: 12 }, (_, i) => {
+  const t = i / 11, v = (i % 3 - 1) * gros * .5 * t;
+  return [+(x + (x2 - x) * t).toFixed(1), +(y + (y2 - y) * t + v - 26 * Math.sin(Math.PI * t)).toFixed(1), +(7 + (gros - 7) * t).toFixed(1)];
+}), c);
+// la bouche de Berlingot quand il est dessiné en (x, y) avec la largeur w
+const souffle = (x, y, w, x2, y2, gros, c) => jet(x + w * .87, y + w * .465, x2, y2, gros, c);
+// un tas de chantilly posé par terre, centré en x
+const tas = (x, y, s = 1, c) => creme([[-58, 0, 18], [-30, -6, 24], [4, -8, 26], [36, -5, 23], [62, 1, 17], [-18, -30, 20], [16, -34, 22], [0, -56, 16]].map(([a, b, r]) => [x + a * s, y + b * s, r * s]), c);
+const taches = pts => pts.map(([x, y, s, c]) => creme([[x - 24 * s, y + 2 * s, 8 * s], [x - 9 * s, y - 4 * s, 13 * s], [x + 10 * s, y - 3 * s, 12 * s], [x + 25 * s, y + 3 * s, 7 * s], [x - 13 * s, y + 11 * s, 7 * s], [x + 12 * s, y + 10 * s, 6 * s]], c)).join('');
+// une mer de chantilly : tout ce qui est sous y disparaît
+const merCreme = y => {
+  const pts = Array.from({ length: 17 }, (_, i) => [i * 52 - 16, y + 34 + (i % 3) * 9, 38 + (i % 2) * 6]);
+  return creme(pts) + `<rect x="0" y="${y + 52}" width="800" height="${560 - y}" fill="${BLANC[0]}"/>` +
+    `<g fill="none" stroke="${BLANC[1]}" stroke-width="4" stroke-linecap="round">${Array.from({ length: 14 }, (_, i) => `<path d="M${(i * 137) % 740 + 10} ${y + 100 + (i * 41) % 80} q22 16 46 0"/>`).join('')}</g>`;
+};
+// la table du goûter et son gâteau-château
+const gouter = (x, sorte = 'gateauchateau') => u('tablefete', x, 359, 280) + u(sorte, x + 55, 174, 170);
+// Princesse Rose avec sa barbe de chantilly, Pistache en mouton, Paillette et son chapeau à la fraise
+const barbe = (x, o, sorte = 'princessesurprise') => u(sorte, x, 236, 175, o) + u('rosechantilly', x, 236, 175, o);
+const mouton = (x, y, w, o, sorte = 'pistachesurpris') => u(sorte, x, y, w, o) + u('pistachechantilly', x, y, w, o);
+const moustache = (x, y, w, o) => u('pistache', x, y, w, o) + u('pistachemoustache', x, y, w, o);
+const chapeauFraise = (x, y, w, o, sorte = 'paillette') => u(sorte, x, y, w, o) + u('paillettefraise', x, y - 70 * w / 240, w, o);
+
+lancerHistoire({
+  numero: 49,
+  titre: "Princesse Rose et le dragon à la chantilly",
+  sous: 'Une histoire magique pour Chadia',
+  morale: "Ce qui nous rend différents, c’est peut-être notre plus beau trésor… et parfois, c’est même délicieux !",
+  couverture: () => salle() + lustre() +
+    u('berlingotsouffle', 30, 262, 210) + souffle(30, 262, 210, 480, 330, 42) +
+    barbe(560, { flip: true }) +
+    mouton(390, 390, 120) +
+    titre('PFFFLOUTCH !', 390, 225, 62, '#E8553E', -5),
+  fin: () => decor('nuit', u('lune', 650, 40, 70)) +
+    '<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F2F8FF"/><path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#DDEBF7"/>' +
+    flocons([[60, 70, 26], [200, 150, 20], [330, 60, 24], [470, 110, 22], [560, 50, 26], [740, 150, 22], [120, 230, 18]]) +
+    u('chateau', 10, 130, 250) +
+    u('princesserit', 250, 236, 170) +
+    u('berlingotrit', 420, 310, 165) +
+    moustache(620, 378, 115) +
+    bulle(270, 130, 'Bonne nuit, Chadia !', 280) + coeurs(600, 270),
+  pages: [
+    {
+      scene: () => salle() + lustre() + u('sapindecore', 10, 250, 150) +
+        u('princesserit', 190, 236, 175) +
+        u('pistacherit', 375, 375, 115) +
+        gouter(505) +
+        bulle(235, 178, 'Il manque la crème !', 270),
+      texte: "Au château rose, c’est bientôt <b>Noël</b> ! <b>Princesse Rose</b> prépare un grand goûter pour tous ses amis. Elle a fait un gâteau… en forme de <b>château</b> ! « Il manque juste la <b>chantilly</b> ! » <b>Pistache</b>, son petit chien, se lèche déjà le museau."
+    },
+    {
+      scene: () => salle() + lustre() +
+        u('princessesurprise', 40, 236, 175) + quoi(225, 250) +
+        u('bolvide', 235, 392, 125) +
+        moustache(375, 375, 115, { flip: true }) +
+        gouter(505) +
+        bulle(345, 290, 'Ouaf… oups !', 175),
+      texte: "Rose regarde dans le grand bol… <b>VIDE !</b> Plus une seule goutte de crème. « Mais qui a tout mangé ? » Pistache regarde le plafond. Il a une grosse <b>moustache blanche</b>. « Ouaf… oups ! »"
+    },
+    {
+      scene: () => salle() + lustre() +
+        u('berlingottriste', 106, 313, 160, { flip: true }) + u('rideau', 50, 104, 205) +
+        titre('SNIF… SNIF…', 350, 250, 42, '#3F8EDB', -5) +
+        u('pistachesurpris', 370, 375, 115, { flip: true }) +
+        u('princessesurprise', 540, 236, 175, { flip: true }),
+      texte: "Soudain : « <b>SNIF… SNIF…</b> » Rose ouvre de grands yeux. « Pistache ! Le rideau <b>pleure</b> ! » Sous le rideau, il y a deux petits pieds verts. Et à côté, une <b>queue</b> avec un cœur au bout. Un rideau avec une queue ?"
+    },
+    {
+      scene: () => salle() + lustre() + u('rideau', -110, 104, 205) +
+        u('berlingottriste', 120, 303, 170) +
+        u('pistache', 320, 375, 115, { flip: true }) +
+        u('princesse', 500, 236, 175, { flip: true }) +
+        bulle(200, 200, 'Je suis un dragon raté…', 320),
+      texte: "Derrière, il y a un tout petit dragon ! « Je m’appelle <b>Berlingot</b>. Les autres dragons soufflent de gros nuages. Moi, quand je souffle, ça fait… <b>n’importe quoi</b> ! » Rose s’approche tout doucement. « N’importe quoi ? Oh, montre-moi ! »"
+    },
+    {
+      scene: () => salle() + lustre() +
+        u('berlingotsouffle', 20, 293, 180) + souffle(20, 293, 180, 450, 350, 38) +
+        barbe(480, { flip: true }) +
+        u('pistachesurpris', 675, 375, 110, { flip: true }) +
+        titre('PFFFLOUTCH !', 330, 250, 60, '#E8553E', -5),
+      texte: "Berlingot gonfle ses joues, et… <b>PFFFLOUTCH !</b> Rose est toute blanche ! Elle a une barbe blanche, une moustache blanche, une couronne blanche. Elle lèche son doigt… « Mais… Berlingot ! C’est de la <b>CHANTILLY</b> ! »"
+    },
+    {
+      scene: () => salle() + lustre() +
+        barbe(20, {}, 'princesserit') +
+        u('berlingotsouffle', 215, 308, 165) + souffle(215, 308, 165, 535, 400, 32) +
+        mouton(560, 345, 155, { flip: true }) +
+        titre('PFFFLOUTCH !', 400, 250, 54, '#E8553E', -4) + bulle(560, 265, 'Ouaf ? Bêêê ?', 180),
+      texte: "« Encore ! Encore ! » aboie Pistache en sautant partout. <b>PFFFLOUTCH !</b> Le voilà tout rond, tout blanc, tout frisé. Il se regarde dans le sol qui brille. « Ouaf ?… <b>Bêêê ?</b> » Pistache croit qu’il est devenu un <b>mouton</b> !"
+    },
+    {
+      scene: () => salle() + lustre() +
+        u('berlingotrit', 20, 303, 170) + souffle(20, 303, 170, 372, 262, 26, FRAISE) +
+        mouton(225, 375, 115) +
+        chapeauFraise(370, 290, 205, { flip: true }) +
+        barbe(600, { flip: true }, 'princesserit') +
+        titre('HI HI HI !', 180, 240, 42, '#E0608F', -6),
+      texte: "Paillette la licorne entre : « Bonjour ! À qui est ce mouton ? » Berlingot éclate de rire… <b>PFFFLOUTCH !</b> Et cette fois, la chantilly est toute <b>ROSE</b> ! Paillette a un énorme chapeau sur la tête. « Miam ! Quand il <b>rit</b>, c’est à la <b>fraise</b> ! »"
+    },
+    {
+      scene: () => salle() + u('lustre', 290, 0, 220) + taches([[350, 120, 1.2], [455, 135, 1, FRAISE], [110, 190, 1.5], [690, 130, 1.3, FRAISE], [60, 300, 1, FRAISE]]) +
+        barbe(10) +
+        gouter(515) + taches([[560, 375, 1], [760, 372, 1.1, FRAISE]]) +
+        souffle(205, 313, 160, 290, 200, 26) + souffle(205, 313, 160, 480, 210, 28, FRAISE) + u('berlingotsouffle', 205, 313, 160) +
+        mouton(362, 368, 125) +
+        titre('Guili-guili !', 452, 345, 28, '#8E5BD0', -4),
+      texte: "« Maintenant, vise le <b>gâteau</b> ! » dit Rose. Berlingot vise bien… Mais la queue de Pistache lui chatouille le nez. <b>Guili-guili !</b> Oh oh… <b>PFFF… PFFF… PFFFLOUTCH !</b> Il y en a sur le lustre, sur les fenêtres, partout… sauf sur le gâteau !"
+    },
+    {
+      scene: () => salle() + u('lustre', 290, 0, 220) + taches([[350, 120, 1.2], [455, 135, 1, FRAISE], [110, 190, 1.5], [690, 130, 1.3, FRAISE]]) +
+        u('princessesurprise', 50, 222, 190) + u('rosechantilly', 50, 222, 190) +
+        u('berlingotsurpris', 245, 258, 170) +
+        mouton(415, 282, 135) +
+        chapeauFraise(570, 250, 200) +
+        merCreme(365) +
+        titre('BLOUB…', 400, 500, 46, '#3F8EDB', -3) + bulle(350, 190, 'Oh oh…', 130),
+      texte: "Ça monte… ça monte… <b>BLOUB, BLOUB !</b> La salle de bal est devenue une <b>mer de chantilly</b> ! On ne voit plus que des têtes : une couronne, deux petites cornes, un mouton qui fait « ouaf », et un chapeau à la fraise."
+    },
+    {
+      scene: () => salle(true) + lustre() + tas(60, 470, 1.2) + tas(735, 470, 1.2, FRAISE) +
+        u('paillette', 520, 297, 200, { flip: true }) +
+        u('princesse', 170, 236, 175) + u('berlingottriste', 268, 312, 165) +
+        creme([[250, 486, 14], [275, 490, 17], [302, 488, 13], [490, 488, 14], [515, 491, 16], [540, 489, 12]]) +
+        coeurs(375, 265),
+      texte: "Berlingot baisse la tête. « <b>Pardon</b>… J’ai tout sali. Je suis vraiment un dragon raté. » Rose lui fait un gros <b>câlin</b>. « Raté ? Mais non ! Des dragons qui font des nuages, il y en a plein. Un dragon <b>PÂTISSIER</b>, il n’y en a qu’<b>UN</b> : c’est toi ! »"
+    },
+    {
+      scene: () => salle(true) + lustre() + tas(400, 455, 1.7) + tas(700, 470, 1.1, FRAISE) +
+        u('coincoin', 345, 268, 105) + creme([[350, 372, 18], [378, 378, 21], [410, 378, 21], [440, 373, 18]]) +
+        u('poupou', 130, 335, 145) + u('cuillere', 262, 350, 34, { rot: 12 }) +
+        u('caramel', 500, 345, 165, { flip: true }) + taches([[545, 410, .7]]) + u('cuillere', 470, 350, 34, { rot: -12 }) +
+        mouton(10, 378, 110, {}, 'pistacherit') + u('pistachemoustache', 10, 378, 110) +
+        titre('MIAM ! MIAM !', 400, 235, 52, '#E8553E', -4),
+      texte: "Ding dong ! Les invités sont là : <b>Poupou</b>, <b>Caramel</b> et <b>Coin-Coin</b> ! « On doit tout ranger. Prenez une… <b>cuillère</b> ! » crie Rose. <b>MIAM ! MIAM ! SLURP !</b> Coin-Coin nage dans la crème. Caramel soupire : « C’est le <b>meilleur ménage</b> de ma vie ! »"
+    },
+    {
+      scene: () => salle(true) + lustre() + confettis(16) +
+        u('princesserit', 10, 236, 170) +
+        u('berlingotrit', 170, 313, 160) +
+        u('pailletterit', 310, 320, 175) +
+        gouter(512, 'gateauchateaudecore') +
+        u('caramel', 665, 410, 125, { flip: true }) + u('coincoin', 285, 445, 75) +
+        u('poupou', 425, 425, 105) + moustache(550, 420, 105) +
+        bulle(255, 235, 'Pfit ! Pfit !', 160),
+      texte: "Il reste le gâteau. Cette fois, Berlingot souffle <b>tout petit</b> : <b>pfit !</b> une fleur blanche. <b>Pfit !</b> une fleur rose. Oh, qu’il est beau ! « <b>Bravo, Berlingot !</b> » Mais… qui a encore une <b>moustache blanche</b> ? « Ouaf… <b>oups !</b> » <b>HA HA HA !</b>"
+    }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1088,5 +1088,17 @@
     "couleur": "#D9F2E6",
     "objet": "loco",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 49,
+    "titre": "Princesse Rose et le dragon à la chantilly",
+    "resume": "PFFFLOUTCH ! Derrière le rideau du château rose se cache Berlingot, un tout petit dragon qui ne souffle pas comme les autres… Une princesse à barbe blanche, un chien-mouton, un chapeau à la fraise, une mer de chantilly… Le gâteau de Noël sera-t-il prêt pour le goûter ?",
+    "date": "2026-12-16",
+    "fichier": "/histoires/49-le-dragon-a-la-chantilly.html",
+    "couleur": "#FCE3F1",
+    "objet": "berlingotrit",
+    "heros": "princesse",
+    "planche": "/assets/enfants/chadia.svg"
   }
 ]

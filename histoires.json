@@ -1123,5 +1123,17 @@
     "objet": "bebebaleine",
     "planche": "/assets/enfants/axel.svg",
     "mer": true
+  },
+  {
+    "enfant": "neil",
+    "numero": 11,
+    "titre": "Pablo et l’île qui ronfle",
+    "resume": "RRRRON… PSCHHHH ! Une île toute ronde et toute blanche est apparue près de la banquise : le stade parfait ! Mais elle monte, elle descend… et elle ronfle ! Quel secret géant se cache sous la neige ? Et qui marquera le dernier tir au but ?",
+    "date": "2026-12-16",
+    "fichier": "/histoires/neil/11-l-ile-qui-ronfle.html",
+    "couleur": "#D4EEFF",
+    "objet": "ileronfle",
+    "planche": "/assets/enfants/neil.svg",
+    "mer": true
   }
 ]

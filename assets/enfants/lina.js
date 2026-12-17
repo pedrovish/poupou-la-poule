@@ -26,5 +26,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°10 : Zoum la luge vivante (contente, qui rit, qui a le tournis, endormie) et son corps commun
   zoumcorps: 140 / 240, zoum: 140 / 240, zoumrit: 140 / 240, zoumvertige: 140 / 240, zoumdort: 140 / 240,
   // n°11 : Réglisse la petite ombre (contente, qui rit, en boule, en boule triste, essai raté) et ses formes ; la théière ; le chevalier Carotte (de face / de profil) ; Tilou dans le plaid
-  reglisse: 200 / 160, reglisserit: 200 / 160, reglisseboule: 170 / 180, reglisseboulette: 170 / 180, reglisseessai: 220 / 180, reglissecerf: 220 / 210, reglissecygne: 170 / 216, reglisseescargot: 156 / 206, theiere: 130 / 170, chevalierface: 200 / 160, chevalierprofil: 220 / 240, tilouplaid: 200 / 180
+  reglisse: 200 / 160, reglisserit: 200 / 160, reglisseboule: 170 / 180, reglisseboulette: 170 / 180, reglisseessai: 220 / 180, reglissecerf: 220 / 210, reglissecygne: 170 / 216, reglisseescargot: 156 / 206, theiere: 130 / 170, chevalierface: 200 / 160, chevalierprofil: 220 / 240, tilouplaid: 200 / 180,
+  // n°12 : Chut le mot vivant (qui crie, qui a de la peine, à moitié coiffé de pompons, tout doux, endormi ; juste les lettres), pompons de laine, cache-nez de Mamie (calque de mamie), Mamie dans son lit
+  chutcrie: 208 / 390, chutpeine: 208 / 390, chutmi: 208 / 390, chutdoux: 208 / 390, chutdort: 208 / 390, chutlettres: 208 / 390, pomponlaine: 1, pomponlainebleu: 1, pomponlainejaune: 1, mamiecachenez: 1.3, mamielit: 220 / 340
 });

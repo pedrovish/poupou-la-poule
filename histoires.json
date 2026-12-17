@@ -1204,5 +1204,17 @@
     "objet": "narcissebonnet",
     "planche": "/assets/enfants/neil.svg",
     "mer": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 12,
+    "titre": "Mila et le mot qui criait trop fort",
+    "resume": "Mamie Lavande n’a plus de voix : il lui faut du silence ! Mila dessine une pancarte CHUT avec un crayon magique… POP ! Le mot prend vie, et il hurle « CHUUUT !!! » à faire tomber la neige des toits. Pourquoi un mot si doux crie-t-il si fort ? Une énigme de Zélie, le secret des lettres et vingt-quatre pompons vont tout changer…",
+    "date": "2026-12-17",
+    "fichier": "/histoires/lina/12-le-mot-qui-criait-trop-fort.html",
+    "couleur": "#FFE3DC",
+    "objet": "chutdoux",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

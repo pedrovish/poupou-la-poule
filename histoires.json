@@ -1192,5 +1192,17 @@
     "couleur": "#FFF0C2",
     "objet": "bus",
     "planche": "/assets/enfants/axel.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 12,
+    "titre": "Pablo et Narcisse, le narval qui fait POC",
+    "resume": "POC ! PSCHIIIT ! Narcisse le narval adore le foot… mais sa longue dent pointue crève tous les ballons ! Il n’en reste plus qu’un pour le match de Noël contre les Orques. Quelle idée rigolote vont trouver Pablo et Perle ? Et qui ira chercher le ballon coincé tout en haut de l’iceberg ?",
+    "date": "2026-12-17",
+    "fichier": "/histoires/neil/12-le-narval-qui-fait-poc.html",
+    "couleur": "#D4EEFF",
+    "objet": "narcissebonnet",
+    "planche": "/assets/enfants/neil.svg",
+    "mer": true
   }
 ]

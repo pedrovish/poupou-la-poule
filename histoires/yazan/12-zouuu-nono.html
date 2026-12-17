@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zouuu, Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le parc : herbe, petit soleil, un arbre au loin et deux fleurs
+const parc = () => decor('jour') + u('soleil', 680, 24, 100) +
+  u('fleur', 24, 440, 42) + u('fleur', 742, 440, 40);
+// petits traits tout doux derrière ce qui bouge
+const traits = (d, c = '#fff') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" opacity=".95"/>`;
+// Nono dans la balançoire : les cordes restent attachées à la barre, la nacelle avance de dx
+const balance = (x, y, w, dx) => {
+  const e = w / 460, l = 225 * e, nx = x + w / 2 - l / 2 + dx, ny = y + 72 * e, haut = y + 30 * e, bas = ny + l * .62;
+  const g = x + w / 2 - l * .36, d = x + w / 2 + l * .37, dg = `M${g} ${haut} L${nx + l * .13} ${bas} M${d} ${haut} L${nx + l * .88} ${bas}`;
+  return `<ellipse cx="${nx + l / 2}" cy="${y + 376 * e}" rx="${90 * e}" ry="${8 * e}" fill="#000" opacity=".12"/>` + u('portique', x, y, w) +
+    `<path d="${dg}" fill="none" stroke="#6B3A1E" stroke-width="11" stroke-linecap="round"/><path d="${dg}" fill="none" stroke="#F2D2A6" stroke-width="5" stroke-linecap="round"/>` +
+    u('nonobalance', nx, ny, l);
+};
+// la chambre de Nono, la nuit (pour la fin)
+const chambreNuit = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#4E8A5E" stroke="#6BA87A" stroke-width="5"/>`;
+};
+// la fenêtre : dehors, le toboggan dort sous la lune
+const fenetre = () => `<rect x="596" y="70" width="180" height="180" rx="14" fill="#4B5FA6" stroke="#6B3A1E" stroke-width="6"/>` +
+  `<path d="M599 222 Q680 200 773 220 V236 Q773 247 762 247 H610 Q599 247 599 236Z" fill="#35684A"/>` +
+  u('lune', 712, 82, 46) + u('toboggan', 618, 138, 130) +
+  `<path d="M686 73 V247 M599 160 H773" stroke="#C98A44" stroke-width="7"/>` +
+  `<rect x="596" y="70" width="180" height="180" rx="14" fill="none" stroke="#C98A44" stroke-width="10"/>` +
+  `<rect x="584" y="246" width="204" height="16" rx="8" fill="#C98A44" stroke="#6B3A1E" stroke-width="4"/>`;
+
+lancerHistoire({
+  numero: 12,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Zouuu, Nono !',
+  morale: 'Zouuu, tagada, tap tap… et un gros dodo ! 💛',
+  couverture: () => parc() + u('toboggan', 310, 190, 440) +
+    u('nonorit', 50, 240, 270) +
+    titre('Zouuu !', 330, 130, 110, '#E8553E', -5),
+  fin: () => chambreNuit() + fenetre() +
+    u('lit', 60, 210, 500) + u('nonolit', 60, 210, 500) + u('doudoulapin', 385, 285, 84, { rot: 6 }) +
+    u('seaujouet', 612, 390, 110) + u('pelle', 722, 388, 50, { rot: 14 }) +
+    titre('z', 290, 310, 40, '#FFF6C8') + titre('z', 320, 275, 30, '#FFF6C8') +
+    titre('Bonne nuit, le parc !', 300, 140, 52, '#FFD43B'),
+  pages: [
+    {
+      scene: () => parc() + u('toboggan', 310, 190, 440) + u('nono', 50, 250, 260) +
+        titre('Oh !', 300, 150, 120, '#FF9F43', -6),
+      texte: "Oh ! Le <b>toboggan</b> !"
+    },
+    {
+      scene: () => parc() + u('toboggan', 90, 90, 600) + u('nonoglisse', 305, 155, 220, { rot: 26 }) +
+        traits('M268 170 L304 200 M306 138 L338 168') +
+        titre('Zouuu !', 445, 112, 110, '#E8553E', 4),
+      texte: "<b>Zouuu</b> ! Nono glisse !"
+    },
+    {
+      scene: () => parc() + balance(160, 130, 480, 42) +
+        traits('M284 330 Q268 380 284 430 M250 345 Q236 380 250 415') +
+        titre('Wiii !', 400, 110, 110, '#3F8EDB', -4),
+      texte: "<b>Wiii</b> ! La balançoire !"
+    },
+    {
+      scene: () => parc() + u('chevalressort', 210, 136, 364, { rot: 5 }) + u('nonocheval', 210, 136, 364, { rot: 5 }) +
+        traits('M196 250 Q176 300 194 350 M158 268 Q144 300 156 334') +
+        titre('Tagada !', 400, 120, 104, '#7A4FB8', -4),
+      texte: "<b>Tagada</b>, tagada ! Le cheval !"
+    },
+    {
+      scene: () => parc() + u('nonotend', 170, 170, 260) + u('bacsable', 90, 385, 620) +
+        u('patesable', 400, 300, 200) + u('seaujouet', 110, 400, 100) + u('pelle', 630, 330, 56, { rot: 12 }) +
+        titre('Tap, tap !', 420, 130, 104, '#2E9E5B', 3),
+      texte: "<b>Tap, tap</b> ! Un gâteau de sable !"
+    },
+    {
+      scene: () => parc() + u('toboggan', 90, 90, 600) + u('nonoglisse', 305, 155, 220, { rot: 26 }) + u('doudoulapin', 440, 302, 84, { rot: 22 }) +
+        traits('M268 170 L304 200 M306 138 L338 168') +
+        titre('Encore !', 445, 112, 104, '#FF6F91', 4),
+      texte: "<b>Encore</b> ! Avec doudou !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

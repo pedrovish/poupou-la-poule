@@ -10,5 +10,8 @@ ajouterPlanche('/assets/enfants/yazan.svg', {
   ballerouge: 1, ballebleue: 1, ballejaune: 1, panierballes: 200 / 260,
   doudoulapin: 180 / 140, nonocalin: 1,
   nonooh: 1, nonobisou: 1, papillondort: 100 / 120,
-  cubecoeur: 1, cubeetoile: 1, cuberond: 1, toitcube: 110 / 130, nonotend: 1, nonohaut: 1
+  cubecoeur: 1, cubeetoile: 1, cuberond: 1, toitcube: 110 / 130, nonotend: 1, nonohaut: 1,
+  toboggan: 300 / 420, nonoglisse: 1, portique: 390 / 460, nacelle: 250 / 200, nonobalance: 250 / 200,
+  chevalressort: 320 / 290, nonocheval: 320 / 290,
+  bacsable: 130 / 460, patesable: 150 / 200, seaujouet: 140 / 130, pelle: 170 / 70
 });

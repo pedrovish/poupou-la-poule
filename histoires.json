@@ -1216,5 +1216,16 @@
     "objet": "chutdoux",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 12,
+    "titre": "Zouuu, Nono !",
+    "resume": "Oh ! Le toboggan ! Zouuu, Nono glisse ! Wiii la balançoire, tagada le petit cheval, tap tap le gâteau de sable… Encore, avec doudou !",
+    "date": "2026-12-17",
+    "fichier": "/histoires/yazan/12-zouuu-nono.html",
+    "couleur": "#FFF1C2",
+    "objet": "toboggan",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

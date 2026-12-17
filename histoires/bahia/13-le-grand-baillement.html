@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le grand bâillement</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.97, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+const mimi = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.975, o);
+const bobo = (id, x, g, w, o = {}) => pose(id, x, g, w, 0.9, 0.96, o);
+const piou = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.95, o);
+const doudou = (x, g, w, o = {}) => pose('doudou', x, g, w, 1.2, 0.97, o);
+const zouzou = (id, x, g, w, o = {}) => pose(id, x, g, w, 240 / 280, 0.965, o);
+// le petit bâillement : un nuage tout doux qui saute d’un ami à l’autre ; { dort: true } = il dort
+const petit = (x, y, w, o = {}) => u(o.dort ? 'baillementdort' : 'baillement', x, y, w, o);
+// la chambre du soir : mur lavande à étoiles, fenêtre ronde (x, y, rayon), plancher et tapis rond
+const chambre = (o = {}) => {
+  const nuit = o.nuit, [fx, fy, r] = o.fenetre || [650, 135, 92];
+  const lune = o.lune || 'lunedodo', lw = r * (r > 120 ? 1.5 : 1.25);
+  let sol = '', motifs = '';
+  for (let y = 446; y < 560; y += 38) sol += `<path d="M0 ${y} H800"/>`;
+  for (let i = 0; i < 12; i++) sol += `<path d="M${(i * 137) % 800} ${408 + (i % 4) * 38} v38"/>`;
+  for (let l = 0; l < 4; l++) for (let x = l % 2 ? 100 : 40; x < 800; x += 120)
+    motifs += `<path transform="translate(${x} ${50 + l * 96})" d="M0 -9 L3 -3 L9 0 L3 3 L0 9 L-3 3 L-9 0 L-3 -3Z"/>`;
+  const etoiles = [[-0.62, -0.35], [0.66, 0.3], [-0.5, 0.45], [0.5, -0.6]].map(([a, b], i) => `<circle cx="${fx + a * r}" cy="${fy + b * r}" r="${i % 2 ? 3 : 4}"/>`).join('');
+  return `<rect width="800" height="560" fill="${nuit ? '#A9A4DC' : '#CFC9F2'}"/><g fill="${nuit ? '#BDB8E8' : '#E2DDFA'}">${motifs}</g>` +
+    `<defs><linearGradient id="cielnuit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E2A5A"/><stop offset="1" stop-color="#4A5AA0"/></linearGradient>` +
+    `<clipPath id="vitre"><circle cx="${fx}" cy="${fy}" r="${r}"/></clipPath></defs>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="url(#cielnuit)"/><g clip-path="url(#vitre)"><g fill="#FFF6C8">${etoiles}</g>` +
+    u(lune, fx - lw * 0.5, fy - lw * 0.54, lw) + `</g>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#6B3A1E" stroke-width="20"/><circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#F2C98A" stroke-width="12"/>` +
+    `<rect x="-5" y="394" width="810" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<rect x="0" y="408" width="800" height="152" fill="${nuit ? '#C99A66' : '#E8B983'}"/>` +
+    `<g stroke="#A8743F" stroke-width="3" stroke-linecap="round" opacity=".45">${sol}</g>` +
+    `<ellipse cx="400" cy="500" rx="384" ry="54" fill="${nuit ? '#E08FA8' : '#FFB3C7'}" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<ellipse cx="400" cy="500" rx="350" ry="42" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 18" stroke-linecap="round" opacity=".8"/>`;
+};
+
+lancerHistoire({
+  numero: 13,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le grand bâillement",
+  morale: "Chut… Même le petit bâillement fait dodo. Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => chambre({ fenetre: [670, 130, 88], lune: 'lunebaille' }) +
+    mimi('mimibaille', 130, 530, 400) +
+    doudou(60, 535, 125) +
+    petit(550, 290, 190) +
+    titre('Aaaah…', 180, 110, 84, '#8E5BD6', -6),
+  fin: () => chambre({ nuit: true, fenetre: [120, 125, 84] }) +
+    zouzou('zouzoudort', 190, 505, 420) +
+    mimi('mimidort', 50, 545, 230) + doudou(255, 548, 92) +
+    piou('pioudort', 375, 548, 110) +
+    bobo('bobodort', 540, 545, 230, { flip: true }) +
+    petit(610, 235, 130, { dort: true }) +
+    zz(60, 300) + zz(705, 215),
+  pages: [
+    {
+      scene: () => chambre({ fenetre: [660, 130, 88] }) +
+        petit(30, 150, 90) +
+        mimi('mimirit', 110, 530, 360) +
+        u('balle', 500, 390, 130) +
+        doudou(665, 525, 100) +
+        bulle(370, 130, 'Encore !', 160),
+      texte: "C’est le <b>soir</b>. Mimi joue à la balle. «&nbsp;Miaou&nbsp;! <b>Encore</b>, encore&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => chambre({ fenetre: [110, 130, 84] }) +
+        bobo('bobobaille', 90, 535, 450) +
+        petit(580, 190, 170) +
+        titre('Aaaah…', 400, 100, 76, '#3F8EDB', -5),
+      texte: "Mais Bobo ouvre <b>grand</b> la bouche&nbsp;: «&nbsp;<b>Aaaah…</b>&nbsp;» Oh&nbsp;! Un bâillement&nbsp;!"
+    },
+    {
+      scene: () => chambre({ fenetre: [130, 130, 84] }) +
+        pose('oreiller', 190, 540, 300, 130 / 200, 0.95) +
+        piou('pioubaille', 205, 415, 270) +
+        petit(560, 260, 150) +
+        titre('Aaah… piou !', 530, 110, 60, '#E3A817', -5),
+      texte: "Hop&nbsp;! Le petit bâillement saute chez <b>Piou</b>. «&nbsp;<b>Aaah…</b> piou&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => chambre({ fenetre: [-300, 130, 84] }) +
+        zouzou('zouzoubaille', 290, 535, 510, { flip: true }) +
+        vent(150, 300, 0.9) +
+        u('doudou', 60, 215, 105, { rot: -38 }) +
+        petit(20, 400, 170) +
+        titre('AAAAAH !', 275, 118, 88, '#7A5FD0', -5),
+      texte: "Hop&nbsp;! Chez <b>Zouzou</b>. «&nbsp;<b>AAAAAH&nbsp;!</b>&nbsp;» Quel <b>grand</b> bâillement&nbsp;! Oh, Doudou s’envole&nbsp;!"
+    },
+    {
+      scene: () => chambre({ fenetre: [120, 130, 84] }) +
+        mimi('mimijoues', 130, 535, 430) +
+        petit(585, 260, 170) +
+        titre('Non, non !', 450, 92, 72, '#E8553E', -5),
+      texte: "«&nbsp;<b>Non, non</b>&nbsp;! Moi, pas dodo&nbsp;!&nbsp;» Mimi ferme la bouche, <b>fort</b>, fort, fort."
+    },
+    {
+      scene: () => chambre({ fenetre: [-300, 130, 84] }) +
+        mimi('mimibaille', 120, 535, 400) +
+        bobo('boborit', 530, 535, 250, { flip: true }) +
+        titre('1', 80, 130, 84, '#E8553E', -8) + titre('2', 165, 100, 84, '#3F8EDB') + titre('3', 250, 130, 84, '#E3A817', 8) +
+        titre('Aaaah !', 600, 130, 84, '#FF5C8A', 5) +
+        petit(575, 190, 130),
+      texte: "Un, deux, trois… «&nbsp;<b>Aaaah&nbsp;!</b>&nbsp;» Oh&nbsp;! <b>Mimi</b> bâille aussi&nbsp;! Bobo rit."
+    },
+    {
+      scene: () => chambre({ fenetre: [120, 130, 84] }) +
+        mimi('mimirit', 110, 530, 330) +
+        bobo('bobo', 400, 530, 340, { flip: true }) +
+        doudou(345, 545, 110) +
+        petit(640, 90, 130) +
+        coeurs(375, 175),
+      texte: "«&nbsp;Viens, Mimi, dit Bobo. <b>Demain</b>, on joue encore&nbsp;!&nbsp;» Et un gros <b>câlin</b> tout doux."
+    },
+    {
+      scene: () => chambre({ nuit: true, fenetre: [500, 215, 170], lune: 'lunebaille' }) +
+        mimi('mimi', 40, 535, 260) +
+        piou('piou', 330, 535, 130) +
+        petit(630, 420, 130) +
+        titre('Aaaah…', 170, 120, 72, '#E3A817', -6),
+      texte: "Et à la fenêtre&nbsp;? «&nbsp;<b>Aaaah…</b>&nbsp;» La <b>lune</b> bâille aussi&nbsp;! Et toi&nbsp;?"
+    }
+  ]
+});
+</script>
+</body>
+</html>

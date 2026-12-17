@@ -1169,5 +1169,17 @@
     "couleur": "#E3F1FB",
     "objet": "grangecadeau",
     "neige": true
+  },
+  {
+    "enfant": "bahia",
+    "numero": 13,
+    "titre": "Mimi et le grand bâillement",
+    "resume": "Aaaah… Bobo bâille ! Et hop, le petit bâillement saute chez Piou, puis chez Zouzou… AAAAAH ! « Moi, pas dodo ! » dit Mimi, la bouche bien fermée. Un, deux, trois… Qui va bâiller aussi ? Et toi ?",
+    "date": "2026-12-17",
+    "fichier": "/histoires/bahia/13-le-grand-baillement.html",
+    "couleur": "#DCD6F7",
+    "objet": "baillement",
+    "planche": "/assets/enfants/bahia.svg",
+    "nuit": true
   }
 ]

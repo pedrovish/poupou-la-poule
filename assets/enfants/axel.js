@@ -11,5 +11,6 @@ ajouterPlanche('/assets/enfants/axel.svg', {
   grue: 200 / 300, sapinloulou: 256 / 200, etoilenoel: 130 / 120,
   tortue: 180 / 260, tortuerit: 180 / 260, alguessousmarin: 180 / 260,
   loulouhurle: 1, babaloup: 1, babalouphurle: 1, babalouprit: 1,
-  bebebaleine: 170 / 220, bebebaleinetriste: 170 / 220, bebebaleinerit: 170 / 220, baleinerit: 180 / 300, queuebaleine: 170 / 200
+  bebebaleine: 170 / 220, bebebaleinetriste: 170 / 220, bebebaleinerit: 170 / 220, baleinerit: 180 / 300, queuebaleine: 170 / 200,
+  bus: 230 / 478, ballonplage: 1, arretbus: 240 / 100
 });

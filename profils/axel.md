@@ -36,6 +36,9 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Mama** — maman (n°11 : Baleinette, la Mama de Ploufi)
 - **Fin hiya ?** — où elle est ? (n°11 : « Fin hiya Mama ? Où est Mama ? »)
 - **Iyeh !** — oui (n°11 : « Iyeh ! Oui ! C’est moi, hbibi ! »)
+- **Bouhdi** — tout seul (n°12 : « Ana bouhdi… je suis tout seul »)
+- **Tlaâ !** — monte ! (n°12 : « Tlaâ, Loulou ! Monte ! »)
+- **Salam !** — bonjour ! (n°12 : « Salam, Loulou ! »)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -69,6 +72,8 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `loulouhurle` — Loulou qui **chante à la lune** (tête levée, yeux fermés, bouche ronde : AOUUU !).
 - `babaloup` — **Baba Loup**, le papa de Loulou : grand loup gris plus foncé, sourcils, foulard bleu à pois blancs, doux et rassurant (on le dessine plus grand que Loulou, ~1,5×). Variantes : `babalouphurle` (chante à la lune), `babalouprit` (yeux fermés, rit). Fonctions `nuit(x, y, w)` (décor de nuit avec `pleinelune` de la ferme), `etoiles()`, `notes()` (notes de musique) et `chant()` (arcs du chant qui sort de la bouche) dans l’histoire n°10 (mettre `nuit: true` dans histoires.json).
 - `bebebaleine` — **Ploufi, le bébé baleine** : tout rond, bleu clair, grands yeux, joues roses, petit jet d’eau ; c’est le bébé de Baleinette. Variantes : `bebebaleinetriste` (larmes), `bebebaleinerit` (yeux fermés, rit). `baleinerit` — Baleinette qui rit (même viewBox que `baleine`). `queuebaleine` — la grande queue bleue dressée, qui dépasse derrière un rocher. Fonctions `cachette(x, w, rot)` (rocher + queue derrière), `bouge(x, y)` (la queue remue) et `jet(x, y, k)` dans l’histoire n°11.
+- `bus` — **Boubou le bus** : bus violet à bande jaune avec des yeux, un grand sourire, un cœur, quatre fenêtres pour les amis et une galerie sur le toit pour les bagages (« POUET POUET ! »), il emmène tout le monde. Fonction `boubou(x, yb, largeur, [passagers de l’arrière vers l’avant], {ballon})` (passagers découpés par les fenêtres : loulou, babaloup, crabe, tortue…) dans l’histoire n°12.
+- `arretbus` — le panneau jaune de l’arrêt de bus ; `ballonplage` — le **gros ballon de plage** de Loulou (rouge, jaune, bleu, blanc). Fonctions `plage()` (ciel, mer vue du bord), `vague(y)` (vague devant ceux qui nagent), `sable()` et `jet(x, y, h)` dans l’histoire n°12.
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
@@ -83,3 +88,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 9. Miam miam, Tata la tortue ! — sous la mer, les algues s’emmêlent autour de l’hélice du sous-marin de Loulou (CRRR !) ; Requinou pousse, pousse, rien ; Tata la tortue de mer arrive (« Mat-khafch ! ») et mange toutes les algues (MIAM MIAM, « Bnin ! ») ; l’hélice tourne (Safi ! VROUM !), « Choukran bzaf », et on joue (« Yallah ! » « Wakha ! »).
 10. Aouuu ! Loulou chante à la lune — la nuit, Baba Loup chante à la lune (AOUUUUU !) ; Loulou essaie mais ne fait qu’un tout petit « aou… », il est triste ; Tchoutchou et Pimpon essaient (TCHOU TCHOU ! PIN-PON ! ce n’est pas AOUUU) ; Baba Loup : « Mat-khafch ! On chante ensemble ? » ; grande respiration et AOUUUUUU tous les deux ; « Mezyan, Loulou ! », « Tsbah ala khir, l-qmer ! ».
 11. Ploufi cherche sa Mama — sous la mer, Ploufi le bébé baleine est triste (« Fin hiya Mama ? ») ; avec Loulou dans son sous-marin, il demande « C’est toi, Mama ? » au petit poisson, à Requinou, à Tata (« Lla ! ») ; la grande queue bleue dépasse derrière le rocher à chaque page (à trouver !) ; FLIP FLAP, c’est Baleinette : « Iyeh ! », gros câlin et PSCHHHH.
+12. Boubou le bus — Loulou a un ballon mais personne pour jouer (« Ana bouhdi… ») ; Baba Loup l’emmène voir les amis avec Boubou le bus (POUET POUET ! « Tlaâ ! ») ; à chaque STOP un ami monte (le crabe, puis Tata) ; à la mer, « Salam ! » de Requinou et Baleinette, et le grand jet d’eau fait sauter le ballon (PSCHHH ! HOP !).

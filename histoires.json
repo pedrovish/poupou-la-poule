@@ -1181,5 +1181,16 @@
     "objet": "baillement",
     "planche": "/assets/enfants/bahia.svg",
     "nuit": true
+  },
+  {
+    "enfant": "axel",
+    "numero": 12,
+    "titre": "Boubou le bus",
+    "resume": "« Ana bouhdi… » Loulou a un beau ballon, mais il est tout seul pour jouer. Mais POUET POUET, voilà Boubou le bus : « Tlaâ, Loulou ! Monte ! » STOP ! Qui monte aussi ? Roule, roule, roule…",
+    "date": "2026-12-17",
+    "fichier": "/histoires/axel/12-boubou-le-bus.html",
+    "couleur": "#FFF0C2",
+    "objet": "bus",
+    "planche": "/assets/enfants/axel.svg"
   }
 ]

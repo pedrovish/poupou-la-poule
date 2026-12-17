@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boubou le bus</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const nuages = () => u('nuage', 30, 30, 130) + u('nuage', 610, 40, 120);
+// une petite route grise sur l’herbe
+const route = () => `<path d="M0 470 C200 452 600 474 800 454 L800 534 C600 550 200 528 0 548Z" fill="#B9C2C9" stroke="#8A969F" stroke-width="3"/>` +
+  `<path d="M40 510 h50 M170 502 h50 M300 500 h50 M430 502 h50 M560 500 h50 M690 494 h50" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+// des traits de vitesse derrière
+const vitesse = (x, y) => `<g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".95"><path d="M${x} ${y} h-40 M${x - 10} ${y + 26} h-50 M${x} ${y + 52} h-36"/></g>`;
+// Boubou le bus (roues posées sur yb). gens = les passagers aux 4 fenêtres, de l’arrière vers l’avant ; ballon = le ballon sur le toit.
+// Chaque passager est découpé par sa fenêtre : la fenêtre fait 68 × 66 dans le dessin du bus (478 × 230).
+const PASSAGERS = {
+  loulou: [-31, 0, 96], loulourit: [-31, 0, 96], babaloup: [-35, -1, 104], babalouprit: [-35, -1, 104],
+  crabe: [3, 17, 62], tortuerit: [-132, -33, 198], tortue: [-132, -33, 198]
+};
+const boubou = (x, yb, w, gens = [], o = {}) => {
+  const k = w / 478, y = yb - 220 * k;
+  let s = o.ballon === false ? '' : u('ballonplage', x + 92 * k, y - 46 * k, 76 * k);
+  [24, 102, 180, 258].forEach((fx, i) => {
+    s += `<rect x="${x + (fx - 2) * k}" y="${y + 48 * k}" width="${72 * k}" height="${70 * k}" fill="#FFF3D6"/>`;
+    const id = gens[i]; if (!id) return;
+    const [dx, dy, l] = PASSAGERS[id];
+    s += `<svg x="${x + fx * k}" y="${y + 50 * k}" width="${68 * k}" height="${66 * k}" viewBox="0 0 68 66" overflow="hidden">${u(id, dx, dy, l)}</svg>`;
+  });
+  return s + u('bus', x, y, w);
+};
+// la plage : le ciel, la grande mer bleue, le sable
+const plage = (derriere = '') => {
+  const c = ['#8FD3FF', '#E4F6FF', '#5CC3EE', '#2F8FCF'];
+  return `<defs><linearGradient id="cielp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>` +
+    `<linearGradient id="merp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient></defs>` +
+    `<rect width="800" height="300" fill="url(#cielp)"/>${derriere}<rect y="250" width="800" height="310" fill="url(#merp)"/><path d="M0 250 H800" stroke="#fff" stroke-width="3" opacity=".6"/>`;
+};
+// une vague devant les amis qui nagent, puis le sable
+const vague = (y, c = '#4DB4E4') => {
+  let d = `M0 ${y}`; for (let i = 0; i < 10; i++) d += ` q20 -16 40 0 t40 0`;
+  return `<path d="${d} V560 H0Z" fill="${c}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+};
+const sable = () => `<path d="M0 452 C160 426 360 446 520 428 C640 416 740 424 820 414 L820 580 L-20 580 L-20 454Z" fill="#F4D99B" stroke="#fff" stroke-width="7"/>` +
+  `<g fill="#E3C27F"><circle cx="60" cy="530" r="5"/><circle cx="300" cy="540" r="4"/><circle cx="470" cy="520" r="5"/><circle cx="730" cy="535" r="4"/></g>`;
+// le grand jet d’eau de Baleinette
+const jet = (x, y, h, k = 1) => `<g fill="none" stroke-linecap="round"><path d="M${x} ${y} v${-h}" stroke="#BDE9FF" stroke-width="${30 * k}"/><path d="M${x} ${y} v${-h}" stroke="#fff" stroke-width="${14 * k}"/>` +
+  `<path d="M${x - 6} ${y - h} q${-16 * k} ${-26 * k} ${-58 * k} ${4 * k} M${x + 6} ${y - h} q${16 * k} ${-26 * k} ${58 * k} ${4 * k}" stroke="#fff" stroke-width="${10 * k}"/></g>` +
+  `<g fill="#E8F9FF" stroke="#fff" stroke-width="2"><circle cx="${x - 72 * k}" cy="${y - h + 34 * k}" r="${8 * k}"/><circle cx="${x + 74 * k}" cy="${y - h + 36 * k}" r="${8 * k}"/><circle cx="${x - 46 * k}" cy="${y - h + 52 * k}" r="${6 * k}"/><circle cx="${x + 48 * k}" cy="${y - h + 56 * k}" r="${6 * k}"/></g>`;
+
+lancerHistoire({
+  numero: 12,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Boubou le bus",
+  morale: "Tout seul, on est triste. Avec les amis, c’est la fête&nbsp;! <b>Yallah</b>, Boubou&nbsp;!",
+  couverture: () => decor('jour') + u('nuage', 30, 40, 120) + route() + vitesse(50, 370) +
+    boubou(60, 530, 690, ['tortuerit', 'crabe', 'babalouprit', 'loulourit']) +
+    titre('POUET POUET !', 520, 125, 66, '#8E5BD0', -5),
+  fin: () => decor('coucher', u('soleil', 600, 170, 140)) + u('nuage', 40, 40, 110) + route() +
+    boubou(285, 530, 500, ['tortuerit', 'crabe'], { ballon: false }) +
+    u('babalouprit', 0, 245, 200) + u('loulourit', 145, 320, 135) + u('ballonplage', 112, 412, 50) +
+    coeurs(225, 275) + bulle(120, 150, 'Bslama, Boubou !', 230),
+  pages: [
+    {
+      scene: () => decor('jour') + nuages() +
+        u('maison', 560, 200, 210) +
+        u('louloutriste', 170, 230, 260) + u('ballonplage', 440, 410, 92) +
+        bulle(150, 130, 'Ana bouhdi…', 190) +
+        titre('Ouin…', 480, 170, 70, '#7FB8EC', 6),
+      texte: "Loulou a un beau <b>ballon</b>. Mais il est tout triste. «&nbsp;<b>Ana bouhdi</b>… Je suis tout seul…&nbsp;»"
+    },
+    {
+      scene: () => decor('jour') + nuages() +
+        u('arretbus', 630, 200, 110) +
+        u('babaloup', 60, 170, 290) +
+        u('loulou', 400, 290, 180, { flip: true }) + u('ballonplage', 350, 420, 64) +
+        bulle(320, 110, 'Yallah, hbibi !', 210),
+      texte: "Voilà <b>Baba</b> Loup. «&nbsp;<b>Yallah</b>, hbibi&nbsp;! On va voir les <b>amis</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => decor('jour') + nuages() + route() +
+        u('babalouprit', 610, 245, 195, { flip: true }) + u('loulourit', 500, 315, 135, { flip: true }) + u('ballonplage', 610, 410, 50) +
+        vitesse(46, 360) + boubou(-40, 530, 540, [], { ballon: false }) +
+        titre('POUET POUET !', 385, 120, 66, '#8E5BD0', -4) +
+        bulle(310, 170, 'Tlaâ, Loulou !', 210),
+      texte: "<b>POUET POUET</b>&nbsp;! C’est <b>Boubou le bus</b>. «&nbsp;<b>Tlaâ</b>, Loulou&nbsp;! Monte&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 30, 30, 130) + route() +
+        u('arretbus', 705, 210, 90) + u('crabe', 560, 340, 145, { flip: true }) +
+        boubou(5, 525, 550, ['', '', 'babaloup', 'loulourit']) +
+        titre('STOP !', 600, 140, 80, '#E8483F', 5) +
+        bulle(570, 250, 'Salam !', 125),
+      texte: "<b>STOP</b>&nbsp;! Qui monte&nbsp;? Le petit <b>crabe</b>&nbsp;! HOP&nbsp;!"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 30, 30, 130) + route() +
+        u('arretbus', 712, 160, 84) + u('tortuerit', 525, 290, 245, { flip: true }) +
+        boubou(-10, 525, 540, ['', 'crabe', 'babalouprit', 'loulourit']) +
+        titre('STOP !', 570, 120, 80, '#E8483F', -5) +
+        bulle(545, 200, 'Salam !', 125),
+      texte: "<b>STOP</b>&nbsp;! Qui monte&nbsp;? <b>Tata</b> la tortue&nbsp;! HOP&nbsp;!"
+    },
+    {
+      scene: () => decor('jour') + u('soleil', 675, 15, 110) + u('nuage', 30, 30, 120) + route() + vitesse(48, 370) +
+        boubou(55, 530, 700, ['tortuerit', 'crabe', 'babalouprit', 'loulourit']) +
+        titre('Roule, roule !', 470, 120, 62, '#8E5BD0', -5),
+      texte: "Boubou roule, roule, roule… <b>POUET POUET</b>&nbsp;! Tout le monde rit&nbsp;!"
+    },
+    {
+      scene: () => plage(u('soleil', 20, 15, 100)) +
+        u('baleinerit', 400, 130, 370, { flip: true }) + u('requinourit', 182, 206, 210, { flip: true }) + vague(325) + sable() +
+        u('babalouprit', 0, 290, 215) + u('loulourit', 195, 385, 160) + u('ballonplage', 375, 480, 60) +
+        titre('SALAM !', 310, 140, 84, '#FFB020', -5),
+      texte: "<b>Chouf</b>, la mer&nbsp;! Requinou et Baleinette sont là. «&nbsp;<b>Salam</b>, Loulou&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => plage() + jet(516, 222, 95) + u('ballonplage', 471, 22, 90) +
+        u('baleinerit', 400, 180, 340, { flip: true }) + u('requinourit', 205, 246, 190) + vague(350) + sable() +
+        u('babalouprit', 10, 300, 210) + u('loulourit', 200, 390, 160) + u('crabe', 385, 440, 120) + u('tortuerit', 530, 395, 220, { flip: true }) +
+        titre('PSCHHH !', 220, 120, 72, '#3F8EDB', -5) + titre('HOP !', 675, 125, 72, '#E8483F', 6) + coeurs(240, 205),
+      texte: "PSCHHH&nbsp;! Le ballon saute&nbsp;: <b>HOP</b>&nbsp;! Loulou n’est plus tout seul. Youpi&nbsp;!"
+    }
+  ]
+});
+</script>
+</body>
+</html>

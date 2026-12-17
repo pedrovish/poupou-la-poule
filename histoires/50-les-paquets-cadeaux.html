@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et les paquets cadeaux</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w, o.rot ? { rot: o.rot } : {});
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// les collines toutes blanches de neige (par-dessus le décor)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>` +
+  `<g fill="#C9DDEE"><ellipse cx="120" cy="490" rx="40" ry="5"/><ellipse cx="420" cy="520" rx="56" ry="6"/><ellipse cx="680" cy="480" rx="44" ry="5"/></g>`;
+// des flocons qui tombent
+const flocons = (n = 22, gros = true) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 330 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  if (gros) s += u('flocon', 40, 230, 30, { rot: 10 }) + u('flocon', 330, 170, 26) + u('flocon', 720, 250, 28, { rot: 20 });
+  return s;
+};
+// la petite maison de Papi Hamid, avec de la neige sur le toit (fenêtres allumées le soir)
+const maison = (x, y, k = 1, allumee = false) => {
+  const v = allumee ? '#FFE27A' : '#BFE6FF';
+  return `<g transform="translate(${x} ${y}) scale(${k})">` +
+    (allumee ? '<circle cx="64" cy="128" r="60" fill="#FFE27A" opacity=".25"/><circle cx="150" cy="128" r="50" fill="#FFE27A" opacity=".2"/>' : '') +
+    '<rect x="10" y="80" width="190" height="130" rx="8" fill="#F3E2C3" stroke="#6B3A1E" stroke-width="5"/>' +
+    '<path d="M0 92 L105 14 L210 92Z" fill="#B5503A" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M-2 92 L105 12 L212 92 C200 100 192 88 180 90 L105 34 L30 90 C18 88 10 100 -2 92Z" fill="#fff" stroke="#C9DDEE" stroke-width="3" stroke-linejoin="round"/>' +
+    '<rect x="150" y="22" width="24" height="44" fill="#B5793F" stroke="#6B3A1E" stroke-width="4"/><path d="M146 22 C150 10 174 10 178 22Z" fill="#fff" stroke="#C9DDEE" stroke-width="3"/>' +
+    `<rect x="36" y="104" width="54" height="46" rx="6" fill="${v}" stroke="#6B3A1E" stroke-width="5"/><path d="M63 104 V150 M36 127 H90" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<rect x="124" y="104" width="54" height="46" rx="6" fill="${v}" stroke="#6B3A1E" stroke-width="5"/><path d="M151 104 V150 M124 127 H178" stroke="#6B3A1E" stroke-width="4"/>` +
+    '<rect x="88" y="150" width="40" height="60" rx="6" fill="#8A5A33" stroke="#6B3A1E" stroke-width="4"/><circle cx="120" cy="182" r="3.5" fill="#FFD43B"/>' +
+    '</g>';
+};
+
+// un toit de neige sur la grange (x, y, largeur)
+const toitNeige = (x, y, w) => { const k = w / 260;
+  return `<path d="M${x + 4 * k} ${y + 92 * k} L${x + 130 * k} ${y + 2 * k} L${x + 256 * k} ${y + 92 * k} C${x + 240 * k} ${y + 102 * k} ${x + 230 * k} ${y + 86 * k} ${x + 214 * k} ${y + 84 * k} L${x + 130 * k} ${y + 22 * k} L${x + 46 * k} ${y + 84 * k} C${x + 30 * k} ${y + 90 * k} ${x + 20 * k} ${y + 102 * k} ${x + 4 * k} ${y + 92 * k}Z" fill="#fff" stroke="#C9DDEE" stroke-width="3" stroke-linejoin="round"/>`; };
+
+/* ---- dans la maison de Papi Hamid ---- */
+// le salon : mur à rayures, plancher, tapis, fenêtre sur la neige (fx = place de la fenêtre), porte (px, ou null)
+const dedans = (o = {}) => {
+  const fx = o.fx ?? 560, px = o.porte ?? null;
+  let s = '<rect width="800" height="410" fill="#FBE8CF"/>';
+  for (let x = 14; x < 800; x += 48) s += `<rect x="${x}" y="0" width="18" height="410" fill="#F6DCB8" opacity=".75"/>`;
+  // le plancher et le tapis
+  s += '<rect x="0" y="400" width="800" height="160" fill="#D9A066"/>' +
+    '<g stroke="#B97F47" stroke-width="3"><path d="M0 440 H800 M0 484 H800 M0 530 H800"/><path d="M120 400 V440 M380 400 V440 M640 400 V440 M240 440 V484 M520 440 V484 M90 484 V530 M420 484 V530 M700 484 V530"/></g>' +
+    '<rect x="0" y="394" width="800" height="12" fill="#B5793F" stroke="#6B3A1E" stroke-width="3"/>' +
+    '<ellipse cx="400" cy="486" rx="300" ry="48" fill="#E8735A" stroke="#B24A3A" stroke-width="4"/>' +
+    '<ellipse cx="400" cy="486" rx="250" ry="34" fill="none" stroke="#FFD9A0" stroke-width="5" stroke-dasharray="14 10"/>';
+  // un petit tableau (une fleur)
+  if (o.tableau !== false) s += `<rect x="${o.tx ?? 70}" y="70" width="100" height="84" rx="6" fill="#DDF1FF" stroke="#C98B4E" stroke-width="8"/>` +
+    `<path d="M${(o.tx ?? 70) + 4} 140 C${(o.tx ?? 70) + 30} 124 ${(o.tx ?? 70) + 70} 132 ${(o.tx ?? 70) + 96} 120 V150 H${(o.tx ?? 70) + 4}Z" fill="#9BD36A"/>` +
+    u('fleur', (o.tx ?? 70) + 36, 84, 28);
+  // la fenêtre : dehors, la neige
+  if (fx !== null) {
+    s += `<rect x="${fx}" y="60" width="200" height="190" rx="8" fill="#CFE6F7" stroke="#6B3A1E" stroke-width="6"/>` +
+      `<path d="M${fx + 4} 200 C${fx + 60} 170 ${fx + 130} 196 ${fx + 196} 176 V246 H${fx + 4}Z" fill="#fff"/>` +
+      `<g fill="#fff"><circle cx="${fx + 30}" cy="90" r="4"/><circle cx="${fx + 80}" cy="120" r="3"/><circle cx="${fx + 150}" cy="84" r="4"/><circle cx="${fx + 170}" cy="140" r="3"/><circle cx="${fx + 50}" cy="160" r="3"/></g>` +
+      (o.bonhomme ? u('bonhommeneige', fx + 120, 122, 70) : '') +
+      `<path d="M${fx + 100} 62 V248 M${fx + 2} 155 H${fx + 198}" stroke="#fff" stroke-width="8"/><path d="M${fx + 100} 62 V248 M${fx + 2} 155 H${fx + 198}" stroke="#6B3A1E" stroke-width="3" opacity=".5"/>` +
+      `<rect x="${fx - 14}" y="246" width="228" height="16" rx="5" fill="#C98B4E" stroke="#6B3A1E" stroke-width="4"/>` +
+      `<path d="M${fx - 24} 40 H${fx + 28} C${fx + 20} 120 ${fx + 30} 200 ${fx + 22} 290 H${fx - 24}Z" fill="#E8483F" stroke="#8A1F1F" stroke-width="4" stroke-linejoin="round"/>` +
+      `<path d="M${fx + 224} 40 H${fx + 172} C${fx + 180} 120 ${fx + 170} 200 ${fx + 178} 290 H${fx + 224}Z" fill="#E8483F" stroke="#8A1F1F" stroke-width="4" stroke-linejoin="round"/>` +
+      `<g stroke="#fff" stroke-width="4" opacity=".55"><path d="M${fx - 10} 40 V290 M${fx + 6} 40 V290 M${fx + 188} 40 V290 M${fx + 206} 40 V290"/></g>` +
+      `<rect x="${fx - 34}" y="30" width="268" height="12" rx="6" fill="#B5793F" stroke="#6B3A1E" stroke-width="3"/>`;
+  }
+  // la porte d'entrée (ouverte = on voit la neige dehors)
+  if (px !== null) {
+    s += `<rect x="${px}" y="120" width="130" height="282" rx="8" fill="${o.ouverte ? '#CFE6F7' : '#8A5A33'}" stroke="#6B3A1E" stroke-width="6"/>`;
+    if (o.ouverte) s += `<path d="M${px + 4} 330 C${px + 40} 310 ${px + 90} 326 ${px + 126} 312 V398 H${px + 4}Z" fill="#fff"/>` +
+      `<g fill="#fff"><circle cx="${px + 30}" cy="170" r="4"/><circle cx="${px + 90}" cy="210" r="3"/><circle cx="${px + 60}" cy="260" r="4"/></g>` +
+      `<path d="M${px + 130} 120 L${px + 170} 104 L${px + 170} 420 L${px + 130} 402Z" fill="#8A5A33" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>`;
+    else s += `<circle cx="${px + 110}" cy="270" r="7" fill="#FFD43B" stroke="#6B3A1E" stroke-width="3"/>`;
+  }
+  return s;
+};
+/* ---- les paquets cadeaux ---- */
+// Marguerite emballée dans le papier (la tête, les pattes et la queue dépassent)
+const vacheCadeau = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('margueritecadeau', x, y, w, o);
+// Coin-Coin sous le chapeau de Papi
+const canardChapeau = (x, y, w, o = {}) => u('coincoin', x, y, w, o) + u('chapeau', o.flip ? x + w * 0.305 - w * 0.36 : x + 0.305 * w, y - 0.06 * w, 0.75 * w, { rot: o.flip ? -8 : 8 });
+// Papi avec la passoire sur la tête (en attendant son chapeau)
+const papiPassoire = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('passoire', x + 0.14 * w, y - 0.2 * w, 0.72 * w, { rot: 180 });
+// des traits de vitesse (derrière quelqu'un qui court vers la droite)
+const vite = (x, y, k = 1) => `<g fill="none" stroke="#8DB6D4" stroke-width="${6 * k}" stroke-linecap="round"><path d="M${x} ${y} h${-46 * k} M${x - 10 * k} ${y + 24 * k} h${-60 * k} M${x} ${y + 48 * k} h${-40 * k}"/></g>`;
+// du papier qui vole quand on déchire
+const bouts = pts => pts.map(([x, y, c, r]) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M-12 -6 L-2 -11 L11 -5 L7 3 L12 10 L-3 9 L-11 7Z" fill="${c}" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/>`).join('');
+const R = '#E8483F', J = '#FFD867', V = '#5FBF86';
+// une bulle dont la pointe est à droite (pour parler à quelqu'un placé à droite de la bulle)
+const bulleD = (x, y, txt, w) => `<g><rect x="${x}" y="${y}" width="${w}" height="54" rx="27" fill="#fff" stroke="#6B3A1E" stroke-width="3"/><path d="M${x + w - 30} ${y + 52} l8 22 l-26 -22Z" fill="#fff" stroke="#6B3A1E" stroke-width="3" stroke-linejoin="round"/><rect x="${x + w - 54}" y="${y + 44}" width="34" height="8" fill="#fff"/><text x="${x + w / 2}" y="${y + 36}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="24" font-weight="600" fill="#6B3A1E">${txt}</text></g>`;
+
+lancerHistoire({
+  numero: 50,
+  titre: "Poupou et les paquets cadeaux",
+  morale: "Avant de prendre, on demande… Et le plus beau des cadeaux n’a pas besoin de papier : c’est un gros bisou !",
+  couverture: () => decor('jour') + u('nuage', 60, 40, 120) + neige() + flocons(16, false) +
+    u('grangecadeau', 250, 120, 300) +
+    vacheCadeau('margueritesurprise', 20, 290, 260) +
+    u('poupourit', 300, 385, 150) +
+    u('paquetcanard', 470, 405, 120) +
+    u('caramelsurpris', 600, 370, 180, { flip: true }) +
+    titre('SCRITCH ! SCRATCH !', 400, 84, 62, '#E8483F', -3),
+  fin: () => decor('nuit', u('lune', 660, 40, 70)) + neige() + flocons(18, false) +
+    u('grange', 260, 180, 280) + toitNeige(260, 180, 280) + u('noeud', 330, 150, 140) +
+    u('sapindecore', 590, 220, 130) +
+    u('poupou', 120, 380, 120) + u('caramel', 420, 400, 150, { flip: true }) + u('coincoin', 250, 450, 64) +
+    titre('Bientôt Noël !', 360, 100, 58, '#FFD43B', -3),
+  pages: [
+    {
+      scene: () => dedans({ fx: 560 }) +
+        u('table', 40, 370, 260) + u('rouleauxcadeau', 58, 298, 170) + u('scotch', 232, 330, 54) +
+        u('hamid', 340, 190, 144) + u('panier', 426, 326, 78) +
+        u('poupou', 500, 390, 120, { flip: true }) +
+        u('caramel', 610, 380, 170, { flip: true }) +
+        u('chapeau', 78, 252, 116, { rot: -3 }) +
+        bulle(300, 100, 'On fera ça ENSEMBLE !', 290),
+      texte: "Bientôt <b>Noël</b> ! Papi Hamid a acheté trois beaux rouleaux de <b>papier cadeau</b>. « Je monte au grenier chercher les pots de confiture pour les voisins. Après, on les emballera <b>ENSEMBLE</b> ! » Il pose son <b>chapeau</b> sur la table, et il monte."
+    },
+    {
+      scene: () => dedans({ fx: 560 }) +
+        u('paquetbalai', 250, 225, 84, { rot: 4 }) + u('paquetseau', 40, 380, 110) + u('paquetbotte', 150, 372, 96) +
+        u('papierderoule', 330, 470, 250) + u('paquetrouge', 344, 372, 64) +
+        u('poupououps', 430, 360, 120) + u('scotch', 590, 490, 46) +
+        u('caramel', 600, 360, 180, { flip: true }) +
+        bulle(585, 285, 'C’est un balai ?', 205) +
+        bulle(460, 180, 'Comment tu as DEVINÉ ?!', 325),
+      texte: "Mais Poupou ne peut pas attendre. « Juste <b>UN</b> petit paquet… » <b>SCRITCH ! SCRATCH !</b> Elle emballe une pomme. Oh, que c’est beau ! Alors elle emballe le seau. Puis la botte. Puis le <b>balai</b>. Caramel regarde : « C’est un balai ? » « Oh ! Comment tu as <b>DEVINÉ</b> ?! »"
+    },
+    {
+      scene: () => dedans({ fx: 560 }) +
+        u('paquetfauteuil', 210, 160, 330) + u('cochonpaquet', 286, 196, 172) +
+        bouts([[262, 190, V, 20], [480, 180, V, -30], [246, 280, V, 60], [500, 250, V, 10]]) +
+        u('poupououps', 60, 370, 130) +
+        u('coincoin', 590, 430, 80, { flip: true }) + u('scotch', 690, 480, 50) +
+        titre('CRAAAC !', 380, 110, 66, '#E8483F', -4) +
+        bulle(470, 160, 'Je faisais la sieste !', 270),
+      texte: "Et maintenant… le gros <b>fauteuil</b> de Papi ! Poupou tourne autour avec le papier, une fois, deux fois, trois fois. Un joli nœud, et voilà ! Mais le fauteuil fait : « <b>Groin ?</b> » <b>CRAAAC !</b> C’est Caramel ! Il dormait dessus. « Oups ! J’ai emballé un <b>cochon</b> ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 330, 30, 110) + neige() + flocons(14, false) +
+        maison(20, 170, 0.95) +
+        vacheCadeau('margueritesurprise', 230, 220, 330) +
+        u('poupourit', 110, 390, 115) +
+        u('caramel', 620, 390, 160, { flip: true }) +
+        canardChapeau(520, 446, 84) +
+        bulle(440, 130, 'Meuh ? Je suis un cadeau ?', 335) +
+        bulle(566, 325, 'On voit la queue…', 222),
+      texte: "Dehors, il y a <b>Marguerite</b>. Elle est très, très longue à emballer ! Poupou tourne, tourne… et colle un gros nœud sur son dos. « Meuh ? Je suis un cadeau ? » « Chut ! Personne ne va deviner ! » Coin-Coin, lui, a trouvé le <b>chapeau</b> de Papi. Il est bien trop grand pour lui !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 90, 40, 120) + neige() +
+        u('sapin', 560, 130, 210) + `<path d="M665 146 L700 204 Q665 190 630 204Z" fill="#fff" stroke="#C9DDEE" stroke-width="3" stroke-linejoin="round"/>` +
+        u('paquetcanard', 446, 320, 160, { rot: 9 }) + vite(432, 390) +
+        `<g fill="#fff" stroke="#B9D3E8" stroke-width="3" stroke-linejoin="round">${[[596, 214, 1], [566, 286, 1.2], [740, 200, 1], [768, 282, 1.2], [722, 150, .7]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-18 4 C-20 -8 -8 -10 -4 -6 C0 -16 14 -12 13 -3 C22 -2 20 9 10 8 C2 12 -14 12 -18 4Z"/>`).join('')}</g>` +
+        u('poupourit', 50, 370, 130) +
+        u('caramelsurpris', 170, 400, 160) +
+        titre('BOING !', 520, 100, 66, '#E8553E', -6) +
+        bulle(210, 210, 'Qui a éteint la lumière ?', 310),
+      texte: "Hop ! Poupou retourne une grande <b>boîte</b> sur Coin-Coin, juste pour rire. « Coin ? Qui a éteint la <b>lumière</b> ? » Et voilà la boîte qui se met à marcher, sur deux petites pattes orange ! Elle va tout droit… <b>BOING !</b> Dans le sapin !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 40, 40, 110) + u('nuage', 650, 50, 110) + neige() + flocons(14, false) +
+        u('paquetsapin', 40, 168, 150) +
+        u('grangecadeau', 230, 90, 350) +
+        u('paquetbrouette', 590, 330, 180) +
+        u('poupourit', 350, 420, 120) +
+        u('caramelsurpris', 70, 422, 160) +
+        bulleD(50, 350, 'Oh non…', 140) +
+        bulle(445, 365, 'Oh SI !', 130),
+      texte: "Tout est plus beau en cadeau ! <b>SCRITCH !</b> Le sapin. <b>SCRATCH !</b> La brouette. Il reste encore du papier… Poupou regarde la <b>grange</b>. « Oh non… » dit Caramel. « Oh <b>SI</b> ! » Et hop ! Voilà le plus <b>GROS</b> paquet cadeau du monde !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 330, 30, 110) + neige() + flocons(24, false) +
+        maison(10, 150, 0.95) +
+        u('grangecadeau', 540, 120, 240) +
+        u('hamidsurpris', 220, 210, 150) + surprise(272, 200) + u('panier', 150, 420, 110) +
+        vacheCadeau('marguerite', 380, 330, 250, { flip: true }) +
+        u('poupououps', 670, 400, 110, { flip: true }) +
+        bulle(300, 110, 'Où est ma GRANGE ?!', 280) +
+        bulle(400, 270, 'Meuh !', 120),
+      texte: "Papi Hamid redescend du grenier et ouvre la porte. Il ouvre aussi de <b>grands yeux</b> ! Où est le sapin ? Où est la brouette ? Où est la <b>GRANGE</b> ?! Il n’y a que des cadeaux partout. Et l’un d’eux lui dit : « <b>Meuh !</b> »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 620, 40, 120) + neige() + flocons(30) +
+        u('boutspapier', 210, 440, 250) +
+        papiPassoire('hamid', 260, 190, 156) +
+        u('botte', 110, 390, 80) + u('seau', 30, 420, 80) +
+        bouts([[170, 340, J, 20], [220, 290, R, -20], [450, 300, V, 40], [470, 390, J, -10], [100, 350, R, 70]]) +
+        u('paquetrouge', 490, 420, 80) + u('paquetvert', 570, 440, 70) +
+        u('poupououps', 660, 380, 120, { flip: true }) +
+        titre('CRAC ! CRAC ! CRAC !', 290, 90, 44, '#E8483F', -4) +
+        bulle(430, 170, 'Ce n’est PAS mon chapeau !', 345),
+      texte: "Il neige sur la tête de Papi. « Brrr ! Où est mon <b>chapeau</b> ? » Il ouvre un paquet. <b>CRAC !</b> Une botte ! Un autre. <b>CRAC !</b> Un seau ! Encore un. <b>CRAC !</b> Une passoire ! Bon… il met la <b>passoire</b> sur sa tête. Et toi, tu sais où est le chapeau ?"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 120) + u('nuage', 640, 60, 100) + neige() +
+        u('paquetsapin', 30, 212, 130) +
+        u('paquetcanard', 600, 320, 150, { rot: 8 }) + vite(596, 380) +
+        `<g transform="rotate(9 445 420)">${papiPassoire('hamid', 370, 180, 150)}</g>` + vite(380, 300, 0.9) +
+        u('poupou', 210, 360, 120, { rot: 6 }) +
+        u('caramel', 40, 400, 160) +
+        titre('TIP TAP TIP TAP !', 560, 84, 46, '#FF9F1C', -4) +
+        bulleD(170, 120, 'Attrapez ce cadeau !', 265),
+      texte: "Soudain, un paquet se lève… et il se <b>SAUVE</b> ! <b>Tip tap, tip tap !</b> « Un cadeau qui <b>court</b> ?! » crie Papi. Il court derrière le cadeau. Poupou court derrière Papi. Caramel court derrière Poupou. Et ils font trois fois le tour du sapin !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 50, 120) + neige() + flocons(16, false) +
+        canardChapeau(395, 360, 145) +
+        u('paquetcarton', 396, 122, 184, { rot: -8 }) +
+        `<g stroke="#FFB020" stroke-width="6" stroke-linecap="round"><path d="M390 410 l-26 -10 M400 372 l-20 -20"/></g>` +
+        papiPassoire('hamidsurpris', 560, 210, 150) +
+        u('poupourit', 170, 370, 130) +
+        u('caramelsurpris', 0, 400, 165) +
+        titre('SURPRISE !', 250, 90, 62, '#E8483F', -4) +
+        bulleD(140, 270, 'Coin ! Joyeux Noël !', 260),
+      texte: "Ouf, attrapé ! Papi soulève la boîte, tout doucement… <b>SURPRISE !</b> Dessous, il y a un <b>chapeau</b>. Et sous le chapeau, il y a <b>Coin-Coin</b> ! « Coin ! Joyeux Noël ! » Papi rit si fort que la passoire saute sur sa tête : <b>DING ! DING !</b>"
+    },
+    {
+      scene: () => dedans({ fx: 560 }) +
+        u('table', 220, 320, 360) +
+        u('paquetpatch', 250, 249, 88) + u('paquetpatchbleu', 350, 249, 88) + u('potconfiture', 456, 268, 66) +
+        papi('hamid', 590, 190, 144, { flip: true }) +
+        u('poupououps', 80, 350, 130) +
+        u('boutspapier', 270, 480, 190) + u('scotch', 480, 496, 48) +
+        u('coincoin', 560, 460, 64, { flip: true }) +
+        bulleD(20, 250, 'Pardon, Papi…', 195) +
+        bulleD(390, 110, 'Ils sont rigolos !', 215),
+      texte: "Poupou baisse la tête : « <b>Pardon</b>, Papi. J’ai tout pris sans t’attendre… et il n’y a plus de papier pour les voisins ! » Alors elle <b>répare</b>. Elle déballe la ferme, lisse les petits bouts et les colle ensemble. Un bout rouge, un bout jaune, un bout vert… Ce sont les paquets les plus <b>rigolos</b> du village !"
+    },
+    {
+      scene: () => dedans({ fx: 60, tableau: false }) +
+        u('fauteuil', 400, 170, 290) +
+        papi('hamid', 474, 130, 140) +
+        u('paquetvide', 500, 268, 88) +
+        u('poupourit', 290, 360, 120) +
+        u('caramel', 60, 390, 165) + u('coincoin', 690, 440, 74, { flip: true }) +
+        u('coeur', 440, 80, 34, { rot: -12 }) + u('coeur', 660, 130, 36, { rot: 12 }) + u('coeur', 620, 180, 26, { rot: 18 }) + u('coeur', 400, 140, 28, { rot: -16 }) +
+        titre('SMACK !', 665, 110, 60, '#FF6F8E', -6) +
+        bulleD(80, 285, 'Il est plein de BISOUS !', 300),
+      texte: "Le soir, Poupou apporte à Papi un <b>tout petit</b> paquet. Il l’ouvre… « Mais ? Il est <b>vide</b> ! » « Mais non, Papi ! Il est plein de <b>BISOUS</b> ! » <b>SMACK ! SMACK ! SMACK !</b> Caramel regarde au fond de la boîte : « Et… il n’y a pas un <b>biscuit</b>, avec les bisous ? » Et tout le monde éclate de <b>rire</b> !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

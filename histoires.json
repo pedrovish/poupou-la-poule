@@ -1158,5 +1158,16 @@
     "couleur": "#DDF3EE",
     "objet": "cubeetoile",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 50,
+    "titre": "Poupou et les paquets cadeaux",
+    "resume": "SCRITCH ! SCRATCH ! Poupou trouve que tout est plus beau en paquet cadeau… alors elle emballe TOUTE la ferme ! Un fauteuil qui fait groin, une vache avec un gros nœud, une boîte qui se sauve sur deux pattes, une passoire en guise de chapeau… Que va dire Papi Hamid ?",
+    "date": "2026-12-17",
+    "fichier": "/histoires/50-les-paquets-cadeaux.html",
+    "couleur": "#E3F1FB",
+    "objet": "grangecadeau",
+    "neige": true
   }
 ]

@@ -1227,5 +1227,18 @@
     "couleur": "#FFF1C2",
     "objet": "toboggan",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 51,
+    "titre": "Paillette et le bonnet troué",
+    "resume": "POC ! Il fait si froid au pays des Nuages-Doux… mais chaque fois que Paillette met un bonnet, sa corne fait un trou ! Un bonnet-collier, une gamelle sur les yeux, un nuage-chapeau qui neige, un bonnet géant à pattes… Qui trouvera la bonne idée ?",
+    "date": "2026-12-18",
+    "fichier": "/histoires/51-le-bonnet-troue.html",
+    "couleur": "#FFE6E0",
+    "objet": "bonnetrouge",
+    "heros": "paillette",
+    "planche": "/assets/enfants/chadia.svg",
+    "neige": true
   }
 ]

@@ -14,5 +14,7 @@ ajouterPlanche('/assets/enfants/chadia.svg', {
   baguettemagique: 200 / 60, brioche: 0.8,
   etincelle: 1, etincelletriste: 1, etincellerit: 1, nuagedoudoudort: 180 / 300, ailespoule: 220 / 240,
   perlehic: 260 / 220, meduse: 140 / 100, scenecoquille: 262 / 360,
-  berlingot: 210 / 200, berlingottriste: 210 / 200, berlingotrit: 210 / 200, berlingotsurpris: 210 / 200, berlingotsouffle: 210 / 200, rosechantilly: 280 / 200, pistachechantilly: 140 / 160, pistachemoustache: 140 / 160, paillettefraise: 290 / 240, tourbillon: 110 / 100, tourbillonrose: 110 / 100, gateauchateau: 284 / 240, gateauchateaudecore: 284 / 240, tablefete: 140 / 320, bolvide: 110 / 160, rideau: 346 / 200
+  berlingot: 210 / 200, berlingottriste: 210 / 200, berlingotrit: 210 / 200, berlingotsurpris: 210 / 200, berlingotsouffle: 210 / 200, rosechantilly: 280 / 200, pistachechantilly: 140 / 160, pistachemoustache: 140 / 160, paillettefraise: 290 / 240, tourbillon: 110 / 100, tourbillonrose: 110 / 100, gateauchateau: 284 / 240, gateauchateaudecore: 284 / 240, tablefete: 140 / 320, bolvide: 110 / 160, rideau: 346 / 200,
+  bonnetrouge: 90 / 100, bonnetvert: 90 / 100, paillettebonnet: 220 / 240, paillettecollier: 220 / 240, paillettemuseau: 220 / 240,
+  paillettegamelle: 220 / 240, paillettecacheoreilles: 220 / 240, pistachebonnet: 140 / 160, bonnetgeant: 250 / 240
 });

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paillette et le bonnet troué</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/chadia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// une petite étoile scintillante à 4 branches
+const brille = (x, y, r = 10, c = '#FFD43B') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+const brilles = pts => pts.map(([x, y, r, c]) => brille(x, y, r, c)).join('');
+// des flocons : [x, y, taille]
+const flocons = pts => pts.map(([x, y, w]) => u('flocon', x, y, w)).join('');
+// la neige posée sur les collines
+const solNeige = () => '<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F2F8FF"/>' +
+  '<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#DDEBF7"/>';
+const hiver = (moment = 'jour', derriere = '') => decor(moment, derriere) + solNeige();
+const zzz = (x, y) => titre('Z', x, y, 30, '#8E5BD0') + titre('z', x + 26, y - 26, 24, '#8E5BD0') + titre('z', x + 46, y - 48, 18, '#8E5BD0');
+// Paillette (x, y, largeur w) avec un ou plusieurs calques par-dessus (même viewBox)
+const paillette = (x, y, w, sorte = 'paillette', calques = [], o = {}) => u(sorte, x, y, w, o) + calques.map(c => u(c, x, y, w, o)).join('');
+// la tête de Paillette (non retournée) : point de la planche (px, py) -> point de la scène
+const tete = (x, y, w, px, py) => [x + px * w / 240, y + py * w / 240];
+// Pistache avec son bonnet troué (les oreilles passent dans les trous)
+const pistacheBonnet = (x, y, w, sorte = 'pistacherit', o = {}) => u(sorte, x, y, w, o) + u('pistachebonnet', x, y, w, o);
+// Poupou avec son bonnet de Noël
+const poupouBonnet = (x, y, w, sorte = 'poupou', o = {}) => u(sorte, x, y, w, o) + u('bonnetpoupou', x, y, w, o);
+// le panier de Poupou, plein de bonnets
+const panierBonnets = (x, y, w = 120) => u('bonnetvert', x + w * .42, y - w * .3, w * .5, { rot: 14 }) + u('bonnetrouge', x + w * .08, y - w * .28, w * .52, { rot: -12 }) + u('panier', x, y, w);
+// une lueur douce (corne magique, lanterne…)
+const lueur = (cx, cy, r, id = 'lueur') =>
+  `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#FFF6C8" stop-opacity=".95"/><stop offset=".45" stop-color="#FFE98A" stop-opacity=".45"/><stop offset="1" stop-color="#FFE98A" stop-opacity="0"/></radialGradient></defs>` +
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id})"/>`;
+// de la neige posée sur le museau de Paillette
+const neigeMuseau = (x, y, w) => {
+  const [cx, cy] = tete(x, y, w, 204, 74), k = w / 240;
+  return `<path d="M${cx - 20 * k} ${cy + 4 * k} C${cx - 18 * k} ${cy - 10 * k} ${cx - 4 * k} ${cy - 14 * k} ${cx + 4 * k} ${cy - 8 * k} C${cx + 14 * k} ${cy - 14 * k} ${cx + 24 * k} ${cy - 4 * k} ${cx + 22 * k} ${cy + 4 * k}Z" fill="#fff" stroke="#A9C8E8" stroke-width="3" stroke-linejoin="round"/>`;
+};
+// Doudou le nuage tout petit, posé sur la tête de Paillette comme un chapeau
+const chapeauNuage = (x, y, w, sorte = 'nuagedoudou') => {
+  const [cx, cy] = tete(x, y, w, 172, 40), l = 150 * w / 240;
+  return u(sorte, cx - l / 2, cy - l * .5, l);
+};
+
+lancerHistoire({
+  numero: 51,
+  titre: "Paillette et le bonnet troué",
+  sous: 'Une histoire magique pour Chadia',
+  morale: "Chacun a sa forme à lui : une corne, deux oreilles pointues, un nuage tout rond… Il suffit de chercher ensemble l’idée qui lui va. Et même un trou, ça peut servir !",
+  couverture: () => hiver() + u('nuage', 560, 40, 120) +
+    flocons([[60, 60, 26], [250, 40, 20], [470, 90, 22], [720, 150, 24], [120, 220, 18]]) +
+    u('chateau', 10, 140, 180) +
+    paillette(230, 230, 260, 'pailletterit', ['paillettebonnet']) +
+    titre('POC !', 520, 170, 72, '#E8553E', 8) + brilles([[468, 210, 12], [500, 236, 8, '#fff']]) +
+    pistacheBonnet(520, 365, 130) +
+    poupouBonnet(680, 372, 105, 'poupourit', { flip: true }),
+  fin: () => hiver('nuit', u('lune', 650, 40, 70)) +
+    flocons([[60, 70, 24], [210, 140, 18], [340, 60, 22], [470, 120, 20], [560, 60, 20]]) +
+    u('chateau', 10, 150, 170) +
+    u('nuagedoudoudort', 560, 200, 220) + u('bonnetvert', 638, 168, 70, { rot: 12 }) + zzz(540, 250) +
+    paillette(200, 262, 210, 'pailletterit', ['paillettecacheoreilles']) +
+    pistacheBonnet(420, 372, 115) +
+    poupouBonnet(560, 378, 100, 'poupourit') +
+    bulle(250, 160, 'Bonne nuit, Chadia !', 280) + coeurs(690, 380),
+  pages: [
+    {
+      scene: () => hiver() + u('nuage', 360, 40, 110) + vent(470, 70, .6) +
+        flocons([[300, 150, 20], [460, 210, 18], [740, 60, 22]]) +
+        u('chateau', 10, 150, 170) +
+        paillette(170, 262, 210, 'paillettetriste') + titre('Brrr !', 300, 230, 44, '#3F8EDB', -6) +
+        u('pistache', 400, 376, 105, { flip: true }) +
+        poupouBonnet(530, 378, 100, 'poupourit', { flip: true }) + panierBonnets(640, 380, 120) +
+        bulle(470, 270, 'Des bonnets !', 170),
+      texte: "Au pays des <b>Nuages-Doux</b>, il fait très, très froid. <b>Brrr !</b> Paillette, la petite licorne, a les oreilles toutes gelées. Mais voici <b>Poupou</b>, avec un gros panier. « Papi Hamid a tricoté des <b>bonnets</b> ! Un rouge pour toi, Paillette, et un vert pour <b>Pistache</b> ! »"
+    },
+    {
+      scene: () => hiver() + u('nuage', 560, 40, 120) +
+        flocons([[90, 70, 22], [430, 60, 20], [720, 170, 22]]) +
+        u('chateau', 10, 150, 170) +
+        paillette(200, 250, 230, 'pailletterit', ['paillettebonnet']) +
+        titre('POC !', 470, 220, 66, '#E8553E', 8) + brilles([[420, 255, 10], [452, 282, 7, '#fff']]) +
+        u('pistachesurpris', 500, 376, 105, { flip: true }) +
+        poupouBonnet(650, 378, 100, 'poupou', { flip: true }) + quoi(660, 360, .8),
+      texte: "Paillette enfile son bonnet rouge. Elle tire, elle tire… <b>POC !</b> Sa corne a fait un <b>trou</b> tout en haut ! « Oh ! Un bonnet avec une corne qui dépasse ! » dit Poupou. Paillette secoue la tête, toute fière. « Regardez comme il me va bien ! »"
+    },
+    {
+      scene: () => hiver() + u('nuage', 60, 40, 110) +
+        flocons([[300, 60, 20], [620, 50, 22], [740, 160, 18]]) +
+        paillette(140, 250, 230, 'paillettetriste', ['paillettecollier', 'paillettemuseau']) +
+        titre('FLOP !', 150, 230, 54, '#E8553E', -8) + titre('Mmmf ! Mmmf !', 480, 262, 36, '#4E9A40', 6) +
+        u('pistacherit', 450, 376, 105, { flip: true }) +
+        poupouBonnet(620, 378, 100, 'poupourit', { flip: true }) + titre('Hi hi hi !', 680, 340, 30, '#8E5BD0', 4),
+      texte: "Mais le trou grandit, grandit… et <b>FLOP !</b> Le bonnet glisse jusqu’à son cou. C’est un <b>bonnet-collier</b> ! « Prends le mien ! » dit Pistache. Paillette enfile le bonnet vert tout doucement, pour ne pas le trouer… et le voilà sur son <b>museau</b> ! « <b>Mmmf ! Mmmf !</b> »"
+    },
+    {
+      scene: () => hiver() + u('nuage', 260, 40, 110) +
+        flocons([[60, 80, 20], [520, 60, 22], [740, 120, 20]]) +
+        u('pistacherit', 20, 376, 105) + poupouBonnet(130, 378, 95, 'poupourit') +
+        paillette(250, 262, 210, 'paillette', ['paillettegamelle']) +
+        titre('CLONG !', 330, 220, 50, '#4E9A40', -6) +
+        u('nuagedoudou', 500, 250, 270) +
+        titre('BOING !', 640, 220, 56, '#E8553E', 8) + vent(430, 300, .35),
+      texte: "Pistache a une autre idée : sa <b>gamelle</b> ! « Elle est toute dure. Ta corne ne pourra pas la trouer ! » <b>CLONG !</b> Oh oh… la gamelle descend jusque sur ses yeux. Paillette ne voit plus rien ! Elle avance à gauche… à droite… et <b>BOING !</b> en plein dans <b>Doudou le nuage</b>."
+    },
+    {
+      scene: () => hiver() + u('nuage', 600, 40, 110) +
+        paillette(220, 262, 220, 'paillette') + neigeMuseau(220, 262, 220) + chapeauNuage(220, 262, 220) +
+        flocons([[355, 205, 24], [420, 250, 20], [290, 250, 20], [440, 305, 18], [320, 300, 16], [250, 215, 18]]) +
+        titre('Un chapeau qui neige !', 400, 140, 40, '#8E5BD0', -3) +
+        poupouBonnet(520, 378, 100, 'poupourit', { flip: true }) +
+        u('pistacherit', 650, 376, 105, { flip: true }),
+      texte: "« Je vais être ton chapeau ! » dit Doudou. Il se fait tout petit, tout petit, et se pose sur la tête de Paillette. Oh, c’est doux ! Mais Doudou est un nuage d’hiver… et il se met à <b>NEIGER</b> ! Sur les oreilles, sur le museau… « Un <b>chapeau qui neige</b> ! » rit Poupou."
+    },
+    {
+      scene: () => hiver() + u('nuage', 40, 40, 110) +
+        u('bonnetgeant', 260, 190, 240) +
+        titre('POUF !', 200, 170, 56, '#8E5BD0', -8) + brilles([[150, 210, 12], [230, 120, 9, '#fff'], [560, 140, 10]]) +
+        titre('POC !', 470, 190, 48, '#E8553E', 10) +
+        poupouBonnet(560, 378, 100, 'poupou', { flip: true }) + quoi(570, 360, .8) +
+        u('pistachesurpris', 660, 376, 105, { flip: true }) +
+        bulle(530, 250, 'Paillette ? Où es-tu ?', 250),
+      texte: "Paillette fait briller sa corne : <b>TING !</b> « Un bonnet magique, vite ! » <b>POUF !</b> Un bonnet tombe du ciel… un bonnet <b>GÉANT</b> ! On ne voit plus que quatre pattes et une queue qui se promènent. « Paillette ? Où es-tu ? » Et tout en haut… <b>POC !</b> Encore un trou !"
+    },
+    {
+      scene: () => hiver('coucher', u('soleil', 560, 280, 110)) +
+        u('chateau', 10, 150, 170) +
+        paillette(200, 262, 210, 'paillettetriste') +
+        u('princesse', 400, 226, 165, { flip: true }) + coeurs(380, 250) +
+        u('pistache', 560, 376, 100, { flip: true }) +
+        poupouBonnet(670, 378, 95, 'poupou', { flip: true }) +
+        bulle(250, 165, 'Ma corne fait des trous…', 300),
+      texte: "Paillette sort du bonnet géant, toute triste. « Ma corne fait des trous <b>partout</b>… J’aimerais être une licorne <b>sans corne</b>. » <b>Princesse Rose</b> arrive en courant. « Sans corne ? Oh non ! C’est ta corne qui fait la neige et la magie ! » Et elle lui fait un gros <b>câlin</b>."
+    },
+    {
+      scene: () => hiver('coucher', u('soleil', 600, 280, 110)) +
+        u('princesse', 30, 226, 165) +
+        `<path d="M235 250 C320 200 430 220 470 280 C500 330 440 380 360 370" fill="none" stroke="#FFD43B" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 16"/>` +
+        paillette(300, 262, 210, 'paillette') +
+        brilles([[250, 245, 12], [320, 215, 10, '#fff'], [410, 222, 13], [480, 270, 10, '#FF9EC4'], [470, 330, 12], [380, 372, 9, '#fff'], [300, 230, 7, '#FF9EC4']]) +
+        poupouBonnet(560, 378, 100, 'poupou', { flip: true }) + titre('!', 590, 360, 64, '#E8553E', 10) +
+        u('pistache', 660, 376, 100, { flip: true }) +
+        bulle(60, 160, 'A-bra-ca-da-bra…', 230),
+      texte: "Poupou réfléchit très fort… « J’ai une idée ! On ne cache pas ta corne… on cache seulement tes <b>oreilles</b> ! » Princesse Rose lève sa baguette. Cette fois, elle dit sa formule magique <b>tout doucement</b> : « A-bra-ca-da-bra… » <b>TING !</b> Des étoiles tournent autour de Paillette."
+    },
+    {
+      scene: () => hiver() + u('nuage', 440, 40, 110) +
+        flocons([[60, 80, 22], [300, 60, 20], [620, 60, 22], [740, 170, 20]]) +
+        brilles([[90, 100, 8], [330, 90, 7, '#fff'], [650, 90, 8], [760, 200, 7, '#fff']]) +
+        u('princesserit', 20, 226, 165) +
+        paillette(210, 250, 230, 'pailletterit', ['paillettecacheoreilles']) +
+        titre('TING ! TING !', 500, 200, 44, '#FFB000', 6) +
+        poupouBonnet(560, 378, 100, 'poupourit', { flip: true }) +
+        u('pistacherit', 670, 376, 100, { flip: true }) +
+        titre('Hourra !', 230, 220, 40, '#E0608F', -8),
+      texte: "<b>POUF !</b> Deux <b>cache-oreilles</b> roses, tout doux, comme des pompons ! Les oreilles de Paillette sont bien au chaud… et sa corne est <b>libre</b> ! « Hourra ! » Paillette galope dans la neige, et sa corne fait <b>TING ! TING !</b> Les flocons brillent comme des étoiles."
+    },
+    {
+      scene: () => hiver() + u('chateau', 10, 150, 170) +
+        u('nuagedoudou', 470, 170, 260) + u('bonnetvert', 560, 128, 84, { rot: 10 }) + titre('HI HI HI !', 600, 120, 36, '#8E5BD0', 6) +
+        paillette(150, 262, 200, 'pailletterit', ['paillettecacheoreilles']) +
+        pistacheBonnet(360, 352, 140) + titre('Ouaf !', 420, 330, 40, '#E8553E', -6) +
+        poupouBonnet(600, 378, 100, 'poupourit', { flip: true }),
+      texte: "Et les bonnets troués ? Pistache essaie le rouge… Ses deux oreilles passent pile dans les <b>trous</b> ! « Ouaf ! Il est <b>parfait</b> pour moi ! » Et le bonnet vert, tout étiré ? Il va très bien à <b>Doudou</b>, qui n’arrête plus de rire. <b>HI HI HI !</b>"
+    },
+    {
+      scene: () => hiver('nuit', u('lune', 640, 40, 70)) +
+        flocons([[80, 90, 20], [330, 60, 18], [520, 130, 20], [750, 180, 18]]) +
+        u('chateau', 10, 150, 170) + `<path d="M210 470 C330 440 460 470 600 440 C680 425 740 430 800 420" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" opacity=".7"/>` +
+        lueur(...tete(230, 262, 210, 186, 18), 70) +
+        paillette(230, 262, 210, 'pailletterit', ['paillettecacheoreilles']) +
+        brilles([[tete(230, 262, 210, 186, 2)[0] + 18, 250, 9, '#fff'], [tete(230, 262, 210, 186, 2)[0] - 26, 262, 7, '#FFF6C8']]) +
+        poupouBonnet(480, 378, 100, 'poupourit') +
+        u('pistacherit', 630, 380, 95, { flip: true }) + u('pistachebonnet', 630, 380, 95, { flip: true }) +
+        bulle(470, 270, 'Même avec des trous !', 290),
+      texte: "Le soir, Poupou doit rentrer à la ferme. Paillette allume sa corne comme une petite <b>lanterne</b> pour lui montrer le chemin. « Dis merci à Papi Hamid ! Ses bonnets ont <b>tous</b> trouvé une tête ! » Poupou éclate de rire : « Même avec des <b>trous</b> ! » <b>HA HA HA !</b>"
+    }
+  ]
+});
+</script>
+</body>
+</html>

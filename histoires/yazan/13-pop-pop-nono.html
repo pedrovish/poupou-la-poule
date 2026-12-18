@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pop pop, Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le jardin : herbe, petit soleil et deux fleurs
+const jardin = () => decor('jour') + u('soleil', 680, 24, 100) +
+  u('fleur', 24, 440, 42) + u('fleur', 742, 440, 40);
+// petits traits de souffle
+const souffle = (d) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".95"/>`;
+// une bulle de savon (x, y = centre ; r = rayon)
+const b = (x, y, r) => u('bullesavon', x - r, y - r, 2 * r);
+// la chambre de Nono, la nuit (pour la fin)
+const chambreNuit = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#4E8A5E" stroke="#6BA87A" stroke-width="5"/>`;
+};
+lancerHistoire({
+  numero: 13,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Pop pop, Nono !',
+  morale: 'Fffff… pop ! Et un gros dodo ! 💛',
+  couverture: () => jardin() + u('nonosouffle', 90, 200, 300) +
+    souffle('M392 290 Q412 286 430 292 M390 312 Q410 312 428 320') +
+    b(500, 250, 42) + b(590, 190, 58) + b(470, 160, 30) + b(690, 300, 36) +
+    titre('Pop pop !', 400, 110, 110, '#FF6F91', -5),
+  fin: () => chambreNuit() +
+    u('lit', 60, 210, 500) + u('nonolit', 60, 210, 500) + u('flaconbulles', 600, 300, 96) +
+    titre('z', 290, 310, 40, '#FFF6C8') + titre('z', 320, 275, 30, '#FFF6C8') +
+    titre('Bonne nuit, les bulles !', 400, 140, 52, '#FFD43B'),
+  pages: [
+    {
+      scene: () => jardin() + u('nono', 60, 210, 240) + u('flaconbulles', 360, 120, 180) +
+        titre('Oh !', 620, 170, 120, '#FF9F43', 6),
+      texte: "Oh ! Des <b>bulles</b> !"
+    },
+    {
+      scene: () => jardin() + u('nonosouffle', 90, 160, 340) +
+        souffle('M432 262 Q454 258 474 266 M430 286 Q452 288 470 296') +
+        b(580, 250, 70) +
+        titre('Fffff…', 420, 120, 104, '#3F8EDB', -4),
+      texte: "<b>Fffff…</b> une bulle !"
+    },
+    {
+      scene: () => jardin() + u('nonooh', 150, 140, 360) +
+        u('popbulle', 424, 222, 120) + b(640, 250, 26) +
+        titre('Pop !', 240, 150, 120, '#E8553E', -6),
+      texte: "<b>Pop</b> ! Sur le nez !"
+    },
+    {
+      scene: () => jardin() + u('nonosouffle', 60, 190, 300) +
+        souffle('M368 278 Q388 274 406 280 M366 298 Q386 300 404 306') +
+        b(470, 240, 40) + b(560, 300, 50) + b(530, 160, 34) + b(650, 210, 46) + b(720, 320, 30) + b(620, 100, 26) + b(430, 330, 24) +
+        titre('Fffff…', 300, 120, 96, '#3F8EDB', -4),
+      texte: "<b>Fffff…</b> plein de bulles !"
+    },
+    {
+      scene: () => jardin() + u('nonohaut', 70, 230, 230) +
+        b(500, 200, 150) +
+        titre('Oooh !', 180, 130, 104, '#7A4FB8', -6),
+      texte: "<b>Oooh</b> ! Une grosse bulle !"
+    },
+    {
+      scene: () => jardin() + u('nonorit', 230, 160, 330) +
+        u('popbulle', 520, 110, 150) + u('popbulle', 120, 150, 90) + b(640, 330, 30) +
+        titre('Encore !', 400, 110, 110, '#FF6F91', -4),
+      texte: "<b>Pop</b> ! <b>Encore</b>, Nono !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

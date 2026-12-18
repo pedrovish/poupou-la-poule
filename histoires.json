@@ -1287,5 +1287,16 @@
     "objet": "pimentchante",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 13,
+    "titre": "Pop pop, Nono !",
+    "resume": "Oh ! Des bulles ! Fffff… une bulle ! Pop, sur le nez ! Fffff… plein de bulles, et oooh, une grosse bulle ! Pop ! Encore, Nono !",
+    "date": "2026-12-18",
+    "fichier": "/histoires/yazan/13-pop-pop-nono.html",
+    "couleur": "#E3F1FF",
+    "objet": "flaconbulles",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

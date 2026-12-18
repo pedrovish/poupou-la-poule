@@ -1251,5 +1251,17 @@
     "couleur": "#FFE7C2",
     "objet": "clementine",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "axel",
+    "numero": 13,
+    "titre": "Zid, Didi le dauphin !",
+    "resume": "« Fin howa, rih ? » Plus de vent… Le petit bateau de Loulou ne bouge plus ! Loulou souffle, Requinou pousse… rien. Mais PLOUF, HOP ! Voilà Didi le dauphin : « Mat-khafch ! » Zid, Didi, zid !",
+    "date": "2026-12-18",
+    "fichier": "/histoires/axel/13-zid-didi-le-dauphin.html",
+    "couleur": "#D6F1FF",
+    "objet": "dauphinrit",
+    "planche": "/assets/enfants/axel.svg",
+    "mer": true
   }
 ]

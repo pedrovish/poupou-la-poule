@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zid, Didi le dauphin !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// la mer vue du bord : le ciel, la grande mer bleue (soir = coucher de soleil)
+const plage = (derriere = '', soir = false) => {
+  const c = soir ? ['#FFB88A', '#FFE3B8', '#6FA8D8', '#3F6FB0'] : ['#8FD3FF', '#E4F6FF', '#5CC3EE', '#2F8FCF'];
+  return `<defs><linearGradient id="cielp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>` +
+    `<linearGradient id="merp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient></defs>` +
+    `<rect width="800" height="300" fill="url(#cielp)"/>${derriere}<rect y="250" width="800" height="310" fill="url(#merp)"/><path d="M0 250 H800" stroke="#fff" stroke-width="3" opacity=".6"/>`;
+};
+// une vague devant le bateau (il flotte), puis le sable
+const vague = (y, c = '#4DB4E4') => {
+  let d = `M0 ${y}`; for (let i = 0; i < 10; i++) d += ` q20 -16 40 0 t40 0`;
+  return `<path d="${d} V560 H0Z" fill="${c}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+};
+const sable = () => `<path d="M0 452 C160 426 360 446 520 428 C640 416 740 424 820 414 L820 580 L-20 580 L-20 454Z" fill="#F4D99B" stroke="#fff" stroke-width="7"/>` +
+  `<g fill="#E3C27F"><circle cx="60" cy="530" r="5"/><circle cx="300" cy="540" r="4"/><circle cx="470" cy="520" r="5"/><circle cx="730" cy="535" r="4"/></g>`;
+// le petit bateau de Loulou, avec Baba Loup et Loulou assis dedans (gilets de sauvetage).
+// o.mou = voile toute molle (plus de vent) ; baba / loulou = variantes (babalouprit, louloutriste…)
+const enBateau = (x, y, w, o = {}) => {
+  const k = w / 340, baba = o.baba || 'babaloup', loulou = o.loulou || 'loulou';
+  return u(o.mou ? 'bateaumou' : 'bateau', x, y, w) +
+    u(baba, x - 2 * k, y + 56 * k, 150 * k) + u('gilet', x - 2 * k, y + 56 * k, 150 * k) +
+    u(loulou, x + 100 * k, y + 86 * k, 112 * k) + u('gilet', x + 100 * k, y + 86 * k, 112 * k) +
+    u('coque', x, y, w);
+};
+// des traits de vitesse derrière
+const vitesse = (x, y) => `<g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".95"><path d="M${x} ${y} h-40 M${x - 10} ${y + 26} h-50 M${x} ${y + 52} h-36"/></g>`;
+// des éclaboussures (PLOUF !)
+const plouf = (x, y, k = 1) => `<g fill="#E8F9FF" stroke="#fff" stroke-width="3" stroke-linejoin="round">` +
+  `<path d="M${x - 50 * k} ${y} q${-10 * k} ${-40 * k} ${4 * k} ${-58 * k} q${6 * k} ${30 * k} ${16 * k} ${46 * k}Z"/>` +
+  `<path d="M${x - 12 * k} ${y} q${-4 * k} ${-56 * k} ${12 * k} ${-76 * k} q${10 * k} ${36 * k} ${8 * k} ${70 * k}Z"/>` +
+  `<path d="M${x + 30 * k} ${y} q${10 * k} ${-38 * k} ${30 * k} ${-50 * k} q${-2 * k} ${30 * k} ${-10 * k} ${48 * k}Z"/></g>` +
+  `<g fill="#E8F9FF"><circle cx="${x - 70 * k}" cy="${y - 70 * k}" r="${7 * k}"/><circle cx="${x + 68 * k}" cy="${y - 74 * k}" r="${6 * k}"/><circle cx="${x + 2 * k}" cy="${y - 100 * k}" r="${6 * k}"/></g>`;
+// un petit souffle qui sort de la bouche
+const souffle = (x, y) => `<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".95"><path d="M${x} ${y} q14 -6 26 0 M${x + 4} ${y + 14} q12 -4 20 0"/></g>`;
+
+lancerHistoire({
+  numero: 13,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Zid, Didi le dauphin !",
+  morale: "Quand on est coincé, un ami vient aider. <b>Zid</b>, Didi&nbsp;! <b>Choukran bzaf</b>&nbsp;!",
+  couverture: () => plage(u('soleil', 40, 20, 110)) + u('nuage', 560, 30, 130) +
+    enBateau(60, 150, 400, { baba: 'babalouprit', loulou: 'loulourit' }) +
+    u('dauphinrit', 500, 175, 250, { rot: -22 }) + vague(420) + plouf(600, 440, 0.8) +
+    titre('Zid, Didi !', 600, 120, 70, '#3F8EDB', -5),
+  fin: () => plage(u('soleil', 560, 140, 150), true) + u('nuage', 40, 40, 110) +
+    u('dauphinrit', 460, 330, 220, { rot: -10 }) + vague(420, '#5B93C9') + sable() +
+    u('babalouprit', 30, 265, 210) + u('gilet', 30, 265, 210) +
+    u('loulourit', 210, 345, 150) + u('gilet', 210, 345, 150) +
+    coeurs(380, 300) + bulle(140, 160, 'Choukran, Didi !', 240),
+  pages: [
+    {
+      scene: () => plage(u('soleil', 640, 20, 110)) + u('nuage', 30, 30, 120) +
+        vent(20, 120, 1) + enBateau(220, 130, 420, { baba: 'babalouprit', loulou: 'loulourit' }) + vague(420) +
+        vitesse(200, 360) +
+        titre('FFFOU !', 130, 440, 70, '#3F8EDB', -6) +
+        bulle(300, 70, 'Yallah !', 140),
+      texte: "FFFOU&nbsp;! Le vent souffle&nbsp;: <b>rih</b>&nbsp;! Le petit <b>bateau</b> de Loulou file sur l’eau."
+    },
+    {
+      scene: () => plage(u('soleil', 640, 20, 110)) + u('nuage', 30, 30, 120) +
+        enBateau(190, 130, 420, { mou: true, loulou: 'louloutriste' }) + vague(420) +
+        bulle(60, 90, 'Fin howa, rih ?', 220) +
+        titre('Oh…', 680, 300, 74, '#7FB8EC', 6),
+      texte: "Oh&nbsp;! Plus de vent. Le bateau ne bouge plus. «&nbsp;<b>Fin howa, rih</b>&nbsp;? Où est le vent&nbsp;?&nbsp;»"
+    },
+    {
+      scene: () => plage(u('soleil', 640, 20, 110)) + u('nuage', 30, 30, 120) +
+        enBateau(190, 130, 420, { mou: true }) + souffle(442, 292) + vague(420) +
+        titre('fff… fff…', 650, 230, 54, '#7FB8EC', -4),
+      texte: "Loulou souffle, souffle&nbsp;: fff… fff… Oh, c’est tout <b>petit</b>. Le bateau ne bouge pas."
+    },
+    {
+      scene: () => plage(u('soleil', 640, 20, 110)) + u('nuage', 30, 30, 120) +
+        enBateau(300, 130, 420, { mou: true, loulou: 'louloutriste' }) +
+        u('requinoutriste', 110, 300, 250) + vague(420) +
+        titre('POUSSE !', 190, 250, 66, '#E8483F', -6),
+      texte: "Voilà <b>Requinou</b>&nbsp;! Il pousse, pousse… Pfff&nbsp;! C’est trop lourd."
+    },
+    {
+      scene: () => plage() + u('nuage', 20, 40, 110) +
+        enBateau(30, 130, 400, { mou: true }) +
+        u('dauphinrit', 470, 150, 270, { rot: -25 }) + vague(420) + plouf(590, 440) +
+        titre('HOP !', 660, 130, 80, '#FFB020', 8) +
+        bulle(290, 60, 'Mat-khafch !', 190),
+      texte: "PLOUF&nbsp;! <b>HOP</b>&nbsp;! C’est <b>Didi le dauphin</b>. «&nbsp;<b>Mat-khafch</b>, Loulou&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => plage(u('soleil', 640, 20, 110)) + u('nuage', 560, 120, 100) +
+        u('dauphinrit', 50, 300, 250, { rot: 8 }) + enBateau(245, 130, 420, { mou: true, baba: 'babalouprit', loulou: 'loulourit' }) + vague(420) +
+        vitesse(120, 300) +
+        titre('ZOU ZOU !', 420, 90, 70, '#3F8EDB', -5) +
+        bulle(40, 150, 'Zid, Didi ! Zid !', 230),
+      texte: "Didi pousse avec son nez. «&nbsp;<b>Zid</b>, Didi&nbsp;! <b>Zid</b>&nbsp;!&nbsp;» Le bateau avance&nbsp;!"
+    },
+    {
+      scene: () => plage(u('soleil', 640, 20, 110)) + u('nuage', 30, 30, 120) +
+        u('dauphinrit', 480, 295, 260) + vague(400) + sable() +
+        u('babalouprit', 20, 250, 220) + u('gilet', 20, 250, 220) +
+        u('loulourit', 215, 335, 160) + u('gilet', 215, 335, 160) +
+        coeurs(390, 270) + bulle(170, 120, 'Choukran bzaf, Didi !', 290),
+      texte: "Voilà la plage&nbsp;! «&nbsp;<b>Choukran bzaf</b>, Didi&nbsp;! Merci beaucoup&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => plage(u('soleil', 20, 15, 100)) + vent(150, 60, 0.8) +
+        enBateau(40, 130, 400, { baba: 'babalouprit', loulou: 'loulourit' }) +
+        u('dauphinrit', 470, 130, 260, { rot: -28 }) + u('requinourit', 600, 345, 180) + vague(430) + plouf(560, 450, 0.7) +
+        titre('HOP ! HOP !', 600, 100, 66, '#FFB020', 6) + coeurs(230, 110),
+      texte: "FFFOU&nbsp;! Le vent revient. Didi saute&nbsp;: <b>HOP</b>&nbsp;! <b>HOP</b>&nbsp;! Tout le monde rit&nbsp;!"
+    }
+  ]
+});
+</script>
+</body>
+</html>

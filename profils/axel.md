@@ -39,6 +39,8 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Bouhdi** — tout seul (n°12 : « Ana bouhdi… je suis tout seul »)
 - **Tlaâ !** — monte ! (n°12 : « Tlaâ, Loulou ! Monte ! »)
 - **Salam !** — bonjour ! (n°12 : « Salam, Loulou ! »)
+- **Rih** — le vent (n°13 : « Fin howa, rih ? Où est le vent ? »)
+- **Zid !** — encore ! vas-y, continue ! (n°13 : « Zid, Didi ! Zid ! »)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -74,6 +76,8 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `bebebaleine` — **Ploufi, le bébé baleine** : tout rond, bleu clair, grands yeux, joues roses, petit jet d’eau ; c’est le bébé de Baleinette. Variantes : `bebebaleinetriste` (larmes), `bebebaleinerit` (yeux fermés, rit). `baleinerit` — Baleinette qui rit (même viewBox que `baleine`). `queuebaleine` — la grande queue bleue dressée, qui dépasse derrière un rocher. Fonctions `cachette(x, w, rot)` (rocher + queue derrière), `bouge(x, y)` (la queue remue) et `jet(x, y, k)` dans l’histoire n°11.
 - `bus` — **Boubou le bus** : bus violet à bande jaune avec des yeux, un grand sourire, un cœur, quatre fenêtres pour les amis et une galerie sur le toit pour les bagages (« POUET POUET ! »), il emmène tout le monde. Fonction `boubou(x, yb, largeur, [passagers de l’arrière vers l’avant], {ballon})` (passagers découpés par les fenêtres : loulou, babaloup, crabe, tortue…) dans l’histoire n°12.
 - `arretbus` — le panneau jaune de l’arrêt de bus ; `ballonplage` — le **gros ballon de plage** de Loulou (rouge, jaune, bleu, blanc). Fonctions `plage()` (ciel, mer vue du bord), `vague(y)` (vague devant ceux qui nagent), `sable()` et `jet(x, y, h)` dans l’histoire n°12.
+- `bateau` — le **petit bateau à voile** de Loulou : coque rouge à bande blanche avec hublots et un cœur, mât en bois, voile crème à rayures jaunes gonflée par le vent, fanion bleu ; `bateaumou` (même viewBox : plus de vent, voile toute molle, fanion qui pend) ; `coque` (calque de la coque seule, à redessiner devant les passagers). `gilet` — calque de **gilet de sauvetage** orange (même viewBox que `loulou` / `babaloup` et leurs variantes) : sur l’eau, on le porte toujours. Fonction `enBateau(x, y, w, {mou, baba, loulou})` (Baba Loup et Loulou assis dedans avec leur gilet) dans l’histoire n°13.
+- `dauphin` — **Didi le dauphin** : dauphin bleu ciel au ventre blanc, grand œil rieur, joues roses, il saute très haut (« PLOUF ! HOP ! ») et pousse les bateaux avec son nez ; variante `dauphinrit` (yeux fermés, bouche ouverte). Fonctions `plage(derriere, soir)` (avec un ciel de coucher de soleil), `plouf(x, y, k)` (éclaboussures) et `souffle()` dans l’histoire n°13.
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
@@ -89,3 +93,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 10. Aouuu ! Loulou chante à la lune — la nuit, Baba Loup chante à la lune (AOUUUUU !) ; Loulou essaie mais ne fait qu’un tout petit « aou… », il est triste ; Tchoutchou et Pimpon essaient (TCHOU TCHOU ! PIN-PON ! ce n’est pas AOUUU) ; Baba Loup : « Mat-khafch ! On chante ensemble ? » ; grande respiration et AOUUUUUU tous les deux ; « Mezyan, Loulou ! », « Tsbah ala khir, l-qmer ! ».
 11. Ploufi cherche sa Mama — sous la mer, Ploufi le bébé baleine est triste (« Fin hiya Mama ? ») ; avec Loulou dans son sous-marin, il demande « C’est toi, Mama ? » au petit poisson, à Requinou, à Tata (« Lla ! ») ; la grande queue bleue dépasse derrière le rocher à chaque page (à trouver !) ; FLIP FLAP, c’est Baleinette : « Iyeh ! », gros câlin et PSCHHHH.
 12. Boubou le bus — Loulou a un ballon mais personne pour jouer (« Ana bouhdi… ») ; Baba Loup l’emmène voir les amis avec Boubou le bus (POUET POUET ! « Tlaâ ! ») ; à chaque STOP un ami monte (le crabe, puis Tata) ; à la mer, « Salam ! » de Requinou et Baleinette, et le grand jet d’eau fait sauter le ballon (PSCHHH ! HOP !).
+13. Zid, Didi le dauphin ! — en mer avec Baba Loup (gilets de sauvetage), le petit bateau de Loulou file au vent (FFFOU ! « Yallah ! ») ; plus de vent, la voile pend (« Fin howa, rih ? ») ; Loulou souffle (fff…), Requinou pousse : trop lourd ; PLOUF, HOP ! Didi le dauphin (« Mat-khafch ! ») pousse le bateau avec son nez (« Zid, Didi ! Zid ! » ZOU ZOU !) jusqu’à la plage (« Choukran bzaf ! ») ; le vent revient et Didi saute : HOP ! HOP !

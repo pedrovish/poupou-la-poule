@@ -1240,5 +1240,16 @@
     "heros": "paillette",
     "planche": "/assets/enfants/chadia.svg",
     "neige": true
+  },
+  {
+    "enfant": "bahia",
+    "numero": 14,
+    "titre": "Mimi et la petite clémentine",
+    "resume": "Miam ! C’est l’heure du goûter. Mais voilà Bobo, Piou et Zouzou… et une seule clémentine ! Pouêt ! Zouzou a une idée. Un, deux, trois, quatre, cinq… Et pourquoi Mimi a-t-elle un grand sourire orange ?",
+    "date": "2026-12-18",
+    "fichier": "/histoires/bahia/14-la-petite-clementine.html",
+    "couleur": "#FFE7C2",
+    "objet": "clementine",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

@@ -1013,4 +1013,46 @@
   <path d="M84 138 Q96 150 108 138" fill="none" stroke="#6B3A1E" stroke-width="4.5" stroke-linecap="round"/>
 </symbol>
 <!--/BAILLE-->
+<!--CLEMENTINE : le goûter partagé-->
+<symbol id="clementine" viewBox="0 0 120 120">
+  <ellipse cx="60" cy="114" rx="40" ry="4" fill="#000" opacity=".12"/>
+  <circle cx="60" cy="68" r="44" fill="#FF9A2E" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#F07F12" opacity=".55"><circle cx="40" cy="80" r="2.5"/><circle cx="52" cy="94" r="2.5"/><circle cx="76" cy="90" r="2.5"/><circle cx="86" cy="70" r="2.5"/><circle cx="66" cy="78" r="2.5"/><circle cx="36" cy="60" r="2.5"/><circle cx="72" cy="50" r="2.5"/><circle cx="88" cy="94" r="2"/></g>
+  <ellipse cx="44" cy="52" rx="12" ry="8" fill="#fff" opacity=".55" transform="rotate(-30 44 52)"/>
+  <path d="M58 26 C58 20 60 16 64 12" fill="none" stroke="#6B3A1E" stroke-width="5" stroke-linecap="round"/>
+  <path d="M64 18 C74 4 98 6 104 14 C94 26 74 28 64 18Z" fill="#6CC46C" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M68 18 C80 14 92 14 100 15" fill="none" stroke="#B8E8A0" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="clementinepelee" viewBox="0 0 120 120">
+  <ellipse cx="60" cy="114" rx="40" ry="4" fill="#000" opacity=".12"/>
+  <circle cx="60" cy="68" r="42" fill="#FFB347" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round"><path d="M60 64 C58 46 56 36 60 26"/><path d="M60 64 C76 54 88 52 100 58"/><path d="M60 64 C76 76 84 90 86 100"/><path d="M60 64 C52 82 46 96 40 102"/><path d="M60 64 C44 64 30 68 20 72"/><path d="M60 64 C48 52 40 42 30 38"/></g>
+  <circle cx="60" cy="64" r="6" fill="#FFF7EC" stroke="#E8A040" stroke-width="2"/>
+  <ellipse cx="42" cy="48" rx="9" ry="6" fill="#fff" opacity=".5" transform="rotate(-30 42 48)"/>
+</symbol>
+<symbol id="quartier" viewBox="0 0 60 40">
+  <path d="M6 28 C8 8 52 8 54 28 C44 36 16 36 6 28Z" fill="#FFB347" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14 24 C20 16 40 16 46 24" fill="none" stroke="#FFE2B0" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="22" cy="17" rx="5" ry="3" fill="#fff" opacity=".6"/>
+</symbol>
+<symbol id="peauclementine" viewBox="0 0 160 100">
+  <ellipse cx="80" cy="94" rx="68" ry="5" fill="#000" opacity=".12"/>
+  <path d="M28 82 C8 66 22 34 54 34 C84 34 96 60 84 76 C74 88 54 84 56 70 C58 60 70 60 72 66" fill="none" stroke="#6B3A1E" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 82 C8 66 22 34 54 34 C84 34 96 60 84 76 C74 88 54 84 56 70 C58 60 70 60 72 66" fill="none" stroke="#FF9A2E" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 76 C18 64 28 42 54 41" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M104 86 C100 70 112 58 128 62 C146 66 150 84 138 88 C128 92 112 92 104 86Z" fill="#FF9A2E" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M112 82 C112 72 122 68 132 72" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="mimipeau" viewBox="0 0 200 200">
+  <path d="M100 104 C114 120 158 120 172 102 C172 128 154 144 136 144 C116 144 100 130 100 104Z" fill="#FF9A2E" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M108 112 C122 124 152 124 164 110" fill="none" stroke="#FFF1D6" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#F07F12" opacity=".6"><circle cx="118" cy="132" r="2.2"/><circle cx="136" cy="137" r="2.2"/><circle cx="154" cy="130" r="2.2"/><circle cx="128" cy="126" r="1.8"/><circle cx="146" cy="126" r="1.8"/></g>
+</symbol>
+<symbol id="mimiquartier" viewBox="0 0 200 200">
+  <path d="M100 170 C106 152 116 140 126 134" fill="none" stroke="#6B3A1E" stroke-width="26" stroke-linecap="round"/>
+  <path d="M100 170 C106 152 116 140 126 134" fill="none" stroke="#FFE8C8" stroke-width="18" stroke-linecap="round"/>
+  <g transform="translate(118 106) scale(0.62)"><path d="M6 28 C8 8 52 8 54 28 C44 36 16 36 6 28Z" fill="#FFB347" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/><path d="M14 24 C20 16 40 16 46 24" fill="none" stroke="#FFE2B0" stroke-width="4" stroke-linecap="round"/></g>
+  <ellipse cx="132" cy="132" rx="16" ry="13" fill="#FFE8C8" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M124 122 v5 M132 120 v6 M140 122 v5" stroke="#6B3A1E" stroke-width="2.5" stroke-linecap="round"/>
+</symbol>
+<!--/CLEMENTINE-->
 </svg>

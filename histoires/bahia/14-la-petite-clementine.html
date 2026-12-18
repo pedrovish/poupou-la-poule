@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et la petite clémentine</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.97, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+const mimi = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.975, o);
+const bobo = (id, x, g, w, o = {}) => pose(id, x, g, w, 0.9, 0.96, o);
+const piou = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.95, o);
+const doudou = (x, g, w, o = {}) => pose('doudou', x, g, w, 1.2, 0.97, o);
+const zouzou = (id, x, g, w, o = {}) => pose(id, x, g, w, 240 / 280, 0.965, o);
+// la clémentine et ses morceaux
+const clem = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.97, o);
+const quartier = (x, y, w = 50, o = {}) => u('quartier', x, y, w, o);
+// une assiette blanche vue de côté (centre x, hauteur du dessus y, largeur w)
+const assiette = (cx, y, w) => `<ellipse cx="${cx}" cy="${y + 6}" rx="${w / 2}" ry="${w / 9}" fill="#fff" stroke="#6B3A1E" stroke-width="4"/><ellipse cx="${cx}" cy="${y + 2}" rx="${w / 3}" ry="${w / 16}" fill="#EAF4FB"/>`;
+// la table basse : renvoie le dessin et la hauteur du dessus
+const table = (x, g, w) => {
+  const h = w * 100 / 340, y = g - 0.94 * h;
+  return { svg: u('tablebasse', x, y, w), dessus: y + 0.07 * h };
+};
+// le salon de l’après-midi : mur jaune pâle à pois, fenêtre ronde avec un petit soleil d’hiver, plancher et tapis rond
+const salon = (o = {}) => {
+  const [fx, fy, r] = o.fenetre || [650, 135, 88];
+  let sol = '', motifs = '';
+  for (let y = 446; y < 560; y += 38) sol += `<path d="M0 ${y} H800"/>`;
+  for (let i = 0; i < 12; i++) sol += `<path d="M${(i * 137) % 800} ${408 + (i % 4) * 38} v38"/>`;
+  for (let l = 0; l < 4; l++) for (let x = l % 2 ? 100 : 40; x < 800; x += 120)
+    motifs += `<circle cx="${x}" cy="${50 + l * 96}" r="8"/>`;
+  return `<rect width="800" height="560" fill="#FFF1C9"/><g fill="#FFE3A3">${motifs}</g>` +
+    `<defs><linearGradient id="cieljour" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CC8F0"/><stop offset="1" stop-color="#DDF0FB"/></linearGradient>` +
+    `<clipPath id="vitre"><circle cx="${fx}" cy="${fy}" r="${r}"/></clipPath></defs>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="url(#cieljour)"/><g clip-path="url(#vitre)">` +
+    u('soleil', fx - r * 0.75, fy - r * 0.8, r * 0.9) + u('nuage', fx - r * 0.2, fy + r * 0.15, r * 1.1) + `</g>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#6B3A1E" stroke-width="20"/><circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#8FD3B6" stroke-width="12"/>` +
+    `<rect x="-5" y="394" width="810" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<rect x="0" y="408" width="800" height="152" fill="#E8B983"/>` +
+    `<g stroke="#A8743F" stroke-width="3" stroke-linecap="round" opacity=".45">${sol}</g>` +
+    `<ellipse cx="400" cy="500" rx="384" ry="54" fill="#9ED9C4" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<ellipse cx="400" cy="500" rx="350" ry="42" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 18" stroke-linecap="round" opacity=".8"/>`;
+};
+// la chambre du soir pour la fin
+const nuitSalon = () => salon({ fenetre: [660, 125, 84] }) + `<rect width="800" height="560" fill="#2A2F6A" opacity=".35"/>` +
+  `<circle cx="660" cy="125" r="74" fill="#1E2A5A"/>` + u('lunedodo', 610, 75, 100) +
+  `<circle cx="660" cy="125" r="84" fill="none" stroke="#6B3A1E" stroke-width="20"/><circle cx="660" cy="125" r="84" fill="none" stroke="#8FD3B6" stroke-width="12"/>`;
+
+lancerHistoire({
+  numero: 14,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et la petite clémentine",
+  morale: "Une clémentine, ça se partage… et c’est encore meilleur&nbsp;! Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => salon({ fenetre: [670, 130, 88] }) +
+    mimi('mimirit', 90, 535, 380) +
+    clem('clementine', 470, 540, 220) +
+    titre('Miam !', 560, 110, 90, '#FF8A1F', -6),
+  fin: () => nuitSalon() +
+    zouzou('zouzoudort', 200, 505, 420) +
+    mimi('mimidort', 50, 545, 230) + doudou(255, 548, 92) +
+    piou('pioudort', 380, 548, 110) +
+    bobo('bobodort', 545, 545, 230, { flip: true }) +
+    u('peauclementine', 20, 470, 110) +
+    zz(70, 300) + zz(560, 330),
+  pages: [
+    {
+      scene: () => {
+        const t = table(380, 545, 360);
+        return salon({ fenetre: [120, 130, 84] }) +
+          mimi('mimi', 70, 535, 360) + t.svg +
+          assiette(560, t.dessus - 6, 200) + clem('clementine', 490, t.dessus, 140) +
+          titre('Miam !', 560, 140, 80, '#FF8A1F', 5);
+      },
+      texte: "C’est l’heure du <b>goûter</b>. Mimi a une belle <b>clémentine</b>. «&nbsp;Miaou&nbsp;! Miam&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => salon({ fenetre: [-300, 130, 84] }) +
+        zouzou('zouzourit', 380, 535, 400, { flip: true }) +
+        bobo('boborit', 175, 540, 250, { flip: true }) +
+        piou('piou', 232, 452, 78, { flip: true }) +
+        mimi('mimisurprise', -20, 545, 200) +
+        bulle(300, 95, 'Goûter !', 170),
+      texte: "Toc toc&nbsp;! Voilà <b>Bobo</b>, <b>Piou</b> et <b>Zouzou</b>. «&nbsp;Ouaf&nbsp;! Piou piou&nbsp;! Pouêt&nbsp;! <b>Goûter</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => {
+        const t = table(390, 545, 340);
+        return salon({ fenetre: [650, 130, 84] }) +
+          mimi('mimitriste', 60, 535, 380) + t.svg +
+          assiette(560, t.dessus - 6, 190) + clem('clementine', 500, t.dessus, 120) +
+          titre('Une seule…', 300, 100, 64, '#6B7BD6', -4);
+      },
+      texte: "Oh… Une <b>seule</b> clémentine, et tous les amis&nbsp;! Mimi est triste. «&nbsp;Pas assez…&nbsp;»"
+    },
+    {
+      scene: () => salon({ fenetre: [-300, 130, 84] }) +
+        zouzou('zouzourit', 430, 535, 370, { flip: true }) +
+        mimi('mimi', 0, 540, 260) +
+        u('peauclementine', 235, 478, 100) +
+        clem('clementinepelee', 330, 550, 110) +
+        titre('Pouêt !', 560, 95, 80, '#7A5FD0', 5) +
+        titre('Crr, crr !', 160, 170, 56, '#FF8A1F', -6),
+      texte: "«&nbsp;<b>Pouêt&nbsp;!</b> dit Zouzou. On l’<b>épluche</b>&nbsp;!&nbsp;» Crr, crr… la peau s’en va."
+    },
+    {
+      scene: () => {
+        const xs = [310, 405, 500, 595, 690], cs = ['#E8553E', '#3F8EDB', '#E3A817', '#3DAE6A', '#FF5C8A'];
+        return salon({ fenetre: [-300, 130, 84] }) +
+          mimi('mimisurprise', -10, 540, 250) +
+          xs.map((x, i) => quartier(x - 36, 445, 72, { rot: i % 2 ? 8 : -8 }) + titre(String(i + 1), x, 400, 64, cs[i], i % 2 ? 6 : -6)).join('') +
+          titre('Oh !', 470, 140, 96, '#FF8A1F', -5);
+      },
+      texte: "Oh&nbsp;! Plein de petits <b>morceaux</b>&nbsp;! Un, deux, trois, quatre, <b>cinq</b>&nbsp;!"
+    },
+    {
+      scene: () => salon({ fenetre: [-300, 130, 84] }) +
+        zouzou('zouzou', 450, 520, 330, { flip: true }) + quartier(468, 365, 46, { rot: -20 }) +
+        bobo('bobo', 230, 540, 220, { flip: true }) + quartier(240, 440, 44, { rot: 10 }) +
+        piou('piou', 375, 548, 100, { flip: true }) + quartier(360, 500, 34) +
+        mimi('mimi', 10, 545, 220) + u('mimiquartier', 10, 545 - 0.975 * 220, 220) +
+        doudou(690, 548, 90) + quartier(700, 500, 40, { rot: 12 }) +
+        titre('Et Doudou !', 560, 140, 60, '#3F8EDB', 5),
+      texte: "Un pour Bobo, un pour Piou, un pour Zouzou, un pour Mimi… et un pour <b>Doudou</b>&nbsp;!"
+    },
+    {
+      scene: () => salon({ fenetre: [-300, 130, 84] }) +
+        mimi('mimi', 40, 540, 380) + u('mimipeau', 40, 540 - 0.975 * 380, 380) +
+        bobo('boborit', 430, 540, 280, { flip: true }) +
+        piou('piou', 548, 432, 80, { flip: true }) +
+        titre('Ha ha ha !', 560, 90, 70, '#FF5C8A', 5),
+      texte: "Miam&nbsp;! Mimi met la peau devant sa bouche… un grand <b>sourire</b> orange&nbsp;! Tout le monde <b>rit</b>."
+    },
+    {
+      scene: () => salon({ fenetre: [120, 130, 84] }) +
+        zouzou('zouzou', 450, 520, 340, { flip: true }) +
+        mimi('mimirit', 40, 540, 290) +
+        bobo('bobo', 330, 548, 220, { flip: true }) +
+        piou('piou', 370, 440, 75, { flip: true }) +
+        coeurs(360, 190),
+      texte: "«&nbsp;<b>Merci</b>, Mimi&nbsp;!&nbsp;» Et un grand <b>câlin</b> tout doux, qui sent bon la clémentine."
+    }
+  ]
+});
+</script>
+</body>
+</html>

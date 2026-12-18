@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et le rouge-gorge couleur de gadoue</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+const foret = (op = .55) => [[520, 250, 60], [585, 236, 70], [660, 254, 56], [720, 240, 66], [30, 256, 50]].map(([x, y, w]) => u('sapin', x, y, w, { op })).join('');
+// la maison de Mamie Lavande, avec son toit enneigé
+const maison = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<rect x="10" y="70" width="180" height="120" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="5"/>` +
+  `<path d="M-6 76 L100 0 L206 76Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M-6 76 L100 0 L206 76 Q190 86 172 76 Q150 90 130 76 Q110 88 90 76 Q70 90 50 76 Q30 88 10 78 Q2 84 -6 76Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  `<rect x="140" y="10" width="24" height="44" fill="#B98A5A" stroke="#6B3A1E" stroke-width="4"/><rect x="136" y="4" width="32" height="12" rx="5" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+  `<rect x="30" y="100" width="50" height="46" rx="6" fill="#FFE38A" stroke="#6B3A1E" stroke-width="4"/><path d="M55 100 V146 M30 123 H80" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M110 190 V130 Q135 104 160 130 V190Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="4"/><circle cx="150" cy="160" r="4" fill="#FFD43B"/></g>`;
+// le salon de Mamie : sa porte, sa fenêtre (avec ce qu'on voit dehors) et son plancher
+const salon = (dehors = '', nuit = false) => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` +
+  `<rect x="40" y="200" width="120" height="226" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="5"/><rect x="58" y="220" width="84" height="80" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><rect x="58" y="318" width="84" height="88" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><circle cx="142" cy="316" r="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="2.5"/>` +
+  `<defs><clipPath id="vitre"><rect x="540" y="60" width="200" height="170" rx="10"/></clipPath></defs>` +
+  `<g clip-path="url(#vitre)"><rect x="540" y="60" width="200" height="170" fill="${nuit ? '#2B3A70' : '#BFE3F7'}"/>` +
+  `<path d="M540 196 C600 180 660 194 740 178 L740 230 L540 230Z" fill="#F4FAFF"/>` + dehors +
+  [[570, 90], [610, 130], [700, 150], [725, 92], [585, 165]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + `</g>` +
+  `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+  `<path d="M640 60 V230 M540 145 H740" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="200" y="440" width="260" height="70" rx="35" fill="#D9475E" opacity=".35"/>`;
+// un crayon tenu à la main (petit)
+const crayon = (x, y, rot = -30, c = '#2B1B10') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="-6" width="64" height="12" rx="3" fill="${c}" stroke="#6B3A1E" stroke-width="2.5"/><path d="M64 -6 L80 0 L64 6Z" fill="#F2D2A9" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M75 -2 L80 0 L75 2Z" fill="${c}"/></g>`;
+// une page du carnet bleu (contenu en coordonnées de la scène)
+const pageCarnet = (x, y, w, h, contenu = '') => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` +
+  Array.from({ length: Math.floor((w - 20) / 36) }, (_, i) => `<circle cx="${x + 28 + i * 36}" cy="${y + 14}" r="5" fill="#EADCF7" stroke="#7A7A7A" stroke-width="2.5"/>`).join('') + contenu + `</g>`;
+// une feuille de papier ordinaire (pour les essais)
+const feuille = (x, y, w, h, rot = 0, contenu = '') => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 5}" y="${y + 6}" width="${w}" height="${h}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/>${contenu}</g>`;
+// un halo de lumière douce
+const halo = (x, y, r, c = '#FFE38A', op = .3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}"/>`;
+// une lettre (A, B, C, D) ou un chiffre dans une pastille
+const lettre = (L, x, y, c = '#8E5BD0') => `<circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="#fff" stroke-width="3"/>` + petit(L, x, y + 7, 21, '#fff');
+// des ciseaux à bouts ronds
+const ciseaux = (x, y, rot = -18) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 L46 -12 M0 -12 L46 0" stroke="#8E9BAA" stroke-width="7" stroke-linecap="round"/><circle cx="-9" cy="4" r="9" fill="none" stroke="#E04E5C" stroke-width="5"/><circle cx="-9" cy="-16" r="9" fill="none" stroke="#E04E5C" stroke-width="5"/><circle cx="23" cy="-6" r="2.5" fill="#6B3A1E"/></g>`;
+// une tasse de tisane fumante
+const tisane = (x, y) => `<g transform="translate(${x} ${y})"><path d="M34 8 q16 0 14 12 q-2 10 -16 9" fill="none" stroke="#6B3A1E" stroke-width="4"/><path d="M0 2 H36 L32 34 Q18 40 4 34Z" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/><path d="M10 -6 q-7 -9 0 -17 M22 -6 q-7 -9 0 -17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+// le salon côté mur (sombre = le soir)
+const salonT = (sombre = 0, decorMur = '') => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` + decorMur +
+  `<rect y="408" width="800" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/><rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="180" y="450" width="440" height="74" rx="37" fill="#D9475E" opacity=".35"/>` + (sombre ? `<rect width="800" height="560" fill="#1E1440" opacity="${sombre}"/>` : '');
+
+// ——— n°13 : le rouge-gorge couleur de gadoue ———
+const C = { rouge: '#E8333A', orange: '#FF8C2B', jaune: '#FFD43B', vert: '#3FAE4F', bleu: '#3F7FDB', violet: '#8E5BD0', blanc: '#FFFFFF', gadoue: '#857A5C' };
+// la roue des couleurs de Mamie : six parts, le rouge en haut
+const roue = (cx, cy, r, fleches = false) => {
+  const ordre = ['rouge', 'orange', 'jaune', 'vert', 'bleu', 'violet'];
+  const pt = (a, rr) => [(cx + Math.cos(a) * rr).toFixed(1), (cy + Math.sin(a) * rr).toFixed(1)];
+  let s = `<circle cx="${cx}" cy="${cy}" r="${r + 7}" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>`;
+  ordre.forEach((c, i) => {
+    const a0 = (i * 60 - 120) * Math.PI / 180, a1 = (i * 60 - 60) * Math.PI / 180;
+    const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r);
+    s += `<path d="M${cx} ${cy} L${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}Z" fill="${C[c]}" stroke="#6B3A1E" stroke-width="3" stroke-linejoin="round"/>`;
+  });
+  if (fleches) {
+    s += `<g stroke="#fff" stroke-width="9" stroke-linecap="round">` + [0, 1, 2].map(i => { const a = (i * 60 - 90) * Math.PI / 180, [x0, y0] = pt(a, r * .72), [x1, y1] = pt(a + Math.PI, r * .72); return `<path d="M${x0} ${y0} L${x1} ${y1}"/>`; }).join('') + `</g>`;
+    s += `<g stroke="#6B3A1E" stroke-width="4" stroke-linecap="round">` + [0, 1, 2].map(i => { const a = (i * 60 - 90) * Math.PI / 180, [x0, y0] = pt(a, r * .72), [x1, y1] = pt(a + Math.PI, r * .72); return `<path d="M${x0} ${y0} L${x1} ${y1}"/><circle cx="${x0}" cy="${y0}" r="5" fill="#6B3A1E"/><circle cx="${x1}" cy="${y1}" r="5" fill="#6B3A1E"/>`; }).join('') + `</g>`;
+  }
+  return s + `<circle cx="${cx}" cy="${cy}" r="${r * .16}" fill="#fff" stroke="#6B3A1E" stroke-width="3"/>`;
+};
+// un petit pot en faïence fermé, avec deux pastilles de couleur sur l'étiquette (ou ouvert : on voit ce qu'il y a dedans)
+const pot = (x, y, c1, c2, dedans = null) => `<g transform="translate(${x} ${y})">` +
+  `<path d="M-34 -40 H34 Q42 -32 42 -18 V30 Q42 44 28 44 H-28 Q-42 44 -42 30 V-18 Q-42 -32 -34 -40Z" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/>` +
+  (dedans ? `<ellipse cx="0" cy="-40" rx="34" ry="9" fill="${dedans}" stroke="#6B3A1E" stroke-width="3"/>` : `<rect x="-38" y="-54" width="76" height="18" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="3.5"/>`) +
+  `<rect x="-32" y="-12" width="64" height="34" rx="8" fill="#fff" stroke="#B9A88F" stroke-width="2.5"/>` +
+  `<circle cx="-16" cy="5" r="9" fill="${C[c1]}" stroke="#6B3A1E" stroke-width="2"/><circle cx="16" cy="5" r="9" fill="${C[c2]}" stroke="#6B3A1E" stroke-width="2"/>` + petit('+', 0, 11, 18) + `</g>`;
+// une carte de Noël (contenu en coordonnées de la scène)
+const carte = (x, y, w, h, rot = 0, contenu = '') => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 4}" y="${y + 5}" width="${w}" height="${h}" rx="6" fill="#000" opacity=".12"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#FFFDF5" stroke="#C9A24A" stroke-width="4"/><rect x="${x + 8}" y="${y + 8}" width="${w - 16}" height="${h - 16}" rx="4" fill="none" stroke="#E8C66A" stroke-width="2" stroke-dasharray="6 5"/>${contenu}</g>`;
+// la mangeoire de Mamie sur son piquet (le piquet descend jusqu'au sol)
+const mangeoire = (x, y, w, sol) => `<rect x="${x + w / 2 - w * .055}" y="${y + w * .95}" width="${w * .11}" height="${sol - y - w * .95}" rx="3" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="3"/>` + u('mangeoire', x, y, w);
+// le tas de bûches sous son petit auvent, contre la maison
+const buches = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-10" y="-14" width="250" height="160" fill="#C9B79C" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<path d="M-30 -14 L120 -64 L270 -14Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/><path d="M-30 -14 L120 -64 L270 -14 Q240 -6 220 -14 Q190 -4 170 -14 Q140 -2 120 -14 Q90 -4 70 -14 Q40 -2 20 -14 Q0 -6 -30 -14Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  [[0, 3, 5], [1, 3, 4], [2, 2, 4]].map(([rg, n0, n]) => Array.from({ length: n }, (_, i) => { const cx = 26 + i * 50 + rg * 25 + (rg === 2 ? 0 : 0), cy = 120 - rg * 44; return `<circle cx="${cx}" cy="${cy}" r="24" fill="#D9A066" stroke="#6B3A1E" stroke-width="3.5"/><circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="#B07A45" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="5" fill="#B07A45"/>`; }).join('')).join('') + `</g>`;
+// des petites traces de pattes d'oiseau dans la neige : [x, y, rotation]
+const traces = (pts, c = '#8A7B5E') => `<g stroke="${c}" stroke-width="3.5" stroke-linecap="round" fill="none">` + pts.map(([x, y, r]) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0 L-7 -10 M0 0 L0 -13 M0 0 L7 -10 M0 0 L0 6"/>`).join('') + `</g>`;
+// des rideaux de part et d'autre de la fenêtre du salon
+const rideaux = () => `<path d="M526 52 Q578 52 574 56 Q560 150 584 250 Q556 254 528 250 Q546 150 526 52Z" fill="#E8709A" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><path d="M754 52 Q702 52 706 56 Q720 150 696 250 Q724 254 752 250 Q734 150 754 52Z" fill="#E8709A" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="510" y="44" width="260" height="12" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="3"/>`;
+// la roue des couleurs de Mamie, punaisée au mur du salon
+const roueMur = () => roue(680, 150, 58) + `<circle cx="680" cy="84" r="6" fill="#E8553E" stroke="#6B3A1E" stroke-width="2"/>`;
+// le buisson de houx près de la porte
+const buissonHoux = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="110" cy="152" rx="112" ry="8" fill="#000" opacity=".1"/>` +
+  `<path d="M4 150 C-8 96 26 40 80 34 C100 14 140 16 156 38 C204 48 232 100 216 150Z" fill="#2E7A45" stroke="#1E5A32" stroke-width="4" stroke-linejoin="round"/>` +
+  u('houx', 6, 56, 116, { rot: -18 }) + u('houx', 96, 44, 116, { rot: 14 }) + u('houx', 30, 92, 124, { rot: 4 }) + u('houx', 104, 96, 108, { rot: -10 }) +
+  `<path d="M58 44 C76 22 104 16 126 22 C146 18 160 30 164 42 C150 36 138 44 126 38 C110 46 96 36 84 44 C76 40 66 48 58 44Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/></g>`;
+// une pensée (nuage) au-dessus de quelqu'un
+const pensee = (x, y, w, h, contenu = '') => `<g fill="#fff" stroke="#6B3A1E" stroke-width="3.5"><circle cx="${x - 16}" cy="${y + h + 26}" r="6"/><circle cx="${x - 2}" cy="${y + h + 10}" r="9"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/></g>` + contenu;
+// des notes de musique
+const notes = (x, y, k = 1) => u('note', x, y, 30 * k, { rot: -8 }) + u('note', x + 40 * k, y - 24 * k, 24 * k, { rot: 10 });
+// un bâton de colle
+const colle = (x, y, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-11" y="-30" width="22" height="18" rx="3" fill="#fff" stroke="#6B3A1E" stroke-width="3"/><rect x="-13" y="-14" width="26" height="54" rx="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="3"/><rect x="-13" y="2" width="26" height="14" fill="#E8553E" stroke="#6B3A1E" stroke-width="2.5"/></g>`;
+// le plastron de plumes rouges dessiné par Mila (forme en goutte, plumes en écailles)
+const plastron = (x, y, k = 1, plein = true) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<path d="M0 0 C40 -6 62 26 58 60 C54 88 30 98 8 94 C-12 90 -16 66 -10 46 C-4 26 -14 10 0 0Z" fill="${plein ? '#F26A36' : '#FFFEF8'}" stroke="${plein ? '#6B3A1E' : '#B9A88F'}" stroke-width="3.5" stroke-dasharray="${plein ? '0' : '7 6'}" stroke-linejoin="round"/>` +
+  (plein ? `<g fill="none" stroke="#D9502A" stroke-width="2.4" stroke-linecap="round">` + [[6, 22], [22, 18], [36, 26], [2, 40], [18, 38], [34, 44], [46, 50], [8, 58], [24, 60], [40, 66], [12, 76], [28, 80]].map(([a, b]) => `<path d="M${a} ${b} q5 5 10 0"/>`).join('') + `</g>` : '') + `</g>`;
+
+lancerHistoire({
+  numero: 13,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et le rouge-gorge couleur de gadoue",
+  morale: "Une couleur n’est jamais laide toute seule : tout dépend de ce qu’on met avec elle, <i>dessus</i> ou <i>à côté</i>. Et quand on se sent couleur gadoue, il suffit parfois d’être posé à côté des bonnes personnes pour s’allumer comme une lanterne !<br><br><b>🎨 Défi dessin pour Lina :</b> dessine <b>deux fois la même pomme rouge</b>. Colorie le fond de la première en <b>gris</b>, et celui de la deuxième en <b>vert</b> : laquelle brille le plus ? Puis fabrique ta propre roue des couleurs en six parts (rouge, orange, jaune, vert, bleu, violet) et retrouve les <b>trois couples de complémentaires</b>. Bonus : pour l’ombre de ta pomme, glisse une <b>toute petite pointe</b> de vert dans le rouge… une goutte, pas une louche !",
+  couverture: () => hiver('jour') + flocons(16) + foret(.5) + maison(-40, 140, 1.25) +
+    buissonHoux(300, 262, 1.25) + u('pimentgadouesurpris', 368, 172, 150) + quoi(560, 200, 1) +
+    mila('milasurprise', 600, 260, 140, { flip: true }) + tilou('tilououps', 40, 380, 104) +
+    titre('Mila et le rouge-gorge', 400, 70, 50, '#8E5BD0', -3) + titre('couleur de gadoue', 400, 132, 54, '#8A6A3A', -3),
+  fin: () => decor('nuit', u('lune', 650, 50, 80)) + neige() + flocons(14) + foret(.4) +
+    maison(200, 84, 1.75) + `<rect x="254" y="261" width="84" height="77" fill="#FFF0B0"/>` + u('croissantdort', 300, 266, 30) + u('pimentdort', 262, 284, 62) + `<rect x="252" y="259" width="88" height="81" rx="8" fill="none" stroke="#6B3A1E" stroke-width="6"/>` +
+    buissonHoux(560, 300, .9) + u('rougegorge', 640, 280, 52) + titre('z', 700, 270, 22, '#B36BD9') +
+    u('lapinneigeecharpe', 70, 384, 90) + coeurs(80, 364) +
+    titre('Tirli… bonne nuit !', 400, 64, 36, '#8E5BD0', -3),
+  pages: [
+    {
+      scene: () => salon(mangeoire(600, 104, 56, 240) + u('mesange', 600, 92, 30) + u('mesange', 676, 156, 28, { flip: true })) +
+        u('mamie', 380, 226, 158) + tisane(500, 300) +
+        pensee(260, 30, 170, 110, u('rougegorgechante', 300, 46, 92) + u('coeur', 386, 44, 26)) +
+        u('mila', 20, 262, 138) + u('tilou', 190, 318, 110),
+      texte: "Plus qu’une semaine avant Noël ! Ce matin, Mamie Lavande boit son thé devant la fenêtre en regardant la mangeoire. Deux mésanges se disputent une graine de tournesol, la neige scintille… mais Mamie soupire. « Chaque hiver, un petit <b>rouge-gorge</b> venait me tenir compagnie. Il se posait sur le houx, près de la porte, et il chantait pendant que je lisais. Cette année, je ne l’ai pas vu une seule fois. » Mila et Tilou échangent un regard. Tous les deux pensent à la même chose : la carte de Noël qu’ils doivent offrir à Mamie. Mila sait déjà ce qu’elle va dessiner dessus."
+    },
+    {
+      scene: () => salonT(0, roueMur()) + u('table', 220, 316, 360) +
+        carte(290, 210, 200, 150, -3, u('houx', 316, 270, 150) + u('piment', 364, 214, 84)) + u('crayons', 500, 278, 90) + crayon(470, 340, -160, '#E8333A') +
+        u('miladessine', 40, 246, 160) + u('tilou', 620, 318, 112, { flip: true }) + titre('Promis !', 676, 300, 28, '#3E9B5A', 4) +
+        u('gribouillecouleurs', 300, 476, 66),
+      texte: "Mila ouvre sa boîte de <b>crayons magiques</b>. Un rouge-gorge vivant, pour que Mamie ne soit plus jamais seule à sa fenêtre : si ça, ce n’est pas faire du bien ! Elle trace un corps tout rond, une petite huppe, un œil brillant. Elle colorie le poitrail en rouge-orangé, bien appuyé, puis dessine en dessous une branche de houx aux feuilles vertes et piquantes. « Il ne lui manque plus que le petit reflet dans l’œil. Je vais chercher mon crayon blanc dans ma chambre. Tilou, tu ne touches à <b>rien</b>. » « Promis ! » répond Tilou. Et il le pense vraiment… pendant au moins dix secondes."
+    },
+    {
+      scene: () => salonT(0, roueMur()) + u('table', 220, 316, 360) +
+        carte(290, 210, 200, 150, -3, u('houx', 316, 270, 150) + u('pimentgadoue', 364, 214, 84)) +
+        crayon(500, 330, -160, '#3FAE4F') + u('crayonbleu', 520, 340, 70, { rot: 20 }) + crayon(250, 330, -20, '#8E5BD0') + u('crayons', 500, 278, 90) +
+        u('tilou', 500, 298, 124, { flip: true }) + titre('Encore un peu de vert…', 330, 170, 26, '#3E9B5A', -4) + titre('et du bleu… et du violet…', 360, 200, 22, '#3F7FDB', -2) +
+        u('gribouillecouleurs', 60, 460, 76) + titre('Hic ?', 150, 456, 26, '#3F8EDB', 6) + quoi(110, 420, .7),
+      texte: "Tilou se penche sur la carte. « Le rouge, c’est joli, mais ça ne fait pas assez Noël. » Il attrape le crayon vert magique et en passe une bonne couche sur le poitrail, « pour aller avec le houx ». Tiens, c’est devenu un peu sombre… Alors il ajoute du bleu, « pour les reflets », puis du violet, « parce que le violet, c’est chic ». Plus il ajoute de couleurs, plus le ventre de l’oiseau devient… brunâtre. Grisâtre. Verdâtre. Gribouille, qui s’y connaît en couleurs, en a le hoquet d’inquiétude. « Pas de panique, le rassure Tilou. C’est le moment moche, juste avant le moment beau. »"
+    },
+    {
+      scene: () => salonT(0, roueMur()) + u('table', 220, 316, 360) +
+        carte(290, 210, 200, 150, -3, u('houx', 316, 270, 150)) + u('theiere', 486, 256, 100) + u('pimentgadouesurpris', 492, 164, 104) + titre('gloup… blourp…', 680, 266, 24, '#8A6A3A', 6) +
+        etincelles([[330, 220, .6], [420, 200, .5], [600, 230, .5]]) + titre('POP !', 380, 180, 46, '#E8553E', -8) +
+        u('milasurprise', 20, 246, 160) + crayon(150, 336, -60, '#fff') +
+        u('tilououps', 620, 318, 112, { flip: true }),
+      texte: "Le moment beau n’arrive pas. Le moment <b>POP</b>, si ! Le rouge-gorge se décolle de la carte, ébouriffe ses plumes et se perche sur la théière. Il se penche vers la porcelaine bleue, aperçoit son reflet… et pousse un petit cri. « Mais… je suis couleur <b>gadoue</b> ! » Mila, qui revient avec son crayon blanc, en reste bouche bée. Le petit oiseau ouvre le bec pour chanter, et il n’en sort qu’un « <i>gloup… blourp…</i> » tout boueux. Tilou devient tout rouge. Lui, au moins. « C’est moi, avoue-t-il. J’ai voulu rajouter des couleurs. Beaucoup de couleurs. »"
+    },
+    {
+      scene: () => hiver('jour') + foret(.5) + maison(-30, 150, 1.3) +
+        mangeoire(560, 150, 110, 372) + u('mesange', 556, 132, 50) + u('mesange', 628, 128, 50, { flip: true }) + quoi(640, 110, .6) +
+        u('pimentgadouevole', 380, 150, 110) + `<path d="M260 230 q40 -40 110 -20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 12"/>` +
+        mila('mila', 120, 330, 120) + tilou('tilououps', 240, 380, 92),
+      texte: "« Je veux voir les autres oiseaux ! » s’écrie le petit oiseau, et il file par la porte entrouverte. Sur la mangeoire, deux mésanges le regardent arriver en penchant la tête. « Bonjour, dit poliment l’une d’elles. Vous êtes… un moineau qui a pris un bain de boue ? » « Je suis un <b>rouge-gorge</b> ! » proteste-t-il. Les mésanges examinent son ventre. Elles sont bien élevées, alors elles ne disent rien. Mais elles se regardent. Et ce petit regard suffit : le rouge-gorge baisse sa huppe et s’envole se cacher on ne sait où."
+    },
+    {
+      scene: () => hiver('jour') + foret(.5) + buches(130, 236) + u('pimentgadoue', 262, 264, 62) +
+        traces([[440, 420, 20], [480, 440, 10], [520, 418, 30], [560, 446, 16], [600, 426, 24], [400, 400, 20], [360, 392, 30]]) +
+        mila('mila', 600, 260, 130, { flip: true }) + tilou('tilou', 470, 320, 100, { flip: true }) +
+        parole(30, 130, 300, 'Plus de couleurs, merci !', 'd', 22),
+      texte: "Heureusement, un oiseau qui marche dans la neige laisse des traces : trois petits traits en étoile, puis encore trois… et celles-ci sont couleur gadoue. Elles mènent au tas de bûches, sous l’auvent. Le rouge-gorge est blotti entre deux rondins, presque invisible : brun sur brun, gris sur gris. « Laissez-moi. Ici, au moins, on ne voit pas ma couleur. » Une larme roule sur son ventre boueux. Tilou s’accroupit. « Pardon… Je vais te réparer : il suffit de rajouter du rouge, plein de rouge ! » « Ah non ! piaille l’oiseau. <b>Plus de couleurs, merci !</b> »"
+    },
+    {
+      scene: () => salon('') + u('table', 220, 316, 360) +
+        feuille(250, 226, 170, 110, -4, `<circle cx="318" cy="280" r="34" fill="#7E6A4E"/><circle cx="312" cy="276" r="26" fill="#6E4A3A" opacity=".85"/><path d="M290 262 q20 -10 40 6" stroke="#8A3A30" stroke-width="8" stroke-linecap="round" fill="none" opacity=".6"/>`) + u('pinceau', 404, 236, 28, { rot: 40 }) +
+        pot(470, 284, 'rouge', 'jaune') + pot(560, 290, 'bleu', 'jaune') + u('pimentgadoue', 440, 168, 70) +
+        u('tilou', 640, 318, 112, { flip: true }) + u('zelie', 30, 440, 130) + `<g fill="#fff">${[[60, 446], [96, 436], [130, 444], [80, 430]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5"/>`).join('')}</g>` +
+        parole(50, 344, 330, 'Le fond de la flaque du chemin !', 'g', 20),
+      texte: "De retour au salon, Tilou veut prouver qu’il a raison. Sur une feuille ordinaire, il fait une grosse tache couleur gadoue, puis la recouvre de rouge. Puis encore de rouge. Résultat : une tache couleur gadoue… un peu plus foncée. « On dirait le fond de la flaque du chemin », remarque une voix. C’est Zélie, qui entre en secouant la neige de ses piquants. Elle écoute toute l’histoire, puis remarque les petits pots en faïence de Tilou, rangés sur la table. « Ce sont tes mélanges pour peindre tes cartes ? Parfait. J’ai une énigme pour vous. »"
+    },
+    {
+      scene: () => salonT(0) + cadre(110, 14, 676, 432) + petit('Énigme de Zélie', 448, 50, 26, '#8E5BD0') +
+        roue(222, 190, 82) + petit('la roue de Mamie', 222, 310, 17, '#8E5BD0') +
+        pot(386, 150, 'rouge', 'jaune') + pot(510, 150, 'bleu', 'jaune') + pot(634, 150, 'jaune', 'violet') + pot(510, 290, 'rouge', 'blanc') +
+        lettre('A', 350, 92) + lettre('B', 474, 92) + lettre('C', 598, 92) + lettre('D', 474, 232) +
+        petit('Trois pots sont de jolies couleurs vives.', 448, 362, 21) + petit('Un seul est de la gadoue. Lequel ? (On n’ouvre pas !)', 448, 392, 21) +
+        petit('Indice : sur la roue, où sont les deux couleurs de chaque pot ?', 448, 424, 17, '#E8553E') +
+        u('zelie', 6, 452, 118) + quoi(60, 432, .8) + u('pimentgadoue', 640, 470, 76) + u('tilou', 704, 440, 86, { flip: true }),
+      texte: "Au mur du salon est punaisée la vieille <b>roue des couleurs</b> de Mamie : six parts, comme un gâteau. Tilou a préparé quatre petits pots pour ses cartes, en mélangeant chaque fois deux couleurs… mais il a refermé les couvercles. Voici l’<b>énigme de Zélie</b> : « Trois de ces pots contiennent une jolie couleur bien vive. Le quatrième, de la gadoue. Lequel ? Interdit de soulever les couvercles ! » A : rouge et jaune. B : bleu et jaune. C : jaune et violet. D : rouge et blanc. <b>Et toi, sais-tu quel pot cache la gadoue ?</b> « Moi, je les trouve tous très réussis », marmonne Tilou."
+    },
+    {
+      scene: () => salonT(0) + cadre(200, 14, 586, 432) + petit('Les couleurs complémentaires', 493, 50, 26, '#8E5BD0') +
+        roue(320, 170, 86, true) + petit('face à face', 320, 290, 18, '#6B3A1E') +
+        `<rect x="436" y="74" width="334" height="74" rx="14" fill="#F1ECE2"/><rect x="436" y="158" width="334" height="92" rx="14" fill="#E6F5E6"/><rect x="436" y="260" width="334" height="84" rx="14" fill="#FDE9E4"/>` +
+        `<circle cx="466" cy="111" r="15" fill="${C.jaune}" stroke="#6B3A1E" stroke-width="2.5"/>` + petit('+', 492, 118, 22) + `<circle cx="518" cy="111" r="15" fill="${C.violet}" stroke="#6B3A1E" stroke-width="2.5"/>` + petit('=', 544, 118, 22) + `<circle cx="572" cy="111" r="17" fill="${C.gadoue}" stroke="#6B3A1E" stroke-width="2.5"/>` + petit('Mélangées :', 680, 106, 18) + petit('de la gadoue !', 680, 130, 18, '#8A6A3A') +
+        `<rect x="452" y="170" width="68" height="68" rx="8" fill="#9A9A9A" stroke="#6B3A1E" stroke-width="2.5"/><circle cx="486" cy="204" r="16" fill="${C.rouge}" stroke="#6B3A1E" stroke-width="2.5"/><rect x="532" y="170" width="68" height="68" rx="8" fill="${C.vert}" stroke="#6B3A1E" stroke-width="2.5"/><circle cx="566" cy="204" r="16" fill="${C.rouge}" stroke="#6B3A1E" stroke-width="2.5"/>` + `<path d="M588 168 l8 9 l16 -20" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M588 168 l8 9 l16 -20" fill="none" stroke="#3E9B5A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` +
+        petit('Côte à côte :', 688, 196, 18, '#2F7D46') + petit('elles brillent !', 688, 220, 18, '#2F7D46') +
+        `<circle cx="490" cy="300" r="26" fill="${C.rouge}" stroke="#6B3A1E" stroke-width="2.5"/><path d="M490 326 A26 26 0 0 1 466 290 Q478 316 512 316 A26 26 0 0 1 490 326Z" fill="#A8323A"/><circle cx="482" cy="290" r="6" fill="#fff" opacity=".8"/>` + petit('Une pointe de vert', 640, 286, 17, '#C7362B') + petit('dans le rouge :', 640, 308, 17, '#C7362B') + petit('une ombre douce.', 640, 330, 17, '#C7362B') +
+        petit('Une goutte pour l’ombre,', 560, 384, 21, '#8E5BD0') + petit('une louche pour la gadoue !', 560, 414, 21, '#8E5BD0') + pot(300, 384, 'jaune', 'violet', C.gadoue) +
+        u('mamie', 20, 250, 150) + u('tilououps', 640, 412, 88, { flip: true }),
+      texte: "C’est le <b>C</b> ! Zélie soulève le couvercle : une gadoue grise et triste. « Le jaune et le violet sont <b>face à face</b> sur la roue, explique Mamie, qui est venue voir. On les appelle des couleurs <b>complémentaires</b>. Mélangées, elles s’éteignent l’une l’autre et font du gris-brun. Mais posées <b>côte à côte</b>, elles se font briller ! » Tilou fixe la roue et ouvre des yeux immenses. « Le rouge est en face du vert ! Et moi, j’ai mis du vert <i>sur</i> le rouge ! » « Exactement, sourit Mamie. Le vert, il fallait le mettre <i>à côté</i>, dans les feuilles de houx. Et pour une ombre, une toute petite pointe suffit : <b>une goutte pour l’ombre, une louche pour la gadoue</b> ! »"
+    },
+    {
+      scene: () => salon('') + rideaux() + u('pimentgadoue', 600, 184, 70) + parole(330, 90, 330, 'Je garde ma petite tache !', 'd', 21) +
+        u('mamie', 380, 226, 152) + u('mila', 120, 262, 140) + feuille(196, 344, 120, 84, 6) + u('tilou', 560, 318, 112) + titre('Un grain de beauté !', 620, 492, 22, '#3E9B5A', -3) + u('zelie', 0, 448, 104),
+      texte: "Le petit oiseau, qui écoutait en cachette derrière le rideau, sort la tête. « Alors… on peut enlever la gadoue ? » « Une gadoue ne se démélange jamais, répond doucement Mamie. Mais on peut toujours repartir d’une <b>feuille blanche</b>. » Mila a une idée : dessiner, sur un papier tout neuf, un plastron de plumes rouges, le découper et le poser sur lui, comme un petit gilet. « Mais seulement si tu es d’accord. » Le rouge-gorge réfléchit longtemps. « D’accord. Mais je voudrais garder une toute petite tache brune, là, sous le bec. Pour me souvenir de ce matin. » Tilou renifle. « Ce sera un très beau grain de beauté. »"
+    },
+    {
+      scene: () => salonT(0) + u('table', 200, 316, 400) +
+        feuille(250, 214, 180, 130, -3, plastron(300, 228, 1, false)) + ciseaux(300, 366, -10) + colle(560, 300, 16) + `<g fill="#F26A36" stroke="#6B3A1E" stroke-width="2"><path d="M420 352 l16 -6 l4 12Z"/><path d="M390 360 l10 4 l-8 8Z"/></g>` +
+        u('piment', 470, 150, 110) + etincelles([[460, 150, .6], [590, 166, .7], [480, 250, .5], [610, 250, .5]]) + titre('FLOUF !', 650, 130, 40, '#E8553E', 6) +
+        u('milarit', 30, 250, 150) + u('tilou', 640, 318, 112, { flip: true }) + u('zelie', 650, 440, 110, { flip: true }) + u('gribouillecouleurs', 180, 470, 66),
+      texte: "Au travail ! Mila choisit le crayon rouge-orangé et dessine des plumes en petites écailles, toutes dans le même sens, sans jamais repasser par-dessus. « Pas de vert ? » vérifie Tilou. « Pas une miette. » Tilou découpe le plastron avec les ciseaux à bouts ronds, en tirant la langue de concentration. Zélie met trois points de colle, pas un de plus. Gribouille surveille que rien ne se mélange. Mila pose délicatement le plastron sur le ventre du petit oiseau et… <b>FLOUF !</b> Le papier se change en vraies plumes, douces et gonflées, d’un rouge flamboyant. Sous le bec, il reste une toute petite tache brune."
+    },
+    {
+      scene: () => hiver('jour') + flocons(10) + foret(.5) + maison(-30, 150, 1.3) +
+        buissonHoux(250, 300, 1.05) + u('pimentchante', 320, 228, 100) + notes(430, 200) +
+        mangeoire(600, 150, 110, 372) + u('rougegorgechante', 610, 104, 70, { flip: true }) + notes(560, 96, .8) + u('mesange', 700, 300, 46, { flip: true }) +
+        u('mamie', 110, 264, 120) + coeurs(80, 250) + tilou('tilou', 520, 400, 92) + mila('milarit', 680, 340, 112, { flip: true }) +
+        titre('Tirli-tilili !', 400, 120, 34, '#E8553E', -4),
+      texte: "Dehors, le rouge-gorge se pose sur le buisson de houx, près de la porte. Rouge contre vert : son ventre s’allume comme une lanterne ! Il ouvre le bec et, cette fois, il en sort une vraie chanson, claire et perlée : « <i>Tirli-tilili, tirlou !</i> » Alors, au fond du jardin, une autre voix lui répond. Sur la mangeoire vient de se poser un vrai rouge-gorge : le petit compagnon d’hiver de Mamie est revenu ! Mamie porte la patte à son cœur. « Il lui faut un nom, à notre chanteur ! s’écrie Tilou. <b>Piment</b> ! Parce qu’il est tout rouge… et parce qu’il a du caractère. »"
+    },
+    {
+      scene: () => salonT(.12) + u('table', 160, 330, 420) +
+        pageCarnet(196, 120, 300, 220, u('houx', 230, 222, 170) + u('pimentchante', 290, 164, 86) + u('chutdoux', 400, 270, 80)) + halo(250, 102, 56, '#FFE98A', .45) + u('croissant', 214, 62, 66) + notes(400, 160, .7) +
+        carte(510, 210, 120, 150, 4, u('houx', 520, 292, 100) + u('piment', 540, 236, 60)) + carte(600, 230, 120, 150, -5, u('sapindecore', 626, 252, 70)) +
+        u('milarit', 20, 250, 150) + u('tilou', 660, 340, 100, { flip: true }) + u('gribouillecouleurs', 200, 470, 60) + u('zelie', 440, 456, 96),
+      texte: "Le soir, Mila termine enfin la carte de Noël de Mamie, aux crayons ordinaires cette fois : un rouge-gorge bien rouge sur une branche de houx bien verte, avec juste une pointe de vert dans le rouge, pour l’ombre sous l’aile. Tilou, lui, a peint un sapin vert couvert de boules rouges. « Côte à côte, hein ! » précise-t-il fièrement. Piment a choisi sa maison : une page du carnet bleu où Mila a dessiné une branche de houx, juste à côté de Chut et sous la lumière de Croissant. Il gonfle ses plumes, chante une berceuse de trois notes, et tout le carnet s’endort. « <i>Tirli… ti… lou…</i> »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

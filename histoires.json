@@ -1275,5 +1275,17 @@
     "objet": "pomneige",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 13,
+    "titre": "Mila et le rouge-gorge couleur de gadoue",
+    "resume": "Mila dessine un rouge-gorge avec les crayons magiques pour Mamie… mais Tilou ajoute du vert, du bleu et du violet sur son beau ventre rouge ! POP ! L’oiseau s’envole couleur gadoue et ne chante plus que « gloup ». Quel pot cache la gadoue ? Une énigme de Zélie et le secret des couleurs face à face l’aideront-ils à retrouver son rouge ?",
+    "date": "2026-12-18",
+    "fichier": "/histoires/lina/13-le-rouge-gorge-couleur-de-gadoue.html",
+    "couleur": "#E2F2E4",
+    "objet": "pimentchante",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

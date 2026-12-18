@@ -1263,5 +1263,17 @@
     "objet": "dauphinrit",
     "planche": "/assets/enfants/axel.svg",
     "mer": true
+  },
+  {
+    "enfant": "neil",
+    "numero": 13,
+    "titre": "Pablo et le but à l’envers",
+    "resume": "FFFOUUU ! Une tempête de neige tombe en pleine finale de la Coupe du Pôle… et Pablo, tout perdu dans le blanc, marque dans son propre but ! Puis la neige devient si épaisse que le ballon ne roule plus. Comment les Glaçons vont-ils remonter ? Pablo a peut-être une idée… au bout du nez !",
+    "date": "2026-12-18",
+    "fichier": "/histoires/neil/13-le-but-a-l-envers.html",
+    "couleur": "#E6EEF8",
+    "objet": "pomneige",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

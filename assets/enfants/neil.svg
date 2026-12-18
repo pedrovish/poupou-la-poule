@@ -1389,4 +1389,21 @@
   <path d="M6 300 L30 214 L22 196 L58 120 L66 46 L84 30 L96 50 Q110 62 124 48 L138 20 L154 60 L160 132 L196 204 L190 226 L214 300" fill="none" stroke="#7FB4DA" stroke-width="4" stroke-linejoin="round"/>
   <path d="M78 92 L72 130 M62 170 L48 206 L66 236 M104 112 L98 160 M96 214 L84 262" fill="none" stroke="#C3DFF1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
+<symbol id="pomneige" viewBox="0 0 120 160">
+  <ellipse cx="60" cy="155" rx="44" ry="5" fill="#000" opacity=".12"/>
+  <path d="M36 146 L28 156 L52 156Z M70 146 L66 156 L90 156Z" fill="#FF9F1C" stroke="#B36B00" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M18 110 C4 118 2 130 6 138 C14 130 20 124 24 118Z M100 110 C114 118 116 130 112 138 C104 130 98 124 94 118Z" fill="#2E3440" stroke="#1C2128" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M16 116 C12 92 30 78 52 80 C62 74 76 76 84 82 C104 84 112 104 106 122 C112 140 94 152 74 150 C62 154 46 154 36 148 C18 148 8 132 16 116Z" fill="#fff" stroke="#8DBEE0" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M30 120 C36 134 56 142 76 138 M86 100 C92 106 94 114 92 122" fill="none" stroke="#D6EAF7" stroke-width="5" stroke-linecap="round"/>
+  <path d="M62 120 C68 116 78 116 82 122 C80 128 70 130 64 126Z" fill="#FF8A1F" stroke="#A04F00" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M34 62 C30 40 44 26 62 26 C82 26 96 40 94 60 C96 76 84 88 66 88 C46 90 32 80 34 62Z" fill="#fff" stroke="#8DBEE0" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M40 30 C44 14 80 12 86 28 C76 24 50 24 40 30Z" fill="#FF8A1F" stroke="#A04F00" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M36 34 C42 22 54 28 60 22 C66 28 78 22 88 34 C80 40 70 34 62 38 C54 34 44 40 36 34Z" fill="#fff" stroke="#8DBEE0" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="62" cy="12" r="9" fill="#fff" stroke="#A04F00" stroke-width="3"/>
+  <path d="M90 56 L112 62 L90 70Z" fill="#FF9F1C" stroke="#B36B00" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="74" cy="72" r="5" fill="#FF8FA3" opacity=".7"/>
+  <circle cx="74" cy="52" r="10" fill="#fff" stroke="#2B1B10" stroke-width="1.5"/><circle cx="76" cy="52" r="5.5" fill="#2B1B10"/><circle cx="78" cy="50" r="2" fill="#fff"/>
+  <path d="M42 66 C46 72 52 74 58 72" fill="none" stroke="#D6EAF7" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="#9CC7E6" stroke-width="2.5" stroke-linecap="round"><path d="M10 48 h12 M16 42 v12 M102 22 h12 M108 16 v12"/></g>
+</symbol>
 </svg>

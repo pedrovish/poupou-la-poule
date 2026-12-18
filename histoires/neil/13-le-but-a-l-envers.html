@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pablo et le but à l’envers</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/neil.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la banquise : ciel, icebergs au loin, la mer ('jour' | 'coucher' | 'neige' = ciel gris | 'tempete' = ciel de tempête)
+const banquise = (m = 'jour', derriere = '') => {
+  const c = m === 'coucher' ? ['#FF9E7A', '#FFE0A8'] : m === 'neige' ? ['#A9BDD6', '#E8F0F8'] : m === 'tempete' ? ['#7F93AE', '#C9D5E3'] : ['#8FD3FF', '#E4F6FF'];
+  const gris = m === 'neige' || m === 'tempete';
+  return `<defs><linearGradient id="cielneil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+    `<rect width="800" height="560" fill="url(#cielneil)"/>${derriere}` +
+    `<path d="M-10 322 L60 250 L100 280 L150 230 L220 322Z M520 322 L590 262 L630 290 L700 240 L790 322Z" fill="#F4FAFF" stroke="#9CC7E6" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M150 230 L170 270 L140 300 M700 240 L690 280 L720 300" fill="none" stroke="#C9E2F4" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect y="318" width="800" height="44" fill="${gris ? '#5E9CCB' : '#4FA7E0'}"/>` +
+    `<g fill="none" stroke="#BFE3F7" stroke-width="3" stroke-linecap="round"><path d="M40 334 q12 -6 24 0 M300 340 q12 -6 24 0 M560 332 q12 -6 24 0 M720 344 q12 -6 24 0"/></g>`;
+};
+// la glace (devant la mer)
+const glace = () =>
+  `<path d="M0 356 C160 340 320 360 460 348 C600 336 700 354 800 344 L800 560 L0 560Z" fill="#F4FAFF" stroke="#9CC7E6" stroke-width="3"/>` +
+  `<path d="M0 446 C200 426 420 458 800 432 L800 560 L0 560Z" fill="#E3F1FB"/>` +
+  `<g fill="none" stroke="#C9E2F4" stroke-width="4" stroke-linecap="round"><path d="M70 400 l30 8 M240 480 l40 -6 M520 400 l36 6 M660 500 l40 -8 M380 520 l30 4"/></g>`;
+// les lignes du terrain peintes sur la glace
+const terrain = () => `<g fill="none" stroke="#7FB8E0" stroke-width="4" opacity=".8"><ellipse cx="400" cy="470" rx="130" ry="34"/><path d="M400 372 L400 560"/></g>`;
+// petits flocons qui volent : [x, y]
+const flocons = pts => pts.map(([x, y]) => `<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M${x - 8} ${y} h16 M${x} ${y - 8} v16 M${x - 6} ${y - 6} l12 12 M${x + 6} ${y - 6} l-12 12"/></g>`).join('');
+// il neige à gros flocons sur toute la scène
+const chute = () => flocons([[40, 60], [150, 130], [260, 40], [380, 110], [500, 50], [620, 120], [740, 60], [90, 220], [330, 210], [560, 230], [700, 200], [200, 300]]) +
+  [[100, 90], [210, 180], [300, 80], [440, 170], [540, 140], [660, 40], [760, 150], [30, 160], [470, 250], [620, 290], [130, 270], [390, 30]]
+    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#fff" opacity=".9"/>`).join('');
+// la tempête de neige : un voile blanc, des traits de vent et des flocons qui volent de travers
+const tempete = () => `<rect width="800" height="560" fill="#fff" opacity=".2"/>` +
+  `<g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85">${[[20, 60], [240, 30], [470, 80], [660, 40], [120, 200], [380, 170], [600, 220], [60, 330], [300, 300], [700, 330], [200, 440], [520, 420], [740, 480], [380, 520]]
+    .map(([x, y]) => `<path d="M${x} ${y} l70 22"/>`).join('')}</g>` +
+  [[60, 100], [180, 70], [330, 120], [420, 40], [560, 110], [720, 90], [30, 250], [250, 240], [460, 260], [650, 280], [150, 380], [420, 360], [760, 400], [90, 500], [300, 470], [600, 520]]
+    .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 5 : 7}" fill="#fff"/>`).join('');
+// des nuages gris de tempête
+const nuagegris = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#9AA9BC" stroke="#6E7F96" stroke-width="3"><path d="M0 50 C-6 26 20 12 38 22 C46 0 86 -4 98 18 C116 8 142 20 138 44 C152 50 150 72 132 74 L10 74 C-8 72 -10 54 0 50Z"/></g>`;
+// la neige toute molle et très épaisse : elle cache le bas de ceux qui s'enfoncent (le dessus est vers y)
+const poudreuse = (y = 420) => {
+  let d = `M-10 560 L-10 ${y + 10}`;
+  for (let i = 0; i < 9; i++) d += ` Q${-10 + i * 92 + 46} ${y - (i % 2 ? 26 : 12)} ${-10 + (i + 1) * 92} ${y + (i % 3 ? 4 : 12)}`;
+  d += ' L810 560Z';
+  return `<path d="${d}" fill="#fff" stroke="#9CC7E6" stroke-width="4" stroke-linejoin="round"/>` +
+    `<g fill="none" stroke="#D9ECF8" stroke-width="6" stroke-linecap="round"><path d="M60 ${y + 60} q40 -10 80 0 M300 ${y + 90} q50 -12 100 0 M560 ${y + 56} q40 -10 80 0 M180 ${y + 120} q40 -8 80 0 M640 ${y + 112} q40 -8 80 0"/></g>`;
+};
+// Pablo (de largeur w, posé en x, y) avec le ballon en équilibre sur le bout du nez
+const jongle = (id, x, y, w, b = 54, o = {}) => u(id, x, y, w, o) + u('ballonfoot', x + 198 * w / 220 - b / 2, y + 58 * w / 220 - b, b);
+// un gros bloc de glace pour s'abriter du vent
+const glacon = (x, y, w = 200, h = 150) => `<path d="M${x} ${y + h} L${x + 10} ${y + 40} L${x + w * .3} ${y} L${x + w * .6} ${y + 24} L${x + w * .85} ${y + 6} L${x + w} ${y + h}Z" fill="#E6F3FC" stroke="#8DBEE0" stroke-width="4" stroke-linejoin="round"/>` +
+  `<path d="M${x + w * .3} ${y + 14} L${x + w * .36} ${y + 70} L${x + w * .26} ${y + 110} M${x + w * .85} ${y + 20} L${x + w * .8} ${y + 80}" fill="none" stroke="#C3E0F3" stroke-width="5" stroke-linecap="round"/>`;
+const brille = pts => pts.map(([x, y, k = 1]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#FFF6B0" stroke="#E0B400" stroke-width="2" stroke-linejoin="round"/>`).join('');
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// traits de vitesse vers la gauche
+const file = (x, y) => `<g stroke="#9CC7E6" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} h-56 M${x - 14} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+// petit tourbillon (quand on ne sait plus où on est)
+const tourne = (x, y) => `<path d="M${x} ${y} c-30 -10 -30 30 0 24 c40 -8 30 -52 -6 -50 c-50 2 -56 66 -6 72" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+// tableau des scores
+const score = (x, y, a, b) => `<g><rect x="${x}" y="${y}" width="230" height="64" rx="14" fill="#2E3440" stroke="#1C2128" stroke-width="4"/>` +
+  `<text x="${x + 60}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#FF8A1F">GLAÇONS</text>` +
+  `<text x="${x + 170}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#C9A6F2">MORSES</text>` +
+  `<text x="${x + 115}" y="${y + 54}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#FFD43B">${a} - ${b}</text></g>`;
+// pointillés d'une passe
+const passe = (x1, y1, x2, y2, haut = 60) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - haut} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>`;
+// le bonnet orange à pompon de Pom, pour coiffer le bonhomme de neige
+const bonnetpom = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 30 C0 2 62 -2 66 24 Z" fill="#FF8A1F" stroke="#A04F00" stroke-width="3" stroke-linejoin="round"/><rect x="-4" y="19" width="74" height="12" rx="6" fill="#fff" stroke="#A04F00" stroke-width="3"/><circle cx="34" cy="0" r="8" fill="#fff" stroke="#A04F00" stroke-width="3"/></g>`;
+
+lancerHistoire({
+  numero: 13,
+  enfant: 'neil',
+  prenom: 'Neil',
+  sous: 'Une aventure de Pablo le phoque footballeur',
+  titre: "Pablo et le but à l’envers",
+  morale: "Tout le monde peut se tromper, même les champions ! Ce qui compte, c’est de se relever avec l’aide des copains… et de trouver une nouvelle idée quand tout change.",
+  couverture: () => banquise('neige') + glace() +
+    u('cage', 560, 300, 220) + u('gustavegauche', 586, 316, 170) +
+    poudreuse(450) + u('pomneige', 410, 330, 110) +
+    file(150, 400) + jongle('pablo', 150, 330, 240, 62) +
+    chute() + titre('PABLO ET', 400, 86, 54, '#FF8A1F', -3) + titre('LE BUT À L’ENVERS', 400, 156, 62, '#3F8EDB', 2),
+  fin: () => banquise('coucher', u('soleil', 330, 150, 140)) + glace() +
+    u('bonhommeneige', 560, 160, 190) + bonnetpom(612, 158, 1.2) +
+    u('gustavegauche', 380, 296, 200) +
+    u('pablorit', 120, 360, 210) + u('loucoupe', 10, 360, 130) + brille([[60, 380, .8], [120, 350]]) +
+    u('pomrit', 320, 430, 76) + u('pimrit', 700, 450, 70) +
+    bulle(170, 240, 'Bonne nuit, Neil !', 260) + coeurs(330, 330),
+  pages: [
+    {
+      scene: () => banquise('jour', u('soleil', 80, 30, 80) + nuagegris(560, 40, 1) + nuagegris(680, 110, .8)) + glace() + terrain() +
+        u('pim', 30, 376, 84) + u('pomrit', 110, 388, 84) +
+        jongle('pablorit', 230, 350, 200) + titre('35, 36, 37 !', 330, 270, 40, '#FF8A1F', -4) +
+        u('nanouk', 640, 240, 120) + bulle(400, 150, 'Hum… il va y avoir du vent !', 330),
+      texte: "Aujourd’hui, c’est la finale de la <b>Coupe du Pôle</b> : les Glaçons contre les Morses ! Pablo s’échauffe en jonglant avec le ballon sur son nez : 35, 36, 37 ! Mais Nanouk, l’ours polaire arbitre, regarde le ciel : « Hum… de gros nuages gris arrivent. Il va y avoir du vent ! »"
+    },
+    {
+      scene: () => banquise('tempete') + glace() +
+        u('nanouk', 80, 264, 120) + u('pomneige', 420, 330, 130) +
+        vent(500, 160, .9) + tempete() +
+        titre('FFFOUUU !', 610, 110, 52, '#3F8EDB', 6) +
+        bulle(20, 150, 'Qui a fait ce bonhomme de neige ?', 410) + bulle(520, 270, 'C’est moi, Pom !', 230),
+      texte: "<b>PRRRT</b>, coup d’envoi ! Mais bientôt, <b>FFFOUUU</b> ! Le vent souffle, la neige tourbillonne : c’est une <b>tempête de neige</b> ! On ne voit plus rien. « Tiens, dit Nanouk, qui a fait ce bonhomme de neige au milieu du terrain ? » Le bonhomme cligne des yeux : « C’est moi, Pom ! »"
+    },
+    {
+      scene: () => banquise('tempete') + glace() +
+        u('cage', 560, 300, 220) + u('tikagardien', 690, 330, 100, { flip: true }) + u('ballonfoot', 606, 380, 46) + quoi(730, 320, .8) +
+        tourne(170, 330) + passe(420, 330, 620, 384, 50) + u('pablotete', 200, 330, 220) +
+        u('boubou', 20, 330, 120) + tempete() + score(30, 20, 0, 1) +
+        titre('BOING !', 430, 250, 56, '#E8553E', -6) + titre('Oh non… mon but !', 560, 150, 40, '#8E5BD0', 3),
+      texte: "Boubou tire, le ballon rebondit partout. Dans le blanc, Pablo tourne, tourne… il ne sait plus de quel côté il regarde ! Il fait une super tête, <b>BOING</b>… droit dans son propre but ! Tika n’a rien vu venir. 0 à 1. C’est un <b>but contre son camp</b> : un but marqué dans son propre but, sans faire exprès."
+    },
+    {
+      scene: () => banquise('tempete') + glace() +
+        vent(-30, 150, .9) + glacon(10, 236, 230, 240) +
+        u('gustave', 250, 316, 230) + u('perle', 300, 402, 100) + u('pim', 450, 400, 76) +
+        u('pablotriste', 520, 372, 190) + u('nanouk', 690, 250, 100) + tempete() +
+        bulle(340, 150, 'Tout le monde à l’abri, ensemble !', 410),
+      texte: "Pablo voudrait disparaître sous la neige. Mais <b>PRRRT</b> ! Nanouk siffle : « La tempête est trop forte. Tout le monde à l’abri, ensemble ! » Glaçons et Morses se serrent derrière un gros bloc de glace. Gustave, le gros morse, protège les plus petits. On attend bien au chaud que le vent se calme."
+    },
+    {
+      scene: () => banquise('neige') + glace() + flocons([[80, 80], [300, 60], [700, 70], [180, 200]]) +
+        u('tikarit', 20, 382, 116) + u('pablorit', 130, 360, 200) + u('perlerit', 300, 410, 110) + coeurs(250, 360) +
+        u('gustavegauche', 480, 300, 240) + bulle(380, 150, 'J’ai glissé sur ma moustache !', 370),
+      texte: "Gustave se penche vers Pablo : « Tu sais, moi aussi, un jour, j’ai marqué contre mon camp. J’ai glissé sur ma moustache ! » Tout le monde éclate de rire. « C’est la faute du vent ! » dit Tika. Perle fait un gros câlin à son frère. Pablo sourit enfin : « Bon… alors je vais me rattraper ! »"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 640, 30, 90)) + glace() +
+        u('pim', 30, 330, 96) + u('pom', 200, 366, 106) + u('ballonfoot', 430, 386, 58) +
+        poudreuse(420) + passe(110, 400, 450, 400, 70) +
+        u('pablo', 560, 332, 200) + quoi(630, 300, .9) +
+        titre('FLOUCH !', 250, 330, 46, '#8E5BD0', -6) + titre('PLOF !', 450, 300, 46, '#FF8A1F', 6),
+      texte: "Enfin, le vent s’arrête et le soleil revient. Mais oh là là ! Le terrain est couvert d’une neige toute molle, si épaisse que Pom s’enfonce jusqu’au bonnet : <b>FLOUCH</b> ! Pim fait une passe… et le ballon reste planté dans la neige : <b>PLOF</b>. Comment jouer, si le ballon ne roule plus ?"
+    },
+    {
+      scene: () => banquise('jour', u('soleil', 40, 30, 80)) + glace() + score(285, 20, 0, 1) +
+        u('boubou', 30, 340, 130) + u('ballonfoot', 150, 412, 48) + u('gustavegauche', 560, 300, 230) +
+        poudreuse(430) +
+        jongle('pablorit', 270, 300, 210) + brille([[300, 280], [500, 300, .8], [470, 230, .7]]) +
+        bulle(250, 150, 'Pas de pieds… mais j’ai mon nez !', 410),
+      texte: "Le match reprend. Boubou essaie de dribbler : il s’enfonce. Gustave essaie de courir : il s’enfonce aussi ! Tout le monde avance comme des escargots. Alors Pablo a une idée : « Le ballon n’a pas besoin de rouler ! Moi, je n’ai pas de pieds… mais j’ai mon nez ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(30, 20, 0, 1) +
+        u('boubou', 600, 360, 130, { flip: true }) + poudreuse(440) + titre('FLOUCH !', 660, 330, 44, '#8E5BD0', 6) +
+        file(160, 380) + jongle('pablo', 160, 300, 230, 54, { rot: -4 }) +
+        titre('ZIOUUUM !', 220, 160, 58, '#FF8A1F', -6) + titre('HOP, HOP, HOP !', 500, 220, 40, '#3F8EDB', 4),
+      texte: "Pablo pose le ballon sur son nez et glisse sur le ventre, par-dessus la neige, comme une luge : <b>ZIOUUUM</b> ! <b>HOP, HOP, HOP</b>, le ballon saute sur son nez sans jamais tomber. Boubou veut l’attraper… <b>FLOUCH</b>, il s’enfonce jusqu’au museau !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(30, 20, 1, 1) +
+        u('cage', 560, 300, 220) + u('gustavegauche', 600, 330, 170, { rot: 12 }) + u('ballonfoot', 724, 330, 44) +
+        poudreuse(450) +
+        jongle('pablo', 20, 330, 200) + passe(210, 330, 400, 340, 90) +
+        u('pimrit', 370, 318, 100, { rot: 10 }) + passe(470, 360, 740, 350, 70) +
+        titre('BUUUT !', 520, 160, 62, '#FF8A1F', -4),
+      texte: "Près du but des Morses, Pablo ne tire pas : d’un petit coup de nez, il envoie le ballon en l’air vers Pim. C’est une <b>passe décisive</b>, la passe qui fait marquer son copain ! Pim saute et tape le ballon avant qu’il touche la neige… <b>BUUUT</b> ! 1 à 1 !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(285, 20, 1, 1) +
+        u('cage', 20, 300, 220) + poudreuse(450) +
+        u('tikasaute', 40, 250, 190, { rot: -6 }) + u('ballonfoot', 60, 280, 46) +
+        passe(560, 340, 110, 290, 120) + u('boubourit', 580, 310, 130, { flip: true }) +
+        titre('BAOUM !', 600, 220, 50, '#E8553E', 6) + titre('FLOUCH !', 150, 470, 46, '#8E5BD0', -4) +
+        bulle(230, 140, 'Même pas mal !', 220) + titre('Dernière minute…', 400, 116, 32, '#FF8A1F', -3),
+      texte: "Dernière minute ! Boubou a compris l’astuce : il lance le ballon en l’air et tape de toutes ses forces, <b>BAOUM</b> ! Mais Tika fait son <b>plongeon du renard</b>… et attrape le ballon ! Elle retombe dans la neige toute douce : <b>FLOUCH</b>. « Même pas mal, c’est comme un coussin ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(30, 20, 2, 1) +
+        u('cage', 560, 300, 220) + u('ballonfoot', 680, 360, 46) + u('gustavegauche', 560, 350, 170, { rot: -24 }) +
+        poudreuse(450) + passe(440, 300, 690, 370, 40) +
+        u('pablotete', 220, 290, 230, { rot: -8 }) + titre('FLOUCH !', 640, 500, 42, '#8E5BD0', 4) +
+        titre('BUUUUT !', 500, 160, 66, '#FF8A1F', -4) + bulle(20, 190, 'Le bon but !', 190),
+      texte: "Tika lance le ballon à Pablo. <b>HOP, HOP, HOP</b>… il traverse tout le terrain en jonglant. Cette fois, il regarde bien : c’est le but de Gustave, le bon ! Une tête de champion… Gustave plonge, <b>FLOUCH</b> ! <b>BUUUUT</b> ! 2 à 1 ! <b>PRRRT</b> : le match est fini !"
+    },
+    {
+      scene: () => banquise('coucher', u('soleil', 320, 170, 120)) + glace() +
+        u('bonhommeneige', 590, 170, 180) + bonnetpom(640, 170, 1.1) +
+        u('boubourit', 380, 340, 110, { flip: true }) + u('gustavegauche', 430, 330, 190) +
+        u('pablorit', 130, 360, 200) + u('pomrit', 20, 400, 84) +
+        bulle(440, 190, 'Ça, c’est un vrai champion !', 340) + coeurs(330, 340),
+      texte: "Les Glaçons gagnent la Coupe du Pôle ! Tout le monde se serre la nageoire, même Gustave et Boubou. « Un but à l’envers, puis un but à l’endroit, rit Gustave : ça, c’est un vrai champion ! » Et avec toute cette neige, ils construisent ensemble un énorme bonhomme… avec un bonnet à pompon, comme Pom !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

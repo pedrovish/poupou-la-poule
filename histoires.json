@@ -1309,5 +1309,17 @@
     "couleur": "#E3F1FB",
     "objet": "igloo",
     "neige": true
+  },
+  {
+    "enfant": "bahia",
+    "numero": 15,
+    "titre": "Mimi et le petit pingouin",
+    "resume": "Zioup ! Qui glisse sur le ventre dans la neige ? C’est Pingo, le petit pingouin ! Mimi veut glisser aussi… plouf, sur les fesses ! Et Bobo ? Un tas de neige avec une queue ! Mais Pingo a une idée…",
+    "date": "2026-12-19",
+    "fichier": "/histoires/bahia/15-le-petit-pingouin.html",
+    "couleur": "#DDEFFB",
+    "objet": "pingoglisse",
+    "planche": "/assets/enfants/bahia.svg",
+    "neige": true
   }
 ]

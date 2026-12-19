@@ -19,5 +19,6 @@ ajouterPlanche('/assets/enfants/bahia.svg', {
   cartonrouge: 200 / 210, cartonbleu: 200 / 210, cartonjaune: 200 / 210, wagonfondbleu: 200 / 210, wagonbleu: 200 / 210, wagonfondjaune: 200 / 210, wagonjaune: 200 / 210, locofond: 200 / 340, loco: 200 / 340, vapeur: 100 / 140, mimicasquette: 1, casquettechef: 80 / 100, lilitriste: 105 / 140, lilirit: 105 / 140, lilidort: 105 / 140, lilicasquette: 105 / 140, garedodo: 240 / 180,
   zouzou: 240 / 280, zouzoutriste: 240 / 280, zouzourit: 240 / 280, zouzoudort: 240 / 280, zouzoucache: 240 / 280, zouzoucouverture: 240 / 280, palmier: 320 / 240, petitefleur: 140 / 80,
   mimibaille: 1, mimijoues: 1, bobobaille: 180 / 200, pioubaille: 1, zouzoubaille: 240 / 280, baillement: 110 / 160, baillementdort: 110 / 160, lunebaille: 1, lunedodo: 1,
-  clementine: 1, clementinepelee: 1, quartier: 40 / 60, peauclementine: 100 / 160, mimipeau: 1, mimiquartier: 1
+  clementine: 1, clementinepelee: 1, quartier: 40 / 60, peauclementine: 100 / 160, mimipeau: 1, mimiquartier: 1,
+  pingo: 160 / 140, pingorit: 160 / 140, pingodort: 160 / 140, pingoglisse: 110 / 220, luge: 100 / 260
 });

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le petit pingouin</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.97, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Mimi avec ses calques (écharpe, neige…) : { avec: ['mimiecharpe'] }
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+const bobo = (id, x, g, w, o = {}) => pose(id, x, g, w, 0.9, 0.96, o);
+const piou = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.95, o);
+const doudou = (x, g, w, o = {}) => pose('doudou', x, g, w, 1.2, 0.97, o);
+// Pingo le petit pingouin (bonnet vert à pompon) ; pingoglisse = sur le ventre
+const pingo = (id, x, g, w, o = {}) => pose(id, x, g, w, 160 / 140, 0.975, o);
+const glisse = (x, g, w, o = {}) => pose('pingoglisse', x, g, w, 110 / 220, 0.965, o);
+// la luge rouge : renvoie le dessin et la hauteur du siège
+const luge = (x, g, w) => {
+  const h = w * 100 / 260, y = g - 0.88 * h;
+  return { svg: u('luge', x, y, w), siege: y + 0.42 * h };
+};
+// le jardin tout blanc de neige
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>` +
+  `<g fill="#C9DDEE"><ellipse cx="120" cy="490" rx="40" ry="5"/><ellipse cx="420" cy="530" rx="56" ry="6"/><ellipse cx="680" cy="480" rx="44" ry="5"/></g>`;
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+// la toute petite colline qui descend vers la droite
+const colline = () => decor('jour') +
+  `<path d="M0 320 C200 290 500 330 800 300 L800 560 L0 560Z" fill="#E6F1FA"/>` +
+  `<path d="M0 250 C200 270 420 340 800 430 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 250 C200 270 420 340 800 430" fill="none" stroke="#D6E8F5" stroke-width="5"/>` +
+  `<path d="M0 470 C260 450 520 500 800 480 L800 560 L0 560Z" fill="#E6F1FA"/>`;
+// des flocons qui tombent doucement
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 280 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+// la neige qui vole : plouf !
+const plouf = (cx, cy) => [[-150, -40, 9], [-120, -110, 7], [-60, -150, 8], [20, -160, 7], [100, -130, 9], [150, -60, 7], [-170, 30, 6], [170, 20, 8]]
+  .map(([dx, dy, r]) => `<circle cx="${cx + dx}" cy="${cy + dy}" r="${r}" fill="#fff" stroke="#9FC3E0" stroke-width="2"/>`).join('');
+// petits traits de glissade derrière
+const vite = (x, y, k = 1) => `<g fill="none" stroke="#9FC3E0" stroke-width="${6 * k}" stroke-linecap="round"><path d="M${x} ${y} h-${90 * k}"/><path d="M${x - 20 * k} ${y + 26 * k} h-${70 * k}"/><path d="M${x + 6 * k} ${y - 26 * k} h-${60 * k}"/></g>`;
+// le salon tout chaud : mur pêche, fenêtre ronde avec la neige dehors, plancher et tapis
+const salon = (o = {}) => {
+  const nuit = o.nuit, [fx, fy, r] = o.fenetre || [650, 135, 88];
+  let sol = '', motifs = '';
+  for (let y = 446; y < 560; y += 38) sol += `<path d="M0 ${y} H800"/>`;
+  for (let i = 0; i < 12; i++) sol += `<path d="M${(i * 137) % 800} ${408 + (i % 4) * 38} v38"/>`;
+  for (let l = 0; l < 4; l++) for (let x = l % 2 ? 100 : 40; x < 800; x += 120)
+    motifs += `<circle cx="${x}" cy="${50 + l * 96}" r="8"/>`;
+  const dehors = [[-0.6, -0.4], [-0.2, -0.65], [0.3, -0.5], [0.6, -0.15], [-0.45, 0.05], [0.1, -0.1]]
+    .map(([a, b]) => `<circle cx="${fx + a * r}" cy="${fy + b * r}" r="5" fill="#fff"/>`).join('');
+  return `<rect width="800" height="560" fill="${nuit ? '#E9B99A' : '#FFE3CF'}"/><g fill="${nuit ? '#E0A986' : '#FFD2B4'}">${motifs}</g>` +
+    `<defs><linearGradient id="cielneige" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nuit ? '#1E2A5A' : '#9CCBEB'}"/><stop offset="1" stop-color="${nuit ? '#4A5AA0' : '#E2F1FB'}"/></linearGradient>` +
+    `<clipPath id="vitre"><circle cx="${fx}" cy="${fy}" r="${r}"/></clipPath></defs>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="url(#cielneige)"/><g clip-path="url(#vitre)">` +
+    (nuit ? u('lunedodo', fx - r * 0.1, fy - r * 0.85, r * 0.9) : '') + dehors +
+    `<path d="M${fx - r} ${fy + r * 0.45} C${fx - r * 0.3} ${fy + r * 0.25} ${fx + r * 0.3} ${fy + r * 0.5} ${fx + r} ${fy + r * 0.3} L${fx + r} ${fy + r} L${fx - r} ${fy + r}Z" fill="#F4FAFF"/></g>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#6B3A1E" stroke-width="20"/><circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#8FD3B6" stroke-width="12"/>` +
+    `<rect x="-5" y="394" width="810" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<rect x="0" y="408" width="800" height="152" fill="${nuit ? '#C99A66' : '#E8B983'}"/>` +
+    `<g stroke="#A8743F" stroke-width="3" stroke-linecap="round" opacity=".45">${sol}</g>` +
+    `<ellipse cx="400" cy="500" rx="384" ry="54" fill="${nuit ? '#7FB7D9' : '#A9D8F2'}" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<ellipse cx="400" cy="500" rx="350" ry="42" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 18" stroke-linecap="round" opacity=".8"/>`;
+};
+// tout le monde sur la luge (x, sol g, largeur w)
+const equipage = (x, g, w) => {
+  const l = luge(x, g, w), s = l.siege + w * 0.04, k = w / 520;
+  return l.svg +
+    mimi('mimirit', x + 20 * k, s, 200 * k, { avec: ['mimiecharpe'] }) +
+    bobo('boborit', x + 195 * k, s + 4 * k, 190 * k) +
+    piou('piou', x + 375 * k, s + 2 * k, 95 * k);
+};
+
+lancerHistoire({
+  numero: 15,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le petit pingouin",
+  morale: "Avec un ami, même quand on tombe, la neige devient un grand jeu&nbsp;! Bonne nuit, Mimi. Bonne nuit, Bahia.",
+  couverture: () => hiver('jour') + flocons(18) +
+    mimi('mimirit', 40, 520, 330, { avec: ['mimiecharpe'] }) +
+    vite(440, 470, 1) + glisse(430, 530, 330) +
+    titre('Zioup !', 560, 130, 96, '#3F8EDB', -6),
+  fin: () => salon({ nuit: true, fenetre: [660, 125, 84] }) +
+    mimi('mimidort', 40, 545, 230) + doudou(245, 548, 92) +
+    pingo('pingodort', 330, 548, 150) +
+    piou('pioudort', 475, 548, 100) +
+    bobo('bobodort', 560, 545, 220, { flip: true }) +
+    zz(80, 290) + zz(360, 330),
+  pages: [
+    {
+      scene: () => hiver('jour') + flocons(24) +
+        mimi('mimirit', 200, 520, 380, { avec: ['mimiecharpe'] }) +
+        titre('Miaou !', 640, 150, 72, '#FF5C8A', 6),
+      texte: "Ce matin, il a <b>neigé</b>&nbsp;! Mimi met son écharpe rouge. «&nbsp;Miaou&nbsp;! Tout est <b>blanc</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => hiver('jour') + flocons(14) +
+        mimi('mimisurprise', 20, 520, 260, { avec: ['mimiecharpe'] }) +
+        vite(390, 450, 1.1) + glisse(380, 515, 380) +
+        titre('Zioup !', 560, 140, 90, '#3F8EDB', -5),
+      texte: "«&nbsp;<b>Zioup&nbsp;!</b>&nbsp;» Qui glisse sur le ventre&nbsp;? C’est un petit <b>pingouin</b>&nbsp;! «&nbsp;Coucou, moi c’est <b>Pingo</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => hiver('jour') +
+        plouf(240, 360) +
+        mimi('mimirit', 90, 525, 320, { avec: ['mimiecharpe', 'mimineige'], rot: -10 }) +
+        pingo('pingorit', 530, 515, 200) +
+        titre('Plouf !', 250, 110, 84, '#3F8EDB', -6),
+      texte: "Mimi veut glisser comme Pingo. Zioup… <b>plouf&nbsp;!</b> Mimi tombe sur les fesses. Toute blanche&nbsp;!"
+    },
+    {
+      scene: () => hiver('jour') + flocons(10) +
+        u('boboneige', 300, 268, 300) +
+        mimi('mimirit', 20, 525, 220, { avec: ['mimiecharpe', 'mimineige'] }) +
+        pingo('pingorit', 620, 515, 150) +
+        titre('Où est Bobo ?', 420, 120, 62, '#E8553E', -4),
+      texte: "Et <b>Bobo</b>&nbsp;? Zioup… <b>plouf&nbsp;!</b> Oh&nbsp;! Un gros tas de neige… avec une <b>queue</b>&nbsp;!"
+    },
+    {
+      scene: () => hiver('jour') + flocons(8) +
+        mimi('mimitriste', 60, 525, 340, { avec: ['mimiecharpe'] }) +
+        pingo('pingo', 520, 515, 210, { flip: true }) +
+        bulle(560, 120, 'Une idée !', 180),
+      texte: "Mimi est un peu triste. «&nbsp;Moi, je ne sais <b>pas</b> glisser…&nbsp;» «&nbsp;J’ai une <b>idée</b>&nbsp;!&nbsp;» dit Pingo."
+    },
+    {
+      scene: () => hiver('jour') + flocons(12) +
+        pingo('pingorit', 20, 525, 150) +
+        equipage(180, 530, 520) +
+        titre('1', 285, 170, 72, '#E8553E', -8) + titre('2', 450, 170, 72, '#3F8EDB') + titre('3', 590, 230, 72, '#E3A817', 8),
+      texte: "Pingo apporte sa <b>luge</b> rouge. «&nbsp;Piou piou&nbsp;!&nbsp;» Un, deux, trois… tout le monde <b>monte</b>&nbsp;!"
+    },
+    {
+      scene: () => colline() + flocons(10) +
+        `<g transform="rotate(14 330 330)">` + vite(200, 300, 1.2) + equipage(190, 342, 400) + `</g>` +
+        `<g transform="rotate(16 640 420)">` + glisse(560, 408, 200) + `</g>` +
+        titre('Youpi !', 620, 130, 92, '#FF5C8A', 6),
+      texte: "Pingo glisse devant, et… <b>zioup&nbsp;!</b> La luge descend la toute petite colline. «&nbsp;<b>Youpi</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => salon({ fenetre: [120, 130, 84] }) +
+        mimi('mimirit', 110, 540, 300) +
+        pingo('pingorit', 385, 545, 190, { flip: true }) +
+        bobo('bobo', 590, 548, 200, { flip: true }) +
+        piou('piou', 633, 478, 64, { flip: true }) +
+        coeurs(380, 190),
+      texte: "À la maison, tout le monde se <b>réchauffe</b>. «&nbsp;Merci, Pingo&nbsp;!&nbsp;» Et un grand <b>câlin</b> tout doux."
+    }
+  ]
+});
+</script>
+</body>
+</html>

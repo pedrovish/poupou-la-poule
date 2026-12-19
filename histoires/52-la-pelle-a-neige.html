@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et la pelle à neige</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w, o.rot ? { rot: o.rot } : {});
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+// les collines toutes blanches de neige (par-dessus le décor)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>` +
+  `<g fill="#C9DDEE"><ellipse cx="120" cy="490" rx="40" ry="5"/><ellipse cx="420" cy="520" rx="56" ry="6"/><ellipse cx="680" cy="480" rx="44" ry="5"/></g>`;
+// des flocons qui tombent
+const flocons = (n = 22, gros = true) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 330 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  if (gros) s += u('flocon', 40, 230, 30, { rot: 10 }) + u('flocon', 330, 170, 26) + u('flocon', 720, 250, 28, { rot: 20 });
+  return s;
+};
+// la petite maison de Papi Hamid, avec de la neige sur le toit
+const maison = (x, y, k = 1, allumee = false) => {
+  const v = allumee ? '#FFE27A' : '#BFE6FF';
+  return `<g transform="translate(${x} ${y}) scale(${k})">` +
+    (allumee ? '<circle cx="64" cy="128" r="60" fill="#FFE27A" opacity=".25"/><circle cx="150" cy="128" r="50" fill="#FFE27A" opacity=".2"/>' : '') +
+    '<rect x="10" y="80" width="190" height="130" rx="8" fill="#F3E2C3" stroke="#6B3A1E" stroke-width="5"/>' +
+    '<path d="M0 92 L105 14 L210 92Z" fill="#B5503A" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M-2 92 L105 12 L212 92 C200 100 192 88 180 90 L105 34 L30 90 C18 88 10 100 -2 92Z" fill="#fff" stroke="#C9DDEE" stroke-width="3" stroke-linejoin="round"/>' +
+    '<rect x="150" y="22" width="24" height="44" fill="#B5793F" stroke="#6B3A1E" stroke-width="4"/><path d="M146 22 C150 10 174 10 178 22Z" fill="#fff" stroke="#C9DDEE" stroke-width="3"/>' +
+    `<rect x="36" y="104" width="54" height="46" rx="6" fill="${v}" stroke="#6B3A1E" stroke-width="5"/><path d="M63 104 V150 M36 127 H90" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<rect x="124" y="104" width="54" height="46" rx="6" fill="${v}" stroke="#6B3A1E" stroke-width="5"/><path d="M151 104 V150 M124 127 H178" stroke="#6B3A1E" stroke-width="4"/>` +
+    '<rect x="88" y="150" width="40" height="60" rx="6" fill="#8A5A33" stroke="#6B3A1E" stroke-width="4"/><circle cx="120" cy="182" r="3.5" fill="#FFD43B"/>' +
+    '</g>';
+};
+// le salon de Papi : mur à rayures, plancher, fenêtre sur la neige (fx = place de la fenêtre)
+const dedans = (fx = 520) => {
+  let s = '<rect width="800" height="410" fill="#FBE8CF"/>';
+  for (let x = 14; x < 800; x += 48) s += `<rect x="${x}" y="0" width="18" height="410" fill="#F6DCB8" opacity=".75"/>`;
+  s += '<rect x="0" y="400" width="800" height="160" fill="#D9A066"/>' +
+    '<g stroke="#B97F47" stroke-width="3"><path d="M0 440 H800 M0 484 H800 M0 530 H800"/><path d="M120 400 V440 M380 400 V440 M640 400 V440 M240 440 V484 M520 440 V484 M90 484 V530 M420 484 V530 M700 484 V530"/></g>' +
+    '<rect x="0" y="394" width="800" height="12" fill="#B5793F" stroke="#6B3A1E" stroke-width="3"/>';
+  // la fenêtre de la cuisine, entrouverte : un battant fermé, un battant ouvert
+  s += `<rect x="${fx}" y="60" width="200" height="190" rx="8" fill="#CFE6F7" stroke="#6B3A1E" stroke-width="6"/>` +
+    `<path d="M${fx + 4} 200 C${fx + 60} 170 ${fx + 130} 196 ${fx + 196} 176 V246 H${fx + 4}Z" fill="#fff"/>` +
+    `<g fill="#fff"><circle cx="${fx + 30}" cy="90" r="4"/><circle cx="${fx + 80}" cy="120" r="3"/><circle cx="${fx + 150}" cy="84" r="4"/><circle cx="${fx + 170}" cy="140" r="3"/></g>` +
+    `<path d="M${fx + 100} 62 V248 M${fx + 2} 155 H${fx + 100}" stroke="#fff" stroke-width="8"/><path d="M${fx + 100} 62 V248 M${fx + 2} 155 H${fx + 100}" stroke="#6B3A1E" stroke-width="3" opacity=".5"/>` +
+    `<path d="M${fx + 196} 62 L${fx + 236} 46 V266 L${fx + 196} 248Z" fill="#CFE6F7" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" opacity=".95"/>` +
+    `<rect x="${fx - 14}" y="246" width="228" height="16" rx="5" fill="#C98B4E" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${fx - 24} 40 H${fx + 28} C${fx + 20} 120 ${fx + 30} 200 ${fx + 22} 290 H${fx - 24}Z" fill="#E8483F" stroke="#8A1F1F" stroke-width="4" stroke-linejoin="round"/>` +
+    `<rect x="${fx - 34}" y="30" width="280" height="12" rx="6" fill="#B5793F" stroke="#6B3A1E" stroke-width="3"/>`;
+  return s;
+};
+/* ---- la neige qui vole ---- */
+// une motte de neige
+const motte = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-18 4 C-20 -8 -8 -10 -4 -6 C0 -16 14 -12 13 -3 C22 -2 20 9 10 8 C2 12 -14 12 -18 4Z" fill="#fff" stroke="#9FC3E0" stroke-width="3" stroke-linejoin="round"/>`;
+// un jet de neige en arc, de (x1, y1) jusqu'à (x2, y2)
+const jet = (x1, y1, x2, y2, h = 120) => {
+  const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - h;
+  const p = t => [(1 - t) ** 2 * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) ** 2 * y1 + 2 * (1 - t) * t * cy + t * t * y2];
+  let s = `<path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="1 20" stroke-linecap="round" opacity=".95"/>`;
+  [[.3, 0.9], [.55, 1.2], [.8, 1.5]].forEach(([t, k]) => { const [x, y] = p(t); s += motte(x, y, k); });
+  return s;
+};
+// Poupou et la grande pelle (levée par-dessus l'épaule)
+const pouPelle = (id, x, y, w, o = {}) => {
+  const r = o.rot ?? 140, pw = 0.34 * w, ph = pw * 2.5, cx = x + 0.40 * w, cy = y + 0.40 * w;
+  let s = u(id, x, y, w) + u('pelle', cx - pw / 2, cy - ph / 2, pw, { rot: r });
+  const a = r * Math.PI / 180, bx = cx - Math.sin(a) * 0.38 * ph, by = cy + Math.cos(a) * 0.38 * ph;
+  if (o.pleine) s += motte(bx, by - 8, 1.2);
+  // o.jet = [x, y, hauteur] : la neige part de la pelle jusqu'à (x, y)
+  if (o.jet) s = jet(bx, by, ...o.jet) + s;
+  return s;
+};
+// des traits de vitesse (derrière quelqu'un qui va vers la droite)
+const vite = (x, y, k = 1) => `<g fill="none" stroke="#8DB6D4" stroke-width="${6 * k}" stroke-linecap="round"><path d="M${x} ${y} h${-46 * k} M${x - 10 * k} ${y + 24 * k} h${-60 * k} M${x} ${y + 48 * k} h${-40 * k}"/></g>`;
+// des traits de secousse
+const secoue = (x, y, h) => `<g fill="none" stroke="#8DB6D4" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} q-12 ${h / 4} 0 ${h / 2} q12 ${h / 4} 0 ${h / 2} M${x - 16} ${y + 10} q-12 ${h / 4} 0 ${h / 2} q12 ${h / 4} 0 ${h / 2 - 20}"/></g>`;
+const ensemble = (...ids) => (x, y, w, o = {}) => ids.map(id => u(id, x, y, w, o)).join('');
+const cochonNeige = ensemble('caramelsurpris', 'caramelenneige');
+const canardNeige = ensemble('coincoin', 'coincoinenneige');
+const vacheNeige = ensemble('margueritesurprise', 'margueriteenneige');
+// une bulle dont la pointe est à droite
+const bulleD = (x, y, txt, w) => `<g><rect x="${x}" y="${y}" width="${w}" height="54" rx="27" fill="#fff" stroke="#6B3A1E" stroke-width="3"/><path d="M${x + w - 30} ${y + 52} l8 22 l-26 -22Z" fill="#fff" stroke="#6B3A1E" stroke-width="3" stroke-linejoin="round"/><rect x="${x + w - 54}" y="${y + 44}" width="34" height="8" fill="#fff"/><text x="${x + w / 2}" y="${y + 36}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="24" font-weight="600" fill="#6B3A1E">${txt}</text></g>`;
+
+lancerHistoire({
+  numero: 52,
+  titre: "Poupou et la pelle à neige",
+  morale: "Quand on fait tout trop vite, sans regarder derrière soi… ça fait FLOUMP ! Ensemble et tout doucement, c’est bien mieux.",
+  couverture: () => decor('jour') + u('nuage', 600, 40, 120) + neige() + flocons(16, false) +
+    cochonNeige(30, 300, 230) +
+    pouPelle('poupourit', 420, 330, 150, { jet: [210, 300, 70] }) +
+    canardNeige(640, 400, 100) +
+    titre('FLOUMP !', 410, 110, 86, '#3F8EDB', -4),
+  fin: () => decor('nuit', u('lune', 640, 40, 70)) + neige() + flocons(14, false) +
+    u('igloo', 220, 190, 330) +
+    '<circle cx="466" cy="346" r="56" fill="#FFE27A" opacity=".35"/><circle cx="466" cy="350" r="30" fill="#FFE27A" opacity=".45"/>' +
+    u('luciole', 446, 326, 40) +
+    u('poupou', 70, 370, 120) + u('caramel', 590, 390, 160, { flip: true }) + u('coincoin', 180, 440, 64) +
+    titre('Bonne nuit, la ferme !', 400, 110, 52, '#FFD43B', -3),
+  pages: [
+    {
+      scene: () => decor('jour') + u('nuage', 470, 40, 120) + neige() + flocons(12, false) +
+        maison(20, 170, 0.95) + u('pelle', 214, 244, 52, { rot: 8 }) +
+        papi('hamid', 300, 160, 132) + u('chocolat', 300 + 0.89 * 132 - 24, 160 + 0.65 * 211 - 34, 48) +
+        u('coincoin', 470, 440, 62, { flip: true }) +
+        u('poupou', 530, 370, 120, { flip: true }) +
+        u('caramel', 640, 380, 150, { flip: true }) +
+        bulle(380, 80, 'On le fera ENSEMBLE !', 290),
+      texte: "Cette nuit, il a <b>beaucoup neigé</b> ! Toute la ferme est blanche. Papi Hamid dit : « Je bois mon chocolat chaud, et après, on dégage le chemin <b>ENSEMBLE</b>, avec la grande <b>pelle</b>. Tout doucement… et en regardant <b>derrière soi</b> ! » Et il rentre dans la maison."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 600, 50, 110) + neige() + flocons(12, false) +
+        cochonNeige(40, 300, 230) +
+        pouPelle('poupou', 450, 340, 140, { jet: [220, 300, 60] }) +
+        titre('FLOUMP !', 520, 110, 70, '#3F8EDB', -4) +
+        bulle(150, 190, 'Groin ?', 120),
+      texte: "Mais Poupou ne veut pas attendre. « Je vais tout faire <b>toute seule</b> ! » La pelle est plus grande qu’elle ! Elle la remplit de neige et… HOP, par-dessus l’épaule, sans regarder ! <b>FLOUMP !</b> Derrière elle, il y avait Caramel. « Groin ? » Le voilà en <b>bonhomme de neige</b> !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 80, 40, 110) + neige() + flocons(12, false) +
+        cochonNeige(0, 380, 150) +
+        canardNeige(260, 370, 120) +
+        pouPelle('poupourit', 520, 350, 140, { jet: [340, 390, 50] }) +
+        titre('FLOUMP !', 560, 110, 70, '#3F8EDB', -4) +
+        bulleD(40, 290, 'J’ai froid aux plumes !', 290),
+      texte: "« Encore une pelletée ! » <b>FLOUMP !</b> Coin-Coin passait par là… Il ne reste plus que son <b>bec</b> et ses yeux ! « Coin ! J’ai froid aux plumes ! » Mais Poupou ne se retourne pas. « Ça avance bien ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 360, 30, 110) + neige() + flocons(12, false) +
+        vacheNeige(20, 200, 320) +
+        pouPelle('poupourit', 570, 350, 140, { jet: [200, 230, 40] }) +
+        canardNeige(430, 430, 80) +
+        titre('FLOUMP !', 170, 100, 66, '#3F8EDB', -4) +
+        bulle(330, 110, 'Meuh ! Une vache… à la crème ?', 380),
+      texte: "<b>FLOUMP !</b> Voilà Marguerite toute blanche, comme une grosse <b>meringue</b> ! « Meuh ! Je suis une vache… à la crème ? » Ses taches ont disparu. Même sa queue est cachée !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 600, 40, 110) + neige() +
+        u('sapin', 40, 120, 180) + u('tasneige', 20, 236, 220) +
+        u('brouette', 560, 320, 170, { rot: -10 }) + u('tasneige', 560, 330, 210) +
+        u('barriere', 250, 300, 150) + u('tasneige', 236, 330, 180) +
+        pouPelle('poupououps', 390, 360, 130) + vite(400, 400, 0.8) +
+        motte(300, 160, 1.4) + motte(200, 120, 1.2) + motte(560, 150, 1.4) + motte(660, 230, 1.1) + motte(110, 200, 1.1) + motte(440, 250, 1) +
+        titre('FLOUMP ! FLOUMP ! FLOUMP !', 400, 90, 50, '#3F8EDB', -3),
+      texte: "Poupou va de plus en plus vite. <b>FLOUMP ! FLOUMP ! FLOUMP !</b> Le sapin disparaît. La barrière disparaît. La brouette disparaît… Il neige <b>à l’envers</b> sur toute la ferme !"
+    },
+    {
+      scene: () => dedans(520) +
+        jet(690, 150, 520, 270, 10) +
+        u('table', 340, 330, 300) + u('chocolat', 460, 282, 74) + motte(497, 280, 1.6) + motte(474, 270, 1) +
+        u('hamidsurpris', 200, 170, 140) + u('hamidneige', 200, 170, 140) + surprise(248, 160) +
+        motte(570, 330, 1.2) + motte(620, 326, 1) +
+        titre('FLOUMP !', 150, 110, 60, '#3F8EDB', -4) +
+        bulle(290, 90, 'Un chocolat GLACÉ ?!', 260),
+      texte: "Dans la maison, Papi Hamid souffle sur son chocolat chaud. La fenêtre de la cuisine est entrouverte… <b>FLOUMP !</b> Une motte de neige tombe pile dans sa <b>tasse</b> ! « Tiens ? Mon chocolat chaud est devenu un chocolat <b>GLACÉ</b> ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 560, 40, 120) + neige() + flocons(10, false) +
+        maison(40, 150, 1) +
+        u('tasneige', 10, 196, 390) +
+        `<path d="M430 470 C520 440 640 450 800 420 V470 C650 490 540 486 430 500Z" fill="#D9E8F2" opacity=".8"/>` +
+        pouPelle('poupourit', 560, 340, 140, { rot: 160 }) +
+        titre('Tout propre !', 610, 110, 56, '#3F8EDB', -3) +
+        bulle(470, 190, 'Et voilà !', 150),
+      texte: "« Et voilà ! » Poupou s’arrête enfin. Devant elle, le chemin est tout <b>propre</b>. Mais derrière elle… il y a une <b>MONTAGNE</b> de neige ! Elle est si haute qu’on ne voit plus la porte de Papi."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 560, 40, 120) + neige() +
+        maison(40, 150, 1) +
+        u('tasneige', 10, 196, 390) +
+        u('hamidsurpris', 170, 130, 120) + u('hamidneige', 170, 130, 120) +
+        `<path d="M110 336 C116 284 146 258 178 254 C192 234 236 232 250 250 C284 252 330 278 340 336Z" fill="#fff"/>` +
+        `<path d="M110 336 C116 284 146 258 178 254 C192 234 236 232 250 250 C284 252 330 278 340 336" fill="none" stroke="#7FA8C9" stroke-width="4" stroke-linecap="round"/>` +
+        `<path d="M170 300 C180 290 196 290 204 298" fill="none" stroke="#C9DDEE" stroke-width="4" stroke-linecap="round"/>` +
+        motte(130, 210, 1.3) + motte(330, 200, 1.2) + motte(250, 140, 1) + motte(160, 150, 0.9) +
+        u('poupououps', 600, 370, 120, { flip: true }) +
+        titre('POUF !', 120, 120, 64, '#3F8EDB', -6) +
+        bulle(320, 110, 'Où est passé DEHORS ?!', 290),
+      texte: "Papi Hamid veut sortir. Il pousse la porte… <b>SCRONCH !</b> Il pousse encore… <b>POUF !</b> Sa tête sort tout en haut de la montagne, toute blanche : « Mais… où est passé <b>DEHORS</b> ?! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 40, 110) + neige() + flocons(10, false) +
+        vacheNeige(0, 200, 280) +
+        papi('hamidsurpris', 330, 166, 130) + u('hamidneige', 330, 166, 130) + surprise(378, 150) +
+        cochonNeige(150, 350, 180) +
+        canardNeige(500, 410, 86) +
+        u('poupououps', 640, 370, 120, { flip: true }) +
+        bulle(450, 90, 'Poupou… c’est toi ?', 250) +
+        bulle(610, 280, 'Pardon, Papi…', 180),
+      texte: "Papi Hamid ouvre de <b>grands yeux</b>. Un cochon-bonhomme. Un canard-glaçon. Une vache-meringue ! « Poupou… c’est toi ? » Poupou baisse la tête : « <b>Pardon</b>, Papi. J’ai lancé la neige sans regarder derrière moi… »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 40, 110) + neige() +
+        u('marguerite', 10, 200, 260) +
+        u('caramelsurpris', 220, 350, 180) + secoue(214, 360, 120) + secoue(420, 360, 120) +
+        motte(450, 300, 1.4) + motte(500, 250, 1.2) + motte(430, 230, 1) +
+        u('poupou', 520, 340, 140) + u('poupouenneige', 520, 340, 140) + u('pelle', 690, 400, 40, { rot: 20 }) +
+        u('coincoin', 140, 440, 70) +
+        titre('BRRROUF !', 400, 110, 70, '#3F8EDB', -4),
+      texte: "Alors Poupou <b>répare</b>. Tout doucement, elle libère Marguerite, Coin-Coin et Caramel. Caramel se secoue : <b>BRRROUF !</b> Toute la neige s’envole… sur Poupou ! Maintenant, le <b>bonhomme de neige</b>, c’est elle !"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 600, 40, 110) + neige() + flocons(10, false) +
+        u('igloo', 230, 190, 320) +
+        papi('hamid', 90, 170, 130) + u('pelle', 172, 236, 50, { rot: -14 }) +
+        u('marguerite', 520, 210, 260, { flip: false }) +
+        u('poupourit', 330, 400, 100) + u('pelle', 420, 420, 30, { rot: 20 }) +
+        u('caramel', 20, 420, 130) + u('coincoin', 470, 460, 60) +
+        bulle(250, 90, 'On va faire un IGLOO !', 290),
+      texte: "Papi Hamid regarde la montagne… et il sourit. « Avec une si belle montagne… on va faire un <b>IGLOO</b> ! » Tout le monde creuse <b>ensemble</b>, tout doucement : Papi avec la grande pelle, Poupou avec la petite, et Marguerite… avec son nez !"
+    },
+    {
+      scene: () => decor('coucher', u('soleil', 660, 150, 100)) + neige() +
+        u('igloo', 200, 196, 330) +
+        papi('hamidsurpris', 80, 170, 130) + motte(140, 144, 1.8) + motte(120, 112, 1) + `<path d="M150 40 V100" stroke="#fff" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>` +
+        u('chocolat', 168, 270, 40) +
+        u('poupourit', 330, 400, 110) + u('chocolat', 420, 440, 40) +
+        u('caramel', 560, 390, 150, { flip: true }) + u('chocolat', 520, 460, 40) +
+        u('coincoin', 470, 470, 56, { flip: true }) +
+        titre('FLOUMP !', 160, 70, 50, '#3F8EDB', -6) +
+        bulle(450, 300, 'Ce n’est pas moi !', 230),
+      texte: "Le soir, tout le monde boit un bon <b>chocolat chaud</b> devant l’igloo. Soudain… <b>FLOUMP !</b> De la neige tombe pile sur le chapeau de Papi ! Tout le monde regarde Poupou. « Ce n’est pas moi, cette fois ! » Et tout le monde éclate de <b>rire</b> !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

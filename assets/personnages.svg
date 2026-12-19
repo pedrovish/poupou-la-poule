@@ -3615,4 +3615,57 @@
 <symbol id="paquetvide" viewBox="0 0 120 120">
   <ellipse cx="60" cy="114" rx="42" ry="4" fill="#000" opacity=".12"/><path d="M22 54 L34 40 H86 L98 54Z" fill="#6B3A1E" stroke="#8A1F1F" stroke-width="4" stroke-linejoin="round"/><path d="M22.0 54.0 L98.0 54.0 L94.0 112.0 L26.0 112.0Z" fill="#E8483F" stroke="#8A1F1F" stroke-width="4" stroke-linejoin="round"/><polygon points="53.0,57.0 54.6,60.8 58.7,61.1 55.6,63.8 56.5,67.9 53.0,65.7 49.5,67.9 50.4,63.8 47.3,61.1 51.4,60.8" fill="#FFD95A" stroke="#FFD95A" stroke-width="1" stroke-linejoin="round"/><polygon points="75.0,57.0 76.6,60.8 80.7,61.1 77.6,63.8 78.5,67.9 75.0,65.7 71.5,67.9 72.4,63.8 69.3,61.1 73.4,60.8" fill="#FFD95A" stroke="#FFD95A" stroke-width="1" stroke-linejoin="round"/><polygon points="42.0,74.6 43.6,78.4 47.7,78.7 44.6,81.4 45.5,85.5 42.0,83.3 38.5,85.5 39.4,81.4 36.3,78.7 40.4,78.4" fill="#FFD95A" stroke="#FFD95A" stroke-width="1" stroke-linejoin="round"/><polygon points="64.0,74.6 65.6,78.4 69.7,78.7 66.6,81.4 67.5,85.5 64.0,83.3 60.5,85.5 61.4,81.4 58.3,78.7 62.4,78.4" fill="#FFD95A" stroke="#FFD95A" stroke-width="1" stroke-linejoin="round"/><polygon points="86.0,74.6 87.6,78.4 91.7,78.7 88.6,81.4 89.5,85.5 86.0,83.3 82.5,85.5 83.4,81.4 80.3,78.7 84.4,78.4" fill="#FFD95A" stroke="#FFD95A" stroke-width="1" stroke-linejoin="round"/><polygon points="53.0,92.2 54.6,96.0 58.7,96.3 55.6,99.0 56.5,103.1 53.0,100.9 49.5,103.1 50.4,99.0 47.3,96.3 51.4,96.0" fill="#FFD95A" stroke="#FFD95A" stroke-width="1" stroke-linejoin="round"/><polygon points="75.0,92.2 76.6,96.0 80.7,96.3 77.6,99.0 78.5,103.1 75.0,100.9 71.5,103.1 72.4,99.0 69.3,96.3 73.4,96.0" fill="#FFD95A" stroke="#FFD95A" stroke-width="1" stroke-linejoin="round"/><path d="M22.0 54.0 L2.0 38.0 L14.0 28.0 L34.0 40.0Z" fill="#E8483F" stroke="#8A1F1F" stroke-width="3.5" stroke-linejoin="round"/><path d="M98.0 54.0 L118.0 38.0 L106.0 28.0 L86.0 40.0Z" fill="#E8483F" stroke="#8A1F1F" stroke-width="3.5" stroke-linejoin="round"/><path d="M60 56 V111" fill="none" stroke="#B98A00" stroke-width="14" stroke-linejoin="round"/><path d="M60 56 V111" fill="none" stroke="#FFD43B" stroke-width="9" stroke-linejoin="round"/>
 </symbol>
+<!-- n°52 : la pelle à neige -->
+<symbol id="pelle" viewBox="0 0 80 200">
+  <rect x="35" y="18" width="10" height="130" rx="4" fill="#C98B4E" stroke="#6B3A1E" stroke-width="3.5"/>
+  <rect x="20" y="8" width="40" height="14" rx="7" fill="#E8483F" stroke="#8A1F1F" stroke-width="3.5"/>
+  <path d="M30 140 H50 L52 152 H28Z" fill="#9AA8B5" stroke="#4E5A66" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M8 150 H72 L76 190 C62 197 18 197 4 190Z" fill="#E8483F" stroke="#8A1F1F" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M16 160 L14 184 M40 160 V188 M64 160 L66 184" stroke="#B5302A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M6 186 C20 192 60 192 74 186" fill="none" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>
+</symbol>
+<symbol id="tasneige" viewBox="0 0 320 220">
+  <ellipse cx="160" cy="210" rx="150" ry="8" fill="#5C7A99" opacity=".15"/>
+  <path d="M8 208 C4 170 24 140 52 128 C50 96 80 70 112 78 C120 40 168 20 196 52 C222 38 258 58 254 92 C286 100 304 140 296 176 C306 190 310 200 312 208Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M30 196 C60 186 90 196 120 188 M170 196 C210 186 250 198 290 186 M70 150 C80 140 96 140 104 148 M180 120 C190 108 210 110 216 120 M240 160 C250 150 266 152 272 160" fill="none" stroke="#C9DDEE" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#fff" opacity=".9"><circle cx="150" cy="60" r="5"/><circle cx="90" cy="100" r="4"/><circle cx="230" cy="80" r="4"/></g>
+</symbol>
+<symbol id="igloo" viewBox="0 0 300 180">
+  <ellipse cx="150" cy="172" rx="146" ry="7" fill="#5C7A99" opacity=".15"/>
+  <path d="M14 170 C14 50 66 18 150 18 C234 18 286 50 286 170Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="none" stroke="#B9D3E8" stroke-width="3.5" stroke-linecap="round">
+    <path d="M20 132 H280 M32 96 H268 M60 62 H240 M100 34 H200"/>
+    <path d="M70 132 V170 M130 132 V170 M250 132 V170 M44 96 V132 M100 96 V132 M160 96 V132 M222 96 V132 M84 62 V96 M140 62 V96 M196 62 V96 M120 34 V62 M176 34 V62"/>
+  </g>
+  <path d="M170 172 V128 C170 98 236 98 236 128 V172Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M182 172 V132 C182 110 224 110 224 132 V172Z" fill="#3E5C7A" stroke="#7FA8C9" stroke-width="3" stroke-linejoin="round"/>
+  
+  <path d="M40 120 C50 70 90 40 140 34" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+</symbol>
+<symbol id="caramelenneige" viewBox="0 0 220 180">
+  <path d="M8 176 C2 124 16 62 58 46 C92 36 124 42 140 66 C134 96 132 114 148 126 C178 124 206 142 216 176Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M24 160 C50 150 80 158 110 152 M60 104 C70 94 86 94 92 102 M150 152 C166 146 186 152 196 162" fill="none" stroke="#C9DDEE" stroke-width="4" stroke-linecap="round"/>
+  <path d="M134 54 C138 26 198 24 206 52 C198 46 190 54 182 46 C174 54 164 46 156 54 C148 48 142 56 134 54Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M40 78 C30 70 22 74 18 80" fill="none" stroke="#7FA8C9" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#fff"><circle cx="146" cy="20" r="4"/><circle cx="210" cy="30" r="3"/></g>
+</symbol>
+<symbol id="coincoinenneige" viewBox="0 0 120 120">
+  <path d="M2 118 C0 86 12 54 38 50 C54 46 64 54 72 58 C80 64 92 64 100 60 C108 72 116 92 118 118Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14 104 C30 98 46 104 60 100 M74 92 C82 86 94 88 98 94" fill="none" stroke="#C9DDEE" stroke-width="4" stroke-linecap="round"/>
+  <path d="M60 30 C62 12 100 10 104 28 C98 24 92 30 86 24 C80 30 72 24 66 30 C64 28 62 32 60 30Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</symbol>
+<symbol id="margueriteenneige" viewBox="0 0 300 240">
+  <path d="M26 200 C14 160 22 104 54 80 C70 52 110 44 136 58 C160 40 200 46 212 66 C226 74 226 92 216 104 C224 128 232 168 232 200 C180 210 80 210 26 200Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M50 182 C80 172 120 180 150 172 M70 120 C80 110 98 110 104 118 M150 100 C160 90 176 92 182 100 M160 150 C172 140 190 142 196 152" fill="none" stroke="#C9DDEE" stroke-width="4" stroke-linecap="round"/>
+  <path d="M190 160 C196 186 196 196 190 210" fill="none" stroke="#C9DDEE" stroke-width="4" stroke-linecap="round"/>
+  <path d="M196 54 C190 42 208 36 214 48 C210 54 202 50 196 54Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M280 52 C284 40 300 42 298 56 C292 54 288 58 280 52Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M18 184 C20 176 36 176 38 186 C32 190 24 186 18 184Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</symbol>
+<symbol id="poupouenneige" viewBox="0 0 200 200">
+  <path d="M6 198 C0 140 18 82 66 74 C94 68 112 82 122 100 C140 110 162 110 174 102 C188 130 196 164 196 198Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M24 180 C50 170 80 178 110 170 M60 120 C70 110 86 110 92 118 M140 150 C152 142 168 144 176 152" fill="none" stroke="#C9DDEE" stroke-width="4" stroke-linecap="round"/>
+  <path d="M120 40 C122 18 172 16 178 36 C170 32 164 38 156 32 C148 38 140 32 132 38 C126 34 122 42 120 40Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M34 50 C30 40 44 34 50 44 C46 50 40 46 34 50Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</symbol>
 </svg>

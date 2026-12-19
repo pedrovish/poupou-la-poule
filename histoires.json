@@ -1298,5 +1298,16 @@
     "couleur": "#E3F1FF",
     "objet": "flaconbulles",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 52,
+    "titre": "Poupou et la pelle à neige",
+    "resume": "FLOUMP ! Papi Hamid a dit « on dégage la neige ensemble »… mais Poupou prend la grande pelle toute seule et lance la neige par-dessus son épaule, sans regarder ! Un cochon-bonhomme, un canard-glaçon, une vache-meringue, un chocolat glacé… et une montagne devant la porte de Papi !",
+    "date": "2026-12-19",
+    "fichier": "/histoires/52-la-pelle-a-neige.html",
+    "couleur": "#E3F1FB",
+    "objet": "igloo",
+    "neige": true
   }
 ]

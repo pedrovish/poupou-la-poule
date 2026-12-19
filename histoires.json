@@ -1321,5 +1321,16 @@
     "objet": "pingoglisse",
     "planche": "/assets/enfants/bahia.svg",
     "neige": true
+  },
+  {
+    "enfant": "axel",
+    "numero": 14,
+    "titre": "Chwiya, chwiya, Loulou !",
+    "resume": "« Ma-naârefch… » Loulou a un petit vélo tout neuf, mais il ne sait pas rouler ! Il pousse, pousse… BOUM ! Mais Baba Loup arrive : « Chwiya, chwiya… » Un pied, puis l’autre… et chouf !",
+    "date": "2026-12-19",
+    "fichier": "/histoires/axel/14-chwiya-chwiya-loulou.html",
+    "couleur": "#FFE1D6",
+    "objet": "tricycle",
+    "planche": "/assets/enfants/axel.svg"
   }
 ]

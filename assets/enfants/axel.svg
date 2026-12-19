@@ -760,4 +760,41 @@
   <path d="M184 74 Q196 60 208 74" fill="none" stroke="#2B1B10" stroke-width="4.5" stroke-linecap="round"/>
   <path d="M218 96 Q236 118 252 94Z" fill="#C2414F" stroke="#4A3A30" stroke-width="3" stroke-linejoin="round"/><path d="M226 104 q8 6 16 -1" fill="#FF8FA3"/>
 </symbol>
+<symbol id="tricycle" viewBox="0 0 240 200">
+  <ellipse cx="120" cy="194" rx="104" ry="5" fill="#000" opacity=".12"/>
+  <g><circle cx="82" cy="170" r="24" fill="#5A5A5A" stroke="#4A3A30" stroke-width="4"/><circle cx="82" cy="170" r="8" fill="#AEB8C0"/></g>
+  <path d="M56 166 L118 118 L174 98 M118 124 V104 M84 168 L60 166" fill="none" stroke="#8A2A22" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M56 166 L118 118 L174 98 M118 124 V104 M84 168 L60 166" fill="none" stroke="#E8483F" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M70 152 L112 122" stroke="#FF8A7A" stroke-width="3.5" stroke-linecap="round"/>
+  <g><circle cx="56" cy="166" r="28" fill="#3A3A3A" stroke="#4A3A30" stroke-width="4"/><circle cx="56" cy="166" r="16" fill="#FFF4C2" stroke="#4A3A30" stroke-width="3"/><circle cx="56" cy="166" r="6" fill="#E8483F" stroke="#8A2A22" stroke-width="2.5"/></g>
+  <path d="M128 140 c-4 -6 -14 -4 -12 4 c1 5 8 9 12 12 c4 -3 11 -7 12 -12 c2 -8 -8 -10 -12 -4Z" fill="#FF8FA3" stroke="#8A2A22" stroke-width="2.5" stroke-linejoin="round" transform="rotate(-18 128 146)"/>
+  <g><circle cx="178" cy="150" r="42" fill="#3A3A3A" stroke="#4A3A30" stroke-width="4"/><circle cx="178" cy="150" r="29" fill="#FFF4C2" stroke="#4A3A30" stroke-width="3"/>
+  <path d="M178 121 V179 M149 150 H207 M158 130 L198 170 M198 130 L158 170" stroke="#E3C27F" stroke-width="3" stroke-linecap="round"/></g>
+  <path d="M178 150 L192 168" stroke="#4A3A30" stroke-width="7" stroke-linecap="round"/><rect x="184" y="165" width="20" height="7" rx="3" fill="#3F8EDB" stroke="#4A3A30" stroke-width="2.5"/>
+  <path d="M178 150 L172 78" fill="none" stroke="#8A2A22" stroke-width="15" stroke-linecap="round"/><path d="M178 150 L172 78" fill="none" stroke="#E8483F" stroke-width="8" stroke-linecap="round"/>
+  <path d="M178 150 L170 136" stroke="#4A3A30" stroke-width="7" stroke-linecap="round"/><rect x="160" y="133" width="20" height="7" rx="3" fill="#3F8EDB" stroke="#4A3A30" stroke-width="2.5"/>
+  <circle cx="178" cy="150" r="8" fill="#E8483F" stroke="#8A2A22" stroke-width="3"/>
+  <path d="M172 78 L150 86" stroke="#4A3A30" stroke-width="10" stroke-linecap="round"/><path d="M172 78 L150 86" stroke="#C9D3DB" stroke-width="5" stroke-linecap="round"/>
+  <rect x="136" y="80" width="20" height="12" rx="6" fill="#3F8EDB" stroke="#4A3A30" stroke-width="3" transform="rotate(-20 146 86)"/>
+  <circle cx="168" cy="70" r="7" fill="#FFE14D" stroke="#B38F00" stroke-width="3"/>
+  <path d="M96 108 C96 98 140 98 144 106 C146 116 100 120 96 108Z" fill="#3F8EDB" stroke="#4A3A30" stroke-width="3.5" stroke-linejoin="round"/>
+</symbol>
+<symbol id="tricycledevant" viewBox="0 0 240 200">
+  <path d="M96 108 C96 98 140 98 144 106 C146 116 100 120 96 108Z" fill="#3F8EDB" stroke="#4A3A30" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M102 104 C112 101 128 101 136 104" fill="none" stroke="#8FC4F2" stroke-width="3" stroke-linecap="round"/>
+  <path d="M124 104 Q150 104 168 130" fill="none" stroke="#4A3A30" stroke-width="20" stroke-linecap="round"/>
+  <path d="M124 104 Q150 104 168 130" fill="none" stroke="#8795A3" stroke-width="13" stroke-linecap="round"/>
+  <ellipse cx="172" cy="132" rx="11" ry="7" fill="#8795A3" stroke="#4A3A30" stroke-width="3.5"/>
+  <path d="M172 78 L150 86" stroke="#4A3A30" stroke-width="10" stroke-linecap="round"/><path d="M172 78 L150 86" stroke="#C9D3DB" stroke-width="5" stroke-linecap="round"/>
+  <rect x="136" y="80" width="20" height="12" rx="6" fill="#3F8EDB" stroke="#4A3A30" stroke-width="3" transform="rotate(-20 146 86)"/>
+  <circle cx="146" cy="84" r="9" fill="#A9B6C2" stroke="#4A3A30" stroke-width="3.5"/>
+  <circle cx="168" cy="70" r="7" fill="#FFE14D" stroke="#B38F00" stroke-width="3"/><circle cx="166" cy="68" r="2" fill="#fff"/>
+</symbol>
+<symbol id="casque" viewBox="0 0 200 200">
+  <path d="M76 74 C74 24 170 12 174 64 C150 54 104 58 76 74Z" fill="#3F8EDB" stroke="#4A3A30" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M96 52 C110 36 136 30 156 36" fill="none" stroke="#8FC4F2" stroke-width="6" stroke-linecap="round"/>
+  <path d="M120 30 L126 58 M146 30 L148 54" stroke="#FFE14D" stroke-width="5" stroke-linecap="round"/>
+  <path d="M74 72 C104 56 150 52 176 64" fill="none" stroke="#2C6FB8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M96 70 Q100 100 122 118" fill="none" stroke="#4A3A30" stroke-width="3" stroke-linecap="round"/>
+</symbol>
 </svg>

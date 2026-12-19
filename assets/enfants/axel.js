@@ -13,5 +13,6 @@ ajouterPlanche('/assets/enfants/axel.svg', {
   loulouhurle: 1, babaloup: 1, babalouphurle: 1, babalouprit: 1,
   bebebaleine: 170 / 220, bebebaleinetriste: 170 / 220, bebebaleinerit: 170 / 220, baleinerit: 180 / 300, queuebaleine: 170 / 200,
   bus: 230 / 478, ballonplage: 1, arretbus: 240 / 100,
-  bateau: 260 / 340, bateaumou: 260 / 340, coque: 260 / 340, gilet: 1, dauphin: 170 / 260, dauphinrit: 170 / 260
+  bateau: 260 / 340, bateaumou: 260 / 340, coque: 260 / 340, gilet: 1, dauphin: 170 / 260, dauphinrit: 170 / 260,
+  tricycle: 200 / 240, tricycledevant: 200 / 240, casque: 1
 });

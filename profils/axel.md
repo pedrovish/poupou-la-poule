@@ -41,6 +41,8 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Salam !** — bonjour ! (n°12 : « Salam, Loulou ! »)
 - **Rih** — le vent (n°13 : « Fin howa, rih ? Où est le vent ? »)
 - **Zid !** — encore ! vas-y, continue ! (n°13 : « Zid, Didi ! Zid ! »)
+- **Ma-naârefch** — je ne sais pas (n°14 : « Ma-naârefch… je ne sais pas rouler »)
+- **Chwiya, chwiya** — doucement, petit à petit (n°14 : Baba Loup apprend le vélo à Loulou)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -78,6 +80,7 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `arretbus` — le panneau jaune de l’arrêt de bus ; `ballonplage` — le **gros ballon de plage** de Loulou (rouge, jaune, bleu, blanc). Fonctions `plage()` (ciel, mer vue du bord), `vague(y)` (vague devant ceux qui nagent), `sable()` et `jet(x, y, h)` dans l’histoire n°12.
 - `bateau` — le **petit bateau à voile** de Loulou : coque rouge à bande blanche avec hublots et un cœur, mât en bois, voile crème à rayures jaunes gonflée par le vent, fanion bleu ; `bateaumou` (même viewBox : plus de vent, voile toute molle, fanion qui pend) ; `coque` (calque de la coque seule, à redessiner devant les passagers). `gilet` — calque de **gilet de sauvetage** orange (même viewBox que `loulou` / `babaloup` et leurs variantes) : sur l’eau, on le porte toujours. Fonction `enBateau(x, y, w, {mou, baba, loulou})` (Baba Loup et Loulou assis dedans avec leur gilet) dans l’histoire n°13.
 - `dauphin` — **Didi le dauphin** : dauphin bleu ciel au ventre blanc, grand œil rieur, joues roses, il saute très haut (« PLOUF ! HOP ! ») et pousse les bateaux avec son nez ; variante `dauphinrit` (yeux fermés, bouche ouverte). Fonctions `plage(derriere, soir)` (avec un ciel de coucher de soleil), `plouf(x, y, k)` (éclaboussures) et `souffle()` dans l’histoire n°13.
+- `tricycle` — le **petit vélo rouge à trois roues** de Loulou (selle bleue, cœur, sonnette jaune : DRING DRING !) ; `tricycledevant` (même viewBox : selle, jambe de Loulou sur la pédale, guidon et patte, à dessiner par-dessus Loulou) ; `casque` — calque de **casque de vélo** bleu (même viewBox que `loulou` et ses variantes). Fonctions `enVelo(x, y, w, id)` (Loulou assis sur son vélo avec son casque), `avecCasque()`, `bras()` (le bras de Baba Loup qui tient le vélo), `allee()`, `dring()` dans l’histoire n°14.
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
@@ -94,3 +97,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 11. Ploufi cherche sa Mama — sous la mer, Ploufi le bébé baleine est triste (« Fin hiya Mama ? ») ; avec Loulou dans son sous-marin, il demande « C’est toi, Mama ? » au petit poisson, à Requinou, à Tata (« Lla ! ») ; la grande queue bleue dépasse derrière le rocher à chaque page (à trouver !) ; FLIP FLAP, c’est Baleinette : « Iyeh ! », gros câlin et PSCHHHH.
 12. Boubou le bus — Loulou a un ballon mais personne pour jouer (« Ana bouhdi… ») ; Baba Loup l’emmène voir les amis avec Boubou le bus (POUET POUET ! « Tlaâ ! ») ; à chaque STOP un ami monte (le crabe, puis Tata) ; à la mer, « Salam ! » de Requinou et Baleinette, et le grand jet d’eau fait sauter le ballon (PSCHHH ! HOP !).
 13. Zid, Didi le dauphin ! — en mer avec Baba Loup (gilets de sauvetage), le petit bateau de Loulou file au vent (FFFOU ! « Yallah ! ») ; plus de vent, la voile pend (« Fin howa, rih ? ») ; Loulou souffle (fff…), Requinou pousse : trop lourd ; PLOUF, HOP ! Didi le dauphin (« Mat-khafch ! ») pousse le bateau avec son nez (« Zid, Didi ! Zid ! » ZOU ZOU !) jusqu’à la plage (« Choukran bzaf ! ») ; le vent revient et Didi saute : HOP ! HOP !
+14. Chwiya, chwiya, Loulou ! — Loulou a un petit vélo à trois roues tout neuf (zwin !) mais ne sait pas rouler (« Ma-naârefch… ») ; il met son casque, pousse les pédales (HNN !), trop fort : BOUM, le vélo tombe ; Baba Loup fait un câlin : « Chwiya, chwiya… » ; un pied, puis l’autre, Baba tient le vélo ; Baba lâche et Loulou roule tout seul (« Ana bouhdi ! ») ; DRING DRING, BIP BIP, Dédé : « Mezyan, Loulou ! », « Choukran, Baba ! ».

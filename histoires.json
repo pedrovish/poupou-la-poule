@@ -1356,5 +1356,16 @@
     "objet": "cartorit",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 14,
+    "titre": "Frotti frotta, Nono !",
+    "resume": "Oh ! La brosse à dents ! Aaah, tout grand ouvert… frotti, frotta ! Et doudou ? Frotti, frotta ! Ding, de belles dents, et un gros bisou tout propre !",
+    "date": "2026-12-19",
+    "fichier": "/histoires/yazan/14-frotti-frotta-nono.html",
+    "couleur": "#DDF1FA",
+    "objet": "gobeletbrosse",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

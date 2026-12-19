@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frotti frotta, Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la salle de bain : carrelage bleu clair, sol en damier, petit tapis rond
+const salleDeBain = () => {
+  let carreaux = '', damier = '';
+  for (let x = 0; x <= 800; x += 80) carreaux += `<path d="M${x} 0 V372"/>`;
+  for (let y = 62; y < 372; y += 62) carreaux += `<path d="M0 ${y} H800"/>`;
+  for (let y = 388, i = 0; y < 560; y += 43, i++)
+    for (let x = (i % 2) * 80; x < 800; x += 160) damier += `<rect x="${x}" y="${y}" width="80" height="43"/>`;
+  return `<rect width="800" height="560" fill="#D8EFFA"/>` +
+    `<g stroke="#fff" stroke-width="5">${carreaux}</g>` +
+    `<rect y="372" width="800" height="16" fill="#9CCFE8" stroke="#6FA9C8" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#FFF4E0"/>` +
+    `<g fill="#F6DDB8">${damier}</g>` +
+    `<ellipse cx="400" cy="488" rx="330" ry="48" fill="#FFB3C7" stroke="#FF8FA3" stroke-width="6"/>`;
+};
+// une petite étoile qui brille (« ding ! »)
+const brille = (x, y, r = 20, c = '#FFD43B') =>
+  `<path transform="translate(${x} ${y})" d="M0 ${-r} Q${r * .18} ${-r * .18} ${r} 0 Q${r * .18} ${r * .18} 0 ${r} Q${-r * .18} ${r * .18} ${-r} 0 Q${-r * .18} ${-r * .18} 0 ${-r}Z" fill="${c}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
+// une petite bulle de mousse
+const mousse = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#9CCFE8" stroke-width="3"/>`;
+// la chambre de Nono, la nuit (pour la fin)
+const chambreNuit = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#4E8A5E" stroke="#6BA87A" stroke-width="5"/>`;
+};
+lancerHistoire({
+  numero: 14,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Frotti frotta, Nono !',
+  morale: 'Frotti frotta, les petites dents ! Et un gros dodo ! 💛',
+  couverture: () => salleDeBain() + u('nonobrosse', 160, 170, 330) +
+    mousse(560, 220, 16) + mousse(600, 180, 11) + mousse(530, 170, 8) + mousse(640, 250, 9) +
+    titre('Frotti frotta !', 400, 112, 96, '#2FA3B8', -4),
+  fin: () => chambreNuit() +
+    u('lit', 60, 210, 500) + u('nonolit', 60, 210, 500) + u('gobeletbrosse', 610, 296, 96) +
+    titre('z', 290, 310, 40, '#FFF6C8') + titre('z', 320, 275, 30, '#FFF6C8') +
+    titre('Bonne nuit, petites dents !', 400, 140, 50, '#FFD43B'),
+  pages: [
+    {
+      scene: () => salleDeBain() + u('nono', 50, 200, 250) + u('brosseadents', 330, 318, 400) +
+        brille(700, 270, 18) + brille(340, 280, 12, '#fff') +
+        titre('Oh !', 600, 200, 120, '#FF9F43', 6),
+      texte: "Oh ! La <b>brosse à dents</b> !"
+    },
+    {
+      scene: () => salleDeBain() + u('nonoaaah', 170, 130, 370) +
+        titre('Aaah !', 610, 200, 104, '#E8553E', 6),
+      texte: "<b>Aaah</b> ! Tout grand ouvert !"
+    },
+    {
+      scene: () => salleDeBain() + u('nonobrosse', 130, 140, 370) +
+        mousse(540, 200, 15) + mousse(580, 160, 10) + mousse(510, 150, 7) + mousse(600, 230, 8) + mousse(140, 240, 9) +
+        titre('Frotti frotta !', 400, 100, 96, '#2FA3B8', -4),
+      texte: "<b>Frotti, frotta</b> !"
+    },
+    {
+      scene: () => salleDeBain() + u('doudoulapin', 440, 240, 180) +
+        u('brosseadents', 341, 331, 262, {rot: -10}) + u('nonotend', 90, 200, 290) +
+        mousse(590, 330, 9) + mousse(612, 312, 6) + mousse(578, 300, 5) +
+        titre('Et doudou ?', 400, 110, 92, '#7A4FB8', -4),
+      texte: "Et <b>doudou</b> ? <b>Frotti, frotta</b> !"
+    },
+    {
+      scene: () => salleDeBain() + u('nonosourire', 210, 140, 360) +
+        brille(540, 230, 26) + brille(600, 300, 16, '#fff') + brille(500, 170, 14) + brille(180, 200, 18) +
+        titre('Ding !', 620, 170, 104, '#FFB020', 6),
+      texte: "<b>Ding</b> ! De belles dents !"
+    },
+    {
+      scene: () => salleDeBain() + u('nonobisou', 200, 140, 360) +
+        u('coeur', 560, 170, 70) + u('coeur', 620, 250, 46) + u('coeur', 530, 280, 36) +
+        titre('Bisou !', 400, 110, 110, '#FF6F91', -4),
+      texte: "Un gros <b>bisou</b> tout propre !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

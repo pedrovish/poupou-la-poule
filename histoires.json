@@ -1344,5 +1344,17 @@
     "objet": "pabloarbitresiffle",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 14,
+    "titre": "Mila et la carte qui perdait le nord",
+    "resume": "Flocon invite tout le monde à goûter chez lui… mais personne ne connaît le chemin ! Mila dessine un plan avec les crayons magiques : POP ! La carte saute du carnet et veut les guider, mais son chemin monte tout droit… vers le ciel ! Une énigme de Zélie et le secret des oiseaux l’aideront-ils à retrouver le nord ?",
+    "date": "2026-12-19",
+    "fichier": "/histoires/lina/14-la-carte-qui-perdait-le-nord.html",
+    "couleur": "#E3F0FB",
+    "objet": "cartorit",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

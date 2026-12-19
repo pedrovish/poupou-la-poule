@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et la carte qui perdait le nord</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+const foret = (op = .55) => [[520, 250, 60], [585, 236, 70], [660, 254, 56], [720, 240, 66], [30, 256, 50]].map(([x, y, w]) => u('sapin', x, y, w, { op })).join('');
+// la maison de Mamie Lavande, avec son toit enneigé
+const maison = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+  `<rect x="10" y="70" width="180" height="120" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="5"/>` +
+  `<path d="M-6 76 L100 0 L206 76Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M-6 76 L100 0 L206 76 Q190 86 172 76 Q150 90 130 76 Q110 88 90 76 Q70 90 50 76 Q30 88 10 78 Q2 84 -6 76Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  `<rect x="140" y="10" width="24" height="44" fill="#B98A5A" stroke="#6B3A1E" stroke-width="4"/><rect x="136" y="4" width="32" height="12" rx="5" fill="#fff" stroke="#CFE0F3" stroke-width="3"/>` +
+  `<rect x="30" y="100" width="50" height="46" rx="6" fill="#FFE38A" stroke="#6B3A1E" stroke-width="4"/><path d="M55 100 V146 M30 123 H80" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path d="M110 190 V130 Q135 104 160 130 V190Z" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="4"/><circle cx="150" cy="160" r="4" fill="#FFD43B"/></g>`;
+// le salon de Mamie : sa porte, sa fenêtre (avec ce qu'on voit dehors) et son plancher
+const salon = (dehors = '', nuit = false) => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` +
+  `<rect x="40" y="200" width="120" height="226" rx="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="5"/><rect x="58" y="220" width="84" height="80" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><rect x="58" y="318" width="84" height="88" rx="4" fill="none" stroke="#8B5A2B" stroke-width="4"/><circle cx="142" cy="316" r="6" fill="#FFD43B" stroke="#6B3A1E" stroke-width="2.5"/>` +
+  `<defs><clipPath id="vitre"><rect x="540" y="60" width="200" height="170" rx="10"/></clipPath></defs>` +
+  `<g clip-path="url(#vitre)"><rect x="540" y="60" width="200" height="170" fill="${nuit ? '#2B3A70' : '#BFE3F7'}"/>` +
+  `<path d="M540 196 C600 180 660 194 740 178 L740 230 L540 230Z" fill="#F4FAFF"/>` + dehors +
+  [[570, 90], [610, 130], [700, 150], [725, 92], [585, 165]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('') + `</g>` +
+  `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+  `<path d="M640 60 V230 M540 145 H740" stroke="#8B5A2B" stroke-width="7"/>` +
+  `<rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="200" y="440" width="260" height="70" rx="35" fill="#D9475E" opacity=".35"/>`;
+// un crayon tenu à la main (petit)
+const crayon = (x, y, rot = -30, c = '#2B1B10') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="-6" width="64" height="12" rx="3" fill="${c}" stroke="#6B3A1E" stroke-width="2.5"/><path d="M64 -6 L80 0 L64 6Z" fill="#F2D2A9" stroke="#6B3A1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M75 -2 L80 0 L75 2Z" fill="${c}"/></g>`;
+// une page du carnet bleu (contenu en coordonnées de la scène)
+const pageCarnet = (x, y, w, h, contenu = '') => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` +
+  Array.from({ length: Math.floor((w - 20) / 36) }, (_, i) => `<circle cx="${x + 28 + i * 36}" cy="${y + 14}" r="5" fill="#EADCF7" stroke="#7A7A7A" stroke-width="2.5"/>`).join('') + contenu + `</g>`;
+// une feuille de papier ordinaire (pour les essais)
+const feuille = (x, y, w, h, rot = 0, contenu = '') => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 5}" y="${y + 6}" width="${w}" height="${h}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/>${contenu}</g>`;
+// un halo de lumière douce
+const halo = (x, y, r, c = '#FFE38A', op = .3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}"/>`;
+// une lettre (A, B, C, D) ou un chiffre dans une pastille
+const lettre = (L, x, y, c = '#8E5BD0') => `<circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="#fff" stroke-width="3"/>` + petit(L, x, y + 7, 21, '#fff');
+// des ciseaux à bouts ronds
+const ciseaux = (x, y, rot = -18) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 L46 -12 M0 -12 L46 0" stroke="#8E9BAA" stroke-width="7" stroke-linecap="round"/><circle cx="-9" cy="4" r="9" fill="none" stroke="#E04E5C" stroke-width="5"/><circle cx="-9" cy="-16" r="9" fill="none" stroke="#E04E5C" stroke-width="5"/><circle cx="23" cy="-6" r="2.5" fill="#6B3A1E"/></g>`;
+// une tasse de tisane fumante
+const tisane = (x, y) => `<g transform="translate(${x} ${y})"><path d="M34 8 q16 0 14 12 q-2 10 -16 9" fill="none" stroke="#6B3A1E" stroke-width="4"/><path d="M0 2 H36 L32 34 Q18 40 4 34Z" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/><path d="M10 -6 q-7 -9 0 -17 M22 -6 q-7 -9 0 -17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+// le salon côté mur (sombre = le soir)
+const salonT = (sombre = 0, decorMur = '') => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` + decorMur +
+  `<rect y="408" width="800" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/><rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="180" y="450" width="440" height="74" rx="37" fill="#D9475E" opacity=".35"/>` + (sombre ? `<rect width="800" height="560" fill="#1E1440" opacity="${sombre}"/>` : '');
+
+// la mangeoire de Mamie sur son piquet (le piquet descend jusqu'au sol)
+const mangeoire = (x, y, w, sol) => `<rect x="${x + w / 2 - w * .055}" y="${y + w * .95}" width="${w * .11}" height="${sol - y - w * .95}" rx="3" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="3"/>` + u('mangeoire', x, y, w);
+// le jardin de Mamie sous la neige (repères du n°5 : mangeoire à gauche, tilleul au milieu, barrière à huit piquets à droite)
+const jardin = (moment = 'jour', derriere = '') => hiver(moment, derriere) +
+  u('arbrenu', 250, 104, 200) + u('barriere', 470, 280, 160) + u('barriere', 630, 276, 160) +
+  `<rect x="121" y="286" width="10" height="100" rx="3" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="3"/>` + u('mangeoire', 81, 200, 90);
+// une pensée (nuage) qui part de (tx, ty)
+const nuage = (x, y, w, h, tx, ty, contenu = '') => {
+  const bx = tx < x ? x : x + w / 2, by = tx < x ? y + h / 2 : y + h;
+  const p = t => [bx + (tx - bx) * t, by + (ty - by) * t];
+  const [x1, y1] = p(.35), [x2, y2] = p(.7);
+  return `<g fill="#fff" stroke="#6B3A1E" stroke-width="3.5"><circle cx="${x1}" cy="${y1}" r="10"/><circle cx="${x2}" cy="${y2}" r="6"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26"/></g>` + contenu;
+};
+// un texte aligné à gauche
+const ligne = (txt, x, y, taille = 19, couleur = '#6B3A1E', gras = 600) =>
+  `<text x="${x}" y="${y}" font-family="Fredoka, sans-serif" font-weight="${gras}" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const notes = (x, y, k = 1) => u('note', x, y, 30 * k, { rot: -8 }) + u('note', x + 40 * k, y - 24 * k, 24 * k, { rot: 10 });
+
+// ——— n°14 : la carte qui perdait le nord ———
+// le dessin de Mila (le recto de Carto) et le vrai plan (son verso), dans les mêmes coordonnées que le symbole (feuille de 30 à 170)
+const RECTO = `<path d="M34 150 Q70 144 100 149 Q135 154 166 146" fill="none" stroke="#7FB77E" stroke-width="3" stroke-linecap="round"/><path d="M50 150 L52 112 L58 112 L60 150Z" fill="#A86B34" stroke="#6B3A1E" stroke-width="2"/><circle cx="55" cy="104" r="15" fill="#6FBF73" stroke="#6B3A1E" stroke-width="2.2"/><circle cx="49" cy="100" r="4" fill="#9AD69B"/><rect x="72" y="130" width="24" height="20" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="2"/><path d="M69 131 L84 117 L99 131Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="2" stroke-linejoin="round"/><rect x="81" y="139" width="7" height="11" fill="#8B5A2B"/><path d="M92 150 Q118 146 122 132 Q126 118 140 112" fill="none" stroke="#E8553E" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round"/><path d="M128 128 V108" stroke="#6B3A1E" stroke-width="4" stroke-linecap="round"/><path d="M128 127 V109" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="128" cy="106" r="5" fill="#C6D96B" stroke="#6B3A1E" stroke-width="1.6"/><path d="M136 128 V108" stroke="#6B3A1E" stroke-width="4" stroke-linecap="round"/><path d="M136 127 V109" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="136" cy="106" r="5" fill="#C6D96B" stroke="#6B3A1E" stroke-width="1.6"/><path d="M160 128 V108" stroke="#6B3A1E" stroke-width="4" stroke-linecap="round"/><path d="M160 127 V109" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="160" cy="106" r="5" fill="#C6D96B" stroke="#6B3A1E" stroke-width="1.6"/><path d="M140 118 Q142 104 151 102 Q160 103 162 118Z" fill="#B7B2AE" stroke="#6B3A1E" stroke-width="2"/><path d="M146 96 l10 -10 M146 86 l10 10" stroke="#E3262E" stroke-width="3.5" stroke-linecap="round"/><g transform="translate(46 30) scale(1)"><path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#FFD43B" stroke="#6B3A1E" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 -12 L3 -3 L0 0 L-3 -3Z" fill="#E8553E"/><text x="0" y="-15" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="9" fill="#6B3A1E">N</text></g>`;
+const VERSO = `<rect x="38" y="122" width="28" height="22" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="2"/><path d="M38 133 H66" stroke="#6B3A1E" stroke-width="2"/><rect x="58" y="124" width="5" height="6" fill="#B98A5A" stroke="#6B3A1E" stroke-width="1.2"/><rect x="40" y="100" width="9" height="9" fill="#C98A4B" stroke="#6B3A1E" stroke-width="1.6"/><circle cx="80" cy="106" r="11" fill="#A9C49A" stroke="#6B3A1E" stroke-width="2"/><circle cx="80" cy="106" r="2.5" fill="#8B5A2B"/><circle cx="96" cy="98" r="1.6" fill="#6B3A1E"/><circle cx="101" cy="98" r="1.6" fill="#6B3A1E"/><circle cx="106" cy="98" r="1.6" fill="#6B3A1E"/><circle cx="111" cy="98" r="1.6" fill="#6B3A1E"/><circle cx="116" cy="98" r="1.6" fill="#6B3A1E"/><circle cx="121" cy="98" r="1.6" fill="#6B3A1E"/><circle cx="126" cy="98" r="1.6" fill="#6B3A1E"/><circle cx="131" cy="98" r="1.6" fill="#6B3A1E"/><circle cx="102" cy="122" r="6" fill="#B07A45" stroke="#6B3A1E" stroke-width="1.6"/><path d="M66 140 Q86 150 100 140 Q114 130 128 140 Q140 148 146 128" fill="none" stroke="#E8553E" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round"/><circle cx="126" cy="112" r="4.5" fill="#E4EDB0" stroke="#6B3A1E" stroke-width="1.6"/><circle cx="134" cy="104" r="4.5" fill="#E4EDB0" stroke="#6B3A1E" stroke-width="1.6"/><circle cx="162" cy="140" r="4.5" fill="#E4EDB0" stroke="#6B3A1E" stroke-width="1.6"/><path d="M140 120 Q138 110 148 108 Q160 108 160 118 Q158 128 148 128 Q140 127 140 120Z" fill="#B7B2AE" stroke="#6B3A1E" stroke-width="2"/><path d="M144 113 l9 9 M144 122 l9 -9" stroke="#E3262E" stroke-width="3" stroke-linecap="round"/><g transform="translate(46 30) scale(1)"><path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#FFD43B" stroke="#6B3A1E" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 -12 L3 -3 L0 0 L-3 -3Z" fill="#E8553E"/><text x="0" y="-15" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="9" fill="#6B3A1E">N</text></g>`;
+// une feuille du carnet avec le recto ou le verso, en grand : la feuille du symbole (x 30→170, y 14→164) posée en (x, y) à l'échelle k
+const grandeFeuille = (x, y, k, dessin) => `<g transform="translate(${x - 30 * k} ${y - 80 * k}) scale(${k})"><rect x="30" y="80" width="140" height="84" rx="3" fill="#FFFBEF"/>${dessin}</g>`;
+// un bouleau : tronc blanc à taches noires (x = milieu, sol = pied, h = hauteur)
+const bouleau = (x, sol, h, op = 1) => `<g opacity="${op}"><path d="M${x} ${sol - h * .55} l${-h * .18} ${-h * .3} M${x} ${sol - h * .7} l${h * .2} ${-h * .25} M${x - h * .1} ${sol - h * .72} l${-h * .08} ${-h * .1}" stroke="#7A5A3A" stroke-width="${Math.max(2, h * .02)}" stroke-linecap="round" fill="none"/>` +
+  `<path d="M${x - h * .035} ${sol} L${x - h * .025} ${sol - h} L${x + h * .025} ${sol - h} L${x + h * .035} ${sol}Z" fill="#FBFBF6" stroke="#6B3A1E" stroke-width="3" stroke-linejoin="round"/>` +
+  [.15, .3, .45, .62, .8].map((t, i) => `<path d="M${x - h * .03 + (i % 2) * h * .02} ${sol - h * t} h${h * .028}" stroke="#2B2B2B" stroke-width="${Math.max(2.5, h * .014)}" stroke-linecap="round"/>`).join('') +
+  `<ellipse cx="${x}" cy="${sol - h}" rx="${h * .05}" ry="${h * .02}" fill="#fff"/></g>`;
+const troisBouleaux = (x, sol, h) => bouleau(x, sol, h) + bouleau(x + h * .26, sol - 6, h * .9) + bouleau(x + h * .6, sol + 4, h * 1.05);
+// le buisson qui ressemble à un ours : un gros buisson rond enneigé avec deux oreilles
+const buissonOurs = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="100" cy="122" rx="100" ry="8" fill="#000" opacity=".1"/>` +
+  `<circle cx="52" cy="22" r="22" fill="#4E8A5A" stroke="#2F5E3A" stroke-width="4"/><circle cx="148" cy="22" r="22" fill="#4E8A5A" stroke="#2F5E3A" stroke-width="4"/>` +
+  `<path d="M6 120 C-4 60 40 14 100 14 C160 14 204 60 194 120Z" fill="#4E8A5A" stroke="#2F5E3A" stroke-width="4" stroke-linejoin="round"/>` +
+  `<path d="M34 34 C60 8 140 8 166 34 C150 30 130 40 112 32 C96 40 80 30 64 38 C52 32 42 40 34 34Z" fill="#fff" stroke="#CFE0F3" stroke-width="3"/><path d="M36 10 C44 0 62 0 70 8 C60 8 48 14 36 10Z M130 8 C140 0 158 0 166 10 C154 14 142 8 130 8Z" fill="#fff" stroke="#CFE0F3" stroke-width="2.5"/>` +
+  `<ellipse cx="100" cy="78" rx="30" ry="20" fill="#5E9C69"/><ellipse cx="100" cy="70" rx="9" ry="6" fill="#2F5E3A" opacity=".55"/></g>`;
+// le grand rocher et le terrier de Flocon (porte ronde, guirlande de pommes de pin, petite pancarte)
+const rocher = (x, y, k = 1, porte = true) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="160" cy="232" rx="170" ry="12" fill="#000" opacity=".1"/>` +
+  `<path d="M0 232 C-4 150 40 70 120 40 C180 18 250 40 290 100 C320 150 330 200 322 232Z" fill="#B7B2AE" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="M60 120 C80 100 110 92 130 96 M210 70 C240 80 262 100 270 130 M230 180 C250 186 270 200 280 214" stroke="#8E8884" stroke-width="4" stroke-linecap="round" fill="none"/>` +
+  `<path d="M66 82 C100 40 170 20 220 34 C258 46 280 70 292 98 C270 86 252 92 236 80 C214 88 196 74 176 80 C154 70 138 84 118 76 C100 86 84 76 66 82Z" fill="#fff" stroke="#CFE0F3" stroke-width="3" stroke-linejoin="round"/>` +
+  (porte ? `<path d="M130 232 V190 Q130 150 168 150 Q206 150 206 190 V232Z" fill="#5A3A22" stroke="#6B3A1E" stroke-width="5"/><path d="M142 232 V192 Q142 162 168 162 Q194 162 194 192 V232Z" fill="#3A2414"/>` +
+    `<circle cx="186" cy="204" r="5" fill="#FFD43B"/>` + [[128, 176], [140, 156], [158, 146], [178, 146], [196, 156], [208, 176]].map(([a, b]) => u('pommepin', a - 9, b - 10, 18)).join('') +
+    `<rect x="232" y="168" width="10" height="64" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="3"/><rect x="212" y="150" width="76" height="34" rx="6" fill="#FFF3CF" stroke="#6B3A1E" stroke-width="3.5" transform="rotate(-4 250 167)"/>` +
+    `<text x="250" y="173" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#C7362B" transform="rotate(-4 250 167)">Flocon</text>` : '') + `</g>`;
+// une carte d'invitation en écorce de bouleau
+const invitation = (x, y, w, h, rot = 0, txt = true) => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 4}" y="${y + 5}" width="${w}" height="${h}" rx="8" fill="#000" opacity=".12"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#FBF8EE" stroke="#6B3A1E" stroke-width="${w > 100 ? 4 : 2.5}"/>` +
+  `<g stroke="#3A3A3A" stroke-width="${w > 100 ? 4 : 2}" stroke-linecap="round"><path d="M${x + w * .08} ${y + h * .2} h${w * .07} M${x + w * .82} ${y + h * .78} h${w * .08} M${x + w * .7} ${y + h * .14} h${w * .05} M${x + w * .1} ${y + h * .84} h${w * .06}"/></g>` +
+  (txt ? petit('Goûter d’hiver chez moi !', x + w / 2, y + h * .4, w * .07, '#C7362B') + petit('Cet après-midi. Venez tous !', x + w / 2, y + h * .62, w * .056) + petit('Flocon', x + w * .78, y + h * .86, w * .06, '#3F7FDB') : '') + `</g>`;
+// le plan du jardin vu d'en haut (pour l'énigme et la fin). o.swap = mangeoire et tilleul échangés, o.n = nombre de piquets, o.profil = tilleul dessiné de côté
+const plan = (x, y, k = 1, o = {}) => {
+  const n = o.n || 8, tx = o.swap ? 30 : 84, mx = o.swap ? 82 : 26;
+  let s = `<g transform="translate(${x} ${y}) scale(${k})"><rect x="0" y="0" width="160" height="140" rx="8" fill="#F7FBFF" stroke="#6B3A1E" stroke-width="3.5"/>`;
+  // la maison (on ne voit que son toit) et sa cheminée
+  s += `<rect x="8" y="96" width="56" height="36" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="2.5"/><path d="M8 114 H64" stroke="#6B3A1E" stroke-width="2.5"/><rect x="48" y="100" width="9" height="9" fill="#B98A5A" stroke="#6B3A1E" stroke-width="1.8"/>`;
+  // le chemin
+  s += `<path d="M64 120 Q96 122 106 104 Q116 86 150 84" fill="none" stroke="#E8553E" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/>`;
+  // la mangeoire : un petit carré
+  s += `<rect x="${mx - 8}" y="40" width="16" height="16" fill="#C98A4B" stroke="#6B3A1E" stroke-width="2.5"/><circle cx="${mx}" cy="48" r="3" fill="#6B3A1E"/>`;
+  // le tilleul : un grand rond (vu d'en haut) ou un arbre de profil (faux !)
+  s += o.profil ? `<path d="M${tx - 4} 78 L${tx - 3} 40 L${tx + 3} 40 L${tx + 4} 78Z" fill="#A86B34" stroke="#6B3A1E" stroke-width="2"/><path d="M${tx} 48 l-12 -12 M${tx} 44 l12 -14 M${tx} 36 v-14" stroke="#6B3A1E" stroke-width="3" stroke-linecap="round"/><ellipse cx="${tx}" cy="80" rx="12" ry="3" fill="#CFE0F3"/>`
+    : `<circle cx="${tx}" cy="48" r="22" fill="#D8C6A8" stroke="#6B3A1E" stroke-width="2.5"/><path d="M${tx} 48 l-15 -10 M${tx} 48 l14 -12 M${tx} 48 l-12 14 M${tx} 48 l16 10 M${tx} 48 v-20" stroke="#8B5A2B" stroke-width="2.5" stroke-linecap="round"/><circle cx="${tx}" cy="48" r="4" fill="#8B5A2B"/>`;
+  // la barrière : une rangée de points (un point = un piquet)
+  s += Array.from({ length: n }, (_, i) => `<circle cx="${116 + i * (36 / 7)}" cy="40" r="2.6" fill="#6B3A1E"/>`).join('') + `<path d="M116 40 H${116 + (n - 1) * (36 / 7)}" stroke="#6B3A1E" stroke-width="1.2"/>`;
+  // la Maison-Noisette : un rond brun
+  s += `<circle cx="126" cy="112" r="12" fill="#B07A45" stroke="#6B3A1E" stroke-width="2.5"/><circle cx="126" cy="112" r="4" fill="#8B5A2B"/>`;
+  // la flèche du Nord
+  s += `<path d="M150 134 V112 M144 118 L150 110 L156 118" fill="none" stroke="#3F7FDB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="150" y="106" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="11" fill="#3F7FDB">N</text>`;
+  return s + `</g>`;
+};
+// le banc du jardin, couvert de neige
+const banc = (x, y, w) => `<g><rect x="${x + 14}" y="${y + 14}" width="12" height="44" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="3"/><rect x="${x + w - 26}" y="${y + 14}" width="12" height="44" fill="#8B5A2B" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<rect x="${x}" y="${y}" width="${w}" height="16" rx="4" fill="#B07A45" stroke="#6B3A1E" stroke-width="3.5"/><path d="M${x + 4} ${y + 1} Q${x + w / 2} ${y - 8} ${x + w - 4} ${y + 1}" fill="#fff" stroke="#CFE0F3" stroke-width="2.5"/></g>`;
+// Tilou vu d'en haut : un rond, deux oreilles (dont une qui tombe) et son écharpe
+const tilouHaut = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="4" rx="30" ry="22" fill="#3E9B5A" stroke="#6B3A1E" stroke-width="3"/><path d="M-6 -16 C-30 -40 -26 -62 -12 -60 C0 -58 4 -38 4 -18Z" fill="#E8C9A0" stroke="#6B3A1E" stroke-width="3" stroke-linejoin="round"/>` +
+  `<path d="M6 -14 C26 -22 44 -16 42 -4 C40 6 22 2 10 -2Z" fill="#E8C9A0" stroke="#6B3A1E" stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="0" r="18" fill="#E8C9A0" stroke="#6B3A1E" stroke-width="3"/><path d="M-20 12 Q0 22 20 12" stroke="#E04E5C" stroke-width="7" stroke-linecap="round" fill="none"/></g>`;
+// des traits « tourbillon » (le tournis)
+const tournis = (x, y) => `<path d="M${x} ${y} q14 -14 28 0 q-14 14 -28 0 M${x + 34} ${y - 10} q10 -10 20 0 q-10 10 -20 0" fill="none" stroke="#8E5BD0" stroke-width="3.5" stroke-linecap="round"/>`;
+
+lancerHistoire({
+  numero: 14,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et la carte qui perdait le nord",
+  morale: "Un dessin peut regarder le monde de bien des façons : <i>de côté</i>, pour raconter une histoire, ou <i>d’en haut</i>, pour retrouver son chemin. Et quand on est perdu, il suffit parfois de changer de point de vue… et de demander à un ami de regarder avec nous !<br><br><b>🎨 Défi dessin pour Lina :</b> dessine le <b>plan de ta chambre vue d’en haut</b>, comme un oiseau posé au plafond : ton lit devient un rectangle, ton tapis un rond, ta chaise un petit carré. Garde les bonnes tailles, ajoute une <b>légende</b> et une flèche du Nord. Puis cache un petit trésor, marque-le d’une croix… et donne ton plan à quelqu’un pour qu’il le trouve ! Bonus : dessine ta trousse deux fois, <b>de côté</b> puis <b>d’en haut</b>.",
+  couverture: () => hiver('jour') + flocons(14) + foret(.5) + troisBouleaux(560, 330, 170) +
+    u('cartorit', 300, 186, 200) + etincelles([[290, 200, .7], [520, 190, .6], [300, 420, .5]]) +
+    mila('milasurprise', 40, 250, 150) + tilou('tilou', 600, 330, 110, { flip: true }) + u('zelie', 160, 440, 110) + quoi(700, 300, .8) +
+    titre('Mila et la carte', 400, 70, 52, '#8E5BD0', -3) + titre('qui perdait le nord', 400, 134, 52, '#3F7FDB', -3),
+  fin: () => decor('nuit', u('lune', 650, 50, 80)) + neige() + flocons(14) + foret(.4) +
+    maison(200, 84, 1.75) + `<rect x="254" y="261" width="84" height="77" fill="#FFF0B0"/>` + u('croissantdort', 302, 266, 30) + u('cartodort', 262, 280, 56) + `<rect x="252" y="259" width="88" height="81" rx="8" fill="none" stroke="#6B3A1E" stroke-width="6"/>` +
+    u('lapinneigeecharpe', 560, 330, 100) + invitation(660, 380, 90, 60, 8, false) + plan(672, 386, .42) + coeurs(600, 320) +
+    titre('Nord, Sud… bonne nuit !', 400, 64, 36, '#8E5BD0', -3),
+  pages: [
+    {
+      scene: () => salon(u('lapinneigeecharpe', 580, 104, 100) + invitation(654, 168, 54, 34, -8, false)) +
+        `<path d="M650 172 L520 132" stroke="#6B3A1E" stroke-width="3" stroke-dasharray="6 6"/>` + invitation(200, 40, 320, 130, -3) +
+        titre('toc, toc, toc !', 640, 292, 28, '#3F7FDB', 4) +
+        u('milasurprise', 330, 236, 150) + u('tilou', 150, 318, 110) + u('gribouillecouleurs', 40, 466, 70),
+      texte: "C’est le premier jour des vacances de Noël, et le jardin de Mamie Lavande a mis son grand manteau blanc. Mila dessine près de la fenêtre quand quelqu’un frappe à la vitre : toc, toc, toc. C’est <b>Flocon</b>, le lapin des neiges, son écharpe rouge remontée jusqu’au museau. Il plaque contre le carreau une carte taillée dans un morceau d’écorce de bouleau. Dessus, en lettres un peu tremblées : « <i>Goûter d’hiver chez moi, cet après-midi. Venez tous !</i> » Tilou saute de joie… puis s’arrête net, une patte en l’air. « Au fait… c’est où, chez toi ? » Personne n’est jamais allé chez Flocon."
+    },
+    {
+      scene: () => hiver('jour') + foret(.5) + maison(-40, 140, 1.25) +
+        nuage(300, 18, 480, 168, 640, 270, u('arbrenu', 320, 34, 90) + buissonOurs(426, 82, .5) + troisBouleaux(560, 160, 90) + rocher(640, 76, .38, false) +
+          `<path d="M360 150 C420 120 430 170 500 150 C560 130 520 80 600 90 C660 98 610 160 700 150 C740 140 720 60 680 60 C620 60 600 140 540 120" fill="none" stroke="#E8553E" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/>` + quoi(720, 70, .6)) +
+        mila('mila', 210, 240, 140) + tilou('tilououps', 370, 302, 102) + quoi(400, 300, .55) +
+        u('lapinneigeecharpe', 560, 272, 116, { flip: true }) + u('zelie', 650, 430, 110, { flip: true }),
+      texte: "« C’est tout simple ! » assure Flocon, ravi. « Vous passez le tilleul, vous tournez au buisson qui ressemble à un ours, vous traversez le pré jusqu’aux trois bouleaux… Non, attendez : d’abord le pré, ensuite les bouleaux… Et après, le grand rocher. Le grand, hein, pas le petit ! » Tilou compte sur ses doigts et finit avec les oreilles en nœud. Zélie, qui arrive avec sa loupe, fronce les sourcils : « Un ours ? Dans un buisson ? » Flocon doit vite rentrer préparer le goûter avec Pirouette et Paprika. « Pas de souci, dit Mila. Je vais te dessiner un <b>plan</b> ! » Flocon lui répète le chemin une dernière fois, puis file en bondissant dans la neige."
+    },
+    {
+      scene: () => salonT(0) + u('table', 220, 316, 360) +
+        `<rect x="212" y="112" width="376" height="232" rx="10" fill="#fff" stroke="#2F6FB8" stroke-width="6"/>` + grandeFeuille(220, 122, 2.6, RECTO.split('<g transform="translate(46 30)')[0]) +
+        `<g transform="translate(436 162) scale(1.6)"><path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#FFD43B" stroke="#6B3A1E" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 -12 L3 -3 L0 0 L-3 -3Z" fill="#E8553E"/></g>` + petit('N', 436, 136, 16) +
+        u('crayons', 590, 290, 90) +
+        u('miladessine', 40, 246, 160) + u('tilou', 630, 318, 112, { flip: true }) + titre('Un vrai tableau !', 680, 296, 26, '#3E9B5A', 4) +
+        u('gribouillecouleurs', 560, 452, 76) + quoi(600, 446, .6),
+      texte: "Au salon, Mila ouvre le carnet bleu et sa boîte de <b>crayons magiques</b>. Elle a une idée formidable : un plan vivant pourrait marcher devant eux pour leur montrer le chemin ! Aider des amis à se retrouver, c’est sûrement « faire du bien ». Elle dessine le tilleul, grand et majestueux, puis la maison de Mamie avec sa porte et son toit pointu. Le chemin part en pointillés rouges et grimpe vers le haut de la page, jusqu’aux trois bouleaux et au grand rocher, tout petits au loin. Une croix rouge pour l’arrivée, une rose des vents tout en haut, et voilà ! « On dirait un vrai tableau ! » s’extasie Tilou. Gribouille, lui, penche la tête : ce chemin lui paraît drôlement raide."
+    },
+    {
+      scene: () => salonT(0) + u('table', 220, 316, 360) +
+        u('cartorit', 320, 166, 150) + etincelles([[300, 150, .7], [480, 140, .6], [290, 290, .5], [500, 270, .5]]) + titre('POP !', 420, 110, 50, '#E8553E', -8) +
+        u('milasurprise', 20, 246, 160) + u('tilou', 190, 352, 100) +
+        u('mamie', 600, 226, 150, { flip: true }) + u('panier', 560, 380, 86),
+      texte: "Le carnet frissonne, et <b>POP !</b> La page se détache toute seule, se plie en accordéon, se déplie… et se met debout sur deux petites jambes ! Deux yeux ronds s’ouvrent juste sous la rose des vents. « Bonjour ! Je suis un plan ! s’écrie-t-il en agitant ses coins. Vous voulez aller quelque part ? Suivez-moi, je connais le chemin… enfin, je crois. » Mamie Lavande, qui a tout vu depuis la cuisine, sourit et sort son grand panier : un thermos de chocolat chaud, des biscuits à la cannelle et des moufles pour tout le monde. « C’est votre aventure, mes chéris. Moi, je ferme la marche. »"
+    },
+    {
+      scene: () => jardin() + flocons(8) +
+        `<path d="M352 330 V120" stroke="#E8553E" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/><path d="M336 132 L352 104 L368 132" fill="none" stroke="#E8553E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` +
+        u('carto', 300, 266, 104) + quoi(420, 250, .7) + titre('Le chemin monte… vers le ciel !', 400, 60, 32, '#3F7FDB', -3) +
+        tilou('tilou', 150, 330, 96) + mila('milasurprise', 520, 256, 120, { flip: true }) + u('zelie', 650, 410, 112, { flip: true }),
+      texte: "Le plan sort en trottinant dans la neige et file tout droit jusqu’au tilleul. Là, il s’arrête net. Il regarde le haut de sa feuille, puis le haut de l’arbre, puis encore le haut de sa feuille. « Mon chemin monte tout droit, déclare-t-il, très sérieux. Donc il va… dans le ciel. Quelqu’un a des ailes ? » Tilou éclate de rire, Mila ouvre des yeux ronds. Zélie remonte ses lunettes sur son museau : « Un chemin qui monte au ciel, ce n’est plus un chemin, c’est une échelle. » Le plan fronce le pli qui lui sert de sourcil, fait demi-tour, et repart de l’autre côté du tronc."
+    },
+    {
+      scene: () => hiver('jour') + foret(.5) + u('arbrenu', -90, 104, 200) +
+        `<ellipse cx="400" cy="408" rx="210" ry="28" fill="none" stroke="#B9CBE0" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round"/>` +
+        u('maisonnoisette', 300, 174, 190) + `<rect x="420" y="300" width="34" height="26" fill="#FFF3CF" stroke="#6B3A1E" stroke-width="2.5" transform="rotate(6 437 313)"/><path d="M425 308 h22 M425 316 h18" stroke="#8E5BD0" stroke-width="2" transform="rotate(6 437 313)"/>` +
+        u('cartotriste', 520, 300, 104) + tilou('tilououps', 650, 304, 100, { flip: true }) + tournis(668, 276) +
+        mila('mila', 120, 252, 124),
+      texte: "Derrière le tilleul, le plan se cogne presque contre une porte en arc : la <b>Maison-Noisette</b> de Pirouette ! Sur la porte, un petit mot : « <i>Parti aider Flocon. À tout à l’heure !</i> » « Une maison ronde ? s’affole le plan. Elle n’est pas sur moi, celle-là ! » Sur le dessin de Mila, le grand tilleul la cachait complètement. Le plan tourne à gauche, à droite, revient sur ses pas : ils font trois fois le tour de la Maison-Noisette, et Tilou en a le tournis. Finalement, le plan s’assoit dans la neige, un coin tout corné. « Je suis un plan qui ne sait pas où il va… Un plan qui <b>perd le nord</b> ! » Mila sent ses joues chauffer : cette fois, ce n’est pas une bêtise de Tilou. C’est son dessin à elle qui s’est trompé."
+    },
+    {
+      scene: () => jardin() + u('pimentvole', 380, 24, 96) + notes(330, 40, .7) +
+        nuage(500, 14, 286, 196, 476, 70, plan(553, 34, 1.15)) +
+        mila('milasurprise', 150, 262, 120) + u('cartotriste', 300, 300, 96) +
+        u('mamie', 556, 240, 132, { flip: true }) + tilou('tilou', 690, 330, 92, { flip: true }) + u('zelie', 430, 424, 100),
+      texte: "Soudain, au-dessus d’eux, une petite voix chante : « <i>Tirli-tilili !</i> » C’est <b>Piment</b>, le rouge-gorge du carnet, qui fait des tours au-dessus du jardin. « Vous savez ce qui est drôle ? lance-t-il. D’en haut, votre jardin ne ressemble pas du tout à ce dessin ! Le tilleul, c’est un grand rond. La mangeoire, un petit carré. La maison, un rectangle : on ne voit que son toit. Et la barrière, une rangée de points, comme un collier de perles. » Mamie hoche la tête. « Voilà le secret : un tableau regarde le monde <b>de côté</b>. Un plan, lui, le regarde <b>d’en haut</b>, comme un oiseau. » Zélie a déjà sorti son crayon : elle a une énigme en tête."
+    },
+    {
+      scene: () => hiver('jour') + cadre(20, 14, 760, 440) + petit('Énigme de Zélie', 400, 52, 28, '#8E5BD0') +
+        [['A', { swap: true }], ['B', { n: 5 }], ['C', { profil: true }], ['D', {}]].map(([L, o], i) => plan(46 + i * 184, 110, 1.05, o) + lettre(L, 130 + i * 184, 92)).join('') +
+        petit('Piment a survolé le jardin. Un seul de ces plans est le bon !', 400, 300, 22) +
+        petit('Rappelle-toi : la mangeoire est à gauche, le tilleul au milieu,', 400, 340, 20) + petit('et la barrière (à droite) a huit piquets.', 400, 368, 20) +
+        petit('Indice : sur un plan, tout est vu d’en haut… vraiment tout !', 400, 410, 18, '#E8553E') +
+        u('zelie', 10, 456, 110) + quoi(80, 440, .8) + u('cartotriste', 560, 452, 90) + u('tilou', 690, 444, 88, { flip: true }),
+      texte: "Zélie dessine vite, vite, dans son carnet à énigmes, puis aligne quatre plans sur le banc. On y voit la maison, la mangeoire, le tilleul, la barrière et la Maison-Noisette… tous vus d’en haut, ou presque. Voici l’<b>énigme de Zélie</b> : « Trois de ces plans ont une erreur. Un seul est le vrai plan du jardin de Mamie. Lequel ? » Pour t’aider, souviens-toi de ce que tu as vu tout à l’heure : la mangeoire est à gauche, le tilleul au milieu, et la barrière a huit piquets. <b>Et toi, sais-tu quel plan est le bon ?</b> Tilou plisse les yeux si fort qu’on ne voit plus que ses moustaches."
+    },
+    {
+      scene: () => hiver('jour') + cadre(190, 14, 596, 440) + petit('Le secret du plan : voir comme un oiseau', 488, 50, 25, '#8E5BD0') +
+        petit('de côté', 272, 88, 18, '#3E9B5A') + petit('d’en haut', 404, 88, 18, '#3F7FDB') +
+        `<g stroke="#B9A88F" stroke-width="3" stroke-linecap="round" fill="none"><path d="M312 140 h40 l-8 -7 m8 7 l-8 7"/><path d="M312 230 h40 l-8 -7 m8 7 l-8 7"/><path d="M312 320 h40 l-8 -7 m8 7 l-8 7"/></g>` +
+        // l'arbre
+        `<path d="M266 172 L268 132 L276 132 L278 172Z" fill="#A86B34" stroke="#6B3A1E" stroke-width="3"/><circle cx="272" cy="122" r="26" fill="#6FBF73" stroke="#6B3A1E" stroke-width="3"/>` +
+        `<circle cx="404" cy="140" r="28" fill="#6FBF73" stroke="#6B3A1E" stroke-width="3"/><circle cx="404" cy="140" r="4" fill="#8B5A2B"/>` +
+        // la maison
+        `<rect x="246" y="222" width="52" height="40" fill="#D9C7EE" stroke="#6B3A1E" stroke-width="3"/><path d="M240 224 L272 196 L304 224Z" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="3" stroke-linejoin="round"/><rect x="264" y="240" width="14" height="22" fill="#8B5A2B"/>` +
+        `<rect x="374" y="208" width="60" height="44" fill="#9C5F8F" stroke="#6B3A1E" stroke-width="3"/><path d="M374 230 H434" stroke="#6B3A1E" stroke-width="3"/>` +
+        // Tilou
+        u('tilou', 240, 276, 64) + tilouHaut(404, 330, .8) +
+        `<rect x="456" y="76" width="314" height="300" rx="14" fill="#F3EEFB"/>` +
+        ligne('1. Tout est vu d’en haut :', 470, 106, 18, '#8E5BD0', 700) + ligne('un arbre = un rond, une maison =', 488, 130, 17) + ligne('son toit, un lapin = deux oreilles !', 488, 152, 17) +
+        ligne('2. On garde les bonnes tailles :', 470, 184, 18, '#8E5BD0', 700) + ligne('la maison reste plus grande', 488, 208, 17) + ligne('que la mangeoire.', 488, 230, 17) +
+        ligne('3. Une légende : un petit signe', 470, 262, 18, '#8E5BD0', 700) + ligne('pour chaque chose.', 488, 286, 17) +
+        ligne('4. Une flèche du Nord, pour tenir', 470, 318, 18, '#8E5BD0', 700) + ligne('le plan dans le bon sens.', 488, 342, 17) +
+        `<g transform="translate(744 336)"><path d="M0 20 V-6 M-7 0 L0 -10 L7 0" fill="none" stroke="#3F7FDB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>` +
+        petit('Un tableau raconte. Un plan guide !', 488, 420, 24, '#E8553E') +
+        u('mamie', 20, 250, 150) + u('tilou', 690, 446, 88, { flip: true }),
+      texte: "C’est le <b>D</b> ! Sur le A, la mangeoire et le tilleul ont échangé leur place. Sur le B, il manque trois piquets. Et sur le C, le tilleul est dessiné de profil, comme si on était à côté de lui : c’est un mélange ! « Pour faire un <b>plan</b>, explique Mamie, on se met dans la peau d’un oiseau. Un arbre devient un rond, une maison un rectangle. On garde les bonnes tailles : la maison reste plus grande que la mangeoire. On ajoute une <b>légende</b>, et une flèche qui montre le <b>Nord</b>. » Mila comprend enfin son erreur : « Dans un tableau, ce qui est loin se dessine plus haut sur la feuille. C’est pour ça que mon chemin grimpait ! » Tilou, lui, se regarde les pieds en riant : « Et moi, vu d’en haut, je suis un rond et deux oreilles. Dont une qui tombe ! »"
+    },
+    {
+      scene: () => hiver('jour') + foret(.5) + banc(250, 338, 300) +
+        u('cartoversorit', 318, 160, 160) + etincelles([[312, 200, .5], [500, 190, .6]]) + titre('Hi, hi, ça chatouille !', 430, 110, 30, '#E8553E', -3) +
+        mila('miladessine', 90, 236, 150) +
+        tilou('tilou', 560, 322, 100, { flip: true }) + u('zelie', 650, 420, 104, { flip: true }),
+      texte: "« Je peux effacer ton tableau et te redessiner en vrai plan, propose Mila. Mais seulement si tu es d’accord. » Le plan serre ses bords contre lui. « Mais ce tableau, c’est mon visage ! Je le trouve joli, moi. » Zélie a une idée : « Une feuille, ça a <b>deux côtés</b> ! On garde le tableau devant… et on dessine le plan au dos. » Le plan réfléchit, puis se retourne sur le banc : « D’accord. Mais doucement, je suis chatouilleux. » Mila trace au crayon magique, tout léger : la maison en rectangle, le tilleul en grand rond, les trois bouleaux en petits ronds, le rocher et la croix. Tilou ajoute la légende, Zélie la flèche du Nord, et Piment vérifie d’en haut. « Hi, hi, hi ! » glousse le plan à chaque trait. Ses yeux, eux, ont glissé tranquillement de l’autre côté de la feuille."
+    },
+    {
+      scene: () => hiver('jour') + flocons(8) + foret(.45) + buissonOurs(30, 262, 1.05) + troisBouleaux(600, 360, 190) +
+        `<path d="M40 480 C200 450 340 470 470 440 C560 420 620 410 690 380" fill="none" stroke="#E8553E" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round" opacity=".6"/>` +
+        u('pimentvole', 520, 70, 80) + titre('Par ici !', 560, 230, 30, '#E8553E', 4) +
+        u('mamie', 0, 300, 110) + u('panier', 70, 392, 58) + mila('mila', 150, 290, 118) + tilou('tilou', 280, 348, 92) + u('zelie', 360, 440, 96) +
+        u('cartoverso', 440, 296, 110),
+      texte: "Cette fois, le plan avance d’un pas décidé. De temps en temps, il se met bien à plat dans la neige, tourne sa flèche vers le Nord, vérifie, puis se relève : « Par ici ! » Le chemin longe la barrière (huit points !), contourne le buisson qui ressemble à un ours (« Vu d’en haut, il a même les oreilles ! » remarque Tilou), traverse le pré tout blanc… et voilà les <b>trois bouleaux</b>, blancs comme des craies, avec leurs petites taches noires. Piment vole au-dessus d’eux et chante à chaque bon tournant. Derrière, Mamie suit avec son panier et un sourire jusqu’aux oreilles. Personne ne se perd, pas même une moufle."
+    },
+    {
+      scene: () => hiver('jour') + foret(.4) + rocher(440, 140, 1.05) + flocons(6) +
+        `<ellipse cx="420" cy="492" rx="170" ry="36" fill="#F6B3B3" stroke="#B0414A" stroke-width="4"/><g stroke="#fff" stroke-width="6" opacity=".7"><path d="M330 462 L310 522 M400 456 L390 528 M470 458 L470 528 M540 466 L548 520"/><path d="M262 486 H578 M290 506 H550"/></g>` +
+        u('carotte', 310, 470, 30, { rot: -70 }) + u('carotte', 346, 478, 30, { rot: -60 }) + u('biscuit', 450, 476, 32) + u('biscuit', 486, 484, 28) + u('gland', 530, 470, 22) + tisane(392, 462) +
+        u('mamie', 0, 236, 120) + mila('milarit', 104, 266, 116) + tilou('tilou', 224, 328, 90) +
+        u('cartoversorit', 318, 286, 106) + u('lapinneigeecharpe', 440, 314, 104, { flip: true }) + u('renardrit', 556, 334, 96, { flip: true }) + u('pirouetterit', 680, 330, 92, { flip: true }) +
+        coeurs(460, 296) + titre('Arrivés !', 400, 70, 44, '#E8553E', -4),
+      texte: "Au pied du grand rocher, il y a une petite porte ronde, décorée d’une guirlande de pommes de pin : c’est le <b>terrier de Flocon</b> ! « Vous avez trouvé ! » s’écrie-t-il en sautant si haut que son écharpe fait un looping. Pirouette et Paprika ont tout préparé sur une nappe posée dans la neige : des carottes croquantes, des noisettes grillées et des biscuits en forme d’étoile. Mamie sert le chocolat chaud, qui fume dans l’air froid. Le plan pose son coin pile sur la croix rouge et se plie en accordéon de bonheur. « Il te faut un nom ! décide Tilou. <b>Carto</b> ! Comme… euh… » « Comme <i>cartographe</i>, sourit Mamie : c’est quelqu’un qui dessine des cartes. » « Voilà, conclut Tilou. Mais Carto, c’est plus court. »"
+    },
+    {
+      scene: () => salonT(.12) + u('table', 160, 330, 420) +
+        pageCarnet(196, 120, 300, 220, `<rect x="226" y="236" width="240" height="96" rx="8" fill="#E3EEFB" stroke="#2F6FB8" stroke-width="4"/>` + u('cartodort', 290, 196, 100) + `<path d="M226 286 H466" stroke="#2F6FB8" stroke-width="4"/><rect x="226" y="286" width="240" height="46" rx="6" fill="#CFE0F3" stroke="#2F6FB8" stroke-width="4"/>`) +
+        halo(250, 102, 56, '#FFE98A', .45) + u('croissant', 214, 62, 66) +
+        feuille(520, 216, 170, 150, 5, plan(528, 222, .96)) +
+        u('milarit', 20, 250, 150) + u('tilou', 660, 340, 100, { flip: true }) + u('gribouillecouleurs', 200, 470, 60),
+      texte: "Le soir, au salon, Mila dessine aux crayons ordinaires un beau plan du jardin, avec le chemin jusqu’au terrier, pour que Flocon puisse inviter tous ses amis. Carto, lui, a choisi sa maison : la petite <b>pochette</b> au dos du carnet bleu, là où l’on range les trésors. Le soir, il y dort plié en deux, juste sous la lumière de Croissant. « Et demain, demande-t-il en bâillant, vous voudrez bien que je vous montre le chemin jusqu’à la boulangerie ? » « Demain, promet Mila, on dessinera même le plan du hameau. » Carto sourit, ferme les yeux, et murmure en s’endormant : « Nord… Sud… Est… Ouest… dodo… »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

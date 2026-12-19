@@ -30,5 +30,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°12 : Chut le mot vivant (qui crie, qui a de la peine, à moitié coiffé de pompons, tout doux, endormi ; juste les lettres), pompons de laine, cache-nez de Mamie (calque de mamie), Mamie dans son lit
   chutcrie: 208 / 390, chutpeine: 208 / 390, chutmi: 208 / 390, chutdoux: 208 / 390, chutdort: 208 / 390, chutlettres: 208 / 390, pomponlaine: 1, pomponlainebleu: 1, pomponlainejaune: 1, mamiecachenez: 1.3, mamielit: 220 / 340,
   // n°13 : Piment le rouge-gorge du carnet (couleur gadoue : triste, surpris, qui vole ; tout rouge : content, qui chante, qui vole, endormi) et la branche de houx
-  pimentgadoue: 170 / 180, pimentgadouesurpris: 170 / 180, pimentgadouevole: 170 / 180, piment: 170 / 180, pimentchante: 170 / 180, pimentvole: 170 / 180, pimentdort: 170 / 180, houx: 150 / 240
+  pimentgadoue: 170 / 180, pimentgadouesurpris: 170 / 180, pimentgadouevole: 170 / 180, piment: 170 / 180, pimentchante: 170 / 180, pimentvole: 170 / 180, pimentdort: 170 / 180, houx: 150 / 240,
+  // n°14 : Carto la carte vivante (recto content, qui rit, triste au coin corné ; verso = le plan vu d'en haut : qui montre le chemin, qui rit ; plié en deux, endormi)
+  carto: 230 / 200, cartorit: 230 / 200, cartotriste: 230 / 200, cartoverso: 230 / 200, cartoversorit: 230 / 200, cartodort: 230 / 200
 });

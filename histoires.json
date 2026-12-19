@@ -1332,5 +1332,17 @@
     "couleur": "#FFE1D6",
     "objet": "tricycle",
     "planche": "/assets/enfants/axel.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 14,
+    "titre": "Pablo et le sifflet de Nanouk",
+    "resume": "PRRRRIIIIT ! Aujourd’hui, c’est Pablo l’arbitre du match des Petits ! Mais quand sa petite sœur Perle fait tomber Boubou, que va-t-il siffler ? Glissade jusqu’au fond du but, penalty, fair-play… et une tête de championne à la dernière minute !",
+    "date": "2026-12-19",
+    "fichier": "/histoires/neil/14-le-sifflet-de-nanouk.html",
+    "couleur": "#EEF1F6",
+    "objet": "pabloarbitresiffle",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

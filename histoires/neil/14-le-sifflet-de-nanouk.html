@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pablo et le sifflet de Nanouk</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/neil.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la banquise : ciel, icebergs au loin, la mer ('jour' | 'coucher' | 'nuit')
+const banquise = (m = 'jour', derriere = '') => {
+  const nuit = m === 'nuit';
+  const c = m === 'coucher' ? ['#FF9E7A', '#FFE0A8'] : nuit ? ['#0F1A40', '#36508F'] : ['#8FD3FF', '#E4F6FF'];
+  const etoiles = nuit ? `<g fill="#FFF6C8">${[[40, 40], [120, 150], [250, 30], [330, 120], [470, 50], [560, 140], [650, 30], [760, 100], [200, 210], [710, 220]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 2 : 3}"/>`).join('')}</g>` : '';
+  return `<defs><linearGradient id="cielneil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+    `<rect width="800" height="560" fill="url(#cielneil)"/>${etoiles}${derriere}` +
+    `<path d="M-10 322 L60 250 L100 280 L150 230 L220 322Z M520 322 L590 262 L630 290 L700 240 L790 322Z" fill="${nuit ? '#C3D3EE' : '#F4FAFF'}" stroke="${nuit ? '#6E89B5' : '#9CC7E6'}" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M150 230 L170 270 L140 300 M700 240 L690 280 L720 300" fill="none" stroke="${nuit ? '#A3B8DC' : '#C9E2F4'}" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect y="318" width="800" height="44" fill="${nuit ? '#2A5A94' : '#4FA7E0'}"/>` +
+    `<g fill="none" stroke="${nuit ? '#6E9BD0' : '#BFE3F7'}" stroke-width="3" stroke-linecap="round"><path d="M40 334 q12 -6 24 0 M300 340 q12 -6 24 0 M560 332 q12 -6 24 0 M720 344 q12 -6 24 0"/></g>`;
+};
+// la glace (devant la mer)
+const glace = (nuit = false) =>
+  `<path d="M0 356 C160 340 320 360 460 348 C600 336 700 354 800 344 L800 560 L0 560Z" fill="${nuit ? '#D5E1F3' : '#F4FAFF'}" stroke="${nuit ? '#7F9CC6' : '#9CC7E6'}" stroke-width="3"/>` +
+  `<path d="M0 446 C200 426 420 458 800 432 L800 560 L0 560Z" fill="${nuit ? '#C3D3EE' : '#E3F1FB'}"/>` +
+  `<g fill="none" stroke="${nuit ? '#B2C5E4' : '#C9E2F4'}" stroke-width="4" stroke-linecap="round"><path d="M70 400 l30 8 M240 480 l40 -6 M520 400 l36 6 M660 500 l40 -8 M380 520 l30 4"/></g>`;
+// les lignes du terrain peintes sur la glace
+const terrain = () => `<g fill="none" stroke="#7FB8E0" stroke-width="4" opacity=".8"><ellipse cx="400" cy="470" rx="130" ry="34"/><path d="M400 372 L400 560"/></g>`;
+// tableau des scores du match des Petits
+const score = (x, y, a, b) => `<g><rect x="${x}" y="${y}" width="250" height="64" rx="14" fill="#2E3440" stroke="#1C2128" stroke-width="4"/>` +
+  `<text x="${x + 64}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="15" fill="#7CC8F2">FLOCONS</text>` +
+  `<text x="${x + 184}" y="${y + 26}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="15" fill="#C9A6F2">P. MORSES</text>` +
+  `<text x="${x + 125}" y="${y + 54}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#FFD43B">${a} - ${b}</text></g>`;
+// pointillés d'une passe
+const passe = (x1, y1, x2, y2, haut = 60) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - haut} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>`;
+// traits de vitesse (derrière quelqu'un qui file vers la droite)
+const file = (x, y) => `<g stroke="#9CC7E6" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} h-56 M${x - 14} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+// le coup de sifflet : des petits traits qui sortent du sifflet
+const sifflement = (x, y) => `<g stroke="#FFD43B" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} l34 -22 M${x + 6} ${y + 14} l42 0 M${x} ${y + 28} l34 22"/></g>`;
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const etoiles = pts => pts.map(([x, y, k = 1]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#FFF6B0" stroke="#E0B400" stroke-width="2" stroke-linejoin="round"/>`).join('');
+// une rangée de lanternes posées sur la glace
+const lanternes = (pts, w = 44) => pts.map(([x, y]) => u('lanterne', x, y, w)).join('');
+
+lancerHistoire({
+  numero: 14,
+  enfant: 'neil',
+  prenom: 'Neil',
+  sous: 'Une aventure de Pablo le phoque footballeur',
+  titre: "Pablo et le sifflet de Nanouk",
+  morale: "Être juste, c’est avoir la même règle pour tout le monde, même pour ceux qu’on aime. Et le fair-play, ça s’attrape : quand l’un est honnête, les autres ont envie de l’être aussi !",
+  couverture: () => banquise('jour') + glace() + terrain() +
+    u('perlerit', 40, 404, 130) +
+    sifflement(520, 360) + u('pabloarbitresiffle', 250, 300, 260) +
+    u('boubourit', 620, 330, 130, { flip: true }) +
+    titre('PABLO ET', 400, 86, 54, '#FF8A1F', -3) + titre('LE SIFFLET DE NANOUK', 400, 156, 56, '#3F8EDB', 2) +
+    titre('PRRRT !', 640, 270, 46, '#E8553E', 8),
+  fin: () => banquise('nuit', u('aurore', 200, 30, 420, { op: .9 })) + glace(true) +
+    lanternes([[40, 380], [700, 370], [300, 470], [520, 476]]) +
+    u('nanouk', 560, 220, 120) + u('boubourit', 430, 340, 110, { flip: true }) +
+    u('pabloarbitrerit', 110, 356, 210) + u('perlerit', 20, 430, 110) +
+    bulle(240, 260, 'Bonne nuit, Neil !', 260) + coeurs(330, 330),
+  pages: [
+    {
+      scene: () => banquise('jour', u('soleil', 80, 30, 80)) + glace() + terrain() +
+        lanternes([[470, 340], [520, 352]], 40) +
+        u('pablo', 120, 340, 210) + u('nanouk', 600, 210, 130) +
+        bulle(300, 120, 'Pablo, veux-tu être l’arbitre ?', 380),
+      texte: "Ce soir, c’est la <b>Fête de l’Hiver</b>, la nuit la plus longue de l’année ! Nanouk, l’ours polaire arbitre, doit installer plein de lanternes. Alors il demande : « Pablo, veux-tu être l’<b>arbitre</b> du match des Petits ? » L’arbitre, c’est celui qui fait respecter les règles du jeu."
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() +
+        u('pom', 40, 400, 90, { rot: -60 }) + titre('PATATRAS !', 120, 360, 36, '#8E5BD0', -8) +
+        sifflement(500, 400) + u('pabloarbitresiffle', 270, 320, 230) +
+        u('lourit', 600, 360, 120) + u('nanouk', 680, 220, 110) +
+        titre('PRRRRIIIIT !', 400, 140, 70, '#E8553E', -4),
+      texte: "Nanouk lui prête un maillot rayé noir et blanc et un sifflet tout jaune. Pablo souffle de toutes ses forces : <b>PRRRRIIIIT</b> ! C’est si fort que Pom tombe sur les fesses, <b>PATATRAS</b> ! Lou éclate de rire. « Un peu moins fort, peut-être ! » sourit Nanouk."
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() +
+        u('poussin', 30, 360, 70) + u('poussinrit', 100, 370, 70) +
+        u('pabloarbitre', 190, 330, 210) + u('perle', 490, 416, 120, { flip: true }) +
+        u('boubou', 650, 330, 120, { flip: true }) +
+        bulle(440, 170, 'Tu siffleras pour nous, hein ?', 350) + bulle(320, 70, 'Je serai juste !', 230),
+      texte: "Avant le match, Perle, la petite sœur de Pablo, s’approche tout doucement : « Tu siffleras pour nous, hein ? » Elle joue avec les <b>Petits Flocons</b>, contre les Petits Morses de Boubou. Pablo secoue la tête : « Non, Perle. Un arbitre, c’est pareil pour tout le monde. Je serai <b>juste</b> ! »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + score(275, 20, 1, 0) +
+        u('pabloarbitre', 20, 320, 130) +
+        file(150, 430) + u('perlerit', 150, 410, 120) +
+        u('poussinvio', 320, 350, 84, { flip: true }) + u('ballonfoot', 346, 436, 30) +
+        passe(400, 440, 520, 420, 40) + u('poussinrit', 500, 360, 80) +
+        u('cage', 560, 300, 220) + u('ballonfoot', 700, 360, 36) +
+        titre('BUUUT !', 600, 150, 58, '#FF8A1F', -4),
+      texte: "<b>PRRRT</b>, coup d’envoi ! Perle glisse sur le ventre et fait un <b>petit pont</b> : le ballon passe entre les pattes d’un petit pingouin violet ! Elle le donne à Titi, qui tire… <b>BUUUT</b> ! 1 à 0 pour les Petits Flocons ! Et Pablo glisse derrière, pour bien tout voir."
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + score(30, 20, 1, 0) +
+        u('perlerit', 30, 410, 110) + u('poussinrit', 160, 380, 70) + u('boubourit', 250, 340, 120) +
+        file(560, 400) + u('pabloarbitrerit', 570, 330, 170, { rot: 10 }) + u('cage', 540, 300, 240) +
+        titre('ZIOUM !', 470, 250, 50, '#FF8A1F', -6) + titre('OUPS !', 680, 200, 46, '#E8553E', 6),
+      texte: "Mais Pablo glisse trop vite : <b>ZIOUM</b> ! Il ne peut plus s’arrêter… et il atterrit tout au fond du but, emmêlé dans le filet ! « Oups ! Un arbitre doit suivre le jeu… mais pas jusque dans la cage ! » Tout le monde rit, même Pablo."
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + score(275, 20, 1, 0) +
+        file(140, 430) + u('perle', 140, 410, 120) +
+        u('boubou', 300, 330, 130, { rot: -70 }) + u('ballonfoot', 470, 440, 34) +
+        titre('BOUM !', 360, 290, 52, '#8E5BD0', -6) +
+        u('pabloarbitredoute', 560, 330, 190) + quoi(650, 300, .9),
+      texte: "Plus tard, Perle glisse à toute vitesse vers le ballon… mais elle file droit dans les pattes de Boubou ! <b>BOUM</b> ! Boubou tombe sur le derrière. Perle ne l’a pas fait exprès, mais c’est une <b>faute</b> : elle a touché Boubou au lieu du ballon. Pablo hésite… c’est sa petite sœur !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() +
+        u('pabloarbitre', 120, 330, 220) + u('perletriste', 420, 410, 140, { flip: true }) +
+        u('boubou', 610, 330, 120, { flip: true }) +
+        titre('PRRRT !', 220, 300, 44, '#E8553E', -6) +
+        bulle(440, 180, 'Mais… je suis ta sœur !', 300) + bulle(250, 70, 'Une faute, c’est une faute.', 330),
+      texte: "Pablo prend une grande inspiration et siffle : <b>PRRRT</b> ! « <b>Penalty</b> pour les Petits Morses ! » Un penalty, c’est un tir tout seul face au gardien. « Mais… je suis ta sœur ! » dit Perle, toute triste. Pablo lui parle doucement : « Je sais. Mais une faute, c’est une faute, même quand c’est toi. »"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + score(30, 20, 1, 1) +
+        u('boubourit', 120, 320, 140) + passe(260, 440, 696, 334, 60) +
+        u('cage', 540, 300, 230) + u('poussingonfle', 600, 344, 104) + u('ballonfoot', 692, 330, 40) +
+        titre('BAOUM !', 270, 290, 50, '#E8553E', -6) + titre('BUT !', 640, 240, 50, '#C9A6F2', 6),
+      texte: "Boubou pose le ballon et tire de toutes ses forces : <b>BAOUM</b> ! Toto, le petit gardien, se gonfle comme une grosse boule de plumes… mais le ballon passe juste au-dessus. 1 à 1. <b>PRRRT</b> : c’est la <b>mi-temps</b>, la petite pause au milieu du match."
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + score(275, 20, 1, 1) +
+        u('pabloarbitrerit', 30, 340, 180) +
+        u('perle', 300, 410, 130) + u('boubourit', 440, 330, 130, { flip: true }) + coeurs(410, 330) +
+        u('poussinviorit', 650, 370, 76, { flip: true }) +
+        bulle(200, 150, 'Pardon, Boubou !', 220) + bulle(480, 170, 'Pas de bobo !', 200),
+      texte: "Pendant la pause, Perle réfléchit. Puis elle glisse jusqu’à Boubou : « Pardon, Boubou, je ne voulais pas te faire tomber ! » Boubou rit : « Pas de bobo ! Tu glisses drôlement vite ! » Ils se serrent la nageoire et la patte. Pablo est tout fier : ça, c’est le <b>fair-play</b> !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + score(30, 20, 1, 1) +
+        u('pabloarbitredoute', 60, 330, 190) + quoi(150, 300, .9) +
+        u('boubourit', 420, 330, 130) + u('ballonfoot', 650, 352, 40) +
+        titre('Dernière minute…', 600, 120, 32, '#FF8A1F', -3) +
+        bulle(380, 160, 'C’est moi qui l’ai touché !', 330),
+      texte: "Dernière minute ! Le ballon sort du terrain. Mais qui l’a touché en dernier ? Pablo n’a pas bien vu… Alors Boubou lève la patte : « C’est moi ! C’est <b>corner</b> pour les Petits Flocons ! » Un corner, c’est un tir depuis le coin du terrain. Boubou aussi a le fair-play dans le cœur !"
+    },
+    {
+      scene: () => banquise('jour') + glace() + terrain() + score(30, 20, 2, 1) +
+        u('poussin', 20, 400, 76) + passe(100, 420, 480, 380, 110) +
+        u('perlerit', 380, 380, 130, { rot: -10 }) +
+        u('cage', 560, 300, 220) + u('poussinvio', 610, 350, 80, { rot: -30 }) + u('ballonfoot', 700, 370, 36) + passe(540, 400, 696, 380, 30) +
+        titre('BUUUUT !', 560, 170, 64, '#FF8A1F', -4),
+      texte: "Titi tire le corner, le ballon monte, monte… Perle glisse comme une fusée et saute : une <b>tête</b> de championne ! Le petit gardien plonge… <b>BUUUUT</b> ! 2 à 1 pour les Petits Flocons ! <b>PRRRT</b> : le match est fini !"
+    },
+    {
+      scene: () => banquise('coucher', u('soleil', 330, 170, 120)) + glace() +
+        lanternes([[600, 350], [760, 360]], 40) +
+        u('nanouk', 640, 220, 120) + u('boubourit', 420, 340, 120, { flip: true }) +
+        u('pabloarbitrerit', 140, 350, 210) + u('perlerit', 20, 420, 110) + u('poussinviorit', 340, 420, 70, { flip: true }) +
+        bulle(430, 250, 'Super arbitre !', 200) + coeurs(320, 330),
+      texte: "Les deux équipes se serrent la nageoire. « Pablo, c’est le plus juste des arbitres ! » dit Boubou. « Même quand il siffle contre moi ! » rit Perle. Nanouk arrive avec ses lanternes : « Bravo, arbitre ! » Et tous ensemble, ils allument la grande Fête de l’Hiver."
+    }
+  ]
+});
+</script>
+</body>
+</html>

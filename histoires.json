@@ -1392,5 +1392,16 @@
     "objet": "lunedodo",
     "planche": "/assets/enfants/bahia.svg",
     "nuit": true
+  },
+  {
+    "enfant": "axel",
+    "numero": 15,
+    "titre": "Dédé a perdu son BIP BIP",
+    "resume": "Oh non ! Dédé la dépanneuse ne fait plus BIP BIP… Pin-pon ? Tchou tchou ? Non ! « Smaâ ! » Loulou écoute bien : qui fait pi pi pi sur le toit ?",
+    "date": "2026-12-20",
+    "fichier": "/histoires/axel/15-dede-a-perdu-son-bip-bip.html",
+    "couleur": "#FFE9B8",
+    "objet": "depanneuse",
+    "planche": "/assets/enfants/axel.svg"
   }
 ]

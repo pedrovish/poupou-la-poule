@@ -43,6 +43,7 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Zid !** — encore ! vas-y, continue ! (n°13 : « Zid, Didi ! Zid ! »)
 - **Ma-naârefch** — je ne sais pas (n°14 : « Ma-naârefch… je ne sais pas rouler »)
 - **Chwiya, chwiya** — doucement, petit à petit (n°14 : Baba Loup apprend le vélo à Loulou)
+- **Smaâ !** — écoute ! (n°15 : « Smaâ ! Écoute ! » Loulou fait une grande oreille)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -98,3 +99,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 12. Boubou le bus — Loulou a un ballon mais personne pour jouer (« Ana bouhdi… ») ; Baba Loup l’emmène voir les amis avec Boubou le bus (POUET POUET ! « Tlaâ ! ») ; à chaque STOP un ami monte (le crabe, puis Tata) ; à la mer, « Salam ! » de Requinou et Baleinette, et le grand jet d’eau fait sauter le ballon (PSCHHH ! HOP !).
 13. Zid, Didi le dauphin ! — en mer avec Baba Loup (gilets de sauvetage), le petit bateau de Loulou file au vent (FFFOU ! « Yallah ! ») ; plus de vent, la voile pend (« Fin howa, rih ? ») ; Loulou souffle (fff…), Requinou pousse : trop lourd ; PLOUF, HOP ! Didi le dauphin (« Mat-khafch ! ») pousse le bateau avec son nez (« Zid, Didi ! Zid ! » ZOU ZOU !) jusqu’à la plage (« Choukran bzaf ! ») ; le vent revient et Didi saute : HOP ! HOP !
 14. Chwiya, chwiya, Loulou ! — Loulou a un petit vélo à trois roues tout neuf (zwin !) mais ne sait pas rouler (« Ma-naârefch… ») ; il met son casque, pousse les pédales (HNN !), trop fort : BOUM, le vélo tombe ; Baba Loup fait un câlin : « Chwiya, chwiya… » ; un pied, puis l’autre, Baba tient le vélo ; Baba lâche et Loulou roule tout seul (« Ana bouhdi ! ») ; DRING DRING, BIP BIP, Dédé : « Mezyan, Loulou ! », « Choukran, Baba ! ».
+15. Dédé a perdu son BIP BIP — Dédé la dépanneuse ne fait plus qu’un tout petit « bip… » (Loulou triste) ; Pimpon (PIN-PON) et Tchoutchou (TCHOU TCHOU) essaient, « Lla ! » ; « Smaâ ! » Loulou entend « pi pi pi » : un petit crabe dormait sur le klaxon (« Chouf ! ») ; HOP, il saute, BIP BIP BIP, « Mezyan, Dédé ! », « Choukran bzaf ».

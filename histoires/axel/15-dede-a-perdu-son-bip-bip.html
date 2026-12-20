@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dédé a perdu son BIP BIP</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// la petite allée beige dans l’herbe, où l’on roule
+const allee = () => `<path d="M-20 470 C200 440 560 468 820 436 L820 530 C560 556 200 528 -20 556Z" fill="#F1DDB0" stroke="#fff" stroke-width="6"/>` +
+  `<g fill="#E0C48C"><circle cx="90" cy="500" r="4"/><circle cx="380" cy="492" r="3.5"/><circle cx="640" cy="478" r="4"/></g>`;
+const jour = () => decor('jour') + u('soleil', 650, 30, 100) + u('nuage', 60, 50, 130) + allee();
+// des petites ondes de son
+const son = (x, y, k = 1, c = '#FF8A2A') => `<g fill="none" stroke="${c}" stroke-width="${5 * k}" stroke-linecap="round"><path d="M${x} ${y} q${12 * k} -${12 * k} 0 -${26 * k}"/><path d="M${x + 16 * k} ${y + 8 * k} q${22 * k} -${20 * k} 0 -${42 * k}"/></g>`;
+
+lancerHistoire({
+  numero: 15,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Dédé a perdu son BIP BIP",
+  morale: "Quand on écoute bien (<b>smaâ</b>), on trouve ce qui était caché tout près. Et un petit ami n’est jamais un problème&nbsp;!",
+  couverture: () => jour() + u('arbre', 610, 170, 170) +
+    u('loulourit', 40, 290, 200) + u('depanneuse', 300, 270, 340, { flip: true }) +
+    u('crabe', 385, 232, 80) +
+    titre('BIP BIP !', 400, 130, 84, '#FF8A2A', -4),
+  fin: () => decor('coucher', u('soleil', 440, 270, 120)) + u('nuage', 560, 40, 110) +
+    u('maison', 600, 190, 190) + allee() +
+    u('loulourit', 60, 300, 190) + u('crabe', 260, 410, 90) + u('depanneuse', 400, 270, 320, { flip: true }) +
+    coeurs(280, 250) + bulle(250, 110, 'Choukran bzaf, Loulou !', 310),
+  pages: [
+    {
+      scene: () => jour() + u('arbre', 620, 170, 160) +
+        u('louloutriste', 60, 290, 200) + u('depanneuse', 330, 270, 320, { flip: true }) +
+        bulle(60, 160, 'Dédé ? BIP BIP ?', 250) + titre('bip…', 600, 250, 30, '#FF8A2A', 6),
+      texte: "Voilà <b>Dédé</b> la dépanneuse. Loulou est triste. Dédé ne fait plus <b>BIP BIP</b>… juste un tout petit «&nbsp;bip…&nbsp;»"
+    },
+    {
+      scene: () => jour() +
+        u('loulou', 40, 280, 210) + u('depanneuse', 300, 270, 340, { flip: true }) +
+        bulle(30, 140, 'Plus fort, Dédé ! Yallah !', 300) + titre('bip…', 640, 230, 26, '#FF8A2A', 6),
+      texte: "«&nbsp;Plus fort, Dédé&nbsp;! <b>Yallah</b>&nbsp;!&nbsp;» Dédé essaie, essaie… Mais rien. Un tout petit «&nbsp;bip&nbsp;»."
+    },
+    {
+      scene: () => jour() +
+        u('louloutriste', 20, 290, 190) + u('pompier', 250, 270, 330, { flip: true }) + u('depanneuse', 580, 350, 210, { flip: true }) +
+        titre('PIN-PON !', 520, 140, 70, '#3F8EDB', -4) + bulle(20, 90, 'Lla ! Pas pin-pon !', 250),
+      texte: "Pimpon arrive. «&nbsp;<b>PIN-PON</b>&nbsp;!&nbsp;» Mais Loulou veut le <b>BIP BIP</b> de Dédé. «&nbsp;<b>Lla</b>, non&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => jour() +
+        u('louloutriste', 20, 290, 190) + u('train', 250, 270, 330, { flip: true }) + u('depanneuse', 610, 350, 180, { flip: true }) +
+        titre('TCHOU TCHOU !', 400, 140, 66, '#2F9E6B', -4),
+      texte: "Tchoutchou arrive. «&nbsp;<b>TCHOU TCHOU</b>&nbsp;!&nbsp;» Mais ce n’est pas le <b>BIP BIP</b> de Dédé. Loulou est de plus en plus triste."
+    },
+    {
+      scene: () => jour() +
+        u('loulou', 20, 280, 210) + u('depanneuse', 320, 270, 330, { flip: true }) +
+        titre('Smaâ !', 190, 150, 70, '#E8483F', -6) + son(560, 250, 1) + bulle(520, 110, 'pi pi pi…', 170),
+      texte: "Loulou fait une grande oreille. «&nbsp;<b>Smaâ</b>&nbsp;! Écoute&nbsp;!&nbsp;» Quelque chose fait «&nbsp;pi pi pi&nbsp;» sur le toit de Dédé."
+    },
+    {
+      scene: () => jour() +
+        u('loulou', 40, 280, 210) + u('depanneuse', 300, 270, 340, { flip: true }) +
+        u('crabe', 385, 228, 85) + titre('Chouf !', 180, 140, 70, '#3F8EDB', -6) +
+        bulle(470, 90, 'Pardon… je dormais !', 260),
+      texte: "«&nbsp;<b>Chouf</b>&nbsp;!&nbsp;» Un petit <b>crabe</b> dormait sur le klaxon de Dédé&nbsp;! «&nbsp;Pardon… je dormais&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => jour() +
+        u('loulourit', 40, 290, 200) + u('depanneuse', 300, 270, 340, { flip: true }) + u('crabe', 270, 410, 90) +
+        titre('BIP BIP BIP !', 450, 130, 76, '#FF8A2A', -4) + son(640, 230, 1.2) +
+        bulle(30, 160, 'Mezyan, Dédé !', 220),
+      texte: "HOP&nbsp;! Le crabe saute par terre. Et Dédé fait enfin <b>BIP BIP BIP&nbsp;!</b> «&nbsp;<b>Mezyan</b>&nbsp;! Très bien&nbsp;!&nbsp;» Tout le monde rit."
+    }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1403,5 +1403,17 @@
     "couleur": "#FFE9B8",
     "objet": "depanneuse",
     "planche": "/assets/enfants/axel.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 15,
+    "titre": "Pablo et le record des cent jongles",
+    "resume": "Le record de la banquise est à 50 jongles, mais Pablo veut faire CENT ! Une loutre, un éternuement de morse, un flocon sur le nez… Réussira-t-il, avec tous ses amis qui comptent tout bas ?",
+    "date": "2026-12-20",
+    "fichier": "/histoires/neil/15-le-record-des-cent-jongles.html",
+    "couleur": "#D6EEFF",
+    "objet": "ballonfoot",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

@@ -1367,5 +1367,18 @@
     "couleur": "#DDF1FA",
     "objet": "gobeletbrosse",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 53,
+    "titre": "Perle et le secret qui s’échappait",
+    "resume": "CHUUUT ! Demain, c’est l’anniversaire de Pompon et Perle prépare une fête-surprise… mais le secret s’échappe en bulles : FÊTE ! GÂTEAU ! Pompon va-t-il deviner ?",
+    "date": "2026-12-20",
+    "fichier": "/histoires/53-le-secret-qui-s-echappait.html",
+    "couleur": "#D8F1FF",
+    "objet": "meduse",
+    "planche": "/assets/enfants/chadia.svg",
+    "heros": "perle",
+    "mer": true
   }
 ]

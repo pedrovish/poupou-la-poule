@@ -1380,5 +1380,17 @@
     "planche": "/assets/enfants/chadia.svg",
     "heros": "perle",
     "mer": true
+  },
+  {
+    "enfant": "bahia",
+    "numero": 16,
+    "titre": "Mimi et la lune qui suit",
+    "resume": "Ce soir, Mimi et Bobo se promènent… et la lune les suit ! Elle court avec eux, se cache derrière Zouzou, bâille avec Bobo… Puis câlin et dodo.",
+    "date": "2026-12-20",
+    "fichier": "/histoires/bahia/16-la-lune-qui-suit.html",
+    "couleur": "#C9D3F2",
+    "objet": "lunedodo",
+    "planche": "/assets/enfants/bahia.svg",
+    "nuit": true
   }
 ]

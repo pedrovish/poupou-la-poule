@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dring dring, Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// une petite étoile qui brille (« ding ! »)
+const brille = (x, y, r = 20, c = '#FFD43B') =>
+  `<path transform="translate(${x} ${y})" d="M0 ${-r} Q${r * .18} ${-r * .18} ${r} 0 Q${r * .18} ${r * .18} 0 ${r} Q${-r * .18} ${r * .18} ${-r} 0 Q${-r * .18} ${-r * .18} 0 ${-r}Z" fill="${c}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
+// le salon de Noël : mur crème à petits flocons, plancher, petit tapis rond
+const salon = () => {
+  let flocons = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80) flocons += `<circle cx="${x}" cy="${y}" r="5"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#FFE9D6"/><g fill="#FFD2B0">${flocons}</g>` +
+    `<rect y="372" width="800" height="16" fill="#fff" stroke="#C9A98A" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#D9A56B"/><g stroke="#B98550" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="340" ry="46" fill="#E8553E" opacity=".35"/>`;
+};
+// la chambre de Nono, la nuit (pour la fin)
+const chambreNuit = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#4E8A5E" stroke="#6BA87A" stroke-width="5"/>`;
+};
+lancerHistoire({
+  numero: 15,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Dring dring, Nono !',
+  morale: 'Brille, brille, petite étoile ! Et un gros dodo ! 💛',
+  couverture: () => salon() + u('sapindecore', 480, 90, 280) + u('nonorit', 90, 230, 330) +
+    brille(120, 190, 22) + brille(430, 200, 16, '#fff') +
+    titre('Dring dring !', 400, 92, 84, '#E8553E', -3),
+  fin: () => chambreNuit() +
+    u('lit', 60, 210, 500) + u('nonolit', 60, 210, 500) + u('etoile', 600, 190, 110) + brille(580, 200, 14) + brille(730, 180, 12, '#fff') +
+    titre('z', 290, 310, 40, '#FFF6C8') + titre('z', 320, 275, 30, '#FFF6C8') +
+    titre('Bonne nuit, petite étoile !', 400, 110, 46, '#FFD43B'),
+  pages: [
+    {
+      scene: () => salon() + u('sapindecore', 380, 40, 330) + u('nonooh', 40, 230, 320) +
+        titre('Oh !', 220, 180, 130, '#FF9F43', -6),
+      texte: "<b>Oh</b> ! Un grand sapin !"
+    },
+    {
+      scene: () => salon() + u('etoile', 220, 70, 360) + u('nonohaut', 20, 270, 250) +
+        brille(160, 150, 22) + brille(640, 120, 28) + brille(660, 330, 16, '#fff') + brille(210, 410, 14),
+      texte: "<b>Brille, brille</b>, petite étoile !"
+    },
+    {
+      scene: () => salon() + u('boitegrelots', 200, 190, 300) + u('nonorit', 500, 290, 250) +
+        titre('Dring dring !', 400, 120, 88, '#FFB020', -3),
+      texte: "<b>Dring, dring</b> ! Les grelots !"
+    },
+    {
+      scene: () => salon() + u('biscuit', 130, 170, 360) + u('nonorit', 500, 280, 260) +
+        brille(130, 180, 18) + brille(560, 190, 16, '#fff') +
+        titre('Miam !', 370, 130, 110, '#E8553E', 5),
+      texte: "<b>Miam</b> ! Un biscuit étoile !"
+    },
+    {
+      scene: () => salon() + u('sapindecore', 520, 120, 220) + u('nonocalin', 130, 190, 340) +
+        u('coeur', 70, 190, 60) + u('coeur', 460, 150, 46) +
+        titre('Câlin !', 280, 120, 100, '#FF6F91', -4),
+      texte: "Un gros <b>câlin</b>, doudou !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

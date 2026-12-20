@@ -1427,5 +1427,17 @@
     "objet": "maniq",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 15,
+    "titre": "Dring dring, Nono !",
+    "resume": "Oh ! Un grand sapin ! Brille, brille, petite étoile… Dring, dring, les grelots ! Miam, un biscuit étoile ! Un gros câlin avec doudou, puis bonne nuit.",
+    "date": "2026-12-20",
+    "fichier": "/histoires/yazan/15-dring-dring-nono.html",
+    "couleur": "#FFE3D2",
+    "objet": "sapindecore",
+    "planche": "/assets/enfants/yazan.svg",
+    "planche_objet": "/assets/personnages.svg"
   }
 ]

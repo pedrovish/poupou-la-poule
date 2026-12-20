@@ -1415,5 +1415,17 @@
     "objet": "ballonfoot",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 15,
+    "titre": "Mila et le mannequin qui ne tenait pas la pose",
+    "resume": "Tilou veut dessiner Tilou qui saute de joie, mais son bonhomme ressemble à une bûche ! Mila fait naître Maniq, un mannequin tout en traits… qui ne reste jamais en place. Comment dessiner quelqu’un qui bouge tout le temps ?",
+    "date": "2026-12-20",
+    "fichier": "/histoires/lina/15-le-mannequin-qui-ne-tenait-pas-la-pose.html",
+    "couleur": "#EADCF7",
+    "objet": "maniq",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

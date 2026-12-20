@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et le mannequin qui ne tenait pas la pose</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+// le salon côté mur (sombre = le soir)
+const salonT = (sombre = 0, decorMur = '') => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` + decorMur +
+  `<rect y="408" width="800" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/><rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="180" y="450" width="440" height="74" rx="37" fill="#D9475E" opacity=".35"/>` + (sombre ? `<rect width="800" height="560" fill="#1E1440" opacity="${sombre}"/>` : '');
+
+// un halo de lumière douce
+const halo = (x, y, r, c = '#FFE38A', op = .3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}"/>`;
+// une lettre (A, B, C, D) ou un chiffre dans une pastille
+const lettre = (L, x, y, c = '#8E5BD0') => `<circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="#fff" stroke-width="3"/>` + petit(L, x, y + 7, 21, '#fff');
+// des traits « tourbillon » (le tournis)
+const tournis = (x, y) => `<path d="M${x} ${y} q14 -14 28 0 q-14 14 -28 0 M${x + 34} ${y - 10} q10 -10 20 0 q-10 10 -20 0" fill="none" stroke="#8E5BD0" stroke-width="3.5" stroke-linecap="round"/>`;
+
+const notes = (x, y, k = 1) => u('note', x, y, 30 * k, { rot: -8 }) + u('note', x + 40 * k, y - 24 * k, 24 * k, { rot: 10 });
+
+// une tasse de tisane fumante
+const tisane = (x, y) => `<g transform="translate(${x} ${y})"><path d="M34 8 q16 0 14 12 q-2 10 -16 9" fill="none" stroke="#6B3A1E" stroke-width="4"/><path d="M0 2 H36 L32 34 Q18 40 4 34Z" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/><path d="M10 -6 q-7 -9 0 -17 M22 -6 q-7 -9 0 -17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+// une feuille de papier ordinaire (pour les essais)
+const feuille = (x, y, w, h, rot = 0, contenu = '') => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 5}" y="${y + 6}" width="${w}" height="${h}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/>${contenu}</g>`;
+// ———— Maniq, le mannequin de traits : tête = cercle, corps = ovale, bras et jambes = traits ————
+// chaque pose : h = tête [x, y, r], t = corps [x, y, rx, ry, rot], a = bras [[épaule, coude, main] ×2], l = jambes [[hanche, genou, pied] ×2] (cadre 0-100)
+const POSES = {
+  debout: { h: [50, 16, 11], t: [50, 44, 10, 17, 0], a: [[43, 32, 40, 46, 38, 60], [57, 32, 60, 46, 62, 60]], l: [[46, 58, 45, 76, 45, 94], [54, 58, 55, 76, 55, 94]] },
+  ouvert: { h: [50, 16, 11], t: [50, 44, 10, 17, 0], a: [[43, 32, 28, 36, 14, 34], [57, 32, 72, 36, 86, 34]], l: [[46, 58, 42, 76, 40, 94], [54, 58, 58, 76, 60, 94]] },
+  saute: { h: [52, 16, 11], t: [50, 42, 10, 17, 10], a: [[44, 31, 30, 22, 22, 8], [58, 31, 72, 20, 80, 6]], l: [[46, 56, 34, 68, 42, 84], [54, 57, 68, 66, 60, 82]] },
+  court: { h: [60, 16, 11], t: [52, 42, 10, 17, 24], a: [[48, 32, 34, 42, 26, 30], [58, 31, 72, 36, 82, 26]], l: [[47, 57, 33, 68, 20, 62], [56, 58, 70, 68, 74, 90]] },
+  danse: { h: [46, 16, 11], t: [50, 42, 10, 17, -14], a: [[44, 31, 28, 26, 16, 38], [57, 31, 70, 18, 82, 12]], l: [[47, 57, 42, 74, 38, 92], [55, 57, 68, 66, 78, 62]] },
+  assis: { h: [48, 24, 11], t: [48, 54, 10, 17, -4], a: [[42, 42, 36, 56, 44, 68], [55, 42, 62, 56, 56, 68]], l: [[46, 68, 70, 68, 72, 90], [52, 70, 76, 74, 84, 90]] }
+};
+const maniq = (x, y, w, pose = 'debout', o = {}) => {
+  const P = POSES[pose], k = w / 100, T = (px, py) => `${(px * k).toFixed(1)} ${(py * k).toFixed(1)}`;
+  const trait = '#5A4636', sw = 3.6 * k;
+  const membre = m => `<path d="M${T(m[0], m[1])} L${T(m[2], m[3])} L${T(m[4], m[5])}" fill="none" stroke="${trait}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<circle cx="${m[2] * k}" cy="${m[3] * k}" r="${2.6 * k}" fill="#FFF3DC" stroke="${trait}" stroke-width="${2 * k}"/><circle cx="${m[4] * k}" cy="${m[5] * k}" r="${3 * k}" fill="#FFF3DC" stroke="${trait}" stroke-width="${2.2 * k}"/>`;
+  const [hx, hy, hr] = P.h, [tx, ty, rx, ry, rot] = P.t;
+  const visage = o.visage === false ? '' :
+    `<circle cx="${(hx - 4) * k}" cy="${(hy - 1) * k}" r="${1.7 * k}" fill="#4A2F1E"/><circle cx="${(hx + 4) * k}" cy="${(hy - 1) * k}" r="${1.7 * k}" fill="#4A2F1E"/>` +
+    `<circle cx="${(hx - 6.5) * k}" cy="${(hy + 3) * k}" r="${2.3 * k}" fill="#FF9FB5" opacity=".8"/><circle cx="${(hx + 6.5) * k}" cy="${(hy + 3) * k}" r="${2.3 * k}" fill="#FF9FB5" opacity=".8"/>` +
+    (o.surpris ? `<ellipse cx="${hx * k}" cy="${(hy + 4.5) * k}" rx="${1.8 * k}" ry="${2.2 * k}" fill="#7A3B2A"/>` : `<path d="M${T(hx - 3.5, hy + 3.2)} q${3.5 * k} ${3.4 * k} ${7 * k} 0" fill="none" stroke="#4A2F1E" stroke-width="${1.6 * k}" stroke-linecap="round"/>`);
+  return `<g transform="translate(${x} ${y})${o.flip ? ` translate(${w} 0) scale(-1 1)` : ''}">` +
+    P.l.map(membre).join('') + P.a.map(membre).join('') +
+    `<ellipse cx="${tx * k}" cy="${ty * k}" rx="${rx * k}" ry="${ry * k}" transform="rotate(${rot} ${tx * k} ${ty * k})" fill="#FFF3DC" stroke="${trait}" stroke-width="${3 * k}"/>` +
+    `<circle cx="${hx * k}" cy="${hy * k}" r="${hr * k}" fill="#FFF3DC" stroke="${trait}" stroke-width="${3 * k}"/>` + visage + `</g>`;
+};
+// la « ligne d’action » : une grande courbe rouge qui montre le mouvement (de x1,y1 à x2,y2, bombée de b)
+const action = (x1, y1, x2, y2, b = 40) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2 + b} ${(y1 + y2) / 2} ${x2} ${y2}" fill="none" stroke="#E8553E" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+// le « Tilou bûche » : droit, raide, bras en l’air comme un salut (le raté du début)
+const buche = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" stroke="#4A3A30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">` +
+  `<path d="M40 40 L12 6 M56 40 L84 6"/><rect x="34" y="34" width="28" height="56" rx="4" fill="#CDE8C0"/><path d="M42 90 V124 M54 90 V124"/>` +
+  `<circle cx="48" cy="22" r="16" fill="#E9C9A0"/><circle cx="43" cy="20" r="2" fill="#4A3A30"/><circle cx="53" cy="20" r="2" fill="#4A3A30"/><path d="M42 28 h12"/><path d="M38 8 L30 -14 M58 8 L66 -14" stroke="#E9C9A0"/></g>`;
+// un chronomètre / sablier de Zélie (30 secondes)
+const chrono = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><circle cx="30" cy="34" r="26" fill="#fff" stroke="#6B3A1E" stroke-width="4"/><rect x="24" y="0" width="12" height="8" rx="2" fill="#E8553E" stroke="#6B3A1E" stroke-width="3"/><path d="M30 34 V16 M30 34 L44 42" stroke="#6B3A1E" stroke-width="4" stroke-linecap="round"/><text x="30" y="68" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="#6B3A1E">30 s</text></g>`;
+// une feuille de papier avec un petit croquis de Maniq dedans
+const croquis = (x, y, w, pose, n = '') => `<g><rect x="${x}" y="${y}" width="${w}" height="${w * 1.2}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/>` + maniq(x + w * .1, y + w * .12, w * .8, pose, { visage: false }) + (n ? petit(n, x + w / 2, y + w * 1.2 - 6, 15, '#8E5BD0') : '') + `</g>`;
+// le papier calque : feuille claire un peu transparente (le dessous reste visible)
+const calque = (x, y, w, h, rot = 0) => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#F4F8FF" opacity=".55" stroke="#8FB0D8" stroke-width="3" stroke-dasharray="8 5"/></g>`;
+const salon = (sombre = 0) => salonT(sombre) + u('table', 230, 330, 340);
+
+lancerHistoire({
+  numero: 15,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et le mannequin qui ne tenait pas la pose",
+  morale: "Un personnage qui bouge se dessine <i>de l’intérieur</i> : d’abord son squelette en formes simples, puis la ligne d’action, et seulement après, ses habits et ses détails. Et quand le modèle ne reste pas en place, on fait des croquis rapides : trente secondes, et on recommence !<br><br><b>🎨 Défi dessin pour Lina :</b> demande à quelqu’un de prendre cinq poses (sauter, courir, s’asseoir, lancer, danser) et dessine pour chacune un <b>bonhomme-mannequin</b> en 30 secondes seulement : un cercle, un ovale, quatre traits. Trace la <b>ligne d’action</b> en rouge. Puis choisis ta pose préférée, pose une feuille fine par-dessus (papier de boulanger ou calque) et <b>habille-la</b> : vêtements, cheveux, visage. Bonus : fais-en une petite bande dessinée de trois cases !",
+  couverture: () => hiver('jour') + flocons(12) +
+    mila('miladessine', 40, 250, 150) + tilou('tilououps', 600, 330, 116, { flip: true }) + u('zelie', 460, 440, 100, { flip: true }) +
+    maniq(240, 150, 280, 'saute') + action(240, 420, 330, 160, -60) + etincelles([[250, 190, .8], [520, 200, .7], [380, 150, .6]]) +
+    titre('Mila et le mannequin', 400, 62, 48, '#8E5BD0', -3) + titre('qui ne tenait pas la pose', 400, 120, 46, '#3F7FDB', -3),
+  fin: () => salon(.35) + `<rect x="540" y="60" width="200" height="170" rx="10" fill="#2B3A70"/>` + u('lune', 600, 80, 60) + `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+    u('carnet', 280, 380, 240) + u('croissantdort', 346, 340, 56) + u('gribouillecouleurs', 300, 420, 70) + maniq(420, 380, 60, 'ouvert') +
+    u('milarit', 60, 250, 150) + tilou('tilou', 620, 330, 112, { flip: true }) + coeurs(250, 340) +
+    titre('Pose… et bonne nuit !', 400, 56, 36, '#8E5BD0', -3),
+  pages: [
+    {
+      scene: () => salon() + `<rect x="190" y="150" width="400" height="190" fill="#fff" stroke="#B9A88F" stroke-width="3" transform="rotate(-2 390 245)"/>` +
+        buche(330, 170, 1.15) + `<g transform="translate(560 120)">` + titre('Tilou qui saute !', -170, 10, 26, '#3E9B5A', -2) + `</g>` +
+        u('miladessine', 40, 256, 150) + u('tilououps', 600, 326, 114, { flip: true }) + quoi(520, 300, .7) + u('gribouillecouleurs', 210, 452, 70),
+      texte: "Dans quelques jours, c’est Noël, et Mila et Tilou préparent une carte pour Mamie Lavande. Tilou a une idée précise : « Moi, je dessine <b>Tilou qui saute de joie dans la neige</b> ! » Il s’applique, la langue entre les dents, et dessine une tête ronde, un corps carré, des bras en l’air, des jambes bien droites. Puis il recule et fronce le nez. « Hmm… Ça ne saute pas du tout. On dirait une bûche qui dit bonjour ! » Mila étouffe un petit rire, puis se reprend : « Ne te moque pas de toi, Tilou. Ton dessin est propre, mais il est <i>raide</i>. »"
+    },
+    {
+      scene: () => salon() + u('mamie', 560, 218, 160, { flip: true }) + tisane(470, 350) +
+        u('milasurprise', 40, 256, 150) + u('tilou', 220, 338, 104) +
+        parole(250, 70, 380, 'On dessine d’abord le squelette !', 'd', 24) + etincelles([[620, 220, .6]]),
+      texte: "Mamie Lavande apporte une tisane à la cannelle et se penche sur la feuille. « Tilou, tu as commencé par les <i>détails</i> : le nez, les oreilles, les boutons de la salopette. Les dessinateurs, eux, commencent toujours par le <b>squelette</b>. » Elle prend un crayon ordinaire et dessine : un cercle pour la tête, un ovale pour le corps, quatre traits pour les bras et les jambes. « Voilà ton bonhomme-mannequin. Il est tout simple, mais il sait déjà tout faire : courir, danser, s’asseoir… »"
+    },
+    {
+      scene: () => hiver('jour') + cadre(20, 18, 760, 420) + petit('Le secret du mouvement : le bonhomme-mannequin', 400, 58, 25, '#8E5BD0') +
+        petit('1. cercle, ovale, traits', 160, 100, 18, '#3E9B5A') + petit('2. la ligne d’action', 400, 100, 18, '#E8553E') + petit('3. on habille par-dessus', 640, 100, 18, '#3F7FDB') +
+        maniq(90, 120, 150, 'debout', { visage: false }) +
+        maniq(325, 120, 150, 'saute', { visage: false }) + action(345, 300, 380, 140, -50) +
+        maniq(565, 120, 150, 'saute', { visage: false }) + u('tilou', 585, 140, 100, { rot: 8 }) +
+        petit('Raide… ', 160, 330, 22, '#6B3A1E') + petit('…la courbe donne le saut !', 400, 330, 22, '#6B3A1E') +
+        petit('Un trait qui plie, et tout bouge.', 400, 380, 22, '#E8553E') +
+        u('mamie', 20, 438, 92) + u('zelie', 690, 462, 100, { flip: true }),
+      texte: "« Ensuite, ajoute la <b>ligne d’action</b>, poursuit Mamie en traçant une grande courbe rouge, de la tête jusqu’aux pieds. Si la ligne est droite, le bonhomme est raide. Si elle est courbée, il plie, il s’élance, il saute ! Et seulement à la fin, on <i>habille</i> le squelette : vêtements, cheveux, visage. » Mila hoche la tête : elle avait déjà entendu parler de la ligne d’action, mais jamais si clairement. Tilou, lui, tourne son crayon entre ses doigts. « D’accord… mais je ne sais pas comment plient les genoux quand on saute. »"
+    },
+    {
+      scene: () => salon() + `<rect x="200" y="150" width="400" height="180" fill="#fff" stroke="#B9A88F" stroke-width="3" transform="rotate(1 400 240)"/>` +
+        maniq(250, 140, 130, 'debout', { visage: false }) + maniq(400, 140, 130, 'debout', { visage: false }) + titre('?', 560, 190, 60, '#E8553E', 8) +
+        u('tilououps', 600, 326, 114, { flip: true }) + u('miladessine', 40, 256, 150) + u('crayons', 560, 280, 100) + etincelles([[170, 260, .6]]),
+      texte: "Tilou essaie, mais ses bonshommes-mannequins restent debout comme des piquets : il ne voit pas la pose dans sa tête. « Si seulement j’avais un modèle qui saute pour de vrai ! » soupire-t-il. Mila regarde la boîte de <b>crayons magiques</b>. Poser pour un dessin, ce n’est pas dangereux, et ça aiderait son frère : c’est exactement « faire du bien ». Elle prend le crayon noir, à peine appuyé, et trace sur une page du carnet un tout petit squelette : un cercle, un ovale, quatre traits."
+    },
+    {
+      scene: () => salon() + `<rect x="180" y="120" width="440" height="220" fill="#fff" stroke="#B9A88F" stroke-width="3" transform="rotate(-1 400 230)"/>` +
+        maniq(300, 100, 200, 'ouvert', { surpris: true }) + titre('POP !', 160, 120, 56, '#E8553E', -8) + etincelles([[270, 140, .8], [540, 130, .7], [250, 290, .6], [560, 300, .6]]) +
+        u('milasurprise', 40, 256, 150) + u('tilou', 620, 326, 112, { flip: true }) + u('gribouillecouleurs', 230, 452, 70),
+      texte: "Le carnet frémit. <b>POP !</b> Le petit squelette se détache de la page, grandit jusqu’à la taille d’un chat et se met debout sur la table, les bras en croix. « Euh… bonjour, dit-il d’une voix toute fine. Je suis Maniq. Je ne sais pas faire grand-chose : je n’ai ni vêtements, ni nez, ni cheveux. Mais je sais bouger ! » Il tend ses bras en traits, très fier, et ses deux petits yeux brillent. Tilou en reste bouche bée : « Un modèle vivant, rien que pour moi ! »"
+    },
+    {
+      scene: () => salon() + maniq(120, 170, 130, 'court') + maniq(300, 120, 130, 'saute') + maniq(480, 190, 130, 'danse') +
+        `<g fill="none" stroke="#9FD8FF" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M100 330 h-50 M110 350 h-50"/><path d="M320 380 h40 M330 395 h30"/></g>` +
+        titre('Zoum ! Hop ! Tralala !', 400, 72, 36, '#3F7FDB', -3) + u('tilououps', 650, 330, 110, { flip: true }) + tournis(628, 300) +
+        u('milasurprise', 20, 300, 120) + `<g transform="rotate(-8 600 440)">` + feuille(570, 430, 130, 90, 0, `<path d="M590 480 q20 -30 40 0 q20 -20 40 -6" fill="none" stroke="#4A3A30" stroke-width="5" stroke-linecap="round"/>`) + `</g>`,
+      texte: "Mais Maniq ne reste jamais deux secondes dans la même pose ! Il court autour de la table, saute sur le dossier du fauteuil, danse sur le tapis, repart en courant. « Je suis fait de lignes d’action, s’excuse-t-il en passant, je ne sais pas m’arrêter ! » Tilou le suit, crayon en main, mais n’obtient que des gribouillis : ici une jambe, là un bras, et au milieu… un grand trait. « Il bouge trop vite ! J’ai la tête qui tourne ! »"
+    },
+    {
+      scene: () => salon() + u('zelie', 40, 330, 120) + u('mamie', 640, 232, 140, { flip: true }) + chrono(250, 130, 1.3) +
+        maniq(390, 150, 150, 'saute') + petit('Pose 3', 460, 140, 20, '#8E5BD0') +
+        u('tilou', 180, 394, 100) + u('milasurprise', 30, 170, 110) +
+        parole(30, 40, 400, 'Un croquis, c’est 30 secondes !', 'g', 24),
+      texte: "Zélie, venue goûter avec sa loupe, observe la scène avec amusement. « Les vrais dessinateurs font ça tout le temps, dit-elle. Quand un modèle bouge, ils font des <b>croquis rapides</b> : trente secondes par pose, pas une de plus. Pas le temps pour les détails, juste le squelette et la ligne d’action ! » Elle sort son chronomètre. Maniq adore l’idée : toutes les trente secondes, il change de pose. Tilou prend son crayon, respire un grand coup. « Prêt ! Pose numéro un… partez ! »"
+    },
+    {
+      scene: () => hiver('jour') + cadre(40, 20, 720, 420) + petit('Les croquis rapides de Tilou : 5 poses, 2 minutes et 30 secondes', 400, 58, 22, '#8E5BD0') +
+        croquis(70, 90, 120, 'debout', '1') + croquis(210, 90, 120, 'danse', '2') + croquis(350, 90, 120, 'saute', '3') + croquis(490, 90, 120, 'court', '4') + croquis(630, 90, 100, 'ouvert', '5') +
+        etincelles([[410, 100, .8]]) + `<path d="M350 90 h120 v144 h-120Z" fill="none" stroke="#3E9B5A" stroke-width="6" stroke-dasharray="3 8" stroke-linecap="round"/>` +
+        petit('Et celui-là… est le meilleur !', 410, 290, 24, '#3E9B5A') + petit('Le 3 : la courbe du saut est parfaite.', 400, 340, 21, '#E8553E') +
+        u('tilou', 40, 388, 90) + u('mila', 660, 340, 100, { flip: true }),
+      texte: "Cinq poses, cinq croquis, et deux minutes et demie plus tard, Tilou lève le nez, tout surpris : <b>ça marche</b> ! Les premiers bonshommes sont un peu maladroits, mais plus il avance, plus ses traits deviennent sûrs. Dans le troisième, le dos se courbe, les genoux plient, les bras s’envolent… « Ça saute pour de vrai ! » s’écrie-t-il. Mila lui montre ce qui change tout : « Regarde, le corps tout entier suit la courbe, et la tête regarde là où il va. C’est ça, la ligne d’action. »"
+    },
+    {
+      scene: () => salon() + u('mamie', 20, 218, 150) + `<rect x="250" y="140" width="320" height="200" fill="#fff" stroke="#B9A88F" stroke-width="3"/>` +
+        maniq(340, 120, 150, 'saute') + calque(250, 140, 320, 200) +
+        `<g stroke="#4A3A30" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"><path d="M388 180 q-10 -34 4 -44 M420 176 q8 -34 -6 -42"/><path d="M382 230 h64"/></g>` +
+        titre('3… 2… 1…', 160, 90, 40, '#E8553E', -6) + u('tilou', 600, 330, 112, { flip: true }) + u('milasurprise', 40, 380, 100) + etincelles([[260, 170, .6], [540, 160, .6]]),
+      texte: "Mamie sort alors d’un tiroir une feuille presque transparente : du <b>papier calque</b>. « Pose-la sur le meilleur croquis, Tilou : tu verras le squelette à travers, et tu pourras t’habiller autour. Mais il faut que Maniq tienne la pose un petit moment. » Maniq prend une grande inspiration, ses bras en traits se mettent à trembler, et il se fige, les genoux pliés, en plein saut : « Trois… deux… un… je tiens ! » Tilou dessine à toute vitesse : des oreilles qui volent, une salopette, une écharpe qui flotte."
+    },
+    {
+      scene: () => salon() + `<g transform="rotate(-3 400 230)">` + `<rect x="180" y="90" width="440" height="300" rx="12" fill="#fff" stroke="#6B3A1E" stroke-width="5"/>` + `<rect x="196" y="106" width="408" height="268" fill="#CFE6F7"/><path d="M196 300 C300 270 420 310 604 280 L604 374 L196 374Z" fill="#F4FAFF"/>` +
+        `<ellipse cx="400" cy="346" rx="50" ry="8" fill="#B9CBE0" opacity=".7"/>` + u('tilou', 340, 112, 120, { rot: 10 }) + etincelles([[270, 150, .8], [560, 160, .8], [480, 120, .6]]) + titre('Joyeux Noël, Mamie !', 400, 340, 32, '#E8553E', 0) + `</g>` +
+        maniq(640, 330, 100, 'ouvert') + u('mamie', 40, 232, 140) + u('milarit', 20, 390, 100) + coeurs(200, 100),
+      texte: "Une heure plus tard, la carte est prête : un Tilou aux oreilles au vent, les pieds loin au-dessus de la neige, la bouche grande ouverte de bonheur. « Il saute vraiment ! » s’émerveille Mamie en essuyant ses lunettes. Maniq, qui a tenu la pose bien plus longtemps que prévu, s’assoit pour souffler. « Je peux avoir un visage plus joli ? demande-t-il. Ou des vêtements ? » Mila réfléchit, puis sourit : « Tu es parfait comme ça. Un mannequin, c’est fait pour que les autres puissent bien dessiner autour. »"
+    },
+    {
+      scene: () => salon(.2) + u('carnet', 280, 280, 260) + maniq(400, 240, 90, 'assis') + u('croissantdort', 330, 220, 60) + u('gribouillecouleurs', 300, 336, 70) +
+        u('mila', 40, 250, 150) + u('tilou', 620, 330, 110, { flip: true }) + u('zelie', 660, 440, 90, { flip: true }) + coeurs(450, 190),
+      texte: "Maniq se plaît beaucoup dans le carnet bleu : il s’installe entre Gribouille et Croissant, et il promet de poser pour tous les futurs dessins. Tilou range son crayon avec un grand sourire. « La prochaine fois, je commence par le squelette », jure-t-il. Zélie hoche la tête, satisfaite. Et ce soir-là, quand la lune se lève sur le jardin de Mamie, chacun a appris la même chose : pour dessiner un mouvement, il suffit d’un cercle, d’un ovale, de quatre traits… et d’une jolie courbe rouge."
+    }
+  ]
+});
+</script>
+</body>
+</html>

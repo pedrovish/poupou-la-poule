@@ -1471,5 +1471,17 @@
     "couleur": "#FFE8C2",
     "objet": "tracteur",
     "planche": "/assets/enfants/axel.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 16,
+    "titre": "Pablo et le corner du grand vent",
+    "resume": "FFFIOUUU ! Le grand vent s’invite au match : les passes font demi-tour, Gustave marque sans le faire exprès… Comment jouer quand le ballon n’en fait qu’à sa tête ?",
+    "date": "2026-12-21",
+    "fichier": "/histoires/neil/16-le-corner-du-grand-vent.html",
+    "couleur": "#DDF0FF",
+    "objet": "ballonfoot",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

@@ -797,4 +797,33 @@
   <path d="M74 72 C104 56 150 52 176 64" fill="none" stroke="#2C6FB8" stroke-width="6" stroke-linecap="round"/>
   <path d="M96 70 Q100 100 122 118" fill="none" stroke="#4A3A30" stroke-width="3" stroke-linecap="round"/>
 </symbol>
+<symbol id="tracteur" viewBox="0 0 300 220">
+  <ellipse cx="150" cy="213" rx="130" ry="6" fill="#000" opacity=".12"/>
+  <rect x="196" y="34" width="16" height="66" rx="6" fill="#6E6A75" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M42 24 H146 C154 24 160 30 160 38 V44 H34 V34 C34 28 36 24 42 24Z" fill="#E8483F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M48 44 V120 M146 44 L156 120" fill="none" stroke="#3D8B3D" stroke-width="10" stroke-linecap="round"/>
+  <path d="M56 52 H140 L148 108 H56Z" fill="#CFE9F7" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M40 118 H170 V92 H258 C276 92 286 104 286 122 V166 H40Z" fill="#57B957" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="208" cy="122" rx="11" ry="14" fill="#2B1B10"/><ellipse cx="248" cy="122" rx="11" ry="14" fill="#2B1B10"/><circle cx="212" cy="116" r="4.5" fill="#fff"/><circle cx="252" cy="116" r="4.5" fill="#fff"/>
+  <path d="M210 144 Q228 160 248 144" fill="none" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="190" cy="142" r="8" fill="#FF8FA3" opacity=".75"/><circle cx="268" cy="142" r="8" fill="#FF8FA3" opacity=".75"/>
+  <circle cx="282" cy="108" r="8" fill="#FFF3A6" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20 160 C20 118 52 98 86 98 C120 98 150 120 152 160" fill="none" stroke="#E8483F" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="86" cy="164" r="50" fill="#3A3440" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="86" cy="164" r="28" fill="#FFD43B" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="86" cy="164" r="8" fill="#6B3A1E"/>
+  <circle cx="246" cy="184" r="30" fill="#3A3440" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="246" cy="184" r="16" fill="#FFD43B" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="246" cy="184" r="5" fill="#6B3A1E"/>
+</symbol>
+<symbol id="charrette" viewBox="0 0 240 150">
+  <ellipse cx="100" cy="144" rx="90" ry="5" fill="#000" opacity=".12"/>
+  <path d="M180 84 L236 96" fill="none" stroke="#6B3A1E" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12 40 H188 L176 104 H24Z" fill="#D9A066" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M18 62 H184 M22 84 H180" stroke="#A8743F" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="58" cy="114" r="28" fill="#3A3440" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58" cy="114" r="15" fill="#E8483F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58" cy="114" r="4" fill="#6B3A1E"/>
+  <circle cx="142" cy="114" r="28" fill="#3A3440" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="142" cy="114" r="15" fill="#E8483F" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="142" cy="114" r="4" fill="#6B3A1E"/>
+</symbol>
+<symbol id="tchina" viewBox="0 0 100 100">
+  <circle cx="50" cy="55" r="40" fill="#FF9F1C" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M26 44 C30 32 40 26 48 25" fill="none" stroke="#FFD08A" stroke-width="7" stroke-linecap="round"/>
+  <path d="M50 16 C58 2 76 4 80 10 C74 22 60 24 50 16Z" fill="#4CAF50" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="50" cy="18" r="4" fill="#3D8B3D"/>
+</symbol>
 </svg>

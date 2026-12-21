@@ -44,6 +44,9 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Ma-naârefch** — je ne sais pas (n°14 : « Ma-naârefch… je ne sais pas rouler »)
 - **Chwiya, chwiya** — doucement, petit à petit (n°14 : Baba Loup apprend le vélo à Loulou)
 - **Smaâ !** — écoute ! (n°15 : « Smaâ ! Écoute ! » Loulou fait une grande oreille)
+- **Tqil** — lourd (n°16 : la charrette est tqil)
+- **Tchina** — orange(s), le fruit (n°16)
+- **Sghira** — petite (n°16 : la voiture est sghira)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -82,6 +85,7 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `bateau` — le **petit bateau à voile** de Loulou : coque rouge à bande blanche avec hublots et un cœur, mât en bois, voile crème à rayures jaunes gonflée par le vent, fanion bleu ; `bateaumou` (même viewBox : plus de vent, voile toute molle, fanion qui pend) ; `coque` (calque de la coque seule, à redessiner devant les passagers). `gilet` — calque de **gilet de sauvetage** orange (même viewBox que `loulou` / `babaloup` et leurs variantes) : sur l’eau, on le porte toujours. Fonction `enBateau(x, y, w, {mou, baba, loulou})` (Baba Loup et Loulou assis dedans avec leur gilet) dans l’histoire n°13.
 - `dauphin` — **Didi le dauphin** : dauphin bleu ciel au ventre blanc, grand œil rieur, joues roses, il saute très haut (« PLOUF ! HOP ! ») et pousse les bateaux avec son nez ; variante `dauphinrit` (yeux fermés, bouche ouverte). Fonctions `plage(derriere, soir)` (avec un ciel de coucher de soleil), `plouf(x, y, k)` (éclaboussures) et `souffle()` dans l’histoire n°13.
 - `tricycle` — le **petit vélo rouge à trois roues** de Loulou (selle bleue, cœur, sonnette jaune : DRING DRING !) ; `tricycledevant` (même viewBox : selle, jambe de Loulou sur la pédale, guidon et patte, à dessiner par-dessus Loulou) ; `casque` — calque de **casque de vélo** bleu (même viewBox que `loulou` et ses variantes). Fonctions `enVelo(x, y, w, id)` (Loulou assis sur son vélo avec son casque), `avecCasque()`, `bras()` (le bras de Baba Loup qui tient le vélo), `allee()`, `dring()` dans l’histoire n°14.
+- `tracteur` — **Tatou, le tracteur** vert avec des yeux, un toit rouge, une grande roue derrière (« TOUK TOUK TOUK ! »), fort et serviable ; `charrette` (charrette en bois à roues rouges) et `tchina` (une orange). Fonctions `charrette(x, y, w, n)` (charrette remplie d’oranges) et `colline()` dans l’histoire n°16.
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
@@ -100,3 +104,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 13. Zid, Didi le dauphin ! — en mer avec Baba Loup (gilets de sauvetage), le petit bateau de Loulou file au vent (FFFOU ! « Yallah ! ») ; plus de vent, la voile pend (« Fin howa, rih ? ») ; Loulou souffle (fff…), Requinou pousse : trop lourd ; PLOUF, HOP ! Didi le dauphin (« Mat-khafch ! ») pousse le bateau avec son nez (« Zid, Didi ! Zid ! » ZOU ZOU !) jusqu’à la plage (« Choukran bzaf ! ») ; le vent revient et Didi saute : HOP ! HOP !
 14. Chwiya, chwiya, Loulou ! — Loulou a un petit vélo à trois roues tout neuf (zwin !) mais ne sait pas rouler (« Ma-naârefch… ») ; il met son casque, pousse les pédales (HNN !), trop fort : BOUM, le vélo tombe ; Baba Loup fait un câlin : « Chwiya, chwiya… » ; un pied, puis l’autre, Baba tient le vélo ; Baba lâche et Loulou roule tout seul (« Ana bouhdi ! ») ; DRING DRING, BIP BIP, Dédé : « Mezyan, Loulou ! », « Choukran, Baba ! ».
 15. Dédé a perdu son BIP BIP — Dédé la dépanneuse ne fait plus qu’un tout petit « bip… » (Loulou triste) ; Pimpon (PIN-PON) et Tchoutchou (TCHOU TCHOU) essaient, « Lla ! » ; « Smaâ ! » Loulou entend « pi pi pi » : un petit crabe dormait sur le klaxon (« Chouf ! ») ; HOP, il saute, BIP BIP BIP, « Mezyan, Dédé ! », « Choukran bzaf ».
+16. Tatou le tracteur et les oranges — la charrette d’oranges pour Baba Loup est trop lourde (« tqil ») ; Loulou tire (HNNN !), la petite voiture n’y arrive pas ; Tatou le tracteur (TOUK TOUK TOUK !) la tire jusqu’en haut de la colline (« Zid ! ») ; une orange pour chacun (« Bnin ! »).

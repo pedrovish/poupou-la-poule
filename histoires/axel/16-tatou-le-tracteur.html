@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tatou le tracteur et les oranges</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// la petite allée beige dans l’herbe, où l’on roule
+const allee = () => `<path d="M-20 470 C200 440 560 468 820 436 L820 530 C560 556 200 528 -20 556Z" fill="#F1DDB0" stroke="#fff" stroke-width="6"/>` +
+  `<g fill="#E0C48C"><circle cx="90" cy="500" r="4"/><circle cx="380" cy="492" r="3.5"/><circle cx="640" cy="478" r="4"/></g>`;
+const jour = () => decor('jour') + u('soleil', 650, 30, 100) + u('nuage', 60, 50, 130) + allee();
+// des petites ondes de son
+const son = (x, y, k = 1, c = '#FF8A2A') => `<g fill="none" stroke="${c}" stroke-width="${5 * k}" stroke-linecap="round"><path d="M${x} ${y} q${12 * k} -${12 * k} 0 -${26 * k}"/><path d="M${x + 16 * k} ${y + 8 * k} q${22 * k} -${20 * k} 0 -${42 * k}"/></g>`;
+
+// la charrette pleine d’oranges : (x, y) = coin, w = largeur
+const charrette = (x, y, w, n = 9, o = {}) => {
+  const k = w / 240, places = [[14, -6], [54, -10], [96, -6], [136, -10], [34, -36], [76, -40], [118, -36], [56, -66], [98, -66]];
+  return places.slice(0, n).map(([a, b]) => u('tchina', x + a * k, y + b * k, 50 * k)).join('') + u('charrette', x, y, w);
+};
+// la colline à monter
+const colline = () => `<path d="M-10 540 L-10 500 C200 500 420 330 620 300 C700 290 760 300 810 310 L810 560 L-10 560Z" fill="#8FCB5E" stroke="#6FAE45" stroke-width="4"/>`;
+const touk = (x, y, t = 56) => titre('TOUK TOUK TOUK !', x, y, t, '#2F9E6B', -4);
+
+lancerHistoire({
+  numero: 16,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Tatou le tracteur et les oranges",
+  morale: "Quand c’est trop lourd (<b>tqil</b>), on demande de l’aide… et on partage les bonnes <b>tchina</b> avec ses amis&nbsp;!",
+  couverture: () => jour() + u('arbre', 620, 170, 170) +
+    charrette(40, 370, 260) + u('tracteur', 290, 250, 340) +
+    u('loulourit', 610, 340, 160, { flip: true }) +
+    titre('TOUK TOUK !', 400, 130, 80, '#2F9E6B', -4),
+  fin: () => decor('coucher', u('soleil', 440, 270, 120)) + u('nuage', 560, 40, 110) +
+    u('maison', 600, 190, 190) + allee() +
+    u('loulourit', 40, 300, 180) + u('tchina', 180, 420, 60) + u('babalouprit', 210, 230, 260) + u('tracteur', 470, 300, 280, { flip: true }) +
+    coeurs(180, 250) + bulle(280, 110, 'Choukran, Tatou !', 260),
+  pages: [
+    {
+      scene: () => jour() + u('arbre', 620, 170, 160) +
+        charrette(280, 350, 300) + u('louloutriste', 60, 290, 210) +
+        titre('Tqil !', 260, 160, 76, '#E8483F', -6),
+      texte: "Loulou veut apporter des <b>tchina</b>, des oranges, à Baba Loup. Mais la charrette est <b>tqil</b>… trop lourde&nbsp;!"
+    },
+    {
+      scene: () => jour() + charrette(130, 350, 300) +
+        u('louloutriste', 430, 290, 200) +
+        titre('HNNNN !', 320, 150, 76, '#3F8EDB', -4),
+      texte: "Loulou tire, tire, tire… <b>HNNNN&nbsp;!</b> La charrette ne bouge pas."
+    },
+    {
+      scene: () => jour() + charrette(90, 350, 300) +
+        u('voiture', 430, 375, 210) + u('loulou', 590, 300, 180) +
+        titre('VROUM… pouf.', 430, 150, 64, '#E8483F', -4) + bulle(540, 200, 'Lla ! Lla !', 180),
+      texte: "Sa petite voiture rouge essaie&nbsp;: VROUM… <b>pouf</b>. «&nbsp;<b>Lla</b>, non&nbsp;!&nbsp;» Elle est <b>sghira</b>, toute petite."
+    },
+    {
+      scene: () => jour() + u('tracteur', 270, 230, 390, { flip: true }) +
+        u('loulou', 30, 300, 200) +
+        touk(480, 140) + bulle(30, 190, 'Salam, Tatou !', 220),
+      texte: "Qui arrive&nbsp;? <b>TOUK TOUK TOUK</b>&nbsp;! C’est <b>Tatou</b> le tracteur. «&nbsp;<b>Salam</b>&nbsp;! <b>Mat-khafch</b>, je vais t’aider&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => decor('jour') + u('soleil', 40, 30, 100) + colline() +
+        `<g transform="rotate(-18 400 400)">` + charrette(70, 340, 250) + u('tracteur', 300, 215, 340) + u('loulourit', 372, 232, 100) + `</g>` +
+        titre('Yallah ! Zid !', 260, 130, 68, '#FF8A2A', -4),
+      texte: "Loulou monte avec Tatou. «&nbsp;<b>Yallah</b>&nbsp;! <b>Zid</b>, Tatou&nbsp;!&nbsp;» Ils montent, montent la colline."
+    },
+    {
+      scene: () => jour() + u('maison', 560, 180, 210) +
+        charrette(20, 370, 230) + u('tracteur', 240, 280, 280) +
+        u('babaloup', 490, 250, 260, { flip: true }) +
+        bulle(430, 100, 'Chouf, des tchina !', 270) + touk(200, 140, 40),
+      texte: "Les voilà à la maison&nbsp;! Baba Loup ouvre de grands yeux. «&nbsp;<b>Chouf</b>&nbsp;! Toutes ces <b>tchina</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => jour() + u('babalouprit', 20, 220, 280) + u('loulourit', 260, 300, 200) +
+        u('tracteur', 500, 300, 270, { flip: true }) +
+        u('tchina', 210, 420, 70) + u('tchina', 440, 430, 70) + u('tchina', 690, 462, 70) +
+        titre('BNIN !', 400, 140, 90, '#FF8A2A', -5) + coeurs(380, 230),
+      texte: "Une pour Baba, une pour Loulou, une pour Tatou. <b>Bnin</b>, c’est bon&nbsp;! «&nbsp;<b>Choukran bzaf</b>&nbsp;!&nbsp;»"
+    }
+  ]
+});
+</script>
+</body>
+</html>

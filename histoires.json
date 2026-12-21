@@ -1483,5 +1483,17 @@
     "objet": "ballonfoot",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 16,
+    "titre": "Mila et la petite fenêtre de carton",
+    "resume": "La chouette dessinée par Tilou est minuscule comme une miette… Une petite fenêtre de carton vivante apprend à Mila et Tilou à choisir ce qu'on montre : le secret du cadrage !",
+    "date": "2026-12-21",
+    "fichier": "/histoires/lina/16-la-petite-fenetre-de-carton.html",
+    "couleur": "#DDE6FF",
+    "objet": "cadrin",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

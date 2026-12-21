@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et la petite fenêtre de carton</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+// le salon côté mur (sombre = le soir)
+const salonT = (sombre = 0, decorMur = '') => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` + decorMur +
+  `<rect y="408" width="800" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/><rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="180" y="450" width="440" height="74" rx="37" fill="#D9475E" opacity=".35"/>` + (sombre ? `<rect width="800" height="560" fill="#1E1440" opacity="${sombre}"/>` : '');
+
+// un halo de lumière douce
+const halo = (x, y, r, c = '#FFE38A', op = .3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}"/>`;
+// une lettre (A, B, C, D) ou un chiffre dans une pastille
+const lettre = (L, x, y, c = '#8E5BD0') => `<circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="#fff" stroke-width="3"/>` + petit(L, x, y + 7, 21, '#fff');
+// des traits « tourbillon » (le tournis)
+const tournis = (x, y) => `<path d="M${x} ${y} q14 -14 28 0 q-14 14 -28 0 M${x + 34} ${y - 10} q10 -10 20 0 q-10 10 -20 0" fill="none" stroke="#8E5BD0" stroke-width="3.5" stroke-linecap="round"/>`;
+
+const notes = (x, y, k = 1) => u('note', x, y, 30 * k, { rot: -8 }) + u('note', x + 40 * k, y - 24 * k, 24 * k, { rot: 10 });
+
+// une tasse de tisane fumante
+const tisane = (x, y) => `<g transform="translate(${x} ${y})"><path d="M34 8 q16 0 14 12 q-2 10 -16 9" fill="none" stroke="#6B3A1E" stroke-width="4"/><path d="M0 2 H36 L32 34 Q18 40 4 34Z" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/><path d="M10 -6 q-7 -9 0 -17 M22 -6 q-7 -9 0 -17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+// une feuille de papier ordinaire (pour les essais)
+const feuille = (x, y, w, h, rot = 0, contenu = '') => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 5}" y="${y + 6}" width="${w}" height="${h}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/>${contenu}</g>`;
+// deux bougies posées (x, y = bas des bougies)
+const bougies = (x, y) => [0, 34].map((d, i) => `<g transform="translate(${x + d} ${y - (i ? 30 : 44)})"><rect width="16" height="${i ? 30 : 44}" rx="4" fill="#FFF3DC" stroke="#6B3A1E" stroke-width="3"/><path d="M8 -24 q10 12 0 22 q-10 -10 0 -22Z" fill="#FFD43B" stroke="#E39A1C" stroke-width="2.5"/></g>`).join('');
+// un arbre nu avec de la neige sur la branche (posé au point x, y = pied du tronc)
+const arbre = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0 L4 -150 M3 -70 L-52 -122 M3 -96 L56 -142 M4 -130 L-24 -178 M4 -140 L30 -188" fill="none" stroke="#8B5A2B" stroke-width="13" stroke-linecap="round"/><path d="M-52 -128 L-10 -84 M14 -112 L56 -148" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+// une branche épaisse où la chevêche peut se poser
+const branche = (x1, x2, y) => `<path d="M${x1} ${y} q${(x2 - x1) / 2} 14 ${x2 - x1} -4" fill="none" stroke="#8B5A2B" stroke-width="16" stroke-linecap="round"/><path d="M${x1 + 8} ${y - 8} q${(x2 - x1) / 2} 12 ${x2 - x1 - 16} -4" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+// les lignes des tiers : deux traits couchés, deux traits debout
+const tiers = (x, y, w, h) => `<path d="M${x + w / 3} ${y} v${h} M${x + 2 * w / 3} ${y} v${h} M${x} ${y + h / 3} h${w} M${x} ${y + 2 * h / 3} h${w}" fill="none" stroke="#E8553E" stroke-width="3" stroke-dasharray="9 7"/>` +
+  [1, 2].flatMap(i => [1, 2].map(j => `<circle cx="${x + i * w / 3}" cy="${y + j * h / 3}" r="6" fill="#E8553E" stroke="#fff" stroke-width="2"/>`)).join('');
+// un dessin affiché : fond bleu d’hiver, neige en bas
+const tableau = (x, y, w, h, contenu = '') => `<rect x="${x - 10}" y="${y - 10}" width="${w + 20}" height="${h + 20}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="3"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#CFE6F7"/><path d="M${x} ${y + h * .72} q${w * .3} -${h * .1} ${w * .6} 0 t${w * .4} 0 V${y + h} H${x}Z" fill="#F4FAFF"/>` + contenu;
+
+const salon = (sombre = 0) => salonT(sombre) + u('table', 230, 330, 340);
+
+lancerHistoire({
+  numero: 16,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et la petite fenêtre de carton",
+  morale: "Avant de dessiner, on <i>choisit</i> ce que l’on montre. Une petite fenêtre de carton aide à regarder : on s’approche pour que le héros soit assez grand, on le place un peu sur le côté plutôt qu’en plein milieu, et on lui laisse de la place devant les yeux.<br><br><b>🎨 Défi dessin pour Lina :</b> demande à un adulte de découper un <b>rectangle</b> au milieu d’un morceau de carton. Promène ta fenêtre dans la maison et choisis une jolie vue. Sur une feuille, trace très légèrement <b>deux traits couchés et deux traits debout</b> pour faire neuf cases, puis pose ton héros à l’endroit où deux traits se croisent. Ajoute quelque chose de <b>tout près</b> (très grand) et quelque chose de <b>très loin</b> (tout petit). Bonus : dessine la même scène une fois de loin, une fois de près, et compare !",
+  couverture: () => hiver('nuit') + flocons(14) + u('lune', 650, 160, 80) + branche(420, 640, 318) + u('cheveche', 470, 190, 110) +
+    u('cadrin', 300, 318, 180, { rot: -4 }) + mila('miladessine', 40, 270, 150) + tilou('tilou', 610, 340, 112, { flip: true }) +
+    etincelles([[300, 310, .9], [490, 340, .7], [220, 200, .6]]) +
+    titre('Mila et la petite', 400, 62, 48, '#8E5BD0', -3) + titre('fenêtre de carton', 400, 120, 50, '#3F7FDB', -3),
+  fin: () => salon(.35) + `<rect x="540" y="60" width="200" height="170" rx="10" fill="#2B3A70"/>` + u('lune', 600, 80, 60) + `<rect x="540" y="60" width="200" height="170" rx="10" fill="none" stroke="#8B5A2B" stroke-width="10"/>` +
+    u('carnet', 280, 380, 240) + u('cadrin', 350, 300, 96) + u('croissantdort', 320, 420, 54) + u('gribouillecouleurs', 430, 420, 70) +
+    u('milarit', 60, 250, 150) + tilou('tilou', 620, 330, 112, { flip: true }) + coeurs(250, 340) +
+    titre('Regarde bien… et bonne nuit !', 400, 46, 32, '#8E5BD0', -2),
+  pages: [
+    {
+      scene: () => salon() + tableau(240, 110, 320, 210, arbre(300, 300, .7) + arbre(500, 290, .5) + u('lune', 510, 122, 36) + u('sapinanimaux', 350, 190, 70) + u('cheveche', 432, 214, 18)) +
+        quoi(590, 190, .8) + u('tilou', 620, 326, 114, { flip: true }) + u('miladessine', 40, 256, 150) + u('crayons', 560, 440, 90),
+      texte: "C’est le soir du <b>solstice d’hiver</b>, la plus longue nuit de l’année. Mamie Lavande a allumé des bougies, et Tilou a une mission : dessiner <b>Ombeline</b>, la petite chevêche du tilleul, pour la remercier de veiller la nuit. Il dessine le ciel, la lune, les arbres, le sapin, la neige… et, quelque part au milieu, Ombeline. Il montre sa feuille à sa sœur, très fier. Mila cherche, plisse les yeux, approche son nez. « Elle est où ? » Tilou pose le doigt sur un minuscule point. « Là ! » On dirait une miette."
+    },
+    {
+      scene: () => salon() + u('mamie', 560, 218, 160, { flip: true }) + u('cadrin', 450, 260, 110, { rot: 8 }) +
+        u('milasurprise', 40, 256, 150) + u('tilou', 220, 338, 104) + parole(150, 60, 400, 'Choisis d’abord ta vue !', 'd', 26) + bougies(330, 300),
+      texte: "Mamie Lavande sourit sans se moquer. « Tu as voulu <i>tout</i> mettre, Tilou. Alors ton héroïne a disparu ! Avant de dessiner, un artiste <b>choisit</b> ce qu’il montre. » Dans la boîte à couture, elle prend un vieux morceau de carton et découpe au milieu un rectangle, bien proprement. « Regarde à travers. Ce qui est dans la fenêtre, tu le dessines. Ce qui est dehors, tu le laisses dehors. » Cela s’appelle un <b>cadrage</b>, un mot que Mila trouve très chic."
+    },
+    {
+      scene: () => salon() + u('cadrin', 300, 130, 200) + titre('POP !', 170, 130, 56, '#E8553E', -8) + etincelles([[300, 150, .8], [510, 140, .7], [280, 310, .6], [530, 300, .6]]) +
+        u('milasurprise', 40, 256, 150) + u('tilououps', 620, 326, 112, { flip: true }) + u('gribouillecouleurs', 210, 452, 70),
+      texte: "Tilou colle la fenêtre contre son œil, mais ses pattes tremblent d’impatience. « Si seulement elle pouvait regarder avec moi ! » Faire du bien à une petite chouette, c’est une bonne raison : Mila sort ses <b>crayons magiques</b> et dessine sur le carton deux yeux, un sourire et deux pieds. <b>POP !</b> La fenêtre bondit sur la table. « Bonjour, je suis <b>Cadrin</b> ! J’adore regarder. Montrez-moi un héros, et je vous montrerai comment le voir ! »"
+    },
+    {
+      scene: () => hiver('nuit') + flocons(10) + u('lune', 660, 60, 70) + arbre(560, 440, 1.5) + branche(470, 650, 262) + u('cheveche', 530, 163, 80) +
+        u('cadrin', 150, 270, 130, { rot: -6 }) + mila('mila', 30, 300, 120) + tilou('tilou', 300, 350, 100),
+      texte: "Emmitouflés dans leurs écharpes, les voilà au jardin avec Mamie, qui reste sur le seuil avec sa lanterne. Ombeline est là, sur une branche basse du tilleul. « Hou-hou ! » dit-elle poliment. Cadrin trotte dans la neige, s’arrête très loin de l’arbre et regarde. « D’ici, je vois tout le jardin. C’est joli… mais votre chouette est grosse comme une noisette. » Tilou hoche la tête : c’est exactement ce qui est arrivé à son premier dessin."
+    },
+    {
+      scene: () => hiver('nuit') + cadre(30, 30, 740, 410) + petit('De loin… ou de près ?', 400, 74, 28, '#8E5BD0') +
+        tableau(80, 110, 280, 220, arbre(220, 316, .8) + arbre(120, 300, .4) + u('cheveche', 208, 190, 22)) +
+        tableau(440, 110, 280, 220, branche(450, 710, 290) + u('cheveche', 500, 124, 150)) +
+        petit('Trop loin : où est-elle ?', 220, 372, 21, '#E8553E') + petit('Plus près : la voilà !', 580, 372, 21, '#3E9B5A') +
+        u('cadrin', 355, 420, 90) + u('milarit', 40, 430, 90) + u('tilou', 660, 450, 80, { flip: true }),
+      texte: "« Premier secret, annonce Cadrin : <b>approche-toi</b> ! » Il fait trois petits pas, puis trois autres. Dans sa fenêtre, Ombeline grandit : on voit ses yeux ronds, les petites taches de son ventre, ses pattes serrées sur la branche. Bien sûr, elle n’a pas changé de taille, et personne ne va la déranger sur son perchoir. C’est seulement qu’elle prend plus de <b>place dans l’image</b>. « Oh ! souffle Tilou. Maintenant, on sait tout de suite de qui parle le dessin. »"
+    },
+    {
+      scene: () => salon() + tableau(230, 90, 340, 250, branche(245, 555, 296) + u('cheveche', 325, 112, 150)) +
+        `<path d="M400 90 v250 M230 215 h340" stroke="#8E5BD0" stroke-width="3" stroke-dasharray="10 8" fill="none"/>` +
+        u('milasurprise', 40, 256, 150) + u('tilou', 620, 326, 112, { flip: true }) + u('cadrin', 580, 200, 100, { rot: 10 }) + bougies(170, 370),
+      texte: "Au chaud, Tilou recommence. Cette fois, Ombeline est bien grande, plantée pile au milieu de la feuille. « C’est mieux ! dit Mila. Mais… elle a l’air de poser pour une photo de classe. » Cadrin se gratte le coin. « Au milieu, c’est sage et tranquille. Ce n’est pas une faute ! Mais si tu veux que le dessin <i>raconte</i> quelque chose, j’ai un deuxième secret. Il me faut quatre traits, tout légers, qu’on effacera après. »"
+    },
+    {
+      scene: () => hiver('jour') + cadre(60, 20, 680, 420) + petit('Le secret des neuf cases', 400, 58, 27, '#8E5BD0') +
+        tableau(180, 90, 440, 270, branche(200, 420, 292) + u('cheveche', 262, 138, 110) + u('lune', 540, 112, 56) + tiers(180, 90, 440, 270)) +
+        petit('Le héros se pose là où deux traits se croisent.', 400, 410, 21, '#E8553E') +
+        u('cadrin', 30, 445, 90) + u('mila', 690, 440, 80, { flip: true }),
+      texte: "« Partage ta feuille avec <b>deux traits couchés</b> et <b>deux traits debout</b>, explique Cadrin. Ça fait neuf cases, comme un jeu de morpion. Regarde les quatre endroits où les traits se croisent : ce sont des places de vedette ! Pose les yeux d’Ombeline sur l’un d’eux. » Tilou choisit celui d’en haut, à gauche. « Et garde de la <b>place devant son regard</b>, ajoute Cadrin. Elle regarde vers la droite ? Alors laisse le ciel à droite, pour qu’elle puisse voir la lune. »"
+    },
+    {
+      scene: () => salon() + tableau(230, 100, 340, 240, branche(245, 420, 290) + u('cheveche', 262, 130, 110) + u('lune', 500, 122, 46) +
+        u('lapinneigeecharpe', 448, 232, 72, { flip: true })) + u('zelie', 40, 330, 120) + u('mamie', 640, 232, 140, { flip: true }) +
+        u('tilou', 180, 394, 100) + u('milasurprise', 30, 170, 110) + parole(100, 14, 420, 'Devant, au milieu, au loin !', 'g', 24),
+      texte: "Zélie arrive avec une assiette de biscuits et observe le dessin à la loupe. « Il manque de la profondeur. Mets quelque chose <b>devant</b>, quelque chose <b>au milieu</b> et quelque chose <b>au loin</b>. Les peintres appellent ça des <i>plans</i>. » Justement, Flocon, le lapin des neiges, passe la tête à la fenêtre du salon. Tilou le dessine tout en bas, au premier plan. La chouette reste au milieu, et la lune, petite et ronde, tout au fond."
+    },
+    {
+      scene: () => salon() + tableau(190, 80, 420, 290, arbre(590, 322, .55) + branche(205, 440, 300) + u('cheveche', 228, 120, 140) + u('lune', 510, 108, 54) +
+        u('lapinneigeecharpe', 490, 240, 96, { flip: true }) + etincelles([[430, 140, .6], [590, 200, .5], [470, 190, .4]])) +
+        u('milarit', 30, 260, 140) + u('tilou', 640, 340, 104, { flip: true }) + coeurs(90, 180),
+      texte: "Tilou efface doucement les quatre traits, colorie le ciel en bleu nuit, puis souffle sur les miettes de gomme. Ombeline, à gauche, regarde la lune. Devant elle, il y a tout un grand morceau de ciel, et en bas, Flocon lève le nez. Mila reste un moment sans rien dire. « Tu sais quoi ? Ton premier dessin avait plus de choses dedans. Celui-ci en a moins… et pourtant, il raconte davantage. » Les oreilles de Tilou deviennent toutes roses."
+    },
+    {
+      scene: () => hiver('nuit') + flocons(12) + u('lune', 650, 60, 80) + arbre(170, 440, 1.5) + branche(90, 280, 262) + u('cheveche', 130, 154, 86) +
+        tableau(330, 290, 130, 96, u('cheveche', 345, 296, 56) + u('lune', 420, 300, 22)) +
+        mila('milarit', 500, 270, 130) + tilou('tilou', 260, 350, 100) + u('cadrin', 650, 370, 100) + coeurs(250, 160),
+      texte: "Avant de se coucher, Tilou tient son dessin bien haut sous le tilleul. Ombeline se penche, tourne la tête d’un côté, de l’autre, puis fait « Hou-hou-HOU ! », ce qui, chez les chevêches, veut dire qu’on est très touché. Cadrin danse dans la neige. « Regardez : la lune, la branche, le bout de votre nez… Tout peut devenir un tableau, quand on prend le temps de choisir. » Et la plus longue nuit de l’année commence, douce et claire."
+    },
+    {
+      scene: () => salon(.2) + u('carnet', 280, 280, 260) + u('cadrin', 360, 210, 110) + u('croissantdort', 270, 220, 60) + u('gribouillecouleurs', 300, 336, 70) +
+        u('mila', 40, 250, 150) + u('tilou', 620, 330, 110, { flip: true }) + u('zelie', 660, 440, 90, { flip: true }) + coeurs(490, 180) + bougies(160, 420),
+      texte: "Cadrin ne rentre pas tout à fait dans le carnet bleu : il préfère se tenir debout sur la couverture, pour continuer à regarder. Par son petit rectangle, il cadre Gribouille qui bâille, Croissant qui dort, les bougies qui tremblotent. Mila, elle, pense à tous les dessins qu’elle pourra essayer pendant les vacances. Elle ferme un œil, forme une fenêtre avec ses doigts et la pose sur son frère endormi. Voilà. <i>Ça</i>, c’est un joli cadrage."
+    }
+  ]
+});
+</script>
+</body>
+</html>

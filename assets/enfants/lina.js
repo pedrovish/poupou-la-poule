@@ -34,5 +34,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°14 : Carto la carte vivante (recto content, qui rit, triste au coin corné ; verso = le plan vu d'en haut : qui montre le chemin, qui rit ; plié en deux, endormi)
   carto: 230 / 200, cartorit: 230 / 200, cartotriste: 230 / 200, cartoverso: 230 / 200, cartoversorit: 230 / 200, cartodort: 230 / 200,
   // n°15 : Maniq le mannequin de traits (cercle, ovale, quatre traits ; ici en plein saut)
-  maniq: 1
+  maniq: 1,
+  // n°16 : Cadrin, la fenêtre de carton vivante
+  cadrin: 1
 });

@@ -1449,5 +1449,16 @@
     "fichier": "/histoires/54-les-soleils-de-carton.html",
     "couleur": "#FFEBB0",
     "objet": "rayons"
+  },
+  {
+    "enfant": "bahia",
+    "numero": 17,
+    "titre": "Mimi et la chaussette rouge",
+    "resume": "Brrr ! Mimi a froid aux pattes… Une chaussette rouge, hop ! Mais où est l’autre ? La verte est sur Zouzou, la jaune sert de lit à Piou… Et toi, tu la vois ?",
+    "date": "2026-12-21",
+    "fichier": "/histoires/bahia/17-la-chaussette-rouge.html",
+    "couleur": "#FFE0E0",
+    "objet": "chaussetterouge",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

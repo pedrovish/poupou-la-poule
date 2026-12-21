@@ -20,5 +20,6 @@ ajouterPlanche('/assets/enfants/bahia.svg', {
   zouzou: 240 / 280, zouzoutriste: 240 / 280, zouzourit: 240 / 280, zouzoudort: 240 / 280, zouzoucache: 240 / 280, zouzoucouverture: 240 / 280, palmier: 320 / 240, petitefleur: 140 / 80,
   mimibaille: 1, mimijoues: 1, bobobaille: 180 / 200, pioubaille: 1, zouzoubaille: 240 / 280, baillement: 110 / 160, baillementdort: 110 / 160, lunebaille: 1, lunedodo: 1,
   clementine: 1, clementinepelee: 1, quartier: 40 / 60, peauclementine: 100 / 160, mimipeau: 1, mimiquartier: 1,
+  chaussetterouge: 80 / 60, chaussettebleue: 80 / 60, chaussettejaune: 80 / 60, chaussetteverte: 80 / 60, mimichaussette: 1, mimichaussettes: 1,
   pingo: 160 / 140, pingorit: 160 / 140, pingodort: 160 / 140, pingoglisse: 110 / 220, luge: 100 / 260
 });

@@ -1495,5 +1495,17 @@
     "objet": "cadrin",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 16,
+    "titre": "Meuh, Nono !",
+    "resume": "À la ferme, la vache fait meuh, le mouton fait bêêê… et Nono, qu'est-ce qu'il dit ?",
+    "date": "2026-12-21",
+    "fichier": "/histoires/yazan/16-meuh-nono.html",
+    "couleur": "#DDF3C8",
+    "objet": "marguerite",
+    "planche": "/assets/enfants/yazan.svg",
+    "planche_objet": "/assets/personnages.svg"
   }
 ]

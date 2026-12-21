@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meuh, Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la ferme : grand ciel, pré tout simple, la barrière au loin
+const pre = (m = 'jour') => decor(m) +
+  `<path d="M0 400 Q200 360 420 388 T800 378 V560 H0Z" fill="#9BD46A" stroke="#5E9E3E" stroke-width="5"/>` +
+  u('barriere', -20, 320, 220) + u('barriere', 600, 312, 220);
+// la chambre de Nono, la nuit (pour la fin)
+const chambreNuit = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#4E8A5E" stroke="#6BA87A" stroke-width="5"/>`;
+};
+lancerHistoire({
+  numero: 16,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Meuh, Nono !',
+  morale: 'Meuh, bêê, coin coin… et un gros dodo ! 💛',
+  couverture: () => pre() + u('grange', 520, 190, 250) + u('marguerite', 300, 270, 300) + u('nonorit', 30, 250, 290) +
+    titre('Meuh, Nono !', 400, 110, 90, '#E8553E', -3),
+  fin: () => chambreNuit() +
+    u('lit', 60, 210, 500) + u('nonolit', 60, 210, 500) + u('coincoin', 590, 320, 130) +
+    titre('z', 290, 310, 40, '#FFF6C8') + titre('z', 320, 275, 30, '#FFF6C8') +
+    titre('Bonne nuit, Nono !', 400, 110, 56, '#FFD43B'),
+  pages: [
+    {
+      scene: () => pre() + u('marguerite', 290, 180, 440) + u('nono', 20, 320, 210) +
+        titre('Meuh !', 400, 130, 120, '#3F8EDB', -5),
+      texte: "La vache fait <b>meuh</b> !"
+    },
+    {
+      scene: () => pre() + u('mouton', 310, 190, 390) + u('nonorit', 30, 320, 210) +
+        titre('Bêêê !', 400, 130, 120, '#8E5BD0', 4),
+      texte: "Le mouton fait <b>bêêê</b> !"
+    },
+    {
+      scene: () => pre() + u('caramel', 310, 190, 400) + u('nono', 30, 320, 210) +
+        titre('Groin !', 400, 130, 120, '#FF6F91', -4),
+      texte: "Le cochon fait <b>groin groin</b> !"
+    },
+    {
+      scene: () => pre() + u('coincoin', 330, 180, 340) + u('nonorit', 40, 320, 210) +
+        titre('Coin coin !', 400, 130, 110, '#FF9F43', 3),
+      texte: "Le canard fait <b>coin coin</b> !"
+    },
+    {
+      scene: () => pre() + u('nonorit', 200, 140, 390) +
+        titre('Meuuuh !', 400, 130, 115, '#3F8EDB', -3),
+      texte: "Et Nono ? <b>Meuh</b> ! Ha ha !"
+    },
+    {
+      scene: () => pre('coucher') + u('marguerite', 20, 290, 250) + u('mouton', 580, 320, 200) + u('nonobisou', 250, 200, 340) +
+        u('coeur', 190, 180, 60) + u('coeur', 580, 190, 46) + titre('Au revoir !', 400, 120, 90, '#E8553E', -3),
+      texte: "Au revoir, les <b>amis</b> !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

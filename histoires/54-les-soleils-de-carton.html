@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et les soleils de carton</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w, o.rot ? { rot: o.rot } : {});
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+// la petite maison de Papi Hamid, avec de la neige sur le toit
+const maison = (x, y, k = 1, allumee = false) => {
+  const v = allumee ? '#FFE27A' : '#BFE6FF';
+  return `<g transform="translate(${x} ${y}) scale(${k})">` +
+    (allumee ? '<circle cx="64" cy="128" r="60" fill="#FFE27A" opacity=".25"/><circle cx="150" cy="128" r="50" fill="#FFE27A" opacity=".2"/>' : '') +
+    '<rect x="10" y="80" width="190" height="130" rx="8" fill="#F3E2C3" stroke="#6B3A1E" stroke-width="5"/>' +
+    '<path d="M0 92 L105 14 L210 92Z" fill="#B5503A" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M-2 92 L105 12 L212 92 C200 100 192 88 180 90 L105 34 L30 90 C18 88 10 100 -2 92Z" fill="#fff" stroke="#C9DDEE" stroke-width="3" stroke-linejoin="round"/>' +
+    '<rect x="150" y="22" width="24" height="44" fill="#B5793F" stroke="#6B3A1E" stroke-width="4"/><path d="M146 22 C150 10 174 10 178 22Z" fill="#fff" stroke="#C9DDEE" stroke-width="3"/>' +
+    `<rect x="36" y="104" width="54" height="46" rx="6" fill="${v}" stroke="#6B3A1E" stroke-width="5"/><path d="M63 104 V150 M36 127 H90" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<rect x="124" y="104" width="54" height="46" rx="6" fill="${v}" stroke="#6B3A1E" stroke-width="5"/><path d="M151 104 V150 M124 127 H178" stroke="#6B3A1E" stroke-width="4"/>` +
+    '<rect x="88" y="150" width="40" height="60" rx="6" fill="#8A5A33" stroke="#6B3A1E" stroke-width="4"/><circle cx="120" cy="182" r="3.5" fill="#FFD43B"/>' +
+    '</g>';
+};
+// une couronne de rayons autour de la tête d'un animal
+const TETE = { poupou: [0.74, 0.36, 0.34], poupourit: [0.74, 0.36, 0.34], poupououps: [0.74, 0.36, 0.34], caramel: [0.77, 0.36, 0.39], caramelsurpris: [0.77, 0.36, 0.39], marguerite: [0.83, 0.28, 0.27], margueritesurprise: [0.83, 0.28, 0.27], coincoin: [0.68, 0.37, 0.36] };
+const soleil = (id, x, y, w, o = {}) => {
+  const [fx, fy, fr] = TETE[id], cx = x + (o.flip ? 1 - fx : fx) * w, cy = y + fy * w, R = fr * w * (o.k || 1);
+  return u('rayons', cx - R, cy - R, 2 * R, o.rot ? { rot: o.rot } : {}) + u(id, x, y, w, { flip: o.flip });
+};
+// une lampe de poche allumée : (x, y) = coin de la lampe, a = angle du faisceau en degrés
+const lampe = (x, y, w, a = 0, l = 300, on = true) => {
+  const cx = x + w / 2, cy = y + w / 4;
+  return `<g transform="rotate(${a} ${cx} ${cy})">` + (on ? `<path d="M${x + w * 0.9} ${cy - 8} L${x + w * 0.9 + l} ${cy - l * 0.2} L${x + w * 0.9 + l} ${cy + l * 0.2} L${x + w * 0.9} ${cy + 8}Z" fill="#FFF3A6" opacity=".45"/>` : '') + u('lampetorche', x, y, w) + '</g>';
+};
+const noir = (o = .5) => `<rect width="800" height="560" fill="#101838" opacity="${o}"/>`;
+const gouttes = pts => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFD43B" stroke="#C98A00" stroke-width="2"/>`).join('');
+
+lancerHistoire({
+  numero: 54,
+  titre: "Poupou et les soleils de carton",
+  morale: "L’hiver, le soleil va se coucher tôt. On ne peut pas le retenir avec une ficelle… mais il revient toujours, et les jours vont rallonger !",
+  couverture: () => decor('coucher', u('soleil', 320, 250, 170)) +
+    soleil('caramel', 10, 320, 210) + soleil('marguerite', 520, 230, 270, { flip: true }) +
+    soleil('coincoin', 250, 430, 90) + soleil('poupourit', 370, 360, 160) +
+    titre('SOLEIL PARTOUT !', 400, 100, 60, '#E8793F', -3),
+  fin: () => decor('nuit', u('lune', 640, 40, 80)) + maison(40, 160, 0.9, true) +
+    u('poupou', 330, 390, 130) + u('poupoudort', 330, 390, 130) + u('caramel', 480, 400, 160, { flip: true }) + u('coincoin', 660, 450, 70, { flip: true }) +
+    u('rayons', 220, 470, 70, { rot: 14 }) +
+    titre('Bonne nuit, Soleil !', 420, 110, 54, '#FFD43B', -3),
+  pages: [
+    {
+      scene: () => decor('jour', u('soleil', 620, 190, 130)) +
+        maison(20, 160, 0.9) + papi('hamid', 270, 190, 140) +
+        u('poupou', 500, 370, 130, { flip: true }) + u('caramel', 610, 390, 160, { flip: true }) + u('coincoin', 430, 460, 66) +
+        bulle(300, 70, 'Le jour le plus COURT !', 310),
+      texte: "Ce matin, Papi Hamid annonce : « Aujourd’hui, c’est le jour le plus <b>court</b> de toute l’année. Le soleil va se coucher très <b>tôt</b> ! » Poupou ouvre de grands yeux. « Trop court ? Mais j’ai encore au moins <b>cent jeux</b> à faire ! »"
+    },
+    {
+      scene: () => decor('jour', u('soleil', 40, 60, 150)) +
+        u('margueritesurprise', 420, 230, 300) +
+        `<path d="M250 420 C330 120 520 120 652 262" fill="none" stroke="#D94F70" stroke-width="7" stroke-linecap="round"/><ellipse cx="660" cy="262" rx="52" ry="24" fill="none" stroke="#D94F70" stroke-width="7" transform="rotate(-10 660 262)"/>` +
+        u('poupourit', 110, 370, 150) + u('pelote', 60, 450, 70) +
+        bulle(400, 90, 'Meuh ! Je ne suis pas le soleil !', 380),
+      texte: "Poupou a une idée : attraper le soleil avec une <b>ficelle de laine</b>, pour qu’il reste là ! Elle fait une grande boucle, elle vise, et FIOUUU ! La boucle retombe… sur les cornes de <b>Marguerite</b>. « Meuh ! Je ne suis pas le soleil ! »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 560, 40, 120) +
+        u('rayons', 40, 330, 150, { rot: 10 }) + u('rayons', 130, 400, 120, { rot: 20 }) + u('potjaune', 250, 430, 90) + u('potrenverse', 500, 430, 150) +
+        u('poupourit', 330, 340, 170) + u('pinceau', 440, 420, 110, { rot: -20 }) +
+        gouttes([[330, 330, 12], [520, 340, 9], [290, 390, 7], [560, 380, 14], [390, 300, 6]]) + u('caramelsurpris', 600, 370, 170, { flip: true }) + gouttes([[650, 420, 14], [700, 450, 8]]) +
+        titre('SPLITCH ! SPLATCH !', 400, 130, 56, '#E8A11F', -4),
+      texte: "« Puisque le soleil s’en va, je vais en <b>fabriquer</b> d’autres ! » Poupou prend des vieux cartons et le pot de peinture <b>jaune</b>. SPLITCH ! SPLATCH ! Il y a des rayons partout, et aussi du jaune sur le nez de Caramel."
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 60, 50, 110) + u('fleur', 80, 420, 60) + u('buisson', 620, 390, 160) +
+        soleil('caramel', 190, 250, 300) + u('poupourit', 540, 380, 140, { flip: true }) +
+        bulle(470, 110, 'Groin ! Ça gratte !', 230),
+      texte: "Premier soleil : <b>Caramel</b> ! Poupou lui enfile une couronne de rayons. « Tu brilles ! » Caramel est très fier. Puis les rayons lui chatouillent les oreilles. « Groin, groin ! <b>Hi hi hi !</b> »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 560, 40, 110) + u('mare', 200, 440, 400) +
+        soleil('coincoin', 280, 280, 190, { k: 1.25 }) +
+        `<g fill="none" stroke="#E8A11F" stroke-width="6" stroke-linecap="round"><path d="M250 250 q-40 60 -10 130 M560 260 q40 60 10 130 M300 220 q-20 10 -30 26"/></g>` +
+        u('poupourit', 600, 340, 140, { flip: true }) + u('caramel', 20, 380, 150) +
+        titre('Coin ! Coin ! Coin !', 290, 110, 56, '#E8A11F', -4),
+      texte: "Deuxième soleil : <b>Coin-Coin</b>. Il est déjà tout jaune, c’est très pratique ! Mais un canard-soleil, ça veut tourner comme un soleil. Il tourne, il tourne… « Coin ! Coin ! Où est le <b>haut</b> ? Où est le <b>bas</b> ? »"
+    },
+    {
+      scene: () => decor('jour') + u('nuage', 300, 30, 110) + u('grange', 10, 150, 260) +
+        u('margueritesurprise', 300, 230, 360) + u('rayons', 300 + 0.83 * 360 - 90, 230 + 0.36 * 360 - 90, 180) +
+        u('botte', 680, 440, 60) + u('poupou', 150, 420, 110) +
+        bulle(350, 80, 'Meuh ? Qui a éteint ?', 270),
+      texte: "Troisième soleil : un <b>GROS</b> ! Poupou pose les plus grands rayons sur la tête de Marguerite. Mais ils glissent… en plein sur ses <b>yeux</b> ! « Meuh ? Qui a éteint le jour ? » Marguerite avance tout doucement, un sabot après l’autre."
+    },
+    {
+      scene: () => decor('coucher', u('soleil', 620, 240, 130)) + u('grange', 190, 90, 420) +
+        u('rayons', 280, 270, 240, { rot: 15 }) + u('poupououps', 325, 320, 150) +
+        u('caramel', 30, 390, 150) + u('coincoin', 670, 450, 70, { flip: true }) +
+        titre('COINCÉE !', 400, 80, 62, '#E8483F', -4),
+      texte: "« Et maintenant, le plus beau soleil : <b>MOI</b> ! » Poupou met une couronne géante tout autour d’elle. Elle veut rentrer dans la grange… <b>SCROUNTCH !</b> Le soleil est plus large que la porte. Et dehors, le vrai soleil commence à <b>descendre</b>."
+    },
+    {
+      scene: () => decor('nuit') + maison(560, 170, 0.9) +
+        lampe(150, 320, 90, -55) + lampe(330, 350, 90, -90) + lampe(470, 410, 90, -15, 210) +
+        soleil('poupourit', 80, 340, 160) + soleil('caramel', 250, 380, 160) + soleil('coincoin', 430, 450, 80) +
+        titre('Il fait JOUR !', 400, 80, 60, '#FFD43B', -3),
+      texte: "Le soir tombe quand même. Alors Poupou va chercher toutes les <b>lampes de poche</b> de la ferme. CLIC ! CLIC ! CLIC ! Elle éclaire le ciel, les arbres, la maison… « Regardez ! Il fait <b>jour</b> ! J’ai gagné ! »"
+    },
+    {
+      scene: () => decor('nuit') + maison(30, 150, 1, true) + lampe(560, 360, 110, 180, 280) +
+        papi('hamidsurpris', 250, 180, 140) + u('tartine', 345, 300, 70) + surprise(300, 160) +
+        soleil('poupourit', 610, 370, 150, { flip: true }) +
+        bulle(400, 90, 'Déjà le matin ?!', 220),
+      texte: "Papi Hamid, qui faisait un petit somme, reçoit toute la lumière dans les yeux. « Oh là là ! Déjà <b>demain matin</b> ?! » Il se lève d’un bond, il prépare des tartines, et il dit « <b>Bonjour !</b> » à la lune !"
+    },
+    {
+      scene: () => decor('nuit', u('lune', 640, 40, 80)) +
+        lampe(120, 440, 90, 8, 200, false) + lampe(520, 460, 90, -20, 200, false) +
+        soleil('poupououps', 320, 340, 160) + papi('hamidsurpris', 80, 200, 130) + u('caramel', 560, 390, 170, { flip: true }) + u('caramelendormi', 560, 390, 170, { flip: true }) + noir(.35) +
+        titre('CLIC… CLIC… NOIR !', 400, 110, 54, '#8FB4FF') +
+        bulle(350, 260, 'Pardon, Papi…', 200),
+      texte: "Et puis… CLIC, clic… Les piles sont fatiguées. Tout devient <b>noir</b>. Poupou baisse la tête. « <b>Pardon</b>, Papi. J’ai pris les lampes sans demander. Je voulais juste que la journée ne finisse pas… »"
+    },
+    {
+      scene: () => decor('nuit', u('lune', 620, 50, 90)) + maison(30, 160, 0.95, true) +
+        papi('hamid', 270, 200, 140) + u('poupou', 450, 370, 130, { flip: true }) + u('marguerite', 540, 250, 250, { flip: true }) + u('coincoin', 390, 460, 64) +
+        u('rayons', 60, 440, 80, { rot: 10 }) + u('rayons', 160, 460, 70, { rot: 25 }) +
+        bulle(250, 90, 'Il revient toujours !', 250),
+      texte: "Papi la prend contre lui. « Le soleil n’est pas parti pour de bon. L’hiver, il se couche tôt. Et à partir de <b>demain</b>, les jours vont <b>rallonger</b>, un tout petit peu chaque jour. » Puis tout le monde range les lampes et les cartons."
+    },
+    {
+      scene: () => decor('jour', u('soleil', 560, 90, 180)) + u('cabane', 40, 230, 230) +
+        u('poupou', 270, 380, 150) + u('poupoudort', 270, 380, 150) + u('caramelsurpris', 450, 380, 170, { flip: true }) + u('coincoin', 650, 450, 76, { flip: true }) +
+        titre('Rrr… pschiii…', 340, 330, 40, '#3F8EDB', -5) +
+        bulle(270, 90, 'Poupou ! Il est LÀ !', 250),
+      texte: "Le lendemain, le soleil revient, tout rond et tout content. « Poupou ! Il est <b>là</b> ! » crie Caramel, encore tout étonné. Mais Poupou a tellement couru hier… qu’elle dort encore ! <b>Rrr… pschiii…</b>"
+    }
+  ]
+});
+</script>
+</body>
+</html>

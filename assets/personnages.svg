@@ -3668,4 +3668,15 @@
   <path d="M120 40 C122 18 172 16 178 36 C170 32 164 38 156 32 C148 38 140 32 132 38 C126 34 122 42 120 40Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M34 50 C30 40 44 34 50 44 C46 50 40 46 34 50Z" fill="#fff" stroke="#7FA8C9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </symbol>
+<symbol id="rayons" viewBox="0 0 200 200">
+  <g fill="#FFD43B" stroke="#C98A00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M158.8 88.1 L196.0 100.0 L158.8 111.9Z"/><path d="M156.9 119.1 L183.1 148.0 L145.0 139.7Z"/><path d="M139.7 145.0 L148.0 183.1 L119.1 156.9Z"/><path d="M111.9 158.8 L100.0 196.0 L88.1 158.8Z"/><path d="M80.9 156.9 L52.0 183.1 L60.3 145.0Z"/><path d="M55.0 139.7 L16.9 148.0 L43.1 119.1Z"/><path d="M41.2 111.9 L4.0 100.0 L41.2 88.1Z"/><path d="M43.1 80.9 L16.9 52.0 L55.0 60.3Z"/><path d="M60.3 55.0 L52.0 16.9 L80.9 43.1Z"/><path d="M88.1 41.2 L100.0 4.0 L111.9 41.2Z"/><path d="M119.1 43.1 L148.0 16.9 L139.7 55.0Z"/><path d="M145.0 60.3 L183.1 52.0 L156.9 80.9Z"/></g>
+  <circle cx="100" cy="100" r="62" fill="none" stroke="#FFB81A" stroke-width="12"/>
+  <circle cx="100" cy="100" r="68" fill="none" stroke="#C98A00" stroke-width="3"/>
+</symbol>
+<symbol id="lampetorche" viewBox="0 0 120 60">
+  <rect x="4" y="18" width="70" height="26" rx="10" fill="#E8483F" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="28" y="11" width="20" height="10" rx="4" fill="#FFD43B" stroke="#6B3A1E" stroke-width="3"/>
+  <path d="M72 18 L106 6 C114 10 114 52 106 56 L72 44Z" fill="#B7C4D1" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="107" cy="31" rx="7" ry="23" fill="#FFF3A6" stroke="#6B3A1E" stroke-width="3"/>
+</symbol>
 </svg>

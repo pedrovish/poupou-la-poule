@@ -1439,5 +1439,15 @@
     "objet": "sapindecore",
     "planche": "/assets/enfants/yazan.svg",
     "planche_objet": "/assets/personnages.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 54,
+    "titre": "Poupou et les soleils de carton",
+    "resume": "SPLITCH ! C’est le jour le plus court de l’année… alors Poupou fabrique ses propres soleils ! Un cochon qui chatouille, un canard-toupie, une vache qui a « éteint le jour » et une poule coincée… Que va dire Papi Hamid ?",
+    "date": "2026-12-21",
+    "fichier": "/histoires/54-les-soleils-de-carton.html",
+    "couleur": "#FFEBB0",
+    "objet": "rayons"
   }
 ]

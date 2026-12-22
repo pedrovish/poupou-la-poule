@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Princesse Rose et la baguette qui répétait</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/chadia.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const brille = (x, y, r = 10, c = '#FFD43B') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+const etincelles = pts => pts.map(([x, y, r]) => brille(x, y, r || 12)).join('');
+const jardin = (moment = 'jour') => decor(moment) + u('chateau', 560, 135, 220);
+
+lancerHistoire({
+  numero: 55,
+  titre: "Princesse Rose et la baguette qui répétait",
+  sous: 'Une histoire magique pour Chadia',
+  morale: "Quand on veut quelque chose, il faut bien dire ce qu’on veut. Et quand on a des amis, deux gâteaux, ce n’est jamais trop !",
+  couverture: () => jardin() + u('princessesurprise', 120, 230, 200) +
+    u('gateau', 420, 340, 120) + u('gateau', 560, 355, 120) + u('pistachesurpris', 330, 380, 120) +
+    etincelles([[330, 240, 14], [380, 210, 10], [300, 200, 9]]) + titre('Deux fois !', 400, 100, 60, '#E8553E', -4),
+  fin: () => decor('nuit', u('lune', 600, 40, 90)) + u('chateau', 560, 135, 220) +
+    u('princessecalme', 120, 230, 190) + u('pistache', 340, 380, 120) + u('pistache', 440, 380, 120) +
+    u('nuagedoudoudort', 560, 330, 190) + etincelles([[300, 150, 12], [480, 200, 10], [420, 120, 9]]) +
+    bulle(180, 100, 'Bonne nuit, Chadia !', 280) + coeurs(310, 300),
+  pages: [
+    {
+      scene: () => jardin() + u('princesse', 130, 230, 200) + u('pistache', 360, 380, 130) +
+        etincelles([[360, 220, 14], [410, 190, 10]]) + u('nuagedoudou', 470, 90, 150) +
+        bulle(40, 90, 'Ma baguette brille drôlement !', 330),
+      texte: "Un matin, au <b>château rose</b>, <b>Princesse Rose</b> se promène avec son chien <b>Pistache</b>. Sa baguette magique brille <b>drôlement</b> fort. Doudou le nuage vient d’éternuer dessus, <b>atchoum</b> !"
+    },
+    {
+      scene: () => jardin() + u('princessesurprise', 100, 230, 190) +
+        u('gateau', 400, 340, 120) + u('gateau', 560, 360, 120) + u('pistachesurpris', 300, 395, 120) +
+        etincelles([[330, 250, 14], [480, 300, 12], [650, 310, 12]]) + titre('POUF !', 400, 110, 56, '#8E5BD0', -4),
+      texte: "« Je voudrais <b>un gâteau</b> ! » dit Rose en agitant sa baguette. <b>POUF !</b> Il y en a… <b>deux</b> ! « Hein ? J’en voulais <b>un seul</b> ! » dit Rose, toute surprise. Pistache, lui, n’est pas du tout fâché."
+    },
+    {
+      scene: () => jardin() + u('princesserit', 40, 240, 180) +
+        u('nuagedoudou', 330, 130, 170) + u('nuagedoudou', 480, 150, 170, { flip: true }) + u('pistache', 240, 400, 110) +
+        etincelles([[260, 250, 12], [520, 120, 10]]) +
+        bulle(60, 70, 'C’est ma place !', 200) + bulle(540, 40, 'Non, la mienne !', 210),
+      texte: "« Alors je voudrais <b>un nuage</b> pour me promener ! » <b>POUF !</b> Deux <b>Doudou</b> arrivent ! « C’est <b>ma</b> place ! — Non, c’est la <b>mienne</b> ! » Les deux gros nuages se poussent, <b>boum, boum</b>. Rose rit : « Hi hi, venez, il y a de la place ! »"
+    },
+    {
+      scene: () => jardin() + u('princesseoups', 60, 230, 190) +
+        u('pistache', 340, 380, 125) + u('pistache', 460, 380, 125, { flip: true }) + u('guimauve', 600, 440, 50) +
+        titre('OUAF OUAF !', 480, 150, 52, '#E8553E', -3) + titre('OUAF OUAF !', 560, 200, 34, '#E8553E', 6) +
+        bulle(30, 70, 'Chut, Pistache !', 250),
+      texte: "Pistache aboie : « <b>Ouaf !</b> » Rose lui dit « <b>Chut</b>, Pistache ! » en pointant sa baguette. <b>POUF !</b> Maintenant, il y a <b>deux Pistache</b>, et ils font <b>OUAF OUAF</b> deux fois plus fort ! Ils tournent autour de Rose, <b>trop contents</b>."
+    },
+    {
+      scene: () => jardin() + u('princessesurprise', 60, 230, 190) +
+        u('sapin', 330, 120, 130) + u('sapin', 480, 135, 130) + u('sapin', 640, 200, 100) +
+        u('pistache', 300, 410, 100) + u('pistacherit', 420, 420, 100) +
+        etincelles([[260, 240, 12], [390, 110, 10]]) + titre('Oh oh…', 150, 130, 44, '#8E5BD0', -6) +
+        bulle(400, 40, 'Je veux que ça s’arrête, s’arrête !', 380),
+      texte: "« Oh oh, ça va trop <b>vite</b> ! dit Rose. Je veux que ça <b>s’arrête</b> ! » Mais la baguette <b>répète</b> tout : <b>POUF, POUF</b> ! Des sapins sortent de terre, <b>un, deux, trois</b>. Les sapins n’étaient pas du tout dans la liste !"
+    },
+    {
+      scene: () => jardin() + u('princesseoups', 60, 230, 190) + u('baguettemagique', 280, 300, 90, { rot: -30 }) +
+        u('baguettemagique', 340, 380, 90, { rot: 15 }) + u('baguettemagique', 410, 300, 90, { rot: -10 }) +
+        u('pistache', 520, 400, 110) + u('pistache', 620, 410, 110, { flip: true }) +
+        etincelles([[300, 250, 12], [420, 230, 12], [470, 340, 10]]) + titre('Pas ça !', 560, 160, 48, '#E8553E', 5) +
+        bulle(30, 60, 'Plus de baguette du tout !', 300),
+      texte: "« Alors je voudrais <b>plus de baguette</b> du tout ! » <b>POUF !</b> Hop, voilà <b>deux baguettes</b>… puis <b>trois</b> ! Elles dansent partout. Rose se tient la tête : « Oh là là, je n’ai <b>rien compris</b> ! »"
+    },
+    {
+      scene: () => jardin() + u('princesse', 40, 240, 180) + u('paillette', 300, 290, 230) +
+        u('pistache', 560, 400, 110) + u('pistache', 660, 410, 110, { flip: true }) +
+        u('nuagedoudou', 240, 90, 150) + u('nuagedoudou', 400, 80, 150, { flip: true }) +
+        bulle(280, 190, 'Ta baguette répète tout !', 300),
+      texte: "Heureusement, voilà <b>Paillette</b> la petite licorne ! « Ta baguette a attrapé l’<b>écho</b> du grand rocher, dit-elle. Elle <b>répète</b> tout ce que tu dis ! — Et comment je l’arrête ? — Il faut parler <b>doucement</b>, et dire <b>exactement</b> ce que tu veux. »"
+    },
+    {
+      scene: () => jardin() + u('princessecalme', 100, 230, 200) +
+        u('paillette', 430, 290, 220) + u('pistache', 340, 410, 100) +
+        etincelles([[330, 250, 14], [370, 220, 9], [260, 180, 10]]) + titre('Chuuut…', 560, 110, 48, '#8E5BD0', -3) +
+        bulle(30, 40, 'Je respire… et je réfléchis.', 330),
+      texte: "Rose ferme les yeux. Elle respire <b>doucement</b>. Elle pense : « Qu’est-ce que je veux <b>vraiment</b> ? » Elle a <b>beaucoup</b> d’amis : Paillette, Pistache, Doudou… Alors elle sourit, lève sa baguette, et dit tout bas son vœu."
+    },
+    {
+      scene: () => jardin() + u('princesse', 80, 230, 190) +
+        u('gateau', 400, 330, 130) + u('gateau', 560, 340, 130) + u('brioche', 480, 440, 70) + u('guimauve', 620, 450, 50) +
+        etincelles([[300, 250, 14], [450, 300, 12], [610, 310, 12], [520, 250, 10]]) + titre('POUF POUF !', 600, 110, 56, '#8E5BD0', -4) +
+        bulle(30, 40, 'Un goûter pour tous mes amis !', 330),
+      texte: "« Je voudrais <b>un goûter pour tous mes amis</b>, s’il te plaît. » <b>POUF !</b> La baguette le répète… Et cette fois, c’est <b>parfait</b> : deux énormes gâteaux, des brioches, des guimauves ! Il y en a <b>assez pour tout le monde</b>."
+    },
+    {
+      scene: () => jardin() + u('princesserit', 40, 240, 170) + u('paillettebabouches', 200, 290, 200) +
+        u('pistacherit', 400, 420, 100) + u('pistacherit', 500, 420, 100, { flip: true }) +
+        u('nuagedoudou', 330, 90, 150) + u('nuagedoudou', 490, 110, 150, { flip: true }) +
+        u('gateau', 620, 340, 100) + confettis(16) + coeurs(240, 230) + titre('Miam !', 600, 270, 46, '#E8553E', 6),
+      texte: "Et tous les amis mangent le <b>goûter</b> sous le soleil : Paillette, les <b>deux Pistache</b>, les <b>deux Doudou</b>… « Finalement, dit Rose en riant, <b>deux</b> de tout, ce n’est pas si mal ! Mais la prochaine fois, je dirai bien <b>ce que je veux</b>. » Et la baguette répète, tout doucement : « <b>…je veux… je veux…</b> »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

@@ -714,7 +714,7 @@
     "date": "2026-12-08",
     "fichier": "/histoires/43-la-formule-magique.html",
     "couleur": "#FCE3F1",
-    "objet": "baguettemagique",
+    "objet": "princesserit",
     "heros": "princesse",
     "planche": "/assets/enfants/chadia.svg"
   },
@@ -1507,5 +1507,16 @@
     "objet": "marguerite",
     "planche": "/assets/enfants/yazan.svg",
     "planche_objet": "/assets/personnages.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 55,
+    "titre": "Princesse Rose et la baguette qui répétait",
+    "resume": "POUF ! Un gâteau… deux gâteaux ! Depuis que Doudou a éternué dessus, la baguette de Princesse Rose répète tout : deux nuages, deux Pistache, trois sapins… Comment faire un vœu quand la magie fait écho ?",
+    "date": "2026-12-22",
+    "fichier": "/histoires/55-la-baguette-qui-repetait.html",
+    "couleur": "#FFE3F0",
+    "objet": "princesserit",
+    "planche": "/assets/enfants/chadia.svg"
   }
 ]

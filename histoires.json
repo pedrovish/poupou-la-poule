@@ -1518,5 +1518,16 @@
     "couleur": "#FFE3F0",
     "objet": "princesserit",
     "planche": "/assets/enfants/chadia.svg"
+  },
+  {
+    "enfant": "bahia",
+    "numero": 18,
+    "titre": "Mimi et la boule qui roule",
+    "resume": "Roule, roule, la boule rouge ! Elle s’échappe du petit sapin : Bobo, Piou et Zouzou vont-ils la rattraper ?",
+    "fichier": "/histoires/bahia/18-la-boule-qui-roule.html",
+    "couleur": "#FFE3CF",
+    "objet": "boulerouge",
+    "planche": "/assets/enfants/bahia.svg",
+    "date": "2026-12-22"
   }
 ]

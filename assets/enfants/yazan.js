@@ -15,5 +15,6 @@ ajouterPlanche('/assets/enfants/yazan.svg', {
   chevalressort: 320 / 290, nonocheval: 320 / 290,
   bacsable: 130 / 460, patesable: 150 / 200, seaujouet: 140 / 130, pelle: 170 / 70,
   nonosouffle: 1, bullesavon: 1, popbulle: 1, flaconbulles: 200 / 120,
-  nonoaaah: 1, nonobrosse: 1, nonosourire: 1, brosseadents: 90 / 260, gobeletbrosse: 170 / 120
+  nonoaaah: 1, nonobrosse: 1, nonosourire: 1, brosseadents: 90 / 260, gobeletbrosse: 170 / 120,
+  chaussures: 90 / 230, chaussuregnono: 1, chaussurednono: 1, chaussuresnono: 1
 });

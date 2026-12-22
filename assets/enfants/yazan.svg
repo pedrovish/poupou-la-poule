@@ -617,4 +617,29 @@
   <ellipse cx="60" cy="78" rx="38" ry="7" fill="#F5B82E" stroke="#6B3A1E" stroke-width="4"/>
   <g fill="#FF8FA3"><circle cx="42" cy="102" r="6"/><circle cx="72" cy="112" r="6"/><circle cx="52" cy="136" r="6"/><circle cx="80" cy="140" r="5"/></g>
   <path d="M32 92 L36 148" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></symbol>
+<!-- n°17 : les chaussures rouges à scratch de Nono -->
+<symbol id="chaussures" viewBox="0 0 230 90">
+  <ellipse cx="115" cy="84" rx="105" ry="5" fill="#000" opacity=".12"/>
+  <g transform="translate(8 6)">
+    <path d="M10 18 Q10 6 22 6 H46 Q48 24 66 30 L84 36 Q98 42 98 56 V62 H10Z" fill="#E8483F" stroke="#6B3A1E" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M66 30 L84 36 Q98 42 98 56 H72 Q64 44 66 30Z" fill="#FFE9D6" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M6 60 H102 Q106 71 94 71 H14 Q2 71 6 60Z" fill="#fff" stroke="#6B3A1E" stroke-width="4.5" stroke-linejoin="round"/>
+    <rect x="16" y="28" width="46" height="12" rx="6" fill="#3F8EDB" stroke="#6B3A1E" stroke-width="3.5"/>
+    <path transform="translate(39 34) scale(.9)" d="M0 -5 L1.6 -1.6 L5 0 L1.6 1.6 L0 5 L-1.6 1.6 L-5 0 L-1.6 -1.6Z" fill="#FFD43B"/>
+    <ellipse cx="30" cy="7" rx="17" ry="4" fill="#B02A22" stroke="#6B3A1E" stroke-width="3"/>
+    <path d="M18 14 V24" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+  </g>
+  <g transform="translate(118 8)">
+    <path d="M10 18 Q10 6 22 6 H46 Q48 24 66 30 L84 36 Q98 42 98 56 V62 H10Z" fill="#E8483F" stroke="#6B3A1E" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M66 30 L84 36 Q98 42 98 56 H72 Q64 44 66 30Z" fill="#FFE9D6" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M6 60 H102 Q106 71 94 71 H14 Q2 71 6 60Z" fill="#fff" stroke="#6B3A1E" stroke-width="4.5" stroke-linejoin="round"/>
+    <rect x="16" y="28" width="46" height="12" rx="6" fill="#3F8EDB" stroke="#6B3A1E" stroke-width="3.5"/>
+    <path transform="translate(39 34) scale(.9)" d="M0 -5 L1.6 -1.6 L5 0 L1.6 1.6 L0 5 L-1.6 1.6 L-5 0 L-1.6 -1.6Z" fill="#FFD43B"/>
+    <ellipse cx="30" cy="7" rx="17" ry="4" fill="#B02A22" stroke="#6B3A1E" stroke-width="3"/>
+    <path d="M18 14 V24" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+  </g>
+</symbol>
+<symbol id="chaussuregnono" viewBox="0 0 200 200"><g transform="translate(0 0)"><path d="M50 178 Q50 168 62 168 H86 Q98 168 100 182 Q100 194 90 194 H58 Q50 194 50 186Z" fill="#E8483F" stroke="#6B3A1E" stroke-width="4.5" stroke-linejoin="round"/><rect x="58" y="173" width="30" height="8" rx="4" fill="#3F8EDB" stroke="#6B3A1E" stroke-width="3"/><path d="M52 192 H98" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></symbol>
+<symbol id="chaussurednono" viewBox="0 0 200 200"><g transform="translate(50 0)"><path d="M50 178 Q50 168 62 168 H86 Q98 168 100 182 Q100 194 90 194 H58 Q50 194 50 186Z" fill="#E8483F" stroke="#6B3A1E" stroke-width="4.5" stroke-linejoin="round"/><rect x="58" y="173" width="30" height="8" rx="4" fill="#3F8EDB" stroke="#6B3A1E" stroke-width="3"/><path d="M52 192 H98" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></symbol>
+<symbol id="chaussuresnono" viewBox="0 0 200 200"><g transform="translate(0 0)"><path d="M50 178 Q50 168 62 168 H86 Q98 168 100 182 Q100 194 90 194 H58 Q50 194 50 186Z" fill="#E8483F" stroke="#6B3A1E" stroke-width="4.5" stroke-linejoin="round"/><rect x="58" y="173" width="30" height="8" rx="4" fill="#3F8EDB" stroke="#6B3A1E" stroke-width="3"/><path d="M52 192 H98" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(50 0)"><path d="M50 178 Q50 168 62 168 H86 Q98 168 100 182 Q100 194 90 194 H58 Q50 194 50 186Z" fill="#E8483F" stroke="#6B3A1E" stroke-width="4.5" stroke-linejoin="round"/><rect x="58" y="173" width="30" height="8" rx="4" fill="#3F8EDB" stroke="#6B3A1E" stroke-width="3"/><path d="M52 192 H98" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></symbol>
 </svg>

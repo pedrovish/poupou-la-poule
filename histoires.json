@@ -1565,5 +1565,16 @@
     "planche": "/assets/enfants/lina.svg",
     "date": "2026-12-22",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 17,
+    "titre": "Hop hop, Nono !",
+    "resume": "Oh ! Des chaussures ! Nono enfile une chaussure, puis deux, et fait tap, tap, tap !",
+    "fichier": "/histoires/yazan/17-hop-hop-nono.html",
+    "couleur": "#FFE0D6",
+    "objet": "chaussures",
+    "planche": "/assets/enfants/yazan.svg",
+    "date": "2026-12-22"
   }
 ]

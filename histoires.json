@@ -1529,5 +1529,17 @@
     "objet": "boulerouge",
     "planche": "/assets/enfants/bahia.svg",
     "date": "2026-12-22"
+  },
+  {
+    "enfant": "axel",
+    "numero": 17,
+    "titre": "Brrr, Requinou a froid !",
+    "resume": "Brrr ! L’eau est glacée et Requinou grelotte… Le crabe fait guili guili, Tata est trop dure. Qui saura le réchauffer ?",
+    "fichier": "/histoires/axel/17-requinou-a-froid.html",
+    "couleur": "#BFE6FF",
+    "objet": "requinoutriste",
+    "planche": "/assets/enfants/axel.svg",
+    "mer": true,
+    "date": "2026-12-22"
   }
 ]

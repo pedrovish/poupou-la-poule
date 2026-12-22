@@ -47,6 +47,7 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Tqil** — lourd (n°16 : la charrette est tqil)
 - **Tchina** — orange(s), le fruit (n°16)
 - **Sghira** — petite (n°16 : la voiture est sghira)
+- **Skhoun** — chaud (n°17 : « Skhoun ! Il fait chaud ! » dit Requinou dans les bras de Poulpy)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -105,3 +106,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 14. Chwiya, chwiya, Loulou ! — Loulou a un petit vélo à trois roues tout neuf (zwin !) mais ne sait pas rouler (« Ma-naârefch… ») ; il met son casque, pousse les pédales (HNN !), trop fort : BOUM, le vélo tombe ; Baba Loup fait un câlin : « Chwiya, chwiya… » ; un pied, puis l’autre, Baba tient le vélo ; Baba lâche et Loulou roule tout seul (« Ana bouhdi ! ») ; DRING DRING, BIP BIP, Dédé : « Mezyan, Loulou ! », « Choukran, Baba ! ».
 15. Dédé a perdu son BIP BIP — Dédé la dépanneuse ne fait plus qu’un tout petit « bip… » (Loulou triste) ; Pimpon (PIN-PON) et Tchoutchou (TCHOU TCHOU) essaient, « Lla ! » ; « Smaâ ! » Loulou entend « pi pi pi » : un petit crabe dormait sur le klaxon (« Chouf ! ») ; HOP, il saute, BIP BIP BIP, « Mezyan, Dédé ! », « Choukran bzaf ».
 16. Tatou le tracteur et les oranges — la charrette d’oranges pour Baba Loup est trop lourde (« tqil ») ; Loulou tire (HNNN !), la petite voiture n’y arrive pas ; Tatou le tracteur (TOUK TOUK TOUK !) la tire jusqu’en haut de la colline (« Zid ! ») ; une orange pour chacun (« Bnin ! »).
+17. Brrr, Requinou a froid ! — l’eau est glacée, Requinou grelotte (« L-bard… ») ; Loulou arrive en sous-marin (« Chouf, tu trembles ! »), le crabe fait guili guili (ça ne suffit pas), la carapace de Tata est trop dure (« Lla ! ») ; Poulpy enroule ses grands bras tout doux autour de lui : « Skhoun ! », puis gros câlin avec Baleinette, Loulou et Tata (« Yallah ! », « Mezyan ! »). Fonctions `brrr()` (frissons) et `entoure()` (bras de Poulpy qui entourent un ami) dans l’histoire n°17.

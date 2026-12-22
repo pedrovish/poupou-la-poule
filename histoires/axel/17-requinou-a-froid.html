@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brrr, Requinou a froid</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le fond de la mer : eau bleue, rayons de soleil, sable, algues
+const mer = (algues = true) =>
+  `<defs><linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD6F7"/><stop offset="1" stop-color="#2F8FCF"/></linearGradient></defs>` +
+  `<rect width="800" height="560" fill="url(#eau)"/>` +
+  `<g fill="#fff" opacity=".13"><path d="M120 0 h70 L120 420 h-40Z"/><path d="M380 0 h60 L420 420 h-50Z"/><path d="M640 0 h70 L740 420 h-50Z"/></g>` +
+  `<path d="M0 0 h800 v14 q-50 12 -100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0Z" fill="#B8ECFF" opacity=".7"/>` +
+  (algues ? u('algue', 18, 300, 70) + u('algue', 730, 320, 60) : '') +
+  `<path d="M0 448 C180 420 380 458 560 436 C660 424 740 434 800 426 L800 560 L0 560Z" fill="#F4D99B" stroke="#D9B86E" stroke-width="3"/>` +
+  `<g fill="#E3C27F"><circle cx="90" cy="500" r="5"/><circle cx="260" cy="520" r="4"/><circle cx="430" cy="505" r="5"/><circle cx="610" cy="525" r="4"/><circle cx="720" cy="490" r="5"/></g>`;
+// des bulles qui montent
+const bulles = (x, y, k = 1) => `<g fill="#E8F9FF" fill-opacity=".55" stroke="#fff" stroke-width="2.5">` +
+  `<circle cx="${x}" cy="${y}" r="${9 * k}"/><circle cx="${x + 14 * k}" cy="${y - 26 * k}" r="${6 * k}"/><circle cx="${x + 2 * k}" cy="${y - 50 * k}" r="${11 * k}"/><circle cx="${x + 18 * k}" cy="${y - 78 * k}" r="${5 * k}"/></g>`;
+// Loulou assis dans son petit sous-marin (id du visage de Loulou)
+const enSousMarin = (id, x, y, w, o = {}) => o.flip
+  ? u(id, x + w - 0.1885 * w - 0.46 * w, y + 0.069 * w, 0.46 * w, { flip: true }) + u('sousmarin', x, y, w, o)
+  : u(id, x + 0.1885 * w, y + 0.069 * w, 0.46 * w) + u('sousmarin', x, y, w, o);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+
+// des petits traits de frisson autour de Requinou
+const brrr = (x, y, k = 1) => `<g fill="none" stroke="#fff" stroke-width="${5 * k}" stroke-linecap="round"><path d="M${x} ${y} l-${14 * k} -${10 * k} l${14 * k} -${10 * k} l-${14 * k} -${10 * k}"/><path d="M${x + 150 * k} ${y + 6 * k} l${14 * k} -${10 * k} l-${14 * k} -${10 * k} l${14 * k} -${10 * k}"/></g>`;
+// un grand bras de Poulpy qui entoure : arc du point (x1, y1) au point (x2, y2) en passant par le bas (creux h)
+const entoure = (x1, y1, x2, y2, h) => { const d = `M${x1} ${y1} C${x1 + 20} ${y1 + h} ${x2 - 20} ${y2 + h} ${x2} ${y2}`;
+  return `<path d="${d}" fill="none" stroke="#4A3A30" stroke-width="24" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#B98AE6" stroke-width="17" stroke-linecap="round"/>`; };
+lancerHistoire({
+  numero: 17,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Brrr, Requinou a froid&nbsp;!",
+  morale: "Quand un ami a froid, un gros câlin le réchauffe&nbsp;! <b>Skhoun</b>, c’est tout chaud. <b>Choukran</b>, Poulpy&nbsp;!",
+  couverture: () => mer() + bulles(330, 240) + bulles(740, 200, 0.7) +
+    u('requinourit', 220, 220, 330) +
+    entoure(260, 330, 530, 330, 60) + u('pieuvrerit', 480, 250, 200) +
+    titre('SKHOUN !', 400, 130, 90, '#E8483F', -5),
+  fin: () => mer() + bulles(400, 200) + bulles(720, 280, 0.7) +
+    u('baleinerit', 430, 20, 340, { flip: true }) + u('tortuerit', 20, 300, 220) +
+    u('requinourit', 270, 300, 220) + u('pieuvrerit', 470, 310, 190) +
+    coeurs(300, 270) + bulle(40, 130, 'Bslama, tout le monde !', 300),
+  pages: [
+    {
+      scene: () => mer() + bulles(100, 330, 0.8) + bulles(720, 330, 0.7) +
+        u('requinoutriste', 230, 220, 340) + brrr(240, 250, 1.2) +
+        titre('BRRR !', 400, 120, 90, '#3F8EDB', -5),
+      texte: "Brrr&nbsp;! Requinou a froid. «&nbsp;<b>L-bard</b>… il fait froid…&nbsp;&nbsp;» dit-il tout bas."
+    },
+    {
+      scene: () => mer() + bulles(350, 330, 0.8) +
+        enSousMarin('louloutriste', 20, 250, 300) + u('requinoutriste', 400, 230, 330) + brrr(420, 250, 1.1) +
+        bulle(30, 80, 'Salam ! Chouf, tu trembles !', 330),
+      texte: "Loulou arrive dans son sous-marin. «&nbsp;<b>Salam</b>&nbsp;! <b>Chouf</b>, tu trembles, Requinou&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer() + bulles(720, 330, 0.7) +
+        u('requinou', 80, 220, 330) + brrr(100, 250, 1.1) + u('crabe', 470, 370, 170) +
+        titre('Guili guili !', 560, 200, 60, '#E8483F', 5),
+      texte: "Le petit crabe fait <b>guili guili</b>&nbsp;! Requinou rit un peu… mais il a toujours froid."
+    },
+    {
+      scene: () => mer() + bulles(720, 330, 0.7) +
+        u('requinoutriste', 400, 230, 330) + u('tortue', 40, 270, 300) + brrr(420, 250, 1.1) +
+        bulle(30, 80, 'Lla ! C’est tout dur !', 280),
+      texte: "Tata la tortue arrive. Requinou touche sa carapace. «&nbsp;<b>Lla</b>&nbsp;! C’est tout dur&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer() + bulles(100, 330, 0.8) +
+        u('requinou', 100, 210, 360) +
+        entoure(150, 330, 450, 325, 70) + entoure(190, 300, 440, 290, 50) +
+        u('pieuvre', 450, 250, 250) +
+        titre('BLOUP BLOUP !', 400, 110, 74, '#8E5BD0', -4),
+      texte: "<b>BLOUP BLOUP</b>&nbsp;! C’est <b>Poulpy</b> la pieuvre. Elle enroule ses grands bras tout doux autour de Requinou."
+    },
+    {
+      scene: () => mer() + bulles(720, 330, 0.7) + bulles(80, 330, 0.8) +
+        u('requinourit', 120, 210, 360) +
+        entoure(170, 330, 470, 325, 70) + entoure(210, 300, 460, 290, 50) +
+        u('pieuvrerit', 480, 250, 230) + coeurs(330, 190) +
+        titre('SKHOUN !', 400, 120, 84, '#E8483F', -5),
+      texte: "«&nbsp;<b>Skhoun</b>&nbsp;! Il fait chaud&nbsp;!&nbsp;» dit Requinou. Plus de <b>brrr</b>, plus de froid."
+    },
+    {
+      scene: () => mer() + bulles(400, 200) +
+        u('baleinerit', 30, 20, 330) +
+        enSousMarin('loulourit', 440, 80, 260) +
+        u('requinourit', 220, 300, 230) + u('pieuvrerit', 440, 330, 190) + u('tortuerit', 10, 330, 200) +
+        coeurs(360, 300) + bulle(420, 20, 'Yallah, tous ensemble !', 330),
+      texte: "Baleinette, Loulou et Tata arrivent. «&nbsp;<b>Yallah</b>, un gros câlin&nbsp;!&nbsp;» «&nbsp;<b>Mezyan</b>&nbsp;! <b>Choukran bzaf</b>, Poulpy&nbsp;!&nbsp;»"
+    }
+  ]
+});
+</script>
+</body>
+</html>

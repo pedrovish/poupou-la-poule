@@ -36,5 +36,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°15 : Maniq le mannequin de traits (cercle, ovale, quatre traits ; ici en plein saut)
   maniq: 1,
   // n°16 : Cadrin, la fenêtre de carton vivante
-  cadrin: 1
+  cadrin: 1,
+  // n°17 : la pomme de pin du jardin de Mamie, Pignon la pomme de pin de travers (content, qui rit)
+  pommedepin: 1.4, pignon: 200 / 160, pignonrit: 200 / 160
 });

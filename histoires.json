@@ -1553,5 +1553,17 @@
     "planche": "/assets/enfants/neil.svg",
     "neige": true,
     "date": "2026-12-22"
+  },
+  {
+    "enfant": "lina",
+    "numero": 17,
+    "titre": "Mila et la pomme de pin de travers",
+    "resume": "Tilou n’ose plus dessiner : sa pomme de pin est ratée ! Mamie Lavande lui apprend le contour aveugle : regarder la vraie pomme de pin, jamais la feuille. Le dessin tout de travers va-t-il prendre vie ?",
+    "fichier": "/histoires/lina/17-la-pomme-de-pin-de-travers.html",
+    "couleur": "#EADCF7",
+    "objet": "pignon",
+    "planche": "/assets/enfants/lina.svg",
+    "date": "2026-12-22",
+    "neige": true
   }
 ]

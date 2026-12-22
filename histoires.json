@@ -1541,5 +1541,17 @@
     "planche": "/assets/enfants/axel.svg",
     "mer": true,
     "date": "2026-12-22"
+  },
+  {
+    "enfant": "neil",
+    "numero": 17,
+    "titre": "Pablo et le ballon de glace",
+    "resume": "Un ballon qui brille… mais il est CARRÉ ! Il ne roule pas, il glisse de travers et fait très mal à la tête. Comment jouer au foot avec un glaçon à coins ?",
+    "fichier": "/histoires/neil/17-le-ballon-de-glace.html",
+    "couleur": "#DDF0FF",
+    "objet": "ballonglace",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true,
+    "date": "2026-12-22"
   }
 ]

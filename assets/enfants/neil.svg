@@ -1510,4 +1510,31 @@
     <path d="M200 96 Q184 114 168 104" fill="none" stroke="#E63B3B" stroke-width="2.5" stroke-linecap="round"/>
     <g transform="rotate(-8 205 92)"><rect x="192" y="86" width="24" height="12" rx="6" fill="#FFD43B" stroke="#B38F00" stroke-width="2.5"/><circle cx="210" cy="92" r="2.5" fill="#B38F00"/></g></g>
 </symbol>
+<!-- Ballon de glace (histoire n°17) : le gros glaçon carré, puis aux coins arrondis, puis tout rond -->
+<symbol id="ballonglace" viewBox="0 0 100 100">
+  <ellipse cx="50" cy="96" rx="40" ry="4" fill="#000" opacity=".1"/>
+  <path d="M8 24 L28 8 H94 L74 24Z" fill="#F2FBFF" stroke="#4F8FBF" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M74 24 L94 8 V76 L74 92Z" fill="#B9DDF2" stroke="#4F8FBF" stroke-width="3.5" stroke-linejoin="round"/>
+  <rect x="8" y="24" width="66" height="68" rx="3" fill="#DDF2FF" stroke="#4F8FBF" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M16 34 V56 M16 64 V68" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <path d="M36 14 H70" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M44 52 L52 60 M52 52 L44 60" stroke="#8CC4E6" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="ballonglace2" viewBox="0 0 100 100">
+  <ellipse cx="50" cy="96" rx="38" ry="4" fill="#000" opacity=".1"/>
+  <path d="M32 10 H68 L90 32 V68 L68 90 H32 L10 68 V32Z" fill="#DDF2FF" stroke="#4F8FBF" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M32 10 H68 L90 32 L70 30 H32 L14 34Z" fill="#F2FBFF" opacity=".9"/>
+  <path d="M20 38 V58" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <path d="M40 26 H60" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M44 52 L52 60 M52 52 L44 60" stroke="#8CC4E6" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="ballonglace3" viewBox="0 0 100 100">
+  <ellipse cx="50" cy="96" rx="34" ry="4" fill="#000" opacity=".1"/>
+  <circle cx="50" cy="48" r="42" fill="#E3F6FF" stroke="#4F8FBF" stroke-width="3.5"/>
+  <path d="M50 30 L63 39 L58 55 L42 55 L37 39Z" fill="#AEDBF3" stroke="#4F8FBF" stroke-width="2.5" stroke-linejoin="round"/>
+  <g stroke="#4F8FBF" stroke-width="2.5" stroke-linecap="round"><path d="M50 30 V10 M63 39 L82 32 M58 55 L70 72 M42 55 L30 72 M37 39 L18 32"/></g>
+  <ellipse cx="30" cy="24" rx="9" ry="5" fill="#fff" opacity=".95" transform="rotate(-32 30 24)"/>
+  <path d="M74 60 q6 -8 4 -18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <path transform="translate(82 18)" d="M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5Z" fill="#fff" stroke="#8CC4E6" stroke-width="1.5"/>
+</symbol>
 </svg>

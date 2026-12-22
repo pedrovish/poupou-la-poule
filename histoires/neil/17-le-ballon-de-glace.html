@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pablo et le ballon de glace</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/neil.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la banquise : ciel, icebergs au loin, la mer ('jour' | 'coucher' | 'nuit')
+const banquise = (m = 'jour', derriere = '') => {
+  const nuit = m === 'nuit';
+  const c = m === 'coucher' ? ['#FF9E7A', '#FFE0A8'] : nuit ? ['#0F1A40', '#36508F'] : ['#8FD3FF', '#E4F6FF'];
+  const etoiles = nuit ? `<g fill="#FFF6C8">${[[40, 40], [120, 150], [250, 30], [330, 120], [470, 50], [560, 140], [650, 30], [760, 100], [200, 210], [710, 220]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 2 : 3}"/>`).join('')}</g>` : '';
+  return `<defs><linearGradient id="cielneil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+    `<rect width="800" height="560" fill="url(#cielneil)"/>${etoiles}${derriere}` +
+    `<path d="M-10 322 L60 250 L100 280 L150 230 L220 322Z M520 322 L590 262 L630 290 L700 240 L790 322Z" fill="${nuit ? '#C3D3EE' : '#F4FAFF'}" stroke="${nuit ? '#6E89B5' : '#9CC7E6'}" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M150 230 L170 270 L140 300 M700 240 L690 280 L720 300" fill="none" stroke="${nuit ? '#A3B8DC' : '#C9E2F4'}" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect y="318" width="800" height="44" fill="${nuit ? '#2A5A94' : '#4FA7E0'}"/>` +
+    `<g fill="none" stroke="${nuit ? '#6E9BD0' : '#BFE3F7'}" stroke-width="3" stroke-linecap="round"><path d="M40 334 q12 -6 24 0 M300 340 q12 -6 24 0 M560 332 q12 -6 24 0 M720 344 q12 -6 24 0"/></g>`;
+};
+// la glace (devant la mer)
+const glace = (nuit = false) =>
+  `<path d="M0 356 C160 340 320 360 460 348 C600 336 700 354 800 344 L800 560 L0 560Z" fill="${nuit ? '#D5E1F3' : '#F4FAFF'}" stroke="${nuit ? '#7F9CC6' : '#9CC7E6'}" stroke-width="3"/>` +
+  `<path d="M0 446 C200 426 420 458 800 432 L800 560 L0 560Z" fill="${nuit ? '#C3D3EE' : '#E3F1FB'}"/>` +
+  `<g fill="none" stroke="${nuit ? '#B2C5E4' : '#C9E2F4'}" stroke-width="4" stroke-linecap="round"><path d="M70 400 l30 8 M240 480 l40 -6 M520 400 l36 6 M660 500 l40 -8 M380 520 l30 4"/></g>`;
+// les lignes du terrain peintes sur la glace
+const terrain = () => `<g fill="none" stroke="#7FB8E0" stroke-width="4" opacity=".8"><ellipse cx="400" cy="470" rx="130" ry="34"/><path d="M400 372 L400 560"/></g>`;
+// traits de vitesse (derrière quelqu'un qui file vers la droite)
+const file = (x, y) => `<g stroke="#9CC7E6" stroke-width="6" stroke-linecap="round"><path d="M${x} ${y} h-56 M${x - 14} ${y + 26} h-70 M${x} ${y + 52} h-50"/></g>`;
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const etoiles = pts => pts.map(([x, y, k = 1]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#FFF6B0" stroke="#E0B400" stroke-width="2" stroke-linejoin="round"/>`).join('');
+// pointillés d'une passe
+const passe = (x1, y1, x2, y2, haut = 60) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - haut} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>`;
+// un dessin posé sur la glace : le bas du dessin est en yb
+const RAT = { pablo: 180 / 220, pablorit: 180 / 220, pablotriste: 180 / 220, pablotete: 180 / 220, pim: 160 / 120, pimrit: 160 / 120, pom: 160 / 120, pomrit: 160 / 120, pimgauche: 160 / 120, pomgauche: 160 / 120, pingouinvio: 160 / 120, gustave: 200 / 240, gustavegauche: 200 / 240, boubou: 180 / 150, boubourit: 180 / 150, perle: 160 / 200, perlerit: 160 / 200, perletriste: 160 / 200, lou: 180 / 160, lourit: 180 / 160, loutriste: 180 / 160, tika: 180 / 160, tikarit: 180 / 160, tikagardien: 180 / 160, nanouk: 240 / 160, filourit: 180 / 140, poussin: 130 / 100, poussinrit: 130 / 100 };
+const sol = (id, x, w, yb, o = {}) => u(id, x, yb - (RAT[id] || RAT[id.replace('gauche', '')] || 1) * w, w, o);
+// Pablo qui jongle : le ballon danse au-dessus de son nez (x, yb, largeur)
+const jongle = (x, yb, w, id = 'pablo', hb = 90) => sol(id, x, w, yb) + u('ballonfoot', x + w * .78, yb - RAT[id] * w - w * .2, w * .22);
+// un gros nombre qui monte
+const nombre = (n, x, y, t = 90, c = '#FF8A1F', rot = -4) => titre(n, x, y, t, c, rot);
+// un petit pschitt de neige
+const poudre = (x, y) => `<g fill="#fff" stroke="#9CC7E6" stroke-width="2">${[[0, 0, 7], [26, -16, 5], [-24, -10, 6], [48, 8, 4], [-44, 10, 4]].map(([dx, dy, r]) => `<circle cx="${x + dx}" cy="${y + dy}" r="${r}"/>`).join('')}</g>`;
+const ciel = () => banquise('jour', u('soleil', 80, 30, 80));
+
+// le tableau des scores : Glaçons à gauche, Morses à droite
+const score = (a, b) => `<g><rect x="300" y="16" width="200" height="64" rx="16" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<circle cx="330" cy="48" r="14" fill="#FF8A1F"/><circle cx="470" cy="48" r="14" fill="#8E5BD0"/>` +
+  `<text x="400" y="62" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="40" fill="#6B3A1E">${a} - ${b}</text></g>`;
+const balle = (x, y, w = 56, rot = 0) => u('ballonfoot', x, y, w, { rot });
+// le ballon de glace posé sur la glace : cx = centre, yb = bas
+const bg = (id, cx, yb, w, o = {}) => u(id, cx - w / 2, yb - w, w, o);
+// petits éclats de glace
+const eclats = (x, y) => `<g fill="#fff" stroke="#8CC4E6" stroke-width="2.5" stroke-linejoin="round">${[[0, 0, 9], [30, -20, 7], [-28, -14, 8], [52, 6, 6], [-50, 8, 6]].map(([dx, dy, r]) => `<path transform="translate(${x + dx} ${y + dy}) rotate(${dx})" d="M0 -${r} L${r * .7} 0 L0 ${r} L-${r * .7} 0Z"/>`).join('')}</g>`;
+const ding = (x, y, t = 54) => titre('DING !', x, y, t, '#3F8EDB', -6) + `<g fill="none" stroke="#3F8EDB" stroke-width="4" stroke-linecap="round"><path d="M${x + 90} ${y - 40} l14 -12 M${x + 100} ${y - 14} h18"/></g>`;
+
+lancerHistoire({
+  numero: 17,
+  enfant: 'neil',
+  prenom: 'Neil',
+  sous: 'Une aventure de Pablo le phoque footballeur',
+  titre: "Pablo et le ballon de glace",
+  morale: "Un ballon carré ne roule pas… mais avec de la patience et des amis, on arrondit tous les coins !",
+  couverture: () => ciel() + glace() + terrain() +
+    sol('pablorit', 40, 250, 505) + sol('lourit', 560, 160, 500, { flip: true }) + bg('ballonglace', 400, 505, 150, { rot: -6 }) +
+    eclats(400, 330) + titre('Un ballon carré ?!', 400, 100, 68, '#3F8EDB', -4),
+  fin: () => banquise('coucher', u('soleil', 620, 220, 100)) + glace() +
+    sol('pablorit', 150, 250, 505) + sol('perlerit', 30, 130, 510) + sol('gustavegauche', 560, 210, 510) +
+    bg('ballonglace3', 460, 510, 90) + eclats(460, 400) + ding(330, 130, 60) + coeurs(380, 300) +
+    etoiles([[250, 200, 1], [700, 120, 1.2]]),
+  pages: [
+    {
+      scene: () => ciel() + glace() + terrain() +
+        sol('pablo', 30, 250, 505) + sol('lourit', 560, 170, 500, { flip: true }) + bg('ballonglace', 440, 505, 130) +
+        eclats(440, 370) + bulle(300, 110, 'Regardez, un ballon qui brille !', 330),
+      texte: "Un matin, <b>Lou</b> la loutre arrive en courant, avec quelque chose de lourd dans les pattes. « Regardez ce que j’ai trouvé au bord de la mer : un <b>ballon</b> tout brillant ! »"
+    },
+    {
+      scene: () => ciel() + glace() + terrain() +
+        sol('pablotete', 60, 260, 510) + bg('ballonglace', 560, 505, 170) + sol('lourit', 650, 120, 490, { flip: true }) + quoi(320, 210, 1.2) +
+        titre('Il est CARRÉ !', 400, 90, 64, '#E8553E', -4),
+      texte: "Pablo regarde le ballon de tous les côtés. Il est <b>froid</b>, il brille… et il a des <b>coins</b> ! « C’est un ballon de glace, mais il est carré ! Comment on joue avec ça ? » Lou hausse les épaules : « On essaie ? »"
+    },
+    {
+      scene: () => ciel() + glace() + terrain() + file(330, 470) +
+        sol('pimgauche', 560, 130, 505) + sol('pom', 40, 130, 505) + bg('ballonglace', 300, 505, 100, { rot: 12 }) +
+        titre('KRRRTCH !', 400, 230, 62, '#8E5BD0', -4) + bulle(60, 90, 'Il ne roule pas !', 230),
+      texte: "Premier essai ! Pom pousse le ballon vers Pim. Mais il ne <b>roule</b> pas : il glisse en tournant sur lui-même, <b>KRRRTCH</b>, et il s’arrête tout de travers, à mi-chemin. « Un ballon carré, ça ne sait que glisser ! » rigole Pim."
+    },
+    {
+      scene: () => ciel() + glace() + u('cage', 540, 330, 230) + sol('gustavegauche', 530, 200, 505) + score(0, 0) +
+        sol('boubou', 30, 160, 505) + bg('ballonglace', 400, 510, 80) + file(370, 450) +
+        titre('Tchiiiing…', 360, 240, 56, '#3F8EDB', -5),
+      texte: "Boubou, le petit ours des Morses, tire aussi fort qu’un canon. Mais le ballon de glace ne s’envole pas : il <b>glisse</b>, tout doucement… jusqu’aux pattes de Gustave. « Même pas besoin de bouger ! » dit le gardien, en bâillant."
+    },
+    {
+      scene: () => ciel() + glace() + terrain() +
+        sol('pomgauche', 450, 190, 510) + bg('ballonglace', 250, 505, 130, { rot: -8 }) + sol('pablorit', 30, 150, 500) +
+        titre('AÏE AÏE AÏE !', 280, 130, 66, '#E8553E', -4) + eclats(520, 320),
+      texte: "Pom a une idée : « Une <b>tête</b> ! » Il prend son élan… et <b>BONK</b> ! Le ballon de glace ne bouge pas d’un millimètre. C’est la tête de Pom qui a mal ! « Aïe, aïe, aïe ! J’ai vu des étoiles ! »"
+    },
+    {
+      scene: () => ciel() + glace() + sol('nanouk', 440, 260, 515) + sol('tikarit', 140, 150, 505) + bg('ballonglace', 350, 505, 90) +
+        bulle(70, 110, 'La glace s’use quand elle roule !', 340),
+      texte: "Nanouk l’ours arbitre et Tika la renarde regardent le ballon de près. « La glace est <b>dure</b>, dit Nanouk, mais elle s’use à force de rouler dans la neige. » Tika sourit : « Les coins vont <b>s’arrondir</b> tout seuls ! »"
+    },
+    {
+      scene: () => ciel() + glace() + file(350, 450) + `<g fill="#fff" stroke="#BFD9EC" stroke-width="2">${[[120, 470, 20], [260, 486, 26], [560, 482, 22], [660, 470, 18]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.6}" ry="${r * .5}"/>`).join('')}</g>` +
+        bg('ballonglace2', 420, 500, 120, { rot: 20 }) + sol('pablotete', 110, 210, 510) + sol('perlerit', 560, 120, 505, { flip: true }) + sol('poussinrit', 670, 90, 500, { flip: true }) +
+        titre('Pousse, pousse !', 400, 110, 56, '#FF8A1F', -4) + eclats(430, 360),
+      texte: "Alors, tout le monde <b>pousse</b> le ballon dans la neige : Pablo avec son nez, Perle, Titi… Pousse, pousse, pousse ! Et petit à petit, <b>crac, crac</b>, les coins de glace s’en vont. Le ballon a déjà l’air d’un gros caillou rond."
+    },
+    {
+      scene: () => ciel() + glace() + terrain() + bg('ballonglace3', 520, 495, 120, { rot: -10 }) +
+        sol('poussinrit', 20, 100, 500) + sol('perlerit', 660, 120, 510, { flip: true }) + sol('pablorit', 190, 240, 515) + eclats(520, 360) +
+        titre('Frotti frotta !', 400, 110, 58, '#3F8EDB', -4),
+      texte: "Il reste encore quelques bosses. Perle et Titi frottent le ballon avec leurs écharpes : <b>frotti, frotta</b> ! Pablo le fait rouler du bout du nez. Et soudain… le ballon est <b>tout rond</b>, brillant comme un soleil d’hiver !"
+    },
+    {
+      scene: () => ciel() + glace() + terrain() + score(1, 1) + vent(60, 120, .8) +
+        file(300, 445) + sol('pablotete', 150, 230, 515) + bg('ballonglace3', 380, 500, 80) +
+        sol('boubou', 540, 150, 505, { flip: true }) + sol('pim', 420, 100, 490) +
+        titre('ZIOUM !', 280, 250, 60, '#FF8A1F', -6),
+      texte: "Le grand match peut commencer ! Le ballon de glace roule <b>enfin</b>, droit comme une flèche. Pablo glisse sur le ventre et fait un <b>dribble</b> : il fait danser le ballon devant Boubou, à gauche, à droite, <b>ZIOUM</b> ! 1 à 1 pour le moment."
+    },
+    {
+      scene: () => ciel() + glace() + score(2, 1) + u('cage', 540, 320, 240) + sol('gustavegauche', 520, 200, 500) +
+        passe(190, 470, 400, 400, 80) + bg('ballonglace3', 650, 360, 60, { rot: 30 }) + sol('pomgauche', 330, 130, 505) + sol('pablo', 30, 200, 510) +
+        ding(300, 170, 80) + confettis(14),
+      texte: "Passe décisive de Pom ! Pablo saute et frappe de la <b>tête</b> : <b>DING !</b> Le ballon de glace sonne comme une clochette, et il entre dans le but ! 2 à 1 ! Gustave serre la nageoire de Pablo : « Bravo ! Un ballon qui sonne… c’est <b>magique</b> ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

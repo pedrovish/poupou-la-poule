@@ -15,5 +15,6 @@ ajouterPlanche('/assets/enfants/neil.svg', {
   bulleeveil: 400 / 800, bullerit: 400 / 800, bulletriste: 400 / 800, bulledort: 400 / 800, ilebulle: 400 / 800, ileronfle: 400 / 400, queuebulle: 280 / 310, queuegardienne: 300 / 360, tetebulle: 260 / 300, tetebulledort: 260 / 300, tetebullerit: 260 / 300, tetebullesouffle: 260 / 330, geyser: 320 / 200,
   narcisse: 240 / 270, narcisserit: 240 / 270, narcissetriste: 240 / 270, narcissebonnet: 240 / 270, narcissebonnetdoute: 240 / 270, narcissesapin: 340 / 270, defense: 200 / 70, bonnetnoel: 90 / 70, ballonplat: 56 / 100, iceberg: 300 / 220,
   pomneige: 160 / 120,
-  pabloarbitre: 180 / 220, pabloarbitrerit: 180 / 220, pabloarbitredoute: 180 / 220, pabloarbitresiffle: 180 / 220
+  pabloarbitre: 180 / 220, pabloarbitrerit: 180 / 220, pabloarbitredoute: 180 / 220, pabloarbitresiffle: 180 / 220,
+  ballonglace: 1, ballonglace2: 1, ballonglace3: 1
 });

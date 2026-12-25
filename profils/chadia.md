@@ -30,6 +30,8 @@ Dessins du n°45 : `nuagedoudoudort` (Doudou qui dort et ronfle), `ailespoule` (
 Dessins du n°43 : `paillettebabouches` / `pailletteritbabouches` (Paillette en babouches roses, elle les garde pour danser), `baguettemagique`, `lustre` / `lustrebananes` (lustre du château), `banane`, `brioche`. Salle de bal du château : fonction `salle(soir)` dans l’histoire n°43.
 Autres dessins de la planche : `guimauve`, `guimauveblanche`, `mouchoir`, `licorneneige` (licorne de neige) ; mer : `poissonrose`, `poissonturquoise`, `echarpelongue`, `morceaux` (bouts de tricot), `noeudgeant` (gros nœud de laine), `corail`, `algues`, `rocher`, `etoilemer`. Fond de mer : fonction `mer(nuit)` dans l’histoire n°41.
 
+Dessins du n°56 (Poupou et la bûche qui roulait, Noël) : `buche` (bûche de Noël au houx, dans `personnages.svg`) et `buchenneige` (la bûche devenue grosse boule de neige, bout brun visible). Histoire de Poupou : elle croit que c’est du bois et la pousse ; rien de nouveau dans la liste des personnages.
+
 ## Monde de Poupou
 ## Personnages (garder leur caractère d'une histoire à l'autre)
 - **Poupou** (`poupou`) : petite poule rousse au foulard bleu à pois, très curieuse, courageuse, gentille.

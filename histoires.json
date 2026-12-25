@@ -1576,5 +1576,16 @@
     "objet": "chaussures",
     "planche": "/assets/enfants/yazan.svg",
     "date": "2026-12-22"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 56,
+    "titre": "Poupou et la bûche qui roulait",
+    "resume": "ROULE ROULE ! Poupou croit que la bûche de Noël est un morceau de bois… et la pousse. Caramel saute, Coin-Coin se met à courir dessus, et la bûche devient une énorme boule de neige ! Que va dire Papi Hamid ?",
+    "date": "2026-12-25",
+    "fichier": "/histoires/56-la-buche-qui-roulait.html",
+    "couleur": "#DDF0FF",
+    "objet": "buche",
+    "neige": true
   }
 ]

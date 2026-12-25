@@ -70,7 +70,7 @@
     paquetrouge: 106 / 100, paquetjaune: 106 / 100, paquetvert: 106 / 100, rouleauxcadeau: 100 / 200, papierderoule: 104 / 280, scotch: 80 / 90, paquetbalai: 206 / 82, paquetbotte: 122 / 104,
     paquetseau: 126 / 120, paquetfauteuil: 216 / 240, cochonpaquet: 128 / 142, margueritecadeau: 240 / 300, paquetcanard: 152 / 150, paquetcarton: 142 / 150, paquetsapin: 260 / 200,
     paquetbrouette: 136 / 240, grangecadeau: 262 / 260, boutspapier: 84 / 240, paquetpatch: 106 / 100, paquetpatchbleu: 106 / 100, paquetpatchor: 106 / 100, paquetvide: 120 / 120,
-    pelle: 200 / 80, tasneige: 220 / 320, igloo: 180 / 300, caramelenneige: 180 / 220, coincoinenneige: 1, margueriteenneige: 240 / 300, poupouenneige: 1,
+    buche: 110 / 240, buchenneige: 150 / 260, pelle: 200 / 80, tasneige: 220 / 320, igloo: 180 / 300, caramelenneige: 180 / 220, coincoinenneige: 1, margueriteenneige: 240 / 300, poupouenneige: 1,
     rayons: 1, lampetorche: 0.5
   };
 

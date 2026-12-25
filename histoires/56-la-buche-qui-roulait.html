@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et la bûche qui roulait</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le chapeau de Papi Hamid sur sa tête
+const papi = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('chapeau', o.flip ? x + w - 0.093 * w - 0.81 * w : x + 0.093 * w, y - 0.133 * w, 0.81 * w, o.rot ? { rot: o.rot } : {});
+// des traits de surprise autour d'une tête
+const surprise = (x, y) => `<g stroke="#E8553E" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} l-10 -22 M${x + 22} ${y - 6} l0 -24 M${x + 44} ${y} l10 -22"/></g>`;
+// les collines toutes blanches de neige (par-dessus le décor)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>` +
+  `<g fill="#C9DDEE"><ellipse cx="120" cy="490" rx="40" ry="5"/><ellipse cx="420" cy="520" rx="56" ry="6"/><ellipse cx="680" cy="480" rx="44" ry="5"/></g>`;
+// des flocons qui tombent
+const flocons = (n = 22, gros = true) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 330 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  if (gros) s += u('flocon', 40, 230, 30, { rot: 10 }) + u('flocon', 330, 170, 26) + u('flocon', 720, 250, 28, { rot: 20 });
+  return s;
+};
+// la petite maison de Papi Hamid, avec de la neige sur le toit
+const maison = (x, y, k = 1, allumee = false) => {
+  const v = allumee ? '#FFE27A' : '#BFE6FF';
+  return `<g transform="translate(${x} ${y}) scale(${k})">` +
+    (allumee ? '<circle cx="64" cy="128" r="60" fill="#FFE27A" opacity=".25"/><circle cx="150" cy="128" r="50" fill="#FFE27A" opacity=".2"/>' : '') +
+    '<rect x="10" y="80" width="190" height="130" rx="8" fill="#F3E2C3" stroke="#6B3A1E" stroke-width="5"/>' +
+    '<path d="M0 92 L105 14 L210 92Z" fill="#B5503A" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M-2 92 L105 12 L212 92 C200 100 192 88 180 90 L105 34 L30 90 C18 88 10 100 -2 92Z" fill="#fff" stroke="#C9DDEE" stroke-width="3" stroke-linejoin="round"/>' +
+    '<rect x="150" y="22" width="24" height="44" fill="#B5793F" stroke="#6B3A1E" stroke-width="4"/><path d="M146 22 C150 10 174 10 178 22Z" fill="#fff" stroke="#C9DDEE" stroke-width="3"/>' +
+    `<rect x="36" y="104" width="54" height="46" rx="6" fill="${v}" stroke="#6B3A1E" stroke-width="5"/><path d="M63 104 V150 M36 127 H90" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<rect x="124" y="104" width="54" height="46" rx="6" fill="${v}" stroke="#6B3A1E" stroke-width="5"/><path d="M151 104 V150 M124 127 H178" stroke="#6B3A1E" stroke-width="4"/>` +
+    '<rect x="88" y="150" width="40" height="60" rx="6" fill="#8A5A33" stroke="#6B3A1E" stroke-width="4"/><circle cx="120" cy="182" r="3.5" fill="#FFD43B"/>' +
+    '</g>';
+};
+
+const fond = (m = 'jour') => decor(m) + neige();
+const lignes = (x, y) => `<g stroke="#8E5BD0" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y} h-40 M${x + 8} ${y + 22} h-50 M${x} ${y + 44} h-36"/></g>`;
+lancerHistoire({
+  numero: 56,
+  titre: "Poupou et la bûche qui roulait",
+  morale: "Avant de pousser quelque chose qu’on ne connaît pas, on demande d’abord à Papi. Et un gâteau qui roule, ça se partage avec les oiseaux !",
+  couverture: () => fond() + flocons(14, false) + u('poupououps', 90, 360, 140) + lignes(380, 400) +
+    u('buche', 400, 410, 220, { rot: 8 }) + u('coincoin', 520, 330, 70) +
+    titre('ROULE ROULE !', 400, 110, 70, '#E8553E', -4),
+  fin: () => decor('nuit', u('lune', 640, 40, 70)) + neige() + flocons(12, false) +
+    u('table', 280, 330, 240) + u('buche', 300, 300, 200) + u('etoile', 380, 240, 40) +
+    u('poupou', 90, 380, 120) + u('caramel', 560, 390, 150, { flip: true }) + u('coincoin', 200, 450, 60) +
+    titre('Joyeux Noël, la ferme !', 400, 110, 50, '#FFD43B', -3),
+  pages: [
+    {
+      scene: () => fond() + flocons(14, false) + maison(20, 140, 0.8) +
+        u('table', 400, 340, 230) + u('buche', 410, 300, 200) +
+        papi('hamid', 250, 230, 130) + u('poupou', 640, 400, 120, { flip: true }) +
+        bulle(250, 60, 'Ce soir, la bûche de Noël !', 330),
+      texte: "C’est <b>Noël</b> ! Papi Hamid pose sur la table dehors une <b>belle bûche</b> toute brune, avec du houx. « Elle refroidit un peu, dit-il. Ce soir, on la mangera <b>tous ensemble</b>. » Poupou regarde, bien <b>étonnée</b>."
+    },
+    {
+      scene: () => fond() + flocons(10, false) + u('table', 400, 340, 230) + u('buche', 410, 300, 200) +
+        u('poupou', 160, 380, 160) +
+        bulle(30, 80, 'Une bûche, ça roule, non ?', 330) + titre('Hmm…', 520, 250, 46, '#8E5BD0', 5),
+      texte: "« Une <b>bûche</b>, pense Poupou, c’est un morceau de <b>bois</b>. Et un morceau de bois, ça <b>roule</b> ! Je vais juste regarder… <b>un tout petit peu</b>. » Elle pose son aile sur la bûche. <b>Oh oh…</b>"
+    },
+    {
+      scene: () => fond() + flocons(12, false) + u('poupoulance', 70, 360, 150) +
+        u('buche', 330, 330, 220, { rot: 12 }) + lignes(300, 360) + titre('ROULE ROULE !', 480, 130, 60, '#E8553E', -4) + u('arbrenu', 640, 160, 130),
+      texte: "Poupou <b>pousse</b>, juste un peu. Et la bûche se met à <b>rouler</b>, rouler, rouler ! Elle descend la <b>petite pente</b>, de plus en plus vite. « Oh non ! Reviens, bûche ! » crie Poupou en courant derrière."
+    },
+    {
+      scene: () => fond() + flocons(8, false) + u('caramelsurpris', 330, 330, 180) + u('buche', 70, 420, 200, { rot: 10 }) + lignes(40, 440) +
+        titre('HOP !', 600, 200, 60, '#8E5BD0', 5) + bulle(520, 70, 'Une bûche qui roule !', 270),
+      texte: "Devant, <b>Caramel</b> se promène. Il entend <b>rrrrouuuule</b> derrière lui. Il se retourne, il voit la bûche arriver, et il fait un <b>énorme saut</b>. <b>HOP !</b> La bûche passe juste sous ses petites pattes."
+    },
+    {
+      scene: () => fond() + flocons(8, false) + u('buche', 270, 400, 240, { rot: 6 }) + u('coincoin', 350, 325, 85) + lignes(250, 430) +
+        u('poupououps', 40, 380, 130) + titre('Coin-Coin ?!', 560, 150, 50, '#3F8EDB', -4),
+      texte: "Mais voilà <b>Coin-Coin</b> ! Le petit canard saute dessus, juste pour voir. Il court sur la bûche, <b>tip tip tip tip</b>, pour ne pas tomber ! « <b>Coin-coin-coin !</b> » Poupou court toujours derrière."
+    },
+    {
+      scene: () => fond() + flocons(8, false) + u('margueritesurprise', 380, 230, 300) + u('buche', 80, 440, 220, { rot: 8 }) + lignes(60, 470) +
+        bulle(30, 60, 'Meuh ! Pas sur mes pattes !', 330),
+      texte: "Puis la bûche arrive près de <b>Marguerite</b>, qui rêvait tranquillement. <b>Meuh !</b> La vache écarte les pattes, et la bûche passe <b>juste en dessous</b>, comme dans un petit tunnel."
+    },
+    {
+      scene: () => fond() + flocons(10, false) + u('barriere', 560, 380, 240) + u('buchenneige', 220, 320, 330) +
+        u('poupououps', 40, 400, 140) + u('coincoinneige', 600, 440, 60) + titre('FLOUMP !', 400, 110, 70, '#3F8EDB', -4),
+      texte: "Dans la <b>neige</b>, la bûche grossit, grossit : elle ramasse <b>toute la neige</b> en roulant ! <b>FLOUMP !</b> Elle s’arrête contre la barrière, devenue une énorme <b>boule blanche</b>. Poupou arrive, toute essoufflée."
+    },
+    {
+      scene: () => fond() + flocons(8, false) + u('buchenneige', 300, 320, 330) + u('poupouchoco', 70, 380, 150) + u('coincoin', 560, 450, 60) +
+        bulle(30, 60, 'Mmm ! Ça sent le chocolat !', 330) + titre('Mmm…', 600, 250, 44, '#8E5BD0', 6),
+      texte: "Poupou <b>gratte</b> la neige avec son aile. Dessous, c’est <b>brun</b> et ça sent le <b>chocolat</b> ! Elle goûte un tout petit bout. « Mmm ! Mais… mais c’est un <b>gâteau</b> ! Pas du bois du tout ! » Elle a du chocolat plein le bec."
+    },
+    {
+      scene: () => fond() + flocons(8, false) + u('buchenneige', 340, 330, 300) + papi('hamidsurpris', 90, 250, 150) +
+        u('poupououps', 240, 420, 110, { flip: true }) + u('caramel', 640, 410, 120, { flip: true }) +
+        bulle(20, 50, 'Pardon, Papi ! Je croyais que c’était du bois.', 560),
+      texte: "Papi Hamid arrive en courant. « Ma <b>bûche</b> ! » Poupou baisse la tête : « <b>Pardon</b>, Papi. Je croyais que c’était du bois, alors j’ai poussé. » Papi la regarde… et se met à <b>rire</b> : « Une bûche de <b>Noël</b> n’est pas en bois, petite poule ! »"
+    },
+    {
+      scene: () => fond() + flocons(8, false) + u('buchenneige', 260, 320, 300) + u('mesange', 250, 300, 60) + u('rougegorge', 480, 310, 62, { flip: true }) + u('mesange', 380, 270, 55) +
+        papi('hamid', 60, 250, 140) + u('poupourit', 600, 400, 130, { flip: true }) + bulle(30, 40, 'Les oiseaux se régalent !', 330),
+      texte: "« Cette bûche-là, dit Papi, on la donne aux <b>oiseaux</b>. Ils auront un festin de <b>Noël</b> ! » Les mésanges et le rouge-gorge picorent les miettes, <b>pic pic pic</b>. « Et ce soir, ajoute Papi, on en <b>refait une</b>, toi et moi, ensemble ! »"
+    },
+    {
+      scene: () => fond() + u('grange', 0, 160, 200) + u('table', 260, 330, 250) + u('buche', 280, 295, 210) + u('etoile', 380, 235, 36) +
+        u('poupou', 100, 390, 120) + u('caramel', 560, 400, 150, { flip: true }) + u('coincoin', 540, 470, 56) +
+        papi('hamid', 620, 230, 120, { flip: true }) + confettis(14) + bulle(120, 40, 'Elle est parfaite !', 280),
+      texte: "Le soir, une <b>nouvelle bûche</b> brille sur la table, avec une petite étoile dessus. Poupou a <b>beaucoup aidé</b> : pas une seule poussée ! Tout le monde en mange une grosse part. « Joyeux <b>Noël</b> ! » dit Papi. « <b>Cot cot</b> ! » dit Poupou, la bouche pleine de chocolat."
+    }
+  ]
+});
+</script>
+</body>
+</html>

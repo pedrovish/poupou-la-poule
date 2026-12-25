@@ -48,6 +48,9 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Tchina** — orange(s), le fruit (n°16)
 - **Sghira** — petite (n°16 : la voiture est sghira)
 - **Skhoun** — chaud (n°17 : « Skhoun ! Il fait chaud ! » dit Requinou dans les bras de Poulpy)
+- **Hzin / Hzina** — triste (n°18 : « Ana hzin… » dit Requinou)
+- **Njma** — étoile (n°18 : « Njma ! L’étoile ! »)
+- **Mabrouk !** — félicitations, joyeuse fête (n°18 : « Mabrouk, Requinou ! »)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -107,3 +110,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 15. Dédé a perdu son BIP BIP — Dédé la dépanneuse ne fait plus qu’un tout petit « bip… » (Loulou triste) ; Pimpon (PIN-PON) et Tchoutchou (TCHOU TCHOU) essaient, « Lla ! » ; « Smaâ ! » Loulou entend « pi pi pi » : un petit crabe dormait sur le klaxon (« Chouf ! ») ; HOP, il saute, BIP BIP BIP, « Mezyan, Dédé ! », « Choukran bzaf ».
 16. Tatou le tracteur et les oranges — la charrette d’oranges pour Baba Loup est trop lourde (« tqil ») ; Loulou tire (HNNN !), la petite voiture n’y arrive pas ; Tatou le tracteur (TOUK TOUK TOUK !) la tire jusqu’en haut de la colline (« Zid ! ») ; une orange pour chacun (« Bnin ! »).
 17. Brrr, Requinou a froid ! — l’eau est glacée, Requinou grelotte (« L-bard… ») ; Loulou arrive en sous-marin (« Chouf, tu trembles ! »), le crabe fait guili guili (ça ne suffit pas), la carapace de Tata est trop dure (« Lla ! ») ; Poulpy enroule ses grands bras tout doux autour de lui : « Skhoun ! », puis gros câlin avec Baleinette, Loulou et Tata (« Yallah ! », « Mezyan ! »). Fonctions `brrr()` (frissons) et `entoure()` (bras de Poulpy qui entourent un ami) dans l’histoire n°17.
+18. Noël sous la mer — Requinou est hzin : pas de sapin sous la mer ; Loulou (sous-marin) a l’idée d’une grande algue ; Tata apporte des coquillages, Requinou des étoiles de mer (tic tic) ; il manque la grande étoile tout en haut : PLOUF ! HOP ! Didi le dauphin la pose avec son nez ; le sapin des mers brille (« Njma ! Zwina ! »), « Mabrouk, Requinou ! », câlin. Fonctions `algueSapin(x, w)`, `deco(x, g, w)`, `lueur(cx, cy, r)` dans l’histoire n°18 (mettre `mer: true`).

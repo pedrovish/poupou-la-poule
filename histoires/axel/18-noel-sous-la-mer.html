@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noël sous la mer</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le fond de la mer : eau bleue, rayons de soleil, sable, algues
+const mer = (algues = true) =>
+  `<defs><linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD6F7"/><stop offset="1" stop-color="#2F8FCF"/></linearGradient></defs>` +
+  `<rect width="800" height="560" fill="url(#eau)"/>` +
+  `<g fill="#fff" opacity=".13"><path d="M120 0 h70 L120 420 h-40Z"/><path d="M380 0 h60 L420 420 h-50Z"/><path d="M640 0 h70 L740 420 h-50Z"/></g>` +
+  `<path d="M0 0 h800 v14 q-50 12 -100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0Z" fill="#B8ECFF" opacity=".7"/>` +
+  (algues ? u('algue', 18, 300, 70) + u('algue', 730, 320, 60) : '') +
+  `<path d="M0 448 C180 420 380 458 560 436 C660 424 740 434 800 426 L800 560 L0 560Z" fill="#F4D99B" stroke="#D9B86E" stroke-width="3"/>` +
+  `<g fill="#E3C27F"><circle cx="90" cy="500" r="5"/><circle cx="260" cy="520" r="4"/><circle cx="430" cy="505" r="5"/><circle cx="610" cy="525" r="4"/><circle cx="720" cy="490" r="5"/></g>`;
+// des bulles qui montent
+const bulles = (x, y, k = 1) => `<g fill="#E8F9FF" fill-opacity=".55" stroke="#fff" stroke-width="2.5">` +
+  `<circle cx="${x}" cy="${y}" r="${9 * k}"/><circle cx="${x + 14 * k}" cy="${y - 26 * k}" r="${6 * k}"/><circle cx="${x + 2 * k}" cy="${y - 50 * k}" r="${11 * k}"/><circle cx="${x + 18 * k}" cy="${y - 78 * k}" r="${5 * k}"/></g>`;
+// Loulou assis dans son petit sous-marin (id du visage de Loulou)
+const enSousMarin = (id, x, y, w, o = {}) => o.flip
+  ? u(id, x + w - 0.1885 * w - 0.46 * w, y + 0.069 * w, 0.46 * w, { flip: true }) + u('sousmarin', x, y, w, o)
+  : u(id, x + 0.1885 * w, y + 0.069 * w, 0.46 * w) + u('sousmarin', x, y, w, o);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+
+// des petits traits de frisson autour de Requinou
+const brrr = (x, y, k = 1) => `<g fill="none" stroke="#fff" stroke-width="${5 * k}" stroke-linecap="round"><path d="M${x} ${y} l-${14 * k} -${10 * k} l${14 * k} -${10 * k} l-${14 * k} -${10 * k}"/><path d="M${x + 150 * k} ${y + 6 * k} l${14 * k} -${10 * k} l-${14 * k} -${10 * k} l${14 * k} -${10 * k}"/></g>`;
+// un grand bras de Poulpy qui entoure : arc du point (x1, y1) au point (x2, y2) en passant par le bas (creux h)
+const entoure = (x1, y1, x2, y2, h) => { const d = `M${x1} ${y1} C${x1 + 20} ${y1 + h} ${x2 - 20} ${y2 + h} ${x2} ${y2}`;
+  return `<path d="${d}" fill="none" stroke="#4A3A30" stroke-width="24" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#B98AE6" stroke-width="17" stroke-linecap="round"/>`; };
+// le sapin des mers : une grande algue verte, plantée dans le sable (x = gauche, w = largeur)
+const algueSapin = (x, w = 130, g = 470) => u('algue', x, g - 2.5 * w, w);
+const deco = (x, g, w) => {
+  const h = 2.5 * w, cx = x + w / 2, top = g - h;
+  return u('etoiledemer', cx - 50, top + h * 0.45, 40) + u('coquillage', cx + 12, top + h * 0.3, 40) +
+    u('etoiledemer', cx + 8, top + h * 0.62, 36, { rot: 15 }) + u('coquillage', cx - 56, top + h * 0.75, 38);
+};
+const lueur = (cx, cy, r = 90) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFE27A" opacity=".28"/><circle cx="${cx}" cy="${cy}" r="${r * 0.5}" fill="#FFE27A" opacity=".35"/>`;
+lancerHistoire({
+  numero: 18,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Noël sous la mer",
+  morale: "Un ami triste, une idée, et tout le monde brille&nbsp;! <b>Mabrouk</b>, Requinou. <b>Choukran bzaf</b>, tout le monde&nbsp;!",
+  couverture: () => mer(false) + bulles(100, 330, 0.8) + bulles(720, 300, 0.7) + lueur(400, 250, 140) +
+    algueSapin(335, 130) + deco(335, 470, 130) + u('etoilenoel', 360, 70, 80) +
+    u('requinourit', 20, 280, 260) + enSousMarin('loulourit', 520, 280, 260) +
+    titre('MABROUK !', 400, 80, 70, '#FFD43B', -4),
+  fin: () => mer(false) + bulles(80, 330, 0.8) + lueur(400, 250, 160) +
+    algueSapin(335, 130) + deco(335, 470, 130) + u('etoilenoel', 360, 70, 80) +
+    u('tortuerit', 10, 290, 220) + u('requinourit', 230, 300, 120) + u('dauphinrit', 560, 300, 200, { flip: true }) +
+    coeurs(130, 250) + bulle(450, 20, 'Bonne nuit, tout le monde !', 330),
+  pages: [
+    {
+      scene: () => mer() + bulles(120, 330, 0.8) + u('requinoutriste', 240, 220, 340) +
+        titre('Hzin…', 400, 120, 80, '#3F8EDB', -5),
+      texte: "Requinou est triste. «&nbsp;Ana <b>hzin</b>… Il n’y a pas de sapin sous la mer.&nbsp;»"
+    },
+    {
+      scene: () => mer(false) + bulles(700, 330, 0.7) + algueSapin(420, 130) +
+        enSousMarin('loulou', 20, 250, 320) + bulle(30, 60, 'Chouf ! Une grande algue !', 330),
+      texte: "Loulou arrive. «&nbsp;<b>Chouf</b>&nbsp;! Une grande algue&nbsp;! Ce sera notre sapin&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer(false) + bulles(80, 330, 0.8) + algueSapin(330, 130) +
+        u('tortue', 20, 280, 260) + u('requinou', 600, 300, 190, { flip: true }) +
+        u('etoiledemer', 410, 230, 44) + u('coquillage', 330, 300, 44) +
+        titre('Tic tic !', 400, 90, 60, '#E8483F', -4),
+      texte: "Tata apporte des coquillages. Requinou, des étoiles de mer. On décore l’algue, <b>tic tic</b>&nbsp;!"
+    },
+    {
+      scene: () => mer(false) + bulles(90, 330, 0.8) + algueSapin(330, 130) + deco(330, 470, 130) +
+        u('requinou', 10, 300, 200) + u('tortue', 600, 300, 190, { flip: true }) +
+        bulle(30, 20, 'Il manque la grande étoile !', 360),
+      texte: "Presque fini&nbsp;! Mais la <b>grande étoile</b> doit aller tout en haut. Qui peut&nbsp;?"
+    },
+    {
+      scene: () => mer(false) + algueSapin(330, 130) + deco(330, 470, 130) +
+        u('dauphin', 480, 30, 260, { rot: -20 }) + u('etoilenoel', 450, 20, 60) +
+        titre('PLOUF ! HOP !', 220, 120, 62, '#E8483F', -5),
+      texte: "<b>PLOUF&nbsp;! HOP&nbsp;!</b> C’est <b>Didi</b> le dauphin. Il saute, et pose l’étoile avec son nez."
+    },
+    {
+      scene: () => mer(false) + lueur(400, 240, 170) + bulles(90, 330, 0.8) + bulles(700, 330, 0.8) +
+        algueSapin(335, 130) + deco(335, 470, 130) + u('etoilenoel', 360, 70, 80) +
+        u('requinourit', 20, 300, 230) + enSousMarin('loulourit', 540, 290, 240) +
+        titre('Njma !', 400, 70, 66, '#FFD43B', -4),
+      texte: "Oh&nbsp;! Le sapin brille dans la nuit. «&nbsp;<b>Njma</b>&nbsp;! L’étoile&nbsp;! <b>Zwina</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer(false) + lueur(400, 240, 150) + algueSapin(335, 130) + deco(335, 470, 130) + u('etoilenoel', 360, 70, 80) +
+        u('requinourit', -20, 300, 190) + u('tortuerit', 150, 350, 140) + u('dauphinrit', 560, 300, 210, { flip: true }) +
+        coeurs(140, 250) + bulle(30, 20, 'Mabrouk, Requinou !', 300),
+      texte: "«&nbsp;<b>Mabrouk</b>, Requinou&nbsp;!&nbsp;» Plus de <b>hzin</b>. Un gros câlin sous le sapin des mers. <b>Choukran bzaf</b>&nbsp;!"
+    }
+  ]
+});
+</script>
+</body>
+</html>

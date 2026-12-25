@@ -1598,5 +1598,17 @@
     "couleur": "#DDEBFF",
     "objet": "cadeau",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "axel",
+    "numero": 18,
+    "titre": "Noël sous la mer",
+    "resume": "Hzin… Requinou est triste : il n’y a pas de sapin sous la mer ! Loulou a une idée : une grande algue, des coquillages, des étoiles de mer… et Didi le dauphin pose la grande étoile. Njma ! Zwina !",
+    "date": "2026-12-25",
+    "fichier": "/histoires/axel/18-noel-sous-la-mer.html",
+    "couleur": "#BFE6FF",
+    "objet": "etoilenoel",
+    "planche": "/assets/enfants/axel.svg",
+    "mer": true
   }
 ]

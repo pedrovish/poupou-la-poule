@@ -1634,5 +1634,17 @@
     "objet": "brillo",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 18,
+    "titre": "Un paquet pour Nono !",
+    "resume": "Oh ! Un paquet ! Secoue, secoue : tchik tchik ! Crrrr, le papier… Oh ! Un camion ! Vroum, vroum, merci !",
+    "date": "2026-12-25",
+    "fichier": "/histoires/yazan/18-un-paquet-pour-nono.html",
+    "couleur": "#FFE0D6",
+    "objet": "paquetrouge",
+    "planche": "/assets/enfants/yazan.svg",
+    "planche_objet": "/assets/personnages.svg"
   }
 ]

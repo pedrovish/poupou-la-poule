@@ -1587,5 +1587,16 @@
     "couleur": "#DDF0FF",
     "objet": "buche",
     "neige": true
+  },
+  {
+    "enfant": "bahia",
+    "numero": 19,
+    "titre": "Mimi et le cadeau de Pingo",
+    "resume": "Toc toc toc ! C’est Noël et Pingo glisse jusqu’à la maison avec un grand cadeau bleu. Mimi ouvre la boîte… elle est vide ? Non : le plus beau cadeau, c’est un gros câlin !",
+    "date": "2026-12-25",
+    "fichier": "/histoires/bahia/19-le-cadeau-de-pingo.html",
+    "couleur": "#DDEBFF",
+    "objet": "cadeau",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

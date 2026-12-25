@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le cadeau de Pingo</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.97, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Mimi avec ses calques (écharpe, neige…) : { avec: ['mimiecharpe'] }
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+const bobo = (id, x, g, w, o = {}) => pose(id, x, g, w, 0.9, 0.96, o);
+const piou = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.95, o);
+const doudou = (x, g, w, o = {}) => pose('doudou', x, g, w, 1.2, 0.97, o);
+// le jardin tout blanc de neige
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>` +
+  `<g fill="#C9DDEE"><ellipse cx="120" cy="490" rx="40" ry="5"/><ellipse cx="420" cy="530" rx="56" ry="6"/><ellipse cx="680" cy="480" rx="44" ry="5"/></g>`;
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+// le salon tout chaud : mur pêche, fenêtre ronde avec la neige dehors, plancher et tapis
+const salon = (o = {}) => {
+  const nuit = o.nuit, [fx, fy, r] = o.fenetre || [650, 135, 88];
+  let sol = '', motifs = '';
+  for (let y = 446; y < 560; y += 38) sol += `<path d="M0 ${y} H800"/>`;
+  for (let i = 0; i < 12; i++) sol += `<path d="M${(i * 137) % 800} ${408 + (i % 4) * 38} v38"/>`;
+  for (let l = 0; l < 4; l++) for (let x = l % 2 ? 100 : 40; x < 800; x += 120)
+    motifs += `<circle cx="${x}" cy="${50 + l * 96}" r="8"/>`;
+  const dehors = [[-0.6, -0.4], [-0.2, -0.65], [0.3, -0.5], [0.6, -0.15], [-0.45, 0.05], [0.1, -0.1]]
+    .map(([a, b]) => `<circle cx="${fx + a * r}" cy="${fy + b * r}" r="5" fill="#fff"/>`).join('');
+  return `<rect width="800" height="560" fill="${nuit ? '#E9B99A' : '#FFE3CF'}"/><g fill="${nuit ? '#E0A986' : '#FFD2B4'}">${motifs}</g>` +
+    `<defs><linearGradient id="cielneige" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nuit ? '#1E2A5A' : '#9CCBEB'}"/><stop offset="1" stop-color="${nuit ? '#4A5AA0' : '#E2F1FB'}"/></linearGradient>` +
+    `<clipPath id="vitre"><circle cx="${fx}" cy="${fy}" r="${r}"/></clipPath></defs>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="url(#cielneige)"/><g clip-path="url(#vitre)">` +
+    (nuit ? u('lunedodo', fx - r * 0.1, fy - r * 0.85, r * 0.9) : '') + dehors +
+    `<path d="M${fx - r} ${fy + r * 0.45} C${fx - r * 0.3} ${fy + r * 0.25} ${fx + r * 0.3} ${fy + r * 0.5} ${fx + r} ${fy + r * 0.3} L${fx + r} ${fy + r} L${fx - r} ${fy + r}Z" fill="#F4FAFF"/></g>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#6B3A1E" stroke-width="20"/><circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#8FD3B6" stroke-width="12"/>` +
+    `<rect x="-5" y="394" width="810" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<rect x="0" y="408" width="800" height="152" fill="${nuit ? '#C99A66' : '#E8B983'}"/>` +
+    `<g stroke="#A8743F" stroke-width="3" stroke-linecap="round" opacity=".45">${sol}</g>` +
+    `<ellipse cx="400" cy="500" rx="384" ry="54" fill="${nuit ? '#7FB7D9' : '#A9D8F2'}" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<ellipse cx="400" cy="500" rx="350" ry="42" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 18" stroke-linecap="round" opacity=".8"/>`;
+};
+// des étoiles dans le ciel
+const etoiles = () => [[80, 60], [220, 140], [330, 50], [470, 120], [600, 40], [740, 150], [140, 230], [690, 260]]
+  .map(([x, y], i) => u('etoile', x, y, i % 2 ? 22 : 30, { op: .9 })).join('');
+const nuitNeige = () => hiver('nuit') + `<rect width="800" height="560" fill="#1B2A5E" opacity=".28"/>` + etoiles();
+// la lune au bonnet de nuit, posée dans le ciel
+const lune = (x, y, w = 150) => u('lunedodo', x, y, w);
+const zouzou = (id, x, g, w, o = {}) => pose(id, x, g, w, 240 / 280, 0.97, o);
+
+const vite = (x, y, k = 1) => `<g fill="none" stroke="#9FC3E0" stroke-width="${6 * k}" stroke-linecap="round"><path d="M${x} ${y} h-${90 * k}"/><path d="M${x - 20 * k} ${y + 26 * k} h-${70 * k}"/><path d="M${x + 6 * k} ${y - 26 * k} h-${60 * k}"/></g>`;
+// le petit sapin sur le sol g ; avec = boules déjà accrochées
+const sapin = (x, g, w, avec = ['sapinboule2', 'sapinboule3']) => {
+  const y = g - 1.5 * w * 0.97;
+  return u('sapinpot', x, y, w) + avec.map(e => u(e, x, y, w)).join('');
+};
+// la boule rouge posée sur le sol g, centrée en cx
+const boule = (cx, g, w, o = {}) => u('boulerouge', cx - w / 2, g - w * 80 / 60, w, o);
+
+lancerHistoire({
+  numero: 19,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le cadeau de Pingo",
+  morale: "Le plus beau des cadeaux, c’est un gros câlin. Joyeux Noël, Mimi. Joyeux Noël, Bahia.",
+  couverture: () => salon() + sapin(600, 535, 190, ['sapinboule1', 'sapinboule2', 'sapinboule3']) +
+    mimi('mimirit', 10, 525, 300) + pose('pingo', 300, 540, 250, 160 / 140) + pose('cadeau', 520, 540, 170, 1) +
+    titre('Joyeux Noël !', 400, 110, 64, '#E8483F', -5),
+  fin: () => salon({ nuit: true, fenetre: [640, 135, 92] }) +
+    sapin(560, 500, 210, ['sapinboule1', 'sapinboule2', 'sapinboule3']) +
+    u('couffin', 80, 420, 330) + mimi('mimidort', 150, 478, 170) + doudou(260, 470, 80) +
+    pose('pingodort', 400, 545, 170, 160 / 140) + zz(200, 330, 1.2) + zz(430, 380),
+  pages: [
+    {
+      scene: () => salon() + sapin(580, 535, 210, ['sapinboule1', 'sapinboule2', 'sapinboule3']) +
+        mimi('mimisurprise', 40, 525, 330) + titre('Toc toc toc !', 330, 110, 66, '#3F8EDB', -5),
+      texte: "C’est <b>Noël</b>&nbsp;! Toc, toc, toc&nbsp;! Qui est là&nbsp;?"
+    },
+    {
+      scene: () => salon() + mimi('mimi', 10, 525, 220) +
+        pose('pingorit', 250, 545, 330, 160 / 140) + pose('cadeau', 590, 545, 200, 1) +
+        titre('Zioup !', 400, 100, 66, '#7A5BC0', -5),
+      texte: "C’est <b>Pingo</b>&nbsp;! Il glisse, zioup&nbsp;! «&nbsp;Pour toi, Mimi&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => salon() + mimi('mimisurprise', 20, 525, 300) + pose('cadeau', 380, 545, 330, 1) +
+        bobo('bobo', 650, 540, 150, { flip: true }) + titre('Un cadeau !', 400, 100, 64, '#E8483F', -4),
+      texte: "Un grand <b>cadeau</b> bleu à pois. Mimi tire le ruban. Doucement…"
+    },
+    {
+      scene: () => salon() + mimi('mimi', 10, 525, 240) + pose('cadeau', 270, 540, 280, 1) +
+        u('couverclecadeau', 270, 190, 280, { rot: -14 }) + piou('piou', 590, 545, 130) +
+        titre('Hop !', 560, 110, 66, '#F2A31B', 5),
+      texte: "Hop&nbsp;! Le couvercle s’envole. Mimi regarde dedans. Piou aussi."
+    },
+    {
+      scene: () => salon() + mimi('mimitriste', 20, 525, 300) + u('cadeauouvert', 360, 360, 300) +
+        piou('pioutriste', 610, 545, 130) + titre('Rien ?', 400, 110, 66, '#3F8EDB', -4),
+      texte: "Oh… la boîte est <b>vide</b>. Rien du tout. Mimi est un peu triste."
+    },
+    {
+      scene: () => salon() + mimi('mimi', 20, 525, 220) +
+        pose('pingorit', 280, 548, 400, 160 / 140) + bobo('bobo', 650, 540, 140, { flip: true }) +
+        titre('Un câlin !', 520, 100, 64, '#E8483F', 5),
+      texte: "«&nbsp;Non&nbsp;! dit Pingo. Mon cadeau, c’est un <b>câlin</b>&nbsp;! Il était trop gros pour la boîte.&nbsp;»"
+    },
+    {
+      scene: () => salon() + sapin(600, 535, 200, ['sapinboule1', 'sapinboule2', 'sapinboule3']) +
+        mimi('mimirit', 10, 525, 270) + pose('pingorit', 250, 545, 280, 160 / 140) +
+        bobo('boborit', 470, 540, 160) + piou('piou', 540, 470, 70) + coeurs(250, 190),
+      texte: "Câlin&nbsp;! Mimi, Pingo, Bobo et Piou. <b>Un, deux, trois, quatre</b> amis. Joyeux Noël&nbsp;!"
+    }
+  ]
+});
+</script>
+</body>
+</html>

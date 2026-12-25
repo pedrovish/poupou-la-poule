@@ -1,6 +1,6 @@
 /* Planche de Lina : Mila la lapine dessinatrice et ses amis. Ratio = hauteur / largeur du viewBox. */
 ajouterPlanche('/assets/enfants/lina.svg', {
-  mila: 1.3, miladessine: 1.3, milasurprise: 1.3, milarit: 1.3, mamie: 1.3,
+  brillo: 176 / 146, brillorit: 176 / 146, mila: 1.3, miladessine: 1.3, milasurprise: 1.3, milarit: 1.3, mamie: 1.3,
   tilou: 200 / 160, tilououps: 200 / 160,
   zelie: 160 / 180,
   gribouille: 180 / 200, gribouilletriste: 180 / 200, gribouillecouleurs: 180 / 200,

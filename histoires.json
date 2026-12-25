@@ -1610,5 +1610,17 @@
     "objet": "etoilenoel",
     "planche": "/assets/enfants/axel.svg",
     "mer": true
+  },
+  {
+    "enfant": "neil",
+    "numero": 18,
+    "titre": "Pablo et la boule de Noël",
+    "resume": "PSCHHH ! Le ballon est dégonflé le jour de Noël… alors on joue avec la plus grosse boule du sapin ! Elle rebondit partout, mais Pablo apprend à la guider avec sa tête. Qui marquera le but de la dernière minute ?",
+    "date": "2026-12-25",
+    "fichier": "/histoires/neil/18-la-boule-de-noel.html",
+    "couleur": "#DDF0FF",
+    "objet": "boulenoel",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

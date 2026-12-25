@@ -1537,4 +1537,15 @@
   <path d="M74 60 q6 -8 4 -18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
   <path transform="translate(82 18)" d="M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5Z" fill="#fff" stroke="#8CC4E6" stroke-width="1.5"/>
 </symbol>
+
+<!-- histoire 18 : la boule de Noël géante -->
+<symbol id="boulenoel" viewBox="0 0 120 120">
+  <ellipse cx="60" cy="112" rx="40" ry="6" fill="#000" opacity=".12"/>
+  <path d="M52 16 C52 6 68 6 68 16" fill="none" stroke="#B8860B" stroke-width="4" stroke-linecap="round"/>
+  <rect x="48" y="14" width="24" height="14" rx="4" fill="#FFD43B" stroke="#8A5A00" stroke-width="3.5"/>
+  <circle cx="60" cy="68" r="42" fill="#E8483F" stroke="#8A1F1F" stroke-width="4"/>
+  <path d="M20 62 Q60 82 100 62" fill="none" stroke="#FFD43B" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#FFF3A6" stroke="#8A5A00" stroke-width="1.5"><circle cx="38" cy="72" r="3"/><circle cx="60" cy="78" r="3"/><circle cx="82" cy="72" r="3"/></g>
+  <ellipse cx="42" cy="48" rx="9" ry="14" fill="#fff" opacity=".6" transform="rotate(25 42 48)"/>
+</symbol>
 </svg>

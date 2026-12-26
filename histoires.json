@@ -1670,5 +1670,16 @@
     "objet": "pingo",
     "planche": "/assets/enfants/bahia.svg",
     "neige": true
+  },
+  {
+    "enfant": "axel",
+    "numero": 19,
+    "titre": "Lolo la pelleteuse et le château de sable",
+    "resume": "SPLASH ! La vague emporte le château de Loulou… « Ana hzin ! » Mais VROUM VROUM, voilà Lolo la pelleteuse. CRAC, HOP !",
+    "date": "2026-12-26",
+    "fichier": "/histoires/axel/19-lolo-la-pelleteuse.html",
+    "couleur": "#FFE9B8",
+    "objet": "pelleteuse",
+    "planche": "/assets/enfants/axel.svg"
   }
 ]

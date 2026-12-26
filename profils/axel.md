@@ -51,6 +51,7 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Hzin / Hzina** — triste (n°18 : « Ana hzin… » dit Requinou)
 - **Njma** — étoile (n°18 : « Njma ! L’étoile ! »)
 - **Mabrouk !** — félicitations, joyeuse fête (n°18 : « Mabrouk, Requinou ! »)
+- **Rmel** — le sable (n°19 : « Chouf le rmel ! Le sable ! »)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -90,6 +91,7 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 - `dauphin` — **Didi le dauphin** : dauphin bleu ciel au ventre blanc, grand œil rieur, joues roses, il saute très haut (« PLOUF ! HOP ! ») et pousse les bateaux avec son nez ; variante `dauphinrit` (yeux fermés, bouche ouverte). Fonctions `plage(derriere, soir)` (avec un ciel de coucher de soleil), `plouf(x, y, k)` (éclaboussures) et `souffle()` dans l’histoire n°13.
 - `tricycle` — le **petit vélo rouge à trois roues** de Loulou (selle bleue, cœur, sonnette jaune : DRING DRING !) ; `tricycledevant` (même viewBox : selle, jambe de Loulou sur la pédale, guidon et patte, à dessiner par-dessus Loulou) ; `casque` — calque de **casque de vélo** bleu (même viewBox que `loulou` et ses variantes). Fonctions `enVelo(x, y, w, id)` (Loulou assis sur son vélo avec son casque), `avecCasque()`, `bras()` (le bras de Baba Loup qui tient le vélo), `allee()`, `dring()` dans l’histoire n°14.
 - `tracteur` — **Tatou, le tracteur** vert avec des yeux, un toit rouge, une grande roue derrière (« TOUK TOUK TOUK ! »), fort et serviable ; `charrette` (charrette en bois à roues rouges) et `tchina` (une orange). Fonctions `charrette(x, y, w, n)` (charrette remplie d’oranges) et `colline()` dans l’histoire n°16.
+- `pelleteuse` — **Lolo la pelleteuse** : pelleteuse orange à chenilles avec des yeux, un grand bras et un godet (« CRAC, HOP ! »), serviable ; `chateausable` (château de sable à drapeau rouge) et `chateaucasse` (le tas après la vague). Fonctions `plage()`, `vague()`, `douve()`, `sable()` dans l’histoire n°19.
 - Mer : `poisson` (orange), `poissonbleu`, `algue`, `etoiledemer`, `coquillage`. Fond marin : fonction `mer()` et `bulles()` de l’histoire n°2 (mettre `mer: true` dans histoires.json).
 
 ## Histoires déjà racontées
@@ -111,3 +113,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 16. Tatou le tracteur et les oranges — la charrette d’oranges pour Baba Loup est trop lourde (« tqil ») ; Loulou tire (HNNN !), la petite voiture n’y arrive pas ; Tatou le tracteur (TOUK TOUK TOUK !) la tire jusqu’en haut de la colline (« Zid ! ») ; une orange pour chacun (« Bnin ! »).
 17. Brrr, Requinou a froid ! — l’eau est glacée, Requinou grelotte (« L-bard… ») ; Loulou arrive en sous-marin (« Chouf, tu trembles ! »), le crabe fait guili guili (ça ne suffit pas), la carapace de Tata est trop dure (« Lla ! ») ; Poulpy enroule ses grands bras tout doux autour de lui : « Skhoun ! », puis gros câlin avec Baleinette, Loulou et Tata (« Yallah ! », « Mezyan ! »). Fonctions `brrr()` (frissons) et `entoure()` (bras de Poulpy qui entourent un ami) dans l’histoire n°17.
 18. Noël sous la mer — Requinou est hzin : pas de sapin sous la mer ; Loulou (sous-marin) a l’idée d’une grande algue ; Tata apporte des coquillages, Requinou des étoiles de mer (tic tic) ; il manque la grande étoile tout en haut : PLOUF ! HOP ! Didi le dauphin la pose avec son nez ; le sapin des mers brille (« Njma ! Zwina ! »), « Mabrouk, Requinou ! », câlin. Fonctions `algueSapin(x, w)`, `deco(x, g, w)`, `lueur(cx, cy, r)` dans l’histoire n°18 (mettre `mer: true`).
+19. Lolo la pelleteuse et le château de sable — à la plage avec Baba, une vague (SPLASH !) démolit le château de Loulou (hzin) ; tout seul c’est trop de travail ; Lolo la pelleteuse (« Mat-khafch ! ») creuse le rmel plus loin, Loulou tape, un nouveau château et un fossé plein d’eau où nage Requinou : mezyan !

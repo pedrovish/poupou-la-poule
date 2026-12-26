@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lolo la pelleteuse et le château de sable</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// la plage : ciel, soleil, la mer au loin (à gauche de l'image) et le sable
+const plage = () =>
+  `<rect width="800" height="560" fill="#BDE8FF"/>` + u('soleil', 660, 30, 100) + u('nuage', 90, 50, 140) +
+  `<path d="M0 270 H800 V360 H0Z" fill="#4FB4E8"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M60 298 q16 -10 32 0 t32 0 M300 320 q16 -10 32 0 t32 0 M560 294 q16 -10 32 0 t32 0"/></g>` +
+  `<path d="M0 348 C160 330 320 362 480 346 C620 332 720 350 800 340 L800 560 L0 560Z" fill="#F8E0A6" stroke="#E0BE74" stroke-width="3"/>` +
+  `<g fill="#E3C27F"><circle cx="90" cy="520" r="5"/><circle cx="330" cy="532" r="4"/><circle cx="520" cy="522" r="5"/><circle cx="740" cy="508" r="4"/></g>`;
+// la grosse vague qui arrive sur le château
+const vague = () => `<path d="M0 330 C70 300 130 320 170 370 C200 330 270 330 270 390 C290 370 340 380 340 420 C300 470 210 450 150 480 C90 500 40 480 0 500Z" fill="#4FB4E8" stroke="#2F8FCF" stroke-width="4" stroke-linejoin="round"/><g fill="#fff"><circle cx="175" cy="362" r="12"/><circle cx="262" cy="382" r="10"/><circle cx="330" cy="412" r="9"/><circle cx="300" cy="340" r="6"/><circle cx="210" cy="320" r="7"/></g>`;
+// la douve : un fossé rempli d'eau autour du château
+const douve = (cx, y, rx = 200) => `<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="54" fill="#4FB4E8" stroke="#B8863B" stroke-width="6"/><ellipse cx="${cx}" cy="${y - 10}" rx="${rx * .55}" ry="24" fill="#F8E0A6" stroke="#B8863B" stroke-width="4"/>`;
+// le sable que la pelleteuse soulève
+const sable = (x, y) => `<g fill="#E4BB6C" stroke="#B8863B" stroke-width="2"><circle cx="${x}" cy="${y}" r="10"/><circle cx="${x + 26}" cy="${y - 20}" r="7"/><circle cx="${x + 46}" cy="${y + 8}" r="8"/><circle cx="${x + 18}" cy="${y + 24}" r="6"/></g>`;
+
+lancerHistoire({
+  numero: 19,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Lolo la pelleteuse et le château de sable",
+  morale: "Le château est tombé&nbsp;? On le refait, avec des amis, un peu plus loin de la vague. <b>Mezyan</b>, Loulou&nbsp;!",
+  couverture: () => plage() + u('chateausable', 40, 290, 230) + u('pelleteuse', 370, 280, 380) + u('loulourit', 215, 370, 170) +
+    titre('CRAC, HOP !', 400, 100, 68, '#E8483F', -4),
+  fin: () => plage() + douve(330, 470, 230) + u('chateausable', 200, 270, 260) + u('requinourit', 420, 445, 150) +
+    u('loulourit', 20, 300, 190) + coeurs(190, 260) + bulle(40, 40, 'Bslama, Lolo !', 250) + u('pelleteuse', 580, 290, 220),
+  pages: [
+    {
+      scene: () => plage() + u('babaloup', 30, 260, 260) + u('loulourit', 300, 350, 180) + u('chateausable', 500, 290, 250) +
+        titre('Zwin !', 450, 120, 70, '#FF9F1C', -5),
+      texte: "Loulou et Baba sont à la plage. Loulou fait un château de sable. «&nbsp;<b>Zwin</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => plage() + u('chateaucasse', 90, 310, 240) + vague() + u('louloutriste', 480, 290, 230, { flip: true }) +
+        titre('SPLASH !', 250, 150, 76, '#3F8EDB', -6),
+      texte: "<b>SPLASH&nbsp;!</b> Une vague arrive. Plus de château&nbsp;! «&nbsp;Ana <b>hzin</b>…&nbsp;»"
+    },
+    {
+      scene: () => plage() + u('chateaucasse', 310, 320, 250) + u('louloutriste', 60, 290, 250) + u('babaloup', 590, 250, 200, { flip: true }) +
+        titre('Hnnn…', 560, 150, 68, '#7A5BC0', 5),
+      texte: "Loulou essaie tout seul. Avec ses petites pattes, c’est <b>bzaf</b> de travail…"
+    },
+    {
+      scene: () => plage() + u('pelleteuse', 330, 230, 440) + u('louloutriste', 40, 340, 190) +
+        titre('VROUM VROUM !', 400, 100, 66, '#E8483F', -4) + bulle(270, 140, 'Mat-khafch !', 220),
+      texte: "<b>VROUM VROUM&nbsp;!</b> Voilà <b>Lolo la pelleteuse</b>. «&nbsp;<b>Mat-khafch</b>, Loulou&nbsp;! Je viens t’aider.&nbsp;»"
+    },
+    {
+      scene: () => plage() + u('pelleteuse', 230, 260, 400) + sable(620, 300) + u('loulou', 40, 340, 180) +
+        titre('CRAC, HOP !', 400, 100, 68, '#FF9F1C', -4) + bulle(20, 190, 'Chouf le rmel !', 240),
+      texte: "Loin de la vague, Lolo creuse. <b>CRAC, HOP&nbsp;!</b> «&nbsp;<b>Chouf</b> le <b>rmel</b>&nbsp;! Le sable&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => plage() + u('chateausable', 250, 250, 300) + u('pelleteuse', 540, 340, 250, { flip: true }) + u('loulourit', 40, 330, 210) +
+        titre('Zid, zid !', 400, 100, 70, '#3F8EDB', -5),
+      texte: "Loulou tape, tape avec ses pattes. «&nbsp;<b>Zid</b>, Lolo&nbsp;!&nbsp;» Encore une tour, et le drapeau&nbsp;!"
+    },
+    {
+      scene: () => plage() + douve(380, 470, 270) + u('chateausable', 250, 250, 260) + u('requinourit', 420, 445, 160) +
+        u('loulourit', 20, 300, 190) + u('pelleteuse', 575, 290, 225) +
+        titre('Mezyan !', 260, 110, 72, '#E8483F', -5),
+      texte: "Lolo creuse un fossé. L’eau arrive dedans. Requinou nage autour du château. «&nbsp;<b>Mezyan</b>&nbsp;! <b>Choukran bzaf</b>&nbsp;!&nbsp;»"
+    }
+  ]
+});
+</script>
+</body>
+</html>

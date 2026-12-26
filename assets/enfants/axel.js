@@ -15,5 +15,6 @@ ajouterPlanche('/assets/enfants/axel.svg', {
   bus: 230 / 478, ballonplage: 1, arretbus: 240 / 100,
   bateau: 260 / 340, bateaumou: 260 / 340, coque: 260 / 340, gilet: 1, dauphin: 170 / 260, dauphinrit: 170 / 260,
   tracteur: 220 / 300, charrette: 150 / 240, tchina: 1,
+  pelleteuse: 220 / 320, chateausable: 180 / 200, chateaucasse: 180 / 200,
   tricycle: 200 / 240, tricycledevant: 200 / 240, casque: 1
 });

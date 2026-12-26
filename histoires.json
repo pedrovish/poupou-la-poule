@@ -1655,9 +1655,11 @@
     "date": "2026-12-26",
     "fichier": "/histoires/57-les-couleurs-envolees.html",
     "couleur": "#FFE3F1",
-    "objet": "paillette",
+    "objet": "arcenciel",
     "planche": "/assets/enfants/chadia.svg",
-    "neige": true
+    "neige": true,
+    "heros": "paillette",
+    "planche_objet": "/assets/personnages.svg"
   },
   {
     "enfant": "bahia",
@@ -1704,5 +1706,16 @@
     "couleur": "#DCE1FF",
     "objet": "entredeux",
     "planche": "/assets/enfants/lina.svg"
+  },
+  {
+    "enfant": "yazan",
+    "numero": 19,
+    "titre": "Allô, Nono !",
+    "resume": "Dring, dring ! Le téléphone sonne : coin coin, meuh… et un gros bisou à doudou !",
+    "date": "2026-12-26",
+    "fichier": "/histoires/yazan/19-allo-nono.html",
+    "couleur": "#D6ECFF",
+    "objet": "telephonejouet",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

@@ -29,6 +29,7 @@ Le quotidien (bain, repas, dodo, bisou, chaussures, habillage, se cacher / couco
 - Les bulles : `flaconbulles` (flacon rose de bulles de savon, bouchon jaune et sa boucle verte, ratio 200/120), `nonosouffle` (Nono tient la boucle à bulles devant sa bouche et souffle « Fffff », ratio 1), `bullesavon` (bulle de savon transparente à reflets roses et jaunes, ratio 1 ; voir la fonction `b(x, y, rayon)` du n°13), `popbulle` (la bulle qui éclate : « Pop ! », gouttelettes en étoile, ratio 1).
 - Les dents : `brosseadents` (brosse à dents turquoise avec son dentifrice, ratio 90/260), `gobeletbrosse` (gobelet jaune à pois roses avec la brosse dedans, ratio 170/120), `nonoaaah` (Nono ouvre grand la bouche « Aaah », on voit ses deux petites dents, ratio 1), `nonobrosse` (Nono se brosse les dents, yeux plissés, mousse autour de la bouche, ratio 1), `nonosourire` (Nono bras en l’air, grand sourire plein de petites dents blanches, ratio 1).
 - Amis de la ferme (planche `personnages.svg`, utilisables tels quels) : la vache `marguerite`, le cochon `caramel`, le canard `coincoin`, la poule `poupou`, le mouton `mouton`…
+- Le téléphone : `telephonejouet` (téléphone jouet rouge à combiné bleu et cadran de couleurs, ratio 200/240), `nonoallo` (Nono, le combiné bleu à l’oreille, ratio 1).
 
 ## Histoires déjà racontées
 - n°1 « Coucou Nono ! » : Nono joue à coucou ; la vache, le cochon, le canard et la poule sortent du buisson.
@@ -49,3 +50,4 @@ Le quotidien (bain, repas, dodo, bisou, chaussures, habillage, se cacher / couco
 - n°16 « Meuh, Nono ! » : à la ferme, les cris des animaux ; la vache (meuh), le mouton (bêêê), le cochon (groin groin), le canard (coin coin) ; et Nono ? meuh ! ha ha ! au revoir les amis ; puis bonne nuit avec le canard. (Dessins de `personnages.svg`.)
 - n°17 « Hop hop, Nono ! » : oh ! des chaussures ; une chaussure, hop ! deux chaussures, hop ! vrrrip, ça colle ! tap, tap, tap, Nono marche ; puis bonne nuit, les chaussures au pied du lit. (Nouveaux dessins : `chaussures`, `chaussuregnono`, `chaussurednono`, `chaussuresnono`, dans yazan.svg.)
 - n°18 « Un paquet pour Nono ! » : Oh, un paquet (paquetrouge de la ferme) ! secoue, secoue (tchik tchik), le papier (crrrr, boutspapier), oh, un camion ! vroum vroum, merci ; puis bonne nuit, le camion dans le lit de Nono.
+- n°19 « Allô, Nono ! » : dring dring, le téléphone jouet ; allô ? c’est Nono ; au bout du fil, le canard (coin coin), la vache (meuh), puis doudou (bisou) ; bonne nuit, le téléphone au pied du lit.

@@ -1658,5 +1658,17 @@
     "objet": "paillette",
     "planche": "/assets/enfants/chadia.svg",
     "neige": true
+  },
+  {
+    "enfant": "bahia",
+    "numero": 20,
+    "titre": "Mimi et les petites traces",
+    "resume": "Il a neigé ! Des petites traces, des traces rondes, des traces très grosses… C’est qui ? Piou piou, ouaf, pouêt, zioup !",
+    "date": "2026-12-26",
+    "fichier": "/histoires/bahia/20-les-petites-traces.html",
+    "couleur": "#DDF0FF",
+    "objet": "pingo",
+    "planche": "/assets/enfants/bahia.svg",
+    "neige": true
   }
 ]

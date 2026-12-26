@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et les petites traces</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.97, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Mimi avec ses calques (écharpe, neige…) : { avec: ['mimiecharpe'] }
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+const bobo = (id, x, g, w, o = {}) => pose(id, x, g, w, 0.9, 0.96, o);
+const piou = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.95, o);
+const doudou = (x, g, w, o = {}) => pose('doudou', x, g, w, 1.2, 0.97, o);
+// le jardin tout blanc de neige
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>` +
+  `<g fill="#C9DDEE"><ellipse cx="120" cy="490" rx="40" ry="5"/><ellipse cx="420" cy="530" rx="56" ry="6"/><ellipse cx="680" cy="480" rx="44" ry="5"/></g>`;
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+// le salon tout chaud : mur pêche, fenêtre ronde avec la neige dehors, plancher et tapis
+const salon = (o = {}) => {
+  const nuit = o.nuit, [fx, fy, r] = o.fenetre || [650, 135, 88];
+  let sol = '', motifs = '';
+  for (let y = 446; y < 560; y += 38) sol += `<path d="M0 ${y} H800"/>`;
+  for (let i = 0; i < 12; i++) sol += `<path d="M${(i * 137) % 800} ${408 + (i % 4) * 38} v38"/>`;
+  for (let l = 0; l < 4; l++) for (let x = l % 2 ? 100 : 40; x < 800; x += 120)
+    motifs += `<circle cx="${x}" cy="${50 + l * 96}" r="8"/>`;
+  const dehors = [[-0.6, -0.4], [-0.2, -0.65], [0.3, -0.5], [0.6, -0.15], [-0.45, 0.05], [0.1, -0.1]]
+    .map(([a, b]) => `<circle cx="${fx + a * r}" cy="${fy + b * r}" r="5" fill="#fff"/>`).join('');
+  return `<rect width="800" height="560" fill="${nuit ? '#E9B99A' : '#FFE3CF'}"/><g fill="${nuit ? '#E0A986' : '#FFD2B4'}">${motifs}</g>` +
+    `<defs><linearGradient id="cielneige" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nuit ? '#1E2A5A' : '#9CCBEB'}"/><stop offset="1" stop-color="${nuit ? '#4A5AA0' : '#E2F1FB'}"/></linearGradient>` +
+    `<clipPath id="vitre"><circle cx="${fx}" cy="${fy}" r="${r}"/></clipPath></defs>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="url(#cielneige)"/><g clip-path="url(#vitre)">` +
+    (nuit ? u('lunedodo', fx - r * 0.1, fy - r * 0.85, r * 0.9) : '') + dehors +
+    `<path d="M${fx - r} ${fy + r * 0.45} C${fx - r * 0.3} ${fy + r * 0.25} ${fx + r * 0.3} ${fy + r * 0.5} ${fx + r} ${fy + r * 0.3} L${fx + r} ${fy + r} L${fx - r} ${fy + r}Z" fill="#F4FAFF"/></g>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#6B3A1E" stroke-width="20"/><circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#8FD3B6" stroke-width="12"/>` +
+    `<rect x="-5" y="394" width="810" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<rect x="0" y="408" width="800" height="152" fill="${nuit ? '#C99A66' : '#E8B983'}"/>` +
+    `<g stroke="#A8743F" stroke-width="3" stroke-linecap="round" opacity=".45">${sol}</g>` +
+    `<ellipse cx="400" cy="500" rx="384" ry="54" fill="${nuit ? '#7FB7D9' : '#A9D8F2'}" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<ellipse cx="400" cy="500" rx="350" ry="42" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 18" stroke-linecap="round" opacity=".8"/>`;
+};
+// des étoiles dans le ciel
+const etoiles = () => [[80, 60], [220, 140], [330, 50], [470, 120], [600, 40], [740, 150], [140, 230], [690, 260]]
+  .map(([x, y], i) => u('etoile', x, y, i % 2 ? 22 : 30, { op: .9 })).join('');
+const nuitNeige = () => hiver('nuit') + `<rect width="800" height="560" fill="#1B2A5E" opacity=".28"/>` + etoiles();
+// la lune au bonnet de nuit, posée dans le ciel
+const lune = (x, y, w = 150) => u('lunedodo', x, y, w);
+const zouzou = (id, x, g, w, o = {}) => pose(id, x, g, w, 240 / 280, 0.97, o);
+
+const vite = (x, y, k = 1) => `<g fill="none" stroke="#9FC3E0" stroke-width="${6 * k}" stroke-linecap="round"><path d="M${x} ${y} h-${90 * k}"/><path d="M${x - 20 * k} ${y + 26 * k} h-${70 * k}"/><path d="M${x + 6 * k} ${y - 26 * k} h-${60 * k}"/></g>`;
+// le petit sapin sur le sol g ; avec = boules déjà accrochées
+const sapin = (x, g, w, avec = ['sapinboule2', 'sapinboule3']) => {
+  const y = g - 1.5 * w * 0.97;
+  return u('sapinpot', x, y, w) + avec.map(e => u(e, x, y, w)).join('');
+};
+// la boule rouge posée sur le sol g, centrée en cx
+const boule = (cx, g, w, o = {}) => u('boulerouge', cx - w / 2, g - w * 80 / 60, w, o);
+
+// les traces dans la neige : poussin, chien, éléphant, chat, et le sillon du pingouin
+const piouT = (x, y) => `<path d="M${x} ${y} h16 M${x + 16} ${y} l18 -13 M${x + 16} ${y} h21 M${x + 16} ${y} l18 13" fill="none" stroke="#5E8FB8" stroke-width="7" stroke-linecap="round"/>`;
+const boboT = (x, y) => `<g fill="#7FA9CC"><ellipse cx="${x}" cy="${y + 8}" rx="19" ry="15"/><circle cx="${x - 20}" cy="${y - 11}" r="8"/><circle cx="${x - 7}" cy="${y - 20}" r="8.5"/><circle cx="${x + 9}" cy="${y - 20}" r="8.5"/><circle cx="${x + 22}" cy="${y - 11}" r="8"/></g>`;
+const zouT = (x, y) => `<g fill="#A9C7E2" stroke="#6E9CC4" stroke-width="5"><ellipse cx="${x}" cy="${y}" rx="52" ry="29"/></g><g fill="#6E9CC4"><circle cx="${x + 44}" cy="${y - 20}" r="9"/><circle cx="${x + 58}" cy="${y}" r="9"/><circle cx="${x + 44}" cy="${y + 20}" r="9"/></g>`;
+const sillon = (x, y, l) => `<path d="M${x} ${y} q${l / 4} -26 ${l / 2} 0 t${l / 2} 0" fill="none" stroke="#B9D6EE" stroke-width="44" stroke-linecap="round"/><path d="M${x} ${y} q${l / 4} -26 ${l / 2} 0 t${l / 2} 0" fill="none" stroke="#DCEBF8" stroke-width="22" stroke-linecap="round"/>`;
+const mimiT = (x, y) => `<g transform="translate(${x + 23} ${y + 14}) scale(.85)" fill="#5E8FB8"><ellipse cx="0" cy="8" rx="15" ry="12"/><circle cx="-18" cy="-8" r="7"/><circle cx="-6" cy="-17" r="7"/><circle cx="8" cy="-17" r="7"/><circle cx="20" cy="-8" r="7"/></g>`;
+const suite = (f, pts) => pts.map(([x, y]) => f(x, y)).join('');
+const M = (x, w = 230, id = 'mimi', g = 510, o = {}) => mimi(id, x, g, w, { avec: ['mimiecharpe'], ...o });
+
+lancerHistoire({
+  numero: 20,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et les petites traces",
+  morale: "Piou, Bobo, Zouzou, Pingo… et Mimi. Chacun a ses petites traces. Bonne nuit, Bahia.",
+  couverture: () => hiver() + suite(mimiT, [[60, 500], [130, 470], [200, 500], [270, 470]]) + M(360, 320, 'mimisurprise', 530) +
+    titre('Des traces !', 400, 110, 68, '#E8483F', -5),
+  fin: () => nuitNeige() + lune(600, 40, 140) + u('couffin', 220, 420, 360) + mimi('mimidort', 310, 480, 190) + doudou(440, 470, 80) +
+    suite(mimiT, [[60, 510], [130, 480], [640, 500], [710, 470]]) + zz(350, 320, 1.3),
+  pages: [
+    {
+      scene: () => hiver() + suite(piouT, [[60, 500], [160, 455], [260, 500], [360, 455]]) + M(500, 250, 'mimisurprise', 510, { flip: true }),
+      texte: "Il a neigé&nbsp;! Oh&nbsp;! Des petites <b>traces</b>. C’est qui&nbsp;?"
+    },
+    {
+      scene: () => hiver() + suite(piouT, [[30, 500], [125, 458], [220, 500]]) + piou('piou', 350, 500, 210) + M(590, 200, 'mimirit', 525, { flip: true }) +
+        titre('Piou piou !', 420, 130, 68, '#F2A31B', -4),
+      texte: "«&nbsp;Piou piou&nbsp;!&nbsp;» C’est <b>Piou</b>&nbsp;! Toutes petites traces."
+    },
+    {
+      scene: () => hiver() + suite(boboT, [[60, 500], [155, 455], [245, 505]]) + bobo('boborit', 300, 510, 300) + M(600, 200, 'mimi', 525, { flip: true }) +
+        titre('Ouaf !', 420, 120, 72, '#3F8EDB', 5),
+      texte: "Et là&nbsp;? «&nbsp;Ouaf&nbsp;!&nbsp;» C’est <b>Bobo</b>&nbsp;! Des traces rondes."
+    },
+    {
+      scene: () => hiver() + suite(zouT, [[75, 500], [190, 450]]) + zouzou('zouzourit', 260, 500, 360) + M(600, 190, 'mimisurprise', 530, { flip: true }) +
+        titre('Pouêt !', 200, 120, 72, '#7A5BC0', -5),
+      texte: "Oh là là&nbsp;! Des traces <b>très grosses</b>. «&nbsp;Pouêt&nbsp;!&nbsp;» C’est <b>Zouzou</b>&nbsp;!"
+    },
+    {
+      scene: () => hiver() + sillon(20, 480, 420) + pose('pingoglisse', 340, 505, 340, 0.5) + M(20, 200, 'mimi', 420) +
+        titre('Zioup !', 500, 130, 72, '#3F8EDB', -5),
+      texte: "Une longue, longue trace… Zioup&nbsp;! C’est <b>Pingo</b> sur son ventre&nbsp;!"
+    },
+    {
+      scene: () => hiver() + suite(mimiT, [[50, 505], [125, 478], [200, 505], [275, 478], [350, 500]]) + M(450, 300, 'mimisurprise', 520, { flip: true }) +
+        titre('Et ça ?', 230, 160, 72, '#E8483F', -4),
+      texte: "Et ces traces-là, derrière Mimi&nbsp;? C’est qui&nbsp;?"
+    },
+    {
+      scene: () => hiver() + suite(mimiT, [[30, 530], [100, 505]]) + M(30, 260, 'mimirit', 500) + bobo('boborit', 270, 505, 210) +
+        piou('piou', 465, 505, 110) + zouzou('zouzourit', 520, 500, 280, { flip: true }) + coeurs(290, 190) +
+        titre('C’est Mimi !', 330, 110, 64, '#E8483F', -4),
+      texte: "C’est <b>Mimi</b>&nbsp;! Les traces de Mimi&nbsp;! Tout le monde rit. <b>Câlin</b>&nbsp;!"
+    }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1693,5 +1693,16 @@
     "objet": "dinorit",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 19,
+    "titre": "Mila et la forme du vide",
+    "resume": "Tilou n’arrive pas à dessiner une chaise… jusqu’à ce que Mila fasse sortir du papier Entredeux, la forme du trou !",
+    "date": "2026-12-26",
+    "fichier": "/histoires/lina/19-la-forme-du-vide.html",
+    "couleur": "#DCE1FF",
+    "objet": "entredeux",
+    "planche": "/assets/enfants/lina.svg"
   }
 ]

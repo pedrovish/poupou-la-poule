@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et la forme du vide</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin sous la neige (comme aux n°2 et 3)
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#CFE0F3" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#EAF3FC"/>` +
+  `<g fill="#D3E3F4"><ellipse cx="120" cy="500" rx="60" ry="6"/><ellipse cx="430" cy="535" rx="70" ry="7"/><ellipse cx="690" cy="490" rx="54" ry="6"/></g>`;
+const flocons = (n = 20) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 149) % 780 + 10, y = (i * 83) % 300 + 10;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3.5 : 5}" fill="#fff" opacity=".95"/>`;
+  }
+  return s;
+};
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+// le salon côté mur (sombre = le soir)
+const salonT = (sombre = 0, decorMur = '') => `<rect width="800" height="560" fill="#EADCF7"/>` +
+  `<g fill="#DCC8F0">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 10) * 84 + 30}" cy="${Math.floor(i / 10) * 90 + 40}" r="5"/>`).join('')}</g>` + decorMur +
+  `<rect y="408" width="800" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/><rect y="420" width="800" height="140" fill="#C98A4B"/><g stroke="#A86B34" stroke-width="3"><path d="M0 460 H800 M0 505 H800 M260 420 v40 M420 460 v45 M680 420 v40 M300 505 v55"/></g>` +
+  `<rect x="180" y="450" width="440" height="74" rx="37" fill="#D9475E" opacity=".35"/>` + (sombre ? `<rect width="800" height="560" fill="#1E1440" opacity="${sombre}"/>` : '');
+
+// un halo de lumière douce
+const halo = (x, y, r, c = '#FFE38A', op = .3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}"/>`;
+// une lettre (A, B, C, D) ou un chiffre dans une pastille
+const lettre = (L, x, y, c = '#8E5BD0') => `<circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="#fff" stroke-width="3"/>` + petit(L, x, y + 7, 21, '#fff');
+// des traits « tourbillon » (le tournis)
+const tournis = (x, y) => `<path d="M${x} ${y} q14 -14 28 0 q-14 14 -28 0 M${x + 34} ${y - 10} q10 -10 20 0 q-10 10 -20 0" fill="none" stroke="#8E5BD0" stroke-width="3.5" stroke-linecap="round"/>`;
+
+const notes = (x, y, k = 1) => u('note', x, y, 30 * k, { rot: -8 }) + u('note', x + 40 * k, y - 24 * k, 24 * k, { rot: 10 });
+
+// une tasse de tisane fumante
+const tisane = (x, y) => `<g transform="translate(${x} ${y})"><path d="M34 8 q16 0 14 12 q-2 10 -16 9" fill="none" stroke="#6B3A1E" stroke-width="4"/><path d="M0 2 H36 L32 34 Q18 40 4 34Z" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="3.5" stroke-linejoin="round"/><path d="M10 -6 q-7 -9 0 -17 M22 -6 q-7 -9 0 -17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+// une feuille de papier ordinaire (pour les essais)
+const feuille = (x, y, w, h, rot = 0, contenu = '') => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 5}" y="${y + 6}" width="${w}" height="${h}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="2.5"/>${contenu}</g>`;
+// deux bougies posées (x, y = bas des bougies)
+const bougies = (x, y) => [0, 34].map((d, i) => `<g transform="translate(${x + d} ${y - (i ? 30 : 44)})"><rect width="16" height="${i ? 30 : 44}" rx="4" fill="#FFF3DC" stroke="#6B3A1E" stroke-width="3"/><path d="M8 -24 q10 12 0 22 q-10 -10 0 -22Z" fill="#FFD43B" stroke="#E39A1C" stroke-width="2.5"/></g>`).join('');
+// un arbre nu avec de la neige sur la branche (posé au point x, y = pied du tronc)
+const arbre = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0 L4 -150 M3 -70 L-52 -122 M3 -96 L56 -142 M4 -130 L-24 -178 M4 -140 L30 -188" fill="none" stroke="#8B5A2B" stroke-width="13" stroke-linecap="round"/><path d="M-52 -128 L-10 -84 M14 -112 L56 -148" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+// une branche épaisse où la chevêche peut se poser
+const branche = (x1, x2, y) => `<path d="M${x1} ${y} q${(x2 - x1) / 2} 14 ${x2 - x1} -4" fill="none" stroke="#8B5A2B" stroke-width="16" stroke-linecap="round"/><path d="M${x1 + 8} ${y - 8} q${(x2 - x1) / 2} 12 ${x2 - x1 - 16} -4" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+// les lignes des tiers : deux traits couchés, deux traits debout
+const tiers = (x, y, w, h) => `<path d="M${x + w / 3} ${y} v${h} M${x + 2 * w / 3} ${y} v${h} M${x} ${y + h / 3} h${w} M${x} ${y + 2 * h / 3} h${w}" fill="none" stroke="#E8553E" stroke-width="3" stroke-dasharray="9 7"/>` +
+  [1, 2].flatMap(i => [1, 2].map(j => `<circle cx="${x + i * w / 3}" cy="${y + j * h / 3}" r="6" fill="#E8553E" stroke="#fff" stroke-width="2"/>`)).join('');
+// un dessin affiché : fond bleu d’hiver, neige en bas
+const tableau = (x, y, w, h, contenu = '') => `<rect x="${x - 10}" y="${y - 10}" width="${w + 20}" height="${h + 20}" fill="#FFFEF8" stroke="#B9A88F" stroke-width="3"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#CFE6F7"/><path d="M${x} ${y + h * .72} q${w * .3} -${h * .1} ${w * .6} 0 t${w * .4} 0 V${y + h} H${x}Z" fill="#F4FAFF"/>` + contenu;
+
+const salon = (sombre = 0) => salonT(sombre) + u('table', 230, 330, 340);
+
+// un dessin au crayon gris (trait d’un crayon ordinaire) : le contour « aveugle » de la pomme de pin, tout de travers, centré en (x, y)
+const aveugle = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="#4A4A4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">` +
+  `<path d="M2 -60 C20 -66 38 -44 32 -24 C48 -10 40 16 28 36 L20 66 C10 76 -10 62 -14 44 C-38 36 -34 8 -26 -8 C-42 -24 -18 -52 2 -60Z"/>` +
+  `<path d="M-22 -30 q10 8 22 0 M12 -34 q10 6 18 0 M-28 4 q12 10 26 0 q10 8 24 -2 M14 18 q10 8 20 0 M-12 40 q8 6 16 0"/><path d="M2 -60 l-6 -12 M4 -61 l8 -10"/></g>`;
+// une feuille de papier posée avec son dessin
+const papier = (x, y, w, h, rot, contenu) => feuille(x, y, w, h, rot, `<g transform="translate(${x} ${y})">${contenu}</g>`);
+// quatre petits dessins « aveugles » pour l’énigme (centrés en 0, 0)
+const objet = L => ({
+  A: `<path d="M-6 -34 L12 18 M8 -34 L-14 16"/><path d="M-26 30 c0 -16 20 -16 20 2 c0 16 -20 16 -20 -2 M4 28 c0 -16 20 -16 20 2 c0 16 -20 16 -20 -2"/>`,
+  B: `<path d="M0 -36 c12 0 12 14 12 22 c22 12 26 48 -4 52 c-22 2 -36 -2 -36 -24 c0 -16 10 -24 16 -30 c2 -10 4 -20 12 -20Z"/><path d="M4 -34 q14 -10 22 -2 q-10 10 -22 2"/>`,
+  C: `<path d="M-26 -22 L-24 22 c0 12 42 12 42 0 L18 -22 c-12 -5 -30 -5 -44 0Z"/><path d="M18 -10 c26 -8 26 28 -2 26"/>`,
+  D: `<path d="M0 -36 c-18 0 -18 26 0 26 c18 0 18 -26 0 -26"/><path d="M0 -10 V38 M0 22 h14 M0 36 h10"/>`
+})[L];
+const carte = (L, x, y, c = '#8E5BD0') => `<rect x="${x}" y="${y}" width="120" height="130" rx="12" fill="#FFFEF8" stroke="#B9A88F" stroke-width="3"/>` +
+  `<g transform="translate(${x + 60} ${y + 70})" fill="none" stroke="#4A4A4A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${objet(L)}</g>` + lettre(L, x + 24, y + 24, c);
+
+// ---- histoire n°19 : l’espace négatif ----
+// la chaise de Mamie (x, y = coin haut gauche, k = échelle) ; vides = colorie les trous entre les barreaux
+const chaise = (x, y, k = 1, vides = false, couleur = '#C98A4B') => {
+  const t = vides ? `<g fill="#FFD43B"><rect x="30" y="20" width="23" height="98"/><rect x="67" y="20" width="23" height="98"/></g><path d="M34 150 H86 L90 214 H30Z" fill="#9FD8FF"/>` : '';
+  const bois = d => `<path d="${d}" fill="none" stroke="#6B3A1E" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${couleur}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${k})">${t}` + bois('M22 134 V12 H98 V134') + bois('M60 16 V130') + bois('M16 140 H104') + bois('M24 146 L18 218 M96 146 L102 218') + bois('M24 182 H96') + `</g>`;
+};
+// la chaise de travers dessinée par Tilou
+const ratee = (x, y) => `<g transform="translate(${x} ${y})" fill="none" stroke="#4A4A4A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 80 L22 8 L74 16 L70 78 M48 12 L58 76 M20 82 L104 74 L116 92 L36 102Z M36 102 L2 150 M116 92 L138 140 M50 100 L66 160 M102 78 L92 118"/></g>`;
+// l’escabeau : deux montants et leurs barreaux, avec un grand vide en triangle au milieu
+const escabeau = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M80 10 L10 230 M80 10 L150 230" stroke="#6B3A1E" stroke-width="18"/><path d="M80 10 L10 230 M80 10 L150 230" stroke="#E8B260" stroke-width="10"/><path d="M62 70 H98 M46 118 H114" stroke="#6B3A1E" stroke-width="14"/><path d="M62 70 H98 M46 118 H114" stroke="#E8B260" stroke-width="7"/></g>`;
+// deux profils nez à nez : entre eux, on voit… un vase
+const profils = (vase = false) => {
+  const bord = 'C318 130 322 165 352 192 C370 208 384 220 372 236 C362 246 344 244 348 256 C360 264 358 278 342 286 C320 298 318 322 330 340 C344 360 352 380 352 400';
+  const g = `<path d="M150 400 C150 300 170 210 210 170 C190 120 190 60 215 55 C244 55 250 110 252 140 C260 120 280 90 298 100 ${bord} Z" fill="#7A4A35"/>`;
+  return (vase ? `<path d="M298 100 ${bord} L448 400 C448 380 456 360 470 340 C482 322 480 298 458 286 C442 278 440 264 452 256 C456 244 438 246 428 236 C416 220 430 208 448 192 C478 165 482 130 502 100Z" fill="#FFD43B"/>` : '') +
+    g + `<g transform="translate(800 0) scale(-1 1)">${g}</g>`;
+};
+// une tasse (l’anse laisse un vide en demi-rond)
+const tasse = (x, y) => `<g transform="translate(${x} ${y})"><path d="M70 20 C112 14 112 74 70 70" fill="none" stroke="#6B3A1E" stroke-width="16" stroke-linecap="round"/><path d="M70 20 C112 14 112 74 70 70" fill="none" stroke="#9FD8FF" stroke-width="8" stroke-linecap="round"/><path d="M0 4 H72 L66 82 Q36 96 6 82Z" fill="#9FD8FF" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/></g>`;
+const E = (id, x, y, w, o = {}) => u(id, x, y, w, o);
+
+lancerHistoire({
+  numero: 19,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et la forme du vide",
+  morale: "Autour des choses et entre elles, il y a des formes : on les appelle l’<b>espace négatif</b>. Quand un objet est difficile à dessiner, on regarde les <i>trous</i>, on les trace un par un, et l’objet apparaît presque tout seul.<br><b>🎨 Défi dessin pour Lina :</b> choisis une chaise (ou des ciseaux, ou les feuilles d’une plante). Sans dessiner l’objet, dessine seulement les vides entre ses parties et colorie-les. Montre ton dessin à quelqu’un : devine-t-il ce que c’était ?",
+  couverture: () => salon() + chaise(520, 210, 1.3, true) + E('entredeuxrit', 300, 250, 190) + u('mila', 40, 260, 160) + u('tilou', 670, 340, 100, { flip: true }) +
+    titre('Mila et', 400, 70, 52, '#8E5BD0', -3) + titre('la forme du vide', 400, 132, 56, '#3F7FDB', -3),
+  fin: () => salon(.3) + u('sapinmila', 540, 130, 240) + u('carnet', 260, 360, 240) + E('entredeux', 320, 270, 120) + u('milarit', 40, 260, 160) +
+    coeurs(230, 210) + titre('Bonne nuit, Lina !', 330, 70, 40, '#8E5BD0', -2),
+  pages: [
+    {
+      scene: () => salon() + chaise(580, 210, 1.25) + feuille(250, 170, 220, 200, -4, ratee(290, 190)) + u('tilououps', 80, 290, 140) + titre('Aïe…', 130, 150, 48, '#E8553E', -6),
+      texte: "Au lendemain de Noël, la maison de Mamie Lavande sent encore le biscuit. Tilou veut dessiner la vieille chaise de Mamie, celle qui grince près de la fenêtre. Il trace un pied, puis deux, puis le dossier, puis encore un pied. « Ça fait <b>cinq pieds</b> ! » constate Mila. Sur la feuille, la chaise a l’air de faire le grand écart. Tilou pousse un gros soupir : « Les chaises, c’est impossible à dessiner. »"
+    },
+    {
+      scene: () => salon() + cadre(40, 30, 720, 410) + petit('Conseil de Mamie : dessiner les vides', 400, 76, 26, '#8E5BD0') +
+        chaise(110, 120, 1.1) + petit('1. La chaise : compliqué !', 180, 405, 20) + chaise(370, 120, 1.1, true) + petit('2. Les trous : faciles !', 440, 405, 20, '#3F7FDB') +
+        u('mamie', 590, 230, 150, { flip: true }),
+      texte: "Mamie Lavande s’installe à côté de lui. « Et si tu ne dessinais <b>pas</b> la chaise ? » Tilou la regarde avec des yeux ronds. « Regarde <b>entre</b> les barreaux. Là, un rectangle tout mince. Là, un autre. Et sous le siège, une forme large en bas, comme un abat-jour. Ton cerveau croit savoir à quoi ressemble une chaise, alors il invente ; mais les trous, il ne les connaît pas, alors il est obligé de <b>regarder</b>. »"
+    },
+    {
+      scene: () => salon() + chaise(520, 200, 1.35, true) + u('miladessine', 40, 260, 170) + u('crayons', 220, 420, 80) + E('entredeux', 300, 240, 180) +
+        etincelles([[290, 250, 1], [480, 220, .9], [450, 390, .7]]) + titre('POP !', 390, 130, 70, '#E8553E', -5),
+      texte: "Mila trouve l’idée formidable. Pour montrer à son frère, elle prend un <b>crayon magique</b> bleu (c’est pour faire du bien) et colorie avec soin le trou sous la chaise. Elle suit chaque bord, sans rien oublier. <b>POP !</b> Le trou se décolle du papier, se secoue et se plante sur deux petits pieds. « Coucou ! dit-il. Je suis la forme d’à côté, le morceau d’entre les choses. » Tilou le baptise aussitôt <b>Entredeux</b>."
+    },
+    {
+      scene: () => salon() + u('table', 230, 350, 340) + tasse(330, 300) + E('entredeuxrit', 440, 255, 120) + u('tilou', 40, 300, 130) + u('milarit', 640, 260, 150, { flip: true }) +
+        parole(250, 60, 360, 'Ici aussi, il y a une place !', 'g', 24) + tournis(520, 240),
+      texte: "Entredeux adore une chose : se glisser dans les espaces vides. Il essaie l’intérieur de l’anse de la tasse (un peu serré), le dessous de la table (très confortable), puis le creux entre les deux oreilles de Tilou, qui éclate de rire. « Chaque trou a sa forme, explique-t-il, et je prends celle que je veux ! » Il s’étire, s’aplatit, devient rond, puis long comme une nouille."
+    },
+    {
+      scene: () => salon() + profils(false) + u('crayonbleu', 340, 420, 120, { rot: -10 }) + titre('C’est à moi !', 112, 110, 28, '#E8553E', -6) + titre('Non, à moi !', 692, 110, 28, '#3F7FDB', 6),
+      texte: "Mais voilà que Mila et Tilou veulent le crayon bleu en même temps. « C’est à moi ! — Non, à moi ! » Ils se disputent, nez contre nez, les moustaches frémissantes. Zélie la hérissonne entre à ce moment-là et s’arrête net. « Ne bougez plus ! chuchote-t-elle. Ne regardez pas vos visages. Regardez <b>ce qu’il y a entre vous</b>. » Toi aussi, regarde bien : que vois-tu ?"
+    },
+    {
+      scene: () => salon() + profils(true) + titre('Un vase !', 400, 70, 58, '#E39A1C', -3) + E('entredeuxrit', 370, 280, 60),
+      texte: "Entre le nez de Mila et le nez de Tilou, il y a… un <b>vase</b> ! Un beau vase doré, avec un col, un ventre et un pied. Et au milieu, Entredeux fait la roue, ravi d’avoir une forme aussi élégante. « Quand vous êtes nez à nez, je suis un vase ! » Mila et Tilou essaient de continuer à se disputer, mais c’est trop drôle. Ils pouffent, reculent… et le vase disparaît. Entredeux aussi."
+    },
+    {
+      scene: () => salon(.15) + cadre(40, 26, 720, 420) + petit('Énigme de Zélie : Entredeux est devenu un triangle. Où est-il ?', 400, 66, 23, '#8E5BD0') +
+        chaise(78, 120, .95) + lettre('A', 80, 390) + tasse(245, 210) + lettre('B', 280, 390) + escabeau(380, 115, 1.05) + lettre('C', 465, 390) +
+        `<rect x="590" y="160" width="140" height="180" rx="10" fill="#FFE3B0" stroke="#6B3A1E" stroke-width="5"/><path d="M660 160 V340 M590 250 H730" stroke="#6B3A1E" stroke-width="5"/>` + lettre('D', 660, 390),
+      texte: "« Entredeux ? Où es-tu ? » Personne ne répond. Il est tellement doué pour être un vide qu’on ne le voit plus ! Zélie ramasse sa loupe et un indice : par terre, il a laissé une empreinte bleue en forme de <b>triangle</b>. « Il n’a pas pu changer de forme depuis. Il faut donc un trou <b>triangulaire</b>. » La chaise (A), l’anse de la tasse (B), l’escabeau (C) ou les carreaux de la fenêtre (D) ? Cherche avant de tourner la page !"
+    },
+    {
+      scene: () => salon() + escabeau(330, 180, 1.45) + E('entredeuxtriste', 396, 368, 100) + u('mila', 40, 260, 160) + u('zelie', 640, 360, 120, { flip: true }) + titre('C !', 640, 150, 80, '#3F7FDB', -5),
+      texte: "C’était le <b>C</b> ! Sous l’escabeau, entre les deux montants, Entredeux est roulé en triangle, l’air tout triste. « Vous riiez tous les deux, et moi, j’avais disparu, murmure-t-il. Les gens regardent la chaise, la tasse, l’escabeau. Moi, je ne suis que <b>ce qu’il y a à côté</b>. Autant dire rien du tout. » Mila s’assoit près de lui et réfléchit."
+    },
+    {
+      scene: () => salon() + cadre(40, 30, 720, 410) + petit('La chaise de Tilou, en commençant par les vides', 400, 76, 26, '#8E5BD0') +
+        chaise(300, 130, 1.3, true) + u('tilou', 90, 270, 130) + E('entredeuxrit', 560, 260, 130) + etincelles([[260, 160, 1], [520, 150, .8], [250, 350, .7]]),
+      texte: "« Rien du tout ? Regarde ! » dit Mila. Tilou reprend une feuille et un crayon ordinaire. Il dessine seulement les vides : le mince rectangle de gauche, le mince rectangle de droite, puis la grande forme sous le siège, qui ressemble à Entredeux. Il trace le bois tout autour… et la chaise est là, droite, solide, avec le bon nombre de pieds ! « Sans toi, dit-il, je n’y arrivais pas. »"
+    },
+    {
+      scene: () => salon() + u('mamie', 560, 210, 160, { flip: true }) + u('milarit', 40, 260, 160) + u('tilou', 250, 320, 120) + E('entredeuxrit', 400, 320, 150) + coeurs(360, 250) + parole(140, 30, 520, 'Une place vide, c’est pour quelqu’un !', 'g', 25),
+      texte: "Entredeux rosit de fierté. Au goûter, Mamie remarque qu’il reste une petite place sur le banc, entre Tilou et elle. « Tiens, un vide à la bonne taille », dit-elle avec un clin d’œil. Entredeux s’y glisse aussitôt. Le soir, il choisit de dormir dans le carnet bleu, juste entre deux dessins, là où personne d’autre n’aurait pu tenir."
+    }
+  ]
+});
+</script>
+</body>
+</html>

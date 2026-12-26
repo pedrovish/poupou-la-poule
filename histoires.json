@@ -1646,5 +1646,17 @@
     "objet": "paquetrouge",
     "planche": "/assets/enfants/yazan.svg",
     "planche_objet": "/assets/personnages.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 57,
+    "titre": "Paillette et les couleurs envolées",
+    "resume": "SHLAK SHLAK ! Paillette se secoue si fort que ses couleurs s’envolent… SPLOTCH sur Pistache, SPLATCH sur le nez de la princesse !",
+    "date": "2026-12-26",
+    "fichier": "/histoires/57-les-couleurs-envolees.html",
+    "couleur": "#FFE3F1",
+    "objet": "paillette",
+    "planche": "/assets/enfants/chadia.svg",
+    "neige": true
   }
 ]

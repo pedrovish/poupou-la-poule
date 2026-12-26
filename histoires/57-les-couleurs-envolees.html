@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paillette et les couleurs envolées</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/chadia.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const brille = (x, y, r = 10, c = '#FFD43B') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+const COUL = ['#FF8FB8', '#FFB36B', '#FFE066', '#8FE0B0', '#8FC8FF', '#C9A6F2'];
+// une tache de couleur avec ses petites gouttes
+const tache = (x, y, r, c) =>
+  `<g fill="${c}" stroke="#6B3A1E" stroke-width="2"><path d="M${x - r} ${y} C${x - r * 1.1} ${y - r} ${x - r * .3} ${y - r * .6} ${x} ${y - r} C${x + r * .4} ${y - r * .5} ${x + r * 1.2} ${y - r * .7} ${x + r} ${y} C${x + r * .7} ${y + r * .3} ${x + r * .9} ${y + r} ${x + r * .2} ${y + r * .7} C${x - r * .2} ${y + r * 1.1} ${x - r * .9} ${y + r * .7} ${x - r} ${y}Z"/><circle cx="${x + r * 1.35}" cy="${y - r * .2}" r="${r * .22}"/><circle cx="${x - r * 1.25}" cy="${y + r * .6}" r="${r * .18}"/></g>`;
+const taches = pts => pts.map(([x, y, r, i]) => tache(x, y, r, COUL[i % 6])).join('');
+// les couleurs qui volent
+const envol = (n = 18, x0 = 80, y0 = 60, l = 640, h = 220) => {
+  let s = '';
+  for (let i = 0; i < n; i++) s += tache(x0 + (i * 151) % l, y0 + (i * 71) % h, 9 + (i % 3) * 4, COUL[i % 6]);
+  return s;
+};
+// la neige des Nuages-Doux
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>`;
+const pays = (m = 'jour', chat = true) => decor(m) + neige() + (chat ? u('chateau', 580, 150, 200) : '');
+// gouttes de pluie sous un nuage
+const pluie = (x, y, l, n = 16) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const px = x + (i * 67) % l, py = y + (i * 53) % 150;
+    s += `<path d="M${px} ${py} q-8 14 0 19 q8 -5 0 -19Z" fill="#8FC8FF" stroke="#3F8EDB" stroke-width="2"/>`;
+  }
+  return s;
+};
+// le grand bol rempli de couleurs
+const bol = (x, y, w, plein = true) => u('bolvide', x, y, w) + (plein ?
+  taches([[x + w * .3, y + w * .2, w * .08, 0], [x + w * .45, y + w * .17, w * .09, 2], [x + w * .6, y + w * .2, w * .08, 4], [x + w * .52, y + w * .23, w * .07, 3], [x + w * .38, y + w * .24, w * .07, 5]]) : '');
+const arc = (x, y, w) => u('arcenciel', x, y, w);
+
+lancerHistoire({
+  numero: 57,
+  titre: "Paillette et les couleurs envolées",
+  sous: 'Une histoire magique pour Chadia',
+  morale: "Avec ou sans ses belles couleurs, Paillette reste Paillette. On aime ses amis pour ce qu’ils sont !",
+  couverture: () => pays() + envol(16, 60, 140, 500, 190) + u('paillettesans', 190, 280, 250) + u('pistachesurpris', 470, 390, 120) +
+    titre('FLOUCH !', 400, 100, 72, '#E8553E', -4),
+  fin: () => decor('nuit', u('lune', 620, 40, 80)) + neige() + u('chateau', 580, 150, 200) +
+    u('pailletterit', 190, 280, 240) + u('princessecalme', 60, 270, 160) + u('pistache', 440, 400, 110) + tache(466, 470, 11, '#8FE0B0') +
+    bulle(190, 100, 'Bonne nuit, Chadia !', 280) + coeurs(420, 240),
+  pages: [
+    {
+      scene: () => pays() + u('paillette', 200, 280, 240) + u('nuagedoudou', 40, 80, 160) +
+        `<g fill="#fff" stroke="#C9DDEE" stroke-width="3"><circle cx="220" cy="480" r="24"/><circle cx="262" cy="492" r="30"/><circle cx="385" cy="490" r="28"/><circle cx="425" cy="482" r="20"/></g>` +
+        titre('ROULI ROULA !', 390, 160, 50, '#8E5BD0', -5),
+      texte: "Au <b>pays des Nuages-Doux</b>, tout est blanc de neige. <b>Paillette</b> la petite licorne se roule dedans, <b>rouli, roula</b> ! Quand elle se relève, sa belle crinière <b>arc-en-ciel</b> est toute mouillée."
+    },
+    {
+      scene: () => pays() + u('paillette', 220, 270, 250, { rot: -8 }) + envol(12, 100, 130, 420, 150) +
+        `<g fill="none" stroke="#8E5BD0" stroke-width="5" stroke-linecap="round"><path d="M320 270 q-30 10 -34 40 M300 250 q-44 12 -52 58 M450 250 q40 -4 56 22"/></g>` +
+        titre('SHLAK SHLAK SHLAK !', 400, 100, 52, '#E8553E', -3),
+      texte: "« Brrr ! Je vais me <b>secouer</b> pour sécher ! » Et <b>shlak</b>, à gauche ! Et <b>shlak</b>, à droite ! Elle secoue la tête <b>très, très fort</b>. Oh oh… Les couleurs commencent à <b>s’envoler</b> !"
+    },
+    {
+      scene: () => pays() + envol(14, 30, 40, 720, 150) + u('paillettesans', 230, 270, 260) +
+        u('princessesurprise', 50, 270, 165) + bulle(40, 130, 'Tu es toute blanche !', 270),
+      texte: "<b>FLOUCH !</b> Toutes les couleurs sont parties ! La crinière de Paillette est <b>toute blanche</b>, et sa queue aussi. <b>Princesse Rose</b> arrive en courant : « Paillette ! Mais où sont passées tes couleurs ? »"
+    },
+    {
+      scene: () => pays() + u('pistachesurpris', 300, 320, 220) +
+        taches([[350, 420, 24, 4], [410, 440, 18, 3], [450, 365, 22, 4], [325, 455, 13, 5], [478, 410, 13, 3]]) +
+        u('paillettesans', 40, 320, 190) + titre('OUAF ?!', 620, 250, 54, '#3F8EDB', 6),
+      texte: "<b>SPLOTCH !</b> Du <b>bleu</b> sur Pistache ! <b>SPLOTCH !</b> Du <b>vert</b> sur son oreille ! Le petit chien tourne, tourne pour voir son derrière. « <b>Ouaf ?</b> » Il n’a jamais été aussi beau de toute sa vie."
+    },
+    {
+      scene: () => pays('jour', false) + u('nuagedoudou', 180, 60, 420) +
+        taches([[260, 130, 30, 0], [330, 100, 24, 2], [450, 110, 32, 5], [520, 170, 24, 1], [290, 210, 20, 3], [480, 225, 18, 4]]) +
+        u('princesserit', 60, 270, 170) + u('paillettesans', 480, 300, 220, { flip: true }) +
+        bulle(400, 290, 'Un bonbon !', 190),
+      texte: "Plus haut, <b>Doudou le nuage</b> a reçu du rose, du jaune et du violet. « Oh ! Je ressemble à un <b>bonbon</b> ! » Il est très content. Princesse Rose rit tellement qu’elle en a le <b>hoquet</b> : hic, hic, hic !"
+    },
+    {
+      scene: () => pays() + taches([[630, 290, 28, 4], [712, 240, 22, 0], [690, 340, 24, 2]]) +
+        u('princesseoups', 250, 230, 230) + tache(380, 345, 14, '#FFB36B') + taches([[325, 250, 16, 2], [300, 410, 18, 3]]) +
+        u('paillettesanstriste', 30, 320, 210) + titre('Mon nez !', 540, 180, 46, '#E8553E', 5),
+      texte: "Et <b>SPLATCH !</b> Une tache <b>orange</b> arrive pile sur le <b>bout du nez</b> de Princesse Rose ! Le château, lui, a des ronds de toutes les couleurs. « Mon nez ! On dirait une <b>carotte</b> ! »"
+    },
+    {
+      scene: () => pays() + u('paillettesanstriste', 190, 270, 260) + u('princesse', 500, 270, 170, { flip: true }) + coeurs(470, 250) +
+        bulle(20, 80, 'Ce n’est plus moi…', 250) + bulle(440, 150, 'Si, c’est toi !', 220),
+      texte: "Mais Paillette, elle, ne rit pas. « Sans mes couleurs, <b>ce n’est plus moi</b>… » Rose lui fait un gros câlin. « Mais si ! Tu as toujours tes <b>grands yeux</b>, ta <b>corne</b> et ton grand <b>cœur</b>. Et on va t’aider ! »"
+    },
+    {
+      scene: () => pays() + bol(330, 370, 170, false) + u('nuagedoudou', 230, 40, 320) +
+        taches([[300, 100, 18, 0], [455, 90, 22, 5], [430, 160, 14, 1]]) + pluie(270, 180, 260, 18) +
+        u('paillettesans', 40, 300, 210) + u('princesse', 580, 280, 160, { flip: true }) + titre('PLIC PLOC !', 650, 170, 42, '#3F8EDB', 6),
+      texte: "Doudou a une idée. « Je vais <b>pleuvoir</b> un petit peu, et tout laver ! » Rose pose son grand <b>bol</b> juste en dessous. <b>PLIC ! PLOC !</b> La pluie tombe sur le nuage, sur le nez, sur le château…"
+    },
+    {
+      scene: () => pays() + bol(300, 340, 220) + u('pistacherit', 510, 390, 130, { flip: true }) + tache(535, 470, 13, '#8FE0B0') +
+        u('paillettesans', 50, 290, 220) + titre('GLOU GLOU…', 410, 280, 48, '#8E5BD0', -4),
+      texte: "Toutes les couleurs coulent, coulent, et <b>glou glou</b>, elles tombent dans le bol ! Il est plein de rose, de jaune, de bleu… <b>Pistache</b> veut goûter. « <b>Non</b>, Pistache ! Ce n’est pas de la soupe ! »"
+    },
+    {
+      scene: () => pays('jour', false) + arc(140, 70, 520) + u('soleil', 40, 30, 110) + bol(130, 390, 140) +
+        u('pailletterit', 290, 270, 240) + u('princesserit', 580, 280, 160, { flip: true }) +
+        [[300, 230], [520, 250], [260, 330], [560, 200]].map(([x, y]) => brille(x, y, 13)).join(''),
+      texte: "Le <b>soleil</b> arrive et regarde dans le bol. Un grand <b>arc-en-ciel</b> monte jusqu’au ciel ! Paillette passe dessous, au petit trot, <b>cloc, cloc</b>… et <b>hop</b> ! Voilà ses couleurs revenues !"
+    },
+    {
+      scene: () => pays() + u('pailletterit', 160, 270, 250) + u('princesserit', 40, 280, 150) +
+        u('pistache', 440, 370, 140) + tache(474, 462, 14, '#8FE0B0') + u('nuagedoudou', 330, 60, 170) + confettis(16) +
+        bulle(440, 250, 'Moi, je garde mon vert !', 310),
+      texte: "Tout le monde est propre… sauf <b>Pistache</b> ! Il lui reste une petite tache <b>verte</b>, et il ne veut pas la laver. Paillette rit : « Moi, j’ai retrouvé mes couleurs. Mais même <b>toute blanche</b>, c’était <b>bien moi</b> ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

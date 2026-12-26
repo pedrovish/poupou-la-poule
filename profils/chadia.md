@@ -32,6 +32,8 @@ Autres dessins de la planche : `guimauve`, `guimauveblanche`, `mouchoir`, `licor
 
 Dessins du n°56 (Poupou et la bûche qui roulait, Noël) : `buche` (bûche de Noël au houx, dans `personnages.svg`) et `buchenneige` (la bûche devenue grosse boule de neige, bout brun visible). Histoire de Poupou : elle croit que c’est du bois et la pousse ; rien de nouveau dans la liste des personnages.
 
+Histoire n°57 (Paillette et les couleurs envolées, magique) : en se secouant, Paillette perd les couleurs de sa crinière (`paillettesans`, `paillettesanstriste`, `paillettesansrit`, toute blanche) ; taches de couleur partout, Doudou pleut, les couleurs reviennent grâce à l’arc-en-ciel. Fonctions `tache()`, `envol()`, `bol()`.
+
 ## Monde de Poupou
 ## Personnages (garder leur caractère d'une histoire à l'autre)
 - **Poupou** (`poupou`) : petite poule rousse au foulard bleu à pois, très curieuse, courageuse, gentille.

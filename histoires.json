@@ -1681,5 +1681,17 @@
     "couleur": "#FFE9B8",
     "objet": "pelleteuse",
     "planche": "/assets/enfants/axel.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 19,
+    "titre": "Pablo et le dinosaure des glaces",
+    "resume": "CRAC ! ATCHOUM ! Un petit dinosaure sort d’un glaçon… et il veut jouer au foot ! Mais avec ses tout petits bras, comment faire ?",
+    "date": "2026-12-26",
+    "fichier": "/histoires/neil/19-le-dinosaure-des-glaces.html",
+    "couleur": "#DCF3D4",
+    "objet": "dinorit",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

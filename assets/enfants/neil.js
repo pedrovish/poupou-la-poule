@@ -16,5 +16,5 @@ ajouterPlanche('/assets/enfants/neil.svg', {
   narcisse: 240 / 270, narcisserit: 240 / 270, narcissetriste: 240 / 270, narcissebonnet: 240 / 270, narcissebonnetdoute: 240 / 270, narcissesapin: 340 / 270, defense: 200 / 70, bonnetnoel: 90 / 70, ballonplat: 56 / 100, iceberg: 300 / 220,
   pomneige: 160 / 120,
   pabloarbitre: 180 / 220, pabloarbitrerit: 180 / 220, pabloarbitredoute: 180 / 220, pabloarbitresiffle: 180 / 220,
-  ballonglace: 1, ballonglace2: 1, ballonglace3: 1
+  ballonglace: 1, dino: 200 / 220, dinorit: 200 / 220, dinosurpris: 200 / 220, ballonglace2: 1, ballonglace3: 1
 });

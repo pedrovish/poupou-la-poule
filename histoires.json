@@ -1727,5 +1727,17 @@
     "fichier": "/histoires/58-le-calendrier-arrache.html",
     "couleur": "#FFE0D6",
     "objet": "gateau"
+  },
+  {
+    "enfant": "bahia",
+    "numero": 21,
+    "titre": "Mimi et le bisou magique",
+    "resume": "Aïe ! Bobo, Piou, Zouzou… Mimi fait des bisous, smack ! Et quand Mimi a bobo, qui lui fait un bisou ?",
+    "date": "2026-12-27",
+    "fichier": "/histoires/bahia/21-le-bisou-magique.html",
+    "couleur": "#FFDCE5",
+    "objet": "coeur",
+    "planche_objet": "/assets/personnages.svg",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et le bisou magique</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.97, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Mimi avec ses calques (écharpe, neige…) : { avec: ['mimiecharpe'] }
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+const bobo = (id, x, g, w, o = {}) => pose(id, x, g, w, 0.9, 0.96, o);
+const piou = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.95, o);
+const doudou = (x, g, w, o = {}) => pose('doudou', x, g, w, 1.2, 0.97, o);
+// le jardin tout blanc de neige
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>` +
+  `<g fill="#C9DDEE"><ellipse cx="120" cy="490" rx="40" ry="5"/><ellipse cx="420" cy="530" rx="56" ry="6"/><ellipse cx="680" cy="480" rx="44" ry="5"/></g>`;
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+// le salon tout chaud : mur pêche, fenêtre ronde avec la neige dehors, plancher et tapis
+const salon = (o = {}) => {
+  const nuit = o.nuit, [fx, fy, r] = o.fenetre || [650, 135, 88];
+  let sol = '', motifs = '';
+  for (let y = 446; y < 560; y += 38) sol += `<path d="M0 ${y} H800"/>`;
+  for (let i = 0; i < 12; i++) sol += `<path d="M${(i * 137) % 800} ${408 + (i % 4) * 38} v38"/>`;
+  for (let l = 0; l < 4; l++) for (let x = l % 2 ? 100 : 40; x < 800; x += 120)
+    motifs += `<circle cx="${x}" cy="${50 + l * 96}" r="8"/>`;
+  const dehors = [[-0.6, -0.4], [-0.2, -0.65], [0.3, -0.5], [0.6, -0.15], [-0.45, 0.05], [0.1, -0.1]]
+    .map(([a, b]) => `<circle cx="${fx + a * r}" cy="${fy + b * r}" r="5" fill="#fff"/>`).join('');
+  return `<rect width="800" height="560" fill="${nuit ? '#E9B99A' : '#FFE3CF'}"/><g fill="${nuit ? '#E0A986' : '#FFD2B4'}">${motifs}</g>` +
+    `<defs><linearGradient id="cielneige" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nuit ? '#1E2A5A' : '#9CCBEB'}"/><stop offset="1" stop-color="${nuit ? '#4A5AA0' : '#E2F1FB'}"/></linearGradient>` +
+    `<clipPath id="vitre"><circle cx="${fx}" cy="${fy}" r="${r}"/></clipPath></defs>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="url(#cielneige)"/><g clip-path="url(#vitre)">` +
+    (nuit ? u('lunedodo', fx - r * 0.1, fy - r * 0.85, r * 0.9) : '') + dehors +
+    `<path d="M${fx - r} ${fy + r * 0.45} C${fx - r * 0.3} ${fy + r * 0.25} ${fx + r * 0.3} ${fy + r * 0.5} ${fx + r} ${fy + r * 0.3} L${fx + r} ${fy + r} L${fx - r} ${fy + r}Z" fill="#F4FAFF"/></g>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#6B3A1E" stroke-width="20"/><circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#8FD3B6" stroke-width="12"/>` +
+    `<rect x="-5" y="394" width="810" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<rect x="0" y="408" width="800" height="152" fill="${nuit ? '#C99A66' : '#E8B983'}"/>` +
+    `<g stroke="#A8743F" stroke-width="3" stroke-linecap="round" opacity=".45">${sol}</g>` +
+    `<ellipse cx="400" cy="500" rx="384" ry="54" fill="${nuit ? '#7FB7D9' : '#A9D8F2'}" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<ellipse cx="400" cy="500" rx="350" ry="42" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 18" stroke-linecap="round" opacity=".8"/>`;
+};
+// des étoiles dans le ciel
+const etoiles = () => [[80, 60], [220, 140], [330, 50], [470, 120], [600, 40], [740, 150], [140, 230], [690, 260]]
+  .map(([x, y], i) => u('etoile', x, y, i % 2 ? 22 : 30, { op: .9 })).join('');
+const nuitNeige = () => hiver('nuit') + `<rect width="800" height="560" fill="#1B2A5E" opacity=".28"/>` + etoiles();
+// la lune au bonnet de nuit, posée dans le ciel
+const lune = (x, y, w = 150) => u('lunedodo', x, y, w);
+const zouzou = (id, x, g, w, o = {}) => pose(id, x, g, w, 240 / 280, 0.97, o);
+
+const vite = (x, y, k = 1) => `<g fill="none" stroke="#9FC3E0" stroke-width="${6 * k}" stroke-linecap="round"><path d="M${x} ${y} h-${90 * k}"/><path d="M${x - 20 * k} ${y + 26 * k} h-${70 * k}"/><path d="M${x + 6 * k} ${y - 26 * k} h-${60 * k}"/></g>`;
+// le petit sapin sur le sol g ; avec = boules déjà accrochées
+const sapin = (x, g, w, avec = ['sapinboule2', 'sapinboule3']) => {
+  const y = g - 1.5 * w * 0.97;
+  return u('sapinpot', x, y, w) + avec.map(e => u(e, x, y, w)).join('');
+};
+// la boule rouge posée sur le sol g, centrée en cx
+const boule = (cx, g, w, o = {}) => u('boulerouge', cx - w / 2, g - w * 80 / 60, w, o);
+
+// un petit pansement centré en (x, y)
+const pansement = (x, y, k = 1, r = -20) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})" stroke="#6B3A1E" stroke-width="3"><rect x="-32" y="-12" width="64" height="24" rx="12" fill="#F6C89A"/><rect x="-11" y="-9" width="22" height="18" rx="4" fill="#FCE3C6"/><path d="M0 6 C-9 0 -7 -7 0 -3 C7 -7 9 0 0 6Z" fill="#FF6F91" stroke="none"/></g>`;
+// une grosse larme
+const larme = (x, y, k = 1) => u('goutte', x, y, 30 * k);
+// le bisou : un cœur et son bruit
+const bisou = (x, y, k = 1) => u('coeur', x, y, 56 * k, { rot: -12 }) + u('coeur', x + 56 * k, y - 34 * k, 36 * k, { rot: 14 });
+// le jardin d’hiver doux, sans neige : herbe et ciel
+const jardin = () => decor('jour') + u('buisson', 620, 330, 170) + u('fleur', 50, 400, 44) + u('fleur', 730, 440, 40);
+
+const M = (x, w = 230, id = 'mimi', g = 510, o = {}) => mimi(id, x, g, w, o);
+
+lancerHistoire({
+  numero: 21,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et le bisou magique",
+  morale: "Un bisou, un câlin, et ça va mieux. Bonne nuit, Bahia. Smack !",
+  couverture: () => jardin() + M(90, 300, 'mimirit', 525) + bobo('boborit', 480, 515, 260, { flip: true }) + bisou(370, 230, 1.3) +
+    titre('Smack !', 400, 110, 76, '#E8483F', -5),
+  fin: () => nuitNeige() + lune(600, 40, 140) + u('couffin', 220, 420, 360) + mimi('mimidort', 310, 480, 190) + doudou(440, 470, 80) + bisou(230, 300, .9) + zz(380, 320, 1.3),
+  pages: [
+    {
+      scene: () => jardin() + bobo('bobo', 270, 515, 320) + larme(490, 360, 1.1) + M(40, 190, 'mimisurprise', 525) +
+        titre('Aïe !', 570, 160, 80, '#3F8EDB', 6),
+      texte: "<b>Patatras</b> ! Bobo tombe. «&nbsp;Aïe&nbsp;!&nbsp;» Un petit bobo à la patte."
+    },
+    {
+      scene: () => jardin() + bobo('boborit', 370, 515, 320) + pansement(565, 488, 1, -8) + M(90, 280, 'mimirit', 525) + bisou(350, 340) +
+        titre('Smack !', 270, 140, 80, '#E8483F', -5),
+      texte: "Mimi fait un bisou. <b>Smack</b> ! «&nbsp;Ouaf&nbsp;!&nbsp;» Ça va mieux."
+    },
+    {
+      scene: () => jardin() + piou('pioutriste', 300, 510, 260) + pansement(440, 290, 1.2, -25) + M(40, 220, 'mimi', 525) + bisou(230, 240, .9) +
+        titre('Piou…', 620, 170, 68, '#F2A31B', 5) + titre('Smack !', 180, 160, 60, '#E8483F', -5),
+      texte: "Piou a un bobo sur la tête. Un bisou, <b>smack</b> ! «&nbsp;Piou piou&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => jardin() + zouzou('zouzoutriste', 310, 505, 400) + pansement(622, 430, 1, 0) + M(130, 220, 'mimirit', 520) + bisou(300, 300, .9) +
+        titre('Pouêt !', 180, 140, 70, '#7A5BC0', -5),
+      texte: "Zouzou a un bobo à la trompe. Il se baisse… <b>Smack</b> ! «&nbsp;Pouêt&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => jardin() + M(220, 340, 'mimitriste', 525) + u('cailloux', 560, 470, 90) + titre('Aïe !', 620, 180, 80, '#3F8EDB', 6),
+      texte: "Oh&nbsp;! Mimi tombe aussi. «&nbsp;Aïe, ma patte…&nbsp;» Qui fait un bisou&nbsp;?"
+    },
+    {
+      scene: () => jardin() + M(270, 260, 'mimisurprise', 520) + pansement(432, 498, 1, -8) + bobo('boborit', 30, 515, 240) +
+        piou('piou', 215, 535, 100) + zouzou('zouzourit', 500, 505, 290, { flip: true }) + bisou(230, 230) + bisou(470, 220, .8) +
+        titre('Smack ! Smack !', 400, 100, 66, '#E8483F', -3),
+      texte: "Bobo, Piou et Zouzou&nbsp;! <b>Smack</b>, <b>smack</b>, <b>smack</b>&nbsp;!"
+    },
+    {
+      scene: () => jardin() + M(250, 290, 'mimirit', 525) + pansement(432, 505, 1, -8) + bobo('boborit', 40, 515, 230) +
+        piou('piou', 520, 520, 110) + zouzou('zouzourit', 560, 495, 240, { flip: true }) + coeurs(250, 190) + coeurs(520, 170) +
+        titre('Câlin !', 400, 110, 72, '#E8483F', -4),
+      texte: "Plus de bobo&nbsp;! Mimi rit. Un gros <b>câlin</b> tous ensemble."
+    }
+  ]
+});
+</script>
+</body>
+</html>

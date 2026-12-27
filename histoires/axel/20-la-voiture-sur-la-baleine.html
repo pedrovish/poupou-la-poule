@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La petite voiture sur la baleine</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// le ciel et la grande mer
+const mer = () =>
+  `<rect width="800" height="560" fill="#BDE8FF"/>` + u('soleil', 660, 30, 100) + u('nuage', 80, 50, 140) +
+  `<path d="M0 300 H800 V560 H0Z" fill="#4FB4E8"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M60 340 q16 -10 32 0 t32 0 M300 322 q16 -10 32 0 t32 0 M560 350 q16 -10 32 0 t32 0 M180 520 q16 -10 32 0 t32 0 M620 525 q16 -10 32 0 t32 0"/></g>`;
+// la plage à gauche (jusqu'à x)
+const plage = (x = 430) =>
+  `<path d="M0 360 C${x * .4} 345 ${x * .8} 380 ${x} 420 C${x + 20} 470 ${x - 10} 520 ${x + 10} 560 L0 560Z" fill="#F8E0A6" stroke="#E0BE74" stroke-width="4"/>` +
+  `<g fill="#E3C27F"><circle cx="60" cy="520" r="5"/><circle cx="220" cy="535" r="4"/><circle cx="330" cy="505" r="5"/></g>`;
+// la petite île de Requinou, au loin
+const ile = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="90" ry="26" fill="#F8E0A6" stroke="#B8863B" stroke-width="4"/><path d="M-20 -10 q6 -44 -2 -74" fill="none" stroke="#8A5A2B" stroke-width="10" stroke-linecap="round"/><g fill="#5DB85A" stroke="#2F7A3A" stroke-width="3"><path d="M-22 -84 q-36 -22 -56 4 q28 -8 56 -4"/><path d="M-22 -84 q34 -28 58 0 q-30 -10 -58 0"/><path d="M-22 -84 q-10 -34 24 -36 q-18 14 -24 36"/></g></g>`;
+// les vagues devant (cachent le bas de ce qui nage)
+const vagues = (y) => `<path d="M0 ${y} q50 -22 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 V560 H0Z" fill="#3AA0DA" opacity=".92"/><path d="M0 ${y} q50 -22 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" fill="none" stroke="#fff" stroke-width="5"/>`;
+// Loulou assis dans sa petite voiture (x, y = coin de la voiture, w = sa largeur)
+const enVoiture = (id, x, y, w, gilet = false) => {
+  const l = w * .6, lx = x + w * .2, ly = y - w * (gilet ? .26 : .12);
+  return u(id, lx, ly, l) + (gilet ? u('gilet', lx, ly, l) : '') + u('voiture', x, y, w);
+};
+// Baleinette avec la voiture et Loulou sur son dos (x, y = coin de la baleine)
+const voyage = (x, y, w, id = 'loulourit', baleine = 'baleine') =>
+  u(baleine, x, y, w) + enVoiture(id, x + w * .2, y - w * .05, w * .46, true);
+const eclats = (x, y) => `<g fill="#fff" stroke="#2F8FCF" stroke-width="3"><circle cx="${x}" cy="${y}" r="11"/><circle cx="${x + 30}" cy="${y - 28}" r="8"/><circle cx="${x - 28}" cy="${y - 20}" r="7"/><circle cx="${x + 46}" cy="${y + 4}" r="6"/></g>`;
+
+lancerHistoire({
+  numero: 20,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "La petite voiture sur la baleine",
+  morale: "La voiture ne sait pas nager&nbsp;? Une amie la porte sur son dos. <b>Choukran bzaf</b>, Baleinette&nbsp;!",
+  couverture: () => mer() + voyage(150, 250, 500) + vagues(455) + titre('PSCHHH !', 400, 100, 68, '#E8483F', -4),
+  fin: () => mer() + ile(560, 470, 2.4) + enVoiture('loulourit', 430, 330, 240) + u('requinourit', 60, 360, 250) + vagues(490) +
+    coeurs(330, 300) + bulle(60, 120, 'Bslama, hbibi !', 260),
+  pages: [
+    {
+      scene: () => mer() + plage() + enVoiture('loulourit', 90, 300, 320) + titre('VROUM !', 480, 160, 76, '#E8483F', -5) + u('coquillage', 40, 480, 60),
+      texte: "Loulou a sa petite voiture rouge. <b>VROUM</b>&nbsp;! Il veut la montrer à Requinou."
+    },
+    {
+      scene: () => mer() + ile(650, 340, 1.2) + u('requinou', 560, 345, 160, { flip: true }) + vagues(455) + plage(420) +
+        u('voiture', 180, 350, 240) + u('louloutriste', 20, 320, 210) + titre('Lla…', 420, 190, 72, '#7A5BC0', 5),
+      texte: "Mais Requinou est loin, sur la mer. La voiture ne sait pas nager. «&nbsp;Ana <b>hzin</b>…&nbsp;»"
+    },
+    {
+      scene: () => mer() + u('baleine', 300, 240, 460, { flip: true }) + vagues(460) + plage(340) + u('louloutriste', 40, 340, 200) +
+        titre('PLOUF !', 530, 160, 76, '#3F8EDB', -6) + eclats(330, 420) + bulle(400, 180, 'Mat-khafch !', 220),
+      texte: "<b>PLOUF&nbsp;!</b> Voilà Baleinette. «&nbsp;<b>Mat-khafch</b>, Loulou&nbsp;! <b>Chouf</b> mon grand dos&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer() + u('baleinerit', 200, 270, 500) + enVoiture('loulou', 300, 200, 230, true) + vagues(470) +
+        titre('Tlaâ !', 180, 140, 84, '#FF9F1C', -6) + bulle(520, 120, 'Tlaâ ! Monte !', 230),
+      texte: "Loulou met son gilet. «&nbsp;<b>Tlaâ</b>&nbsp;!&nbsp;» La voiture monte sur le dos, tout doucement."
+    },
+    {
+      scene: () => mer() + ile(710, 320, .7) + voyage(110, 260, 480) + vagues(455) + titre('ZOU, ZOU, ZOU !', 400, 90, 60, '#3F8EDB', -3),
+      texte: "Et <b>zou</b>, <b>zou</b>, <b>zou</b>&nbsp;! Baleinette nage. Loulou rit. «&nbsp;<b>Zwin</b>, <b>lbhar</b>&nbsp;!&nbsp;» La mer, c’est beau."
+    },
+    {
+      scene: () => mer() + ile(650, 440, 1.8) + voyage(20, 270, 420) + u('requinousurpris', 520, 390, 220, { flip: true }) + vagues(480) +
+        titre('BIP BIP !', 400, 100, 76, '#E8483F', -5),
+      texte: "<b>BIP BIP&nbsp;!</b> «&nbsp;<b>Chouf</b>, Requinou&nbsp;! Ma voiture&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => mer() + ile(560, 470, 2.4) + enVoiture('loulourit', 440, 340, 220) + u('requinourit', 40, 370, 230) + u('baleinerit', 130, 180, 300) + vagues(495) +
+        coeurs(400, 300) + titre('Choukran !', 560, 180, 66, '#FF9F1C', 5),
+      texte: "Requinou rit&nbsp;: «&nbsp;<b>Zwina</b>, ta voiture&nbsp;!&nbsp;» Loulou dit&nbsp;: «&nbsp;<b>Choukran bzaf</b>, Baleinette&nbsp;!&nbsp;»"
+    }
+  ]
+});
+</script>
+</body>
+</html>

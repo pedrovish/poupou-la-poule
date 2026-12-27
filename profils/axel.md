@@ -52,6 +52,7 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Njma** — étoile (n°18 : « Njma ! L’étoile ! »)
 - **Mabrouk !** — félicitations, joyeuse fête (n°18 : « Mabrouk, Requinou ! »)
 - **Rmel** — le sable (n°19 : « Chouf le rmel ! Le sable ! »)
+- **Lbhar** — la mer (n°20 : « Zwin, lbhar ! » La mer, c’est beau)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -114,3 +115,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 17. Brrr, Requinou a froid ! — l’eau est glacée, Requinou grelotte (« L-bard… ») ; Loulou arrive en sous-marin (« Chouf, tu trembles ! »), le crabe fait guili guili (ça ne suffit pas), la carapace de Tata est trop dure (« Lla ! ») ; Poulpy enroule ses grands bras tout doux autour de lui : « Skhoun ! », puis gros câlin avec Baleinette, Loulou et Tata (« Yallah ! », « Mezyan ! »). Fonctions `brrr()` (frissons) et `entoure()` (bras de Poulpy qui entourent un ami) dans l’histoire n°17.
 18. Noël sous la mer — Requinou est hzin : pas de sapin sous la mer ; Loulou (sous-marin) a l’idée d’une grande algue ; Tata apporte des coquillages, Requinou des étoiles de mer (tic tic) ; il manque la grande étoile tout en haut : PLOUF ! HOP ! Didi le dauphin la pose avec son nez ; le sapin des mers brille (« Njma ! Zwina ! »), « Mabrouk, Requinou ! », câlin. Fonctions `algueSapin(x, w)`, `deco(x, g, w)`, `lueur(cx, cy, r)` dans l’histoire n°18 (mettre `mer: true`).
 19. Lolo la pelleteuse et le château de sable — à la plage avec Baba, une vague (SPLASH !) démolit le château de Loulou (hzin) ; tout seul c’est trop de travail ; Lolo la pelleteuse (« Mat-khafch ! ») creuse le rmel plus loin, Loulou tape, un nouveau château et un fossé plein d’eau où nage Requinou : mezyan !
+20. La petite voiture sur la baleine — Loulou veut montrer sa voiture à Requinou sur la petite île, mais elle ne sait pas nager (hzin) ; PLOUF ! Baleinette la porte sur son dos, Loulou met son gilet (« Tlaâ ! »), zou zou zou sur lbhar, BIP BIP ! Fonctions `ile()`, `voyage()`, `vagues()`, `enVoiture()`.

@@ -1739,5 +1739,17 @@
     "objet": "coeur",
     "planche_objet": "/assets/personnages.svg",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "axel",
+    "numero": 20,
+    "titre": "La petite voiture sur la baleine",
+    "resume": "Loulou veut montrer sa voiture rouge à Requinou, mais elle ne sait pas nager… PLOUF ! Baleinette prête son grand dos. Tlaâ !",
+    "date": "2026-12-27",
+    "fichier": "/histoires/axel/20-la-voiture-sur-la-baleine.html",
+    "couleur": "#CDEBFF",
+    "objet": "baleine",
+    "planche": "/assets/enfants/axel.svg",
+    "mer": true
   }
 ]

@@ -1775,5 +1775,17 @@
     "objet": "cime",
     "planche": "/assets/enfants/lina.svg",
     "neige": true
+  },
+  {
+    "enfant": "yazan",
+    "numero": 20,
+    "titre": "Plaf, les pattes de Nono !",
+    "resume": "Oh, de la peinture ! Plaf rouge, plaf bleu, plaf jaune… des pattes partout ! Vite, au bain !",
+    "date": "2026-12-27",
+    "fichier": "/histoires/yazan/20-les-pattes-de-nono.html",
+    "couleur": "#FFE9C9",
+    "objet": "potrouge",
+    "planche": "/assets/enfants/yazan.svg",
+    "planche_objet": "/assets/personnages.svg"
   }
 ]

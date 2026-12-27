@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaf, les pattes de Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// une petite étoile qui brille (« ding ! »)
+const brille = (x, y, r = 20, c = '#FFD43B') =>
+  `<path transform="translate(${x} ${y})" d="M0 ${-r} Q${r * .18} ${-r * .18} ${r} 0 Q${r * .18} ${r * .18} 0 ${r} Q${-r * .18} ${r * .18} ${-r} 0 Q${-r * .18} ${-r * .18} 0 ${-r}Z" fill="${c}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
+// le salon : mur crème à petits flocons, plancher, petit tapis rond
+const salon = () => {
+  let flocons = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80) flocons += `<circle cx="${x}" cy="${y}" r="5"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#FFE9D6"/><g fill="#FFD2B0">${flocons}</g>` +
+    `<rect y="372" width="800" height="16" fill="#fff" stroke="#C9A98A" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#D9A56B"/><g stroke="#B98550" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="340" ry="46" fill="#E8553E" opacity=".35"/>`;
+};
+// la chambre de Nono, la nuit (pour la fin)
+const chambreNuit = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#4E8A5E" stroke="#6BA87A" stroke-width="5"/>`;
+};
+// une empreinte de patte en peinture, centrée en (x, y)
+const patte = (x, y, c, k = 1, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})" fill="${c}" stroke="#6B3A1E" stroke-width="3"><ellipse cx="0" cy="14" rx="30" ry="24"/><circle cx="-32" cy="-16" r="11"/><circle cx="-12" cy="-30" r="12"/><circle cx="13" cy="-30" r="12"/><circle cx="33" cy="-16" r="11"/></g>`;
+const R = '#E8553E', B = '#3F8EDB', J = '#FFD43B';
+// la grande feuille posée au mur
+const feuille = (contenu = '') => `<rect x="380" y="150" width="380" height="290" rx="10" fill="#fff" stroke="#6B3A1E" stroke-width="6"/>` + contenu;
+const lot = (n = 3) => [patte(460, 250, R, 1.3, -15), patte(580, 340, B, 1.3, 10), patte(690, 250, J, 1.3, 20)].slice(0, n).join('');
+// le bout de patte peinte sur Nono (sur nonotend, nono posé en x, y, largeur w)
+const boutPeint = (x, y, w, c) => `<ellipse cx="${x + w * .89}" cy="${y + w * .84}" rx="${w * .13}" ry="${w * .07}" fill="${c}" stroke="#6B3A1E" stroke-width="4"/>`;
+const nonoPeint = (c, x = 80, y = 230, w = 300) => u('nonotend', x, y, w) + boutPeint(x, y, w, c);
+const pot = (id, x, y, w = 130) => u(id, x, y, w);
+
+lancerHistoire({
+  numero: 20,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Plaf, les pattes de Nono !',
+  morale: 'Rouge, bleu, jaune… et un beau dessin. Bonne nuit, petites pattes ! 💛',
+  couverture: () => salon() + feuille(lot()) + u('nonorit', 40, 210, 320) + titre('Plaf, Nono !', 400, 110, 90, '#E8553E', -3),
+  fin: () => chambreNuit() + u('lit', 40, 210, 500) + u('nonolit', 40, 210, 500) +
+    `<g transform="translate(330 70) scale(.55)">${feuille(lot())}</g>` +
+    titre('z', 270, 310, 40, '#FFF6C8') + titre('z', 300, 275, 30, '#FFF6C8') + titre('Bonne nuit !', 270, 110, 66, '#FFD43B'),
+  pages: [
+    {
+      scene: () => salon() + u('nonooh', 40, 210, 320) + pot('potrouge', 390, 330, 140) + pot('potbleu', 520, 330, 140) + pot('potjaune', 650, 330, 140) +
+        titre('Oh !', 530, 200, 110, '#E8553E', -4),
+      texte: "Oh ! De la <b>peinture</b> !"
+    },
+    {
+      scene: () => salon() + feuille(patte(570, 295, R, 2.6, -8)) + nonoPeint(R) + titre('Plaf !', 200, 130, 120, R, -6),
+      texte: "Une patte <b>rouge</b>. <b>Plaf</b> !"
+    },
+    {
+      scene: () => salon() + feuille(patte(470, 260, R, 1.4, -15) + patte(640, 330, B, 2.1, 10)) + nonoPeint(B) + titre('Plaf !', 200, 130, 120, B, -6),
+      texte: "Une patte <b>bleue</b>. <b>Plaf</b> !"
+    },
+    {
+      scene: () => salon() + feuille(patte(460, 250, R, 1.3, -15) + patte(560, 360, B, 1.3, 10) + patte(670, 260, J, 2.1, 12)) + nonoPeint(J) + titre('Plaf !', 200, 130, 120, '#F2A31B', -6),
+      texte: "Une patte <b>jaune</b>. <b>Plaf</b> !"
+    },
+    {
+      scene: () => salon() + u('nonorit', 210, 175, 375) + patte(420, 440, R, 1.1, -10) + patte(150, 480, B, .9, -20) + patte(660, 470, J, .9, 20) +
+        patte(385, 207, B, .6, 0) + titre('Coucou !', 400, 120, 100, '#3F8EDB', 3),
+      texte: "Des pattes <b>partout</b> ! Ha ha !"
+    },
+    {
+      scene: () => salon() + u('baignoire', 190, 180, 420) + u('nonobain', 190, 180, 420) + u('canardbain', 620, 420, 110) +
+        titre('Frotte, frotte !', 400, 120, 90, '#3F8EDB', -3),
+      texte: "Au bain ! <b>Frotte, frotte</b> !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

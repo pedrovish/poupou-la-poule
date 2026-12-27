@@ -1751,5 +1751,17 @@
     "objet": "baleine",
     "planche": "/assets/enfants/axel.svg",
     "mer": true
+  },
+  {
+    "enfant": "neil",
+    "numero": 20,
+    "titre": "Pablo et les équipes mélangées",
+    "resume": "Tirage au sort dans le bonnet ! Pablo se retrouve avec Gustave et Boubou… et fait sa première passe à l’adversaire. Comment devenir une équipe ?",
+    "date": "2026-12-27",
+    "fichier": "/histoires/neil/20-les-equipes-melangees.html",
+    "couleur": "#D6E9FF",
+    "objet": "ballonfoot",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

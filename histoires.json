@@ -1763,5 +1763,17 @@
     "objet": "ballonfoot",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 20,
+    "titre": "Mila et la montagne trop près",
+    "resume": "POUF ! La montagne de Mila sort du dessin et s’assoit devant la fenêtre… Comment la renvoyer au loin ? Le secret des couleurs pâles, et une énigme de Zélie !",
+    "date": "2026-12-27",
+    "fichier": "/histoires/lina/20-la-montagne-trop-pres.html",
+    "couleur": "#D7ECFB",
+    "objet": "cime",
+    "planche": "/assets/enfants/lina.svg",
+    "neige": true
   }
 ]

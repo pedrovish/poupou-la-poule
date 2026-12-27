@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et la montagne trop près</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// les plans du paysage : chacun est une bande de collines ou de montagnes
+const bande = (y, h, c, contour, dec = 0) =>
+  `<path d="M0 ${y} C${90 + dec} ${y - h} ${170 + dec} ${y + h * .3} ${270 + dec} ${y - h * .4} C${370 + dec} ${y - h * 1.1} ${470 + dec} ${y + h * .2} ${560 + dec} ${y - h * .6} C${660 + dec} ${y - h} 740 ${y} 800 ${y - h * .3} L800 560 L0 560Z" fill="${c}"${contour ? ` stroke="${contour}" stroke-width="4"` : ''}/>`;
+const pin = (x, y, k = 1, c = '#2F7A4A', t = '#1F5232') => `<g transform="translate(${x} ${y}) scale(${k})" stroke="${t}" stroke-width="3" stroke-linejoin="round"><rect x="-5" y="-12" width="10" height="14" fill="#8A5A2B"/><path d="M0 -84 L22 -48 L10 -50 L32 -12 L-32 -12 L-10 -50 L-22 -48Z" fill="${c}"/></g>`;
+const cielNeige = () => `<rect width="800" height="560" fill="#CDE9FB"/>` + u('soleil', 40, 30, 80) + u('nuage', 620, 40, 120);
+// le paysage vu depuis la colline : quatre plans, de plus en plus pâles
+const lointain = () => cielNeige() + bande(280, 90, '#C3DBF5') + bande(330, 60, '#9DBFE3', null, 40) + bande(390, 50, '#7FA9A0', null, -30) + bande(450, 34, '#F4FAFF', '#9CC7E6') +
+  pin(70, 480, 1.3) + pin(725, 500, 1.6);
+// le jardin de Mamie sous la neige, avec la mangeoire
+const jardin = () => cielNeige() + bande(330, 60, '#BCD6F0') + bande(400, 30, '#F4FAFF', '#9CC7E6') +
+  u('mangeoire', 660, 300, 90) + pin(770, 420, 1.1);
+// une feuille de papier à dessin (x, y, largeur, hauteur) avec un contenu en coordonnées 0..100
+const dessin = (x, y, w, h, contenu, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect width="${w}" height="${h}" rx="6" fill="#fff" stroke="#6B3A1E" stroke-width="4"/><g transform="translate(6 6) scale(${(w - 12) / 100} ${(h - 12) / 100})">${contenu}</g></g>`;
+// le premier essai : tout du même vert foncé, plat
+const plat = '<rect width="100" height="100" fill="#CDE9FB"/><path d="M0 55 Q20 20 40 55 Q60 18 80 55 Q90 40 100 50 V100 H0Z" fill="#2F7A4A"/><path d="M0 70 Q30 48 60 70 Q80 58 100 70 V100 H0Z" fill="#2F7A4A"/><path d="M14 92 L24 52 L34 92Z M70 92 L80 52 L90 92Z" fill="#2F7A4A"/>';
+// le bon essai : quatre plans, le plus loin le plus pâle
+const plans = '<rect width="100" height="100" fill="#DCF0FD"/><path d="M0 52 Q25 16 50 46 Q72 14 100 46 V100 H0Z" fill="#C3DBF5"/><path d="M0 62 Q30 38 56 60 Q80 44 100 58 V100 H0Z" fill="#93B5DC"/><path d="M0 74 Q26 58 54 72 Q78 62 100 74 V100 H0Z" fill="#5F9A7E"/><path d="M0 88 Q50 78 100 88 V100 H0Z" fill="#F4FAFF"/><path d="M8 96 L18 56 L28 96Z M74 96 L84 60 L94 96Z" fill="#1F6238"/>';
+// l’énigme : quatre montagnes, A B C D
+const quatre = () => [['A', '#5E3B2C', true], ['B', '#4F7F6A', true], ['C', '#C3DBF5', false], ['D', '#86A9D6', false]].map(([l, c, det], i) => {
+  const x = 75 + i * 170;
+  return `<path d="M${x} 330 L${x + 70} 160 L${x + 140} 330Z" fill="${c}" stroke="#6B3A1E" stroke-width="3" stroke-linejoin="round"/>` +
+    (det ? `<path d="M${x + 40} 300 l14 -14 M${x + 80} 270 l16 12 M${x + 56} 240 l12 -10 M${x + 90} 310 l14 -8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>` : '') +
+    petit(l, x + 70, 382, 38);
+}).join('');
+const E = (id, x, y, w, o = {}) => u(id, x, y, w, o);
+
+lancerHistoire({
+  numero: 20,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et la montagne trop près",
+  morale: "Plus une chose est loin, plus l’air entre elle et nous la rend <b>pâle</b>, <b>bleutée</b> et <b>floue</b> : c’est la <b>perspective atmosphérique</b>. Devant : des couleurs fortes et des détails. Au fond : presque la couleur du ciel.<br><b>🎨 Défi dessin pour Lina :</b> dessine un paysage en trois bandes (devant, au milieu, au fond). Ajoute de plus en plus de blanc et un peu de bleu en allant vers le fond, et garde les détails pour le devant. Regarde-le de loin : est-ce qu’on a envie d’y marcher ?",
+  couverture: () => jardin() + E('cime', 290, 200, 320) + mila('milasurprise', 40, 280, 160) + tilou('tilououps', 660, 370, 100, { flip: true }) +
+    titre('Mila et', 400, 70, 52, '#8E5BD0', -3) + titre('la montagne trop près', 400, 134, 54, '#3F7FDB', -3),
+  fin: () => lointain() + E('cimeloin', 320, 150, 170) + mila('milarit', 50, 290, 160) + tilou('tilou', 230, 370, 110) + coeurs(370, 140) +
+    titre('Bonne nuit, Lina !', 400, 80, 44, '#8E5BD0', -2),
+  pages: [
+    {
+      scene: () => lointain() + u('chevalet', 430, 220, 180) + dessin(442, 232, 156, 130, plat) + mila('miladessine', 230, 260, 170) + u('mamie', 30, 280, 150) + u('milaecharpe', 30, 280, 150),
+      texte: "La nouvelle année approche, et Mamie Lavande veut envoyer une carte de vœux à sa vieille amie, qui habite au bord de la mer. « Elle n’a jamais vu nos montagnes sous la neige », soupire-t-elle. Mila promet de les lui dessiner. Elle installe son chevalet en haut de la petite colline. Elle peint les sapins, la forêt, puis la montagne… Tout du même beau vert foncé."
+    },
+    {
+      scene: () => lointain() + dessin(230, 80, 340, 270, plat, -2) + tilou('tilou', 50, 340, 120) + mila('mila', 610, 280, 150, { flip: true }) + quoi(150, 250, 1.1),
+      texte: "Quand elle recule d’un pas, Mila fronce le museau. Sa forêt et sa montagne sont collées l’une sur l’autre, plates comme une crêpe. « On dirait un tas d’épinards », déclare Tilou. Mila veut protester, mais il a un peu raison. « Ta montagne est trop timide, continue son frère. Fais-la <b>très grosse et très foncée</b>, comme ça on la verra ! »"
+    },
+    {
+      scene: () => lointain() + u('chevalet', 90, 220, 180) + dessin(102, 232, 156, 130, plat) + E('cime', 290, 160, 260) + mila('milasurprise', 580, 270, 160, { flip: true }) +
+        etincelles([[280, 200, 1.4], [560, 180, 1], [300, 380, 1], [540, 360, 1.3]]) + titre('POUF !', 420, 110, 80, '#E8553E', -6),
+      texte: "Mila prend un crayon magique, pour faire plaisir à l’amie de Mamie. Elle repasse la montagne en brun très sombre, ajoute chaque caillou, chaque fente, chaque petit sapin. La feuille se met à frissonner. <b>POUF !</b> Une montagne bien vivante bondit hors du papier. « Bonjour ! Je m’appelle <b>Cime</b>, dit-elle. Vous me voyez bien, là ? »"
+    },
+    {
+      scene: () => jardin() + E('cimetriste', 190, 160, 390) + tilou('tilououps', 40, 350, 120) + mila('mila', 600, 310, 140, { flip: true }) +
+        bulle(170, 100, 'Je suis coincée !', 240),
+      texte: "Pour la voir, on la voit ! Cime a glissé jusqu’au jardin et s’est assise juste devant la fenêtre du salon. Plus de soleil sur le fauteuil de Mamie, et Piment ne retrouve plus sa mangeoire. La montagne, elle, n’est pas contente non plus. « Une montagne, ça doit être <b>loin</b>, renifle-t-elle. Moi, je suis coincée dans les choux ! »"
+    },
+    {
+      scene: () => jardin() + E('cime', 370, 350, 120) + tilou('tilou', 200, 320, 130) + u('crayonbleu', 310, 440, 80, { rot: -20 }) + quoi(520, 320) +
+        mila('mila', 30, 270, 160) + titre('Toute petite ?', 420, 150, 46, '#3F7FDB', -4),
+      texte: "Tilou a une solution : « Si elle est loin, elle est petite ! On n’a qu’à la rapetisser. » Avec la permission de Cime, Mila la redessine toute menue. La voilà grande comme un chou-fleur. Mais elle n’a pas l’air lointaine du tout : on voit toujours ses cailloux, ses fentes et ses sapins bruns. « Je ne suis pas loin, couine-t-elle, je suis juste <b>naine</b> ! »"
+    },
+    {
+      scene: () => lointain() + u('mamie', 560, 260, 160, { flip: true }) + u('milaecharpe', 560, 260, 160, { flip: true }) + mila('milasurprise', 60, 280, 150) + tilou('tilou', 220, 370, 110) +
+        bulle(380, 90, 'Regardez tout au fond !', 310),
+      texte: "Mamie remonte avec eux sur la colline. « La taille ne suffit pas, dit-elle. Ouvrez bien les yeux. » Les sapins tout proches sont vert sombre, et l’on compte leurs branches. La colline d’après est plus douce. Et la montagne du fond ? Elle est <b>bleu pâle</b>, presque de la couleur du ciel, et on n’y voit aucun caillou."
+    },
+    {
+      scene: () => cadre(40, 30, 720, 430) + petit('Conseil de Mamie : l’air colore les lointains', 400, 76, 26, '#8E5BD0') +
+        dessin(90, 110, 370, 280, plans) + petit('Au fond : très pâle', 610, 170, 22, '#7A9CC8') + petit('Au milieu : plus doux', 610, 250, 22, '#3F6F9F') + petit('Devant : fort et détaillé', 610, 330, 22, '#1F6238') +
+        `<g stroke="#6B3A1E" stroke-width="4" stroke-linecap="round" fill="none"><path d="M496 164 H440 M496 244 H448 M496 324 H420"/></g>`,
+      texte: "« Entre nous et la montagne, il y a une énorme épaisseur d’<b>air</b>, explique Mamie. L’air est un voile très fin, un peu bleu. Plus il y en a, plus les couleurs pâlissent. » Mila essaie avec ses crayons ordinaires : devant, elle appuie fort et dessine les détails. Au milieu, elle mêle du bleu. Au fond, elle effleure le papier avec un peu de bleu et de blanc."
+    },
+    {
+      scene: () => cadre(40, 30, 720, 430) + petit('L’énigme de Zélie : laquelle est la plus loin ?', 400, 90, 28, '#8E5BD0') + quatre(),
+      texte: "Zélie, qui arrive avec sa loupe, adore vérifier les découvertes. Elle découpe quatre montagnes <b>exactement de la même taille</b> et les pose côte à côte. « Si la taille ne vous aide plus, demande-t-elle en rajustant ses lunettes, laquelle paraît la <b>plus loin</b> ? A, B, C ou D ? » Regarde bien leurs couleurs avant de tourner la page !"
+    },
+    {
+      scene: () => cadre(40, 30, 720, 430) + petit('C’est la C !', 400, 90, 34, '#3F7FDB') + quatre() + etincelles([[470, 150, 1.3], [620, 190, 1]]) +
+        u('zelie', 620, 390, 140, { flip: true }),
+      texte: "C’était la <b>C</b> ! Elle est la plus pâle, et elle n’a aucun détail. Ensuite vient la D, puis la B, et tout devant la A, brune et pleine de cailloux. « Indice numéro un, la couleur, résume Zélie. Indice numéro deux, les détails. » Tilou compte sur ses doigts : « Alors Cime, c’est une montagne A. Il faut en faire une montagne C ! »"
+    },
+    {
+      scene: () => jardin() + E('cime', 270, 200, 320) + mila('miladessine', 80, 270, 160) + tilou('tilou', 630, 360, 100, { flip: true }) +
+        bulle(440, 110, 'Tout doucement, hein ?', 300),
+      texte: "Mila ne change rien sans demander. « Cime, veux-tu un voile d’air ? Tu seras plus pâle, et tu n’auras plus tes cailloux. » La montagne hésite : elle était fière de chacun d’eux. « Est-ce qu’on me reconnaîtra ? » Mila réfléchit. « Tu garderas ta pointe, ta neige et ton sourire. » Cime ferme les yeux : « Alors vas-y. »"
+    },
+    {
+      scene: () => lointain() + E('cimeloin', 310, 130, 190) + mila('milarit', 50, 280, 160) + tilou('tilou', 230, 370, 110) +
+        etincelles([[300, 140, 1], [520, 150, 1.3], [470, 90, .8]]) + titre('Aaaah…', 620, 130, 56, '#3F7FDB', 5),
+      texte: "Frrt, frrt, font les crayons, tout légers. Un bleu très clair, un nuage de blanc… Cime recule, recule, passe derrière la haie, derrière la forêt, et s’installe tout au fond du paysage. Elle est bleue et douce, et elle paraît immense. « <b>Aaaah</b>, chante sa petite voix lointaine. D’ici, je vois même la fumée de votre cheminée ! »"
+    },
+    {
+      scene: () => lointain() + E('cimeloin', 560, 150, 150) + dessin(250, 110, 300, 240, plans, 2) + u('mamie', 70, 280, 160) + u('milaecharpe', 70, 280, 160) + mila('milarit', 600, 300, 140, { flip: true }) + coeurs(180, 250),
+      texte: "Le soir, la carte de vœux est prête : des sapins sombres devant, des collines au milieu, et Cime toute pâle au fond. « On a envie de marcher dedans », murmure Mamie, les yeux brillants. Tilou admet que ce n’est plus un tas d’épinards. Et chaque matin, avant le petit déjeuner, Mila fait signe par la fenêtre. Tout là-bas, une pointe bleue lui répond."
+    }
+  ]
+});
+</script>
+</body>
+</html>

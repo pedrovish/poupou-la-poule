@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et le calendrier tout nu</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// le salon de Papi Hamid
+const salon = () =>
+  `<rect width="800" height="560" fill="#FFE7C2"/>` +
+  `<g stroke="#F7D7A3" stroke-width="10">${[60, 160, 260, 360, 460, 560, 660, 760].map(x => `<path d="M${x} 0V400"/>`).join('')}</g>` +
+  `<rect y="400" width="800" height="160" fill="#C98F57"/><path d="M0 400H800 M0 480H800" stroke="#A86F3C" stroke-width="5"/>` +
+  `<g stroke="#6B3A1E" stroke-width="6" fill="#BFE6FF"><rect x="40" y="70" width="180" height="160" rx="10"/><path d="M130 70V230 M40 150H220" fill="none"/></g>` +
+  [[70, 100], [100, 190], [160, 120], [190, 205], [150, 85]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff"/>`).join('');
+const neige = () => decor('jour') +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>`;
+// un dessin sur une page de calendrier, centré en (0,0)
+const motif = m => ({
+  gateau: u('gateau', -38, -28, 76),
+  soleil: u('soleil', -34, -34, 68),
+  citrouille: u('citrouille', -36, -30, 72),
+  un: `<text y="24" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="70" fill="#E8553E">1er</text>`
+}[m] || `<text y="24" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="70" fill="#6B3A1E">${m}</text>`);
+// une feuille arrachée
+const page = (x, y, rot, m = '', k = 1) =>
+  `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><path d="M-48 -52 L-34 -60 L-20 -52 L-6 -60 L8 -52 L22 -60 L36 -52 L48 -58 V55 H-48Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/>${m ? motif(m) : '<path d="M-28 -12H28 M-28 8H28 M-28 28H10" stroke="#B9C7D6" stroke-width="6" stroke-linecap="round" fill="none"/>'}</g>`;
+// le calendrier au mur (j = jour affiché ; vide = tout nu)
+const calendrier = (x, y, k, j, mois = 'DÉCEMBRE') =>
+  `<g transform="translate(${x} ${y}) scale(${k})"><rect width="160" height="200" rx="14" fill="#E8553E" stroke="#6B3A1E" stroke-width="6"/>` +
+  `<circle cx="40" cy="6" r="9" fill="#FFD43B" stroke="#6B3A1E" stroke-width="4"/><circle cx="120" cy="6" r="9" fill="#FFD43B" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<text x="80" y="38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="23" fill="#fff">${j ? mois : ''}</text>` +
+  (j ? `<rect x="12" y="50" width="136" height="138" rx="8" fill="#fff"/><text x="80" y="148" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${String(j).length > 2 ? 70 : 84}" fill="#6B3A1E">${j}</text>`
+    : `<rect x="12" y="50" width="136" height="138" rx="8" fill="#D9B48A"/><path d="M14 52 l16 16 l14 -15 l18 19 l16 -18 l20 14 l18 -16 l14 18 l16 -16" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>`) + `</g>`;
+const envol = () => [[90, 90, -25], [230, 60, 18, '14'], [360, 130, -8], [520, 70, 30, '7'], [690, 110, -18], [610, 220, 12, '22'], [150, 230, 22], [720, 300, -30]]
+  .map(([x, y, r, m]) => page(x, y, r, m || '', .75)).join('');
+// lunettes de soleil et bouée pour Marguerite (posée en x, y, largeur w)
+const ete = (x, y, w) => `<g transform="translate(${x} ${y}) scale(${w / 300})" stroke="#2E2A2A" stroke-width="6">` +
+  `<circle cx="233" cy="73" r="19" fill="#3A3F4A"/><circle cx="272" cy="73" r="19" fill="#3A3F4A"/><path d="M251 70h4 M214 70l-20 -8" fill="none"/>` +
+  `<path d="M224 66l10 -6 M263 66l10 -6" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>` +
+  `<g fill="none" stroke-linecap="round"><path d="M42 132 Q130 185 214 132" stroke="#6B3A1E" stroke-width="44"/><path d="M42 132 Q130 185 214 132" stroke="#FF8FB8" stroke-width="34"/><path d="M42 132 Q130 185 214 132" stroke="#fff" stroke-width="34" stroke-dasharray="26 34" stroke-linecap="butt"/></g></g>`;
+// chapeau pointu de fête, la base centrée en (x, y)
+const chapeauFete = (x, y, k = 1, c = '#3F8EDB') => `<g transform="translate(${x} ${y}) rotate(-8) scale(${k})" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"><path d="M-26 0 L0 -62 L26 0 Q0 10 -26 0Z" fill="${c}"/><circle cy="-64" r="9" fill="#FFD43B"/><circle cx="-7" cy="-18" r="5" fill="#fff" stroke="none"/><circle cx="8" cy="-32" r="4" fill="#fff" stroke="none"/></g>`;
+const frissons = (x, y) => `<g stroke="#3F8EDB" stroke-width="5" fill="none" stroke-linecap="round"><path d="M${x} ${y} l-14 10 l14 10 l-14 10 M${x + 26} ${y - 26} l-14 10 l14 10"/></g>`;
+// Coin-Coin avec la citrouille sur la tête
+const canardCitrouille = (x, y, w) => u('coincoin', x, y, w) + u('citrouille', x + w * .36, y - w * .12, w * .75, { rot: 10 });
+
+lancerHistoire({
+  numero: 58,
+  titre: "Poupou et le calendrier tout nu",
+  morale: "Arracher les pages ne fait pas aller le temps plus vite. Pour que l’attente soit courte, on s’amuse avec ses amis !",
+  couverture: () => salon() + calendrier(320, 130, 1, '') + page(190, 330, -20, 'soleil') + page(640, 170, 18, 'gateau') + page(620, 340, -10, '12') +
+    u('poupou', 90, 330, 190) + titre('CRRRAC !', 400, 90, 72, '#E8553E', -4) + page(330, 420, 8, '31', .8),
+  pages: [
+    {
+      scene: () => salon() + calendrier(330, 110, 1.1, '27') + u('hamid', 560, 190, 160, { flip: true }) + u('poupou', 90, 300, 190) +
+        bulle(520, 90, 'Plus que 4 jours !', 250),
+      texte: "Un matin d’hiver, <b>Papi Hamid</b> montre le calendrier. « Dans <b>quatre jours</b>, c’est la <b>nouvelle année</b> ! On mangera un grand gâteau et on mettra des chapeaux pointus. »"
+    },
+    {
+      scene: () => salon() + calendrier(380, 100, 1.2, '27') + u('poupou', 160, 280, 230) +
+        bulle(60, 130, 'C’est trop looong !', 250) + titre('Une idée !', 670, 300, 42, '#8E5BD0', 8),
+      texte: "Quatre jours ? Oh là là, c’est beaucoup trop long ! Poupou a <b>une idée</b> : « Si j’enlève les pages, la nouvelle année arrivera <b>tout de suite</b> ! »"
+    },
+    {
+      scene: () => salon() + calendrier(330, 100, 1.1, '') + envol() + u('poupou', 250, 270, 230, { rot: -10 }) +
+        page(500, 420, 24, '30') + titre('CRRRAC ! FFFT !', 400, 60, 56, '#E8553E', -3),
+      texte: "Et <b>crrrac</b> ! Une page. <b>Crrrac, crrrac</b> ! Dix pages ! Poupou tire, tire, tire… Les feuilles <b>volent</b> partout, et le calendrier se retrouve <b>tout nu</b>."
+    },
+    {
+      scene: () => neige() + u('grange', 30, 140, 240) + page(680, 120, 15, 'gateau') + page(520, 80, -20, 'soleil') + page(360, 130, 10, 'citrouille') +
+        u('poupou', 90, 330, 180) + u('marguerite', 430, 270, 240, { flip: true }) + u('caramel', 290, 390, 150) + u('coincoin', 680, 420, 90, { flip: true }) +
+        bulle(100, 250, 'Bonne année !', 210),
+      texte: "Poupou court dans la cour. « <b>Bonne année</b>, tout le monde ! » Mais le vent emporte les pages, hop ! Caramel, Marguerite et Coin-Coin en attrapent <b>chacun une</b>."
+    },
+    {
+      scene: () => neige() + u('gateau', 400, 300, 230) + u('caramel', 130, 310, 260) + chapeauFete(330, 357, 1) +
+        page(90, 200, -14, 'gateau', 1.2) + bulle(300, 110, 'Mon anniversaire !', 270) + titre('MIOUM !', 640, 250, 50, '#E8553E', 6),
+      texte: "Sur la page de Caramel, il y a un <b>gâteau</b>. « C’est mon <b>anniversaire</b> ! » crie le petit cochon. Il met un chapeau pointu et plonge le groin dans le gâteau de la fête. <b>MIOUM !</b>"
+    },
+    {
+      scene: () => neige() + u('arbrenu', 40, 140, 200) + u('marguerite', 250, 240, 340) + ete(250, 240, 340) + page(100, 420, -12, 'soleil', 1.1) +
+        frissons(250, 260) + [[90, 60], [220, 110], [420, 80], [640, 140], [730, 60], [330, 180]].map(([x, y]) => u('flocon', x, y, 30)).join('') +
+        bulle(500, 190, 'Meuh ! L’été !', 210),
+      texte: "Sur la page de Marguerite, il y a un <b>soleil</b>. « C’est l’<b>été</b> ! » Elle met ses lunettes de soleil et sa bouée… au milieu de la neige ! <b>Brrr… Meuh… ATCHOUM !</b>"
+    },
+    {
+      scene: () => neige() + u('barriere', 500, 330, 260) + canardCitrouille(220, 300, 220) + page(110, 430, 10, 'citrouille') +
+        titre('BONK !', 640, 270, 64, '#E8553E', 8) + `<g stroke="#FFD43B" stroke-width="6" stroke-linecap="round" fill="none"><path d="M470 300 l26 -16 M480 340 h30 M466 378 l24 16"/></g>`,
+      texte: "Sur la page de Coin-Coin, il y a une <b>citrouille</b>. « C’est l’<b>automne</b> ! » Il met une grosse citrouille sur sa tête. Il ne voit plus rien… et <b>BONK</b> dans la barrière !"
+    },
+    {
+      scene: () => salon() + calendrier(330, 90, .9, '') + page(350, 390, -8, 'un', 1.1) + u('hamidpyjama', 540, 210, 160, { flip: true }) + u('poupou', 100, 320, 180) +
+        bulle(440, 100, 'J’ai dormi 5 jours ?!', 300),
+      texte: "Papi Hamid sort de sa sieste et trouve une page : « <b>1er janvier</b> » ! Il n’en revient pas. « J’ai dormi <b>cinq jours</b> ?! Vite, mon bonnet de fête ! » Et il reste en <b>pyjama</b>."
+    },
+    {
+      scene: () => neige() + u('hamidpyjama', 570, 210, 170, { flip: true }) + u('marguerite', 30, 250, 250) + ete(30, 250, 250) + u('caramelsurpris', 280, 370, 160) +
+        canardCitrouille(430, 390, 110) + u('poupou', 390, 240, 150) + bulle(150, 130, 'C’est moi… Pardon !', 280),
+      texte: "Marguerite grelotte, Caramel a mal au ventre, Coin-Coin a une bosse et Papi attend le 1er janvier en pyjama. Poupou baisse la tête : « C’est <b>moi</b>… J’ai arraché les pages. <b>Pardon !</b> »"
+    },
+    {
+      scene: () => salon() + u('table', 270, 340, 260) + u('potcolle', 370, 300, 70) + page(300, 345, -6, '28', .7) + page(490, 350, 9, '29', .7) +
+        u('poupou', 90, 330, 190) + u('hamid', 560, 210, 160, { flip: true }) + u('caramel', 330, 430, 140) + page(372, 488, 14, '31', .55) +
+        bulle(480, 100, 'Où est le 31 ?', 220),
+      texte: "Tout le monde aide à <b>recoller</b> : le 28, le 29, le 30… « Mais où est le <b>31</b> ? » On cherche sous la table, dans la botte de Papi… Il est collé sur les <b>fesses de Caramel</b> !"
+    },
+    {
+      scene: () => salon() + calendrier(330, 80, 1.1, '27') + u('guirlande', 220, 0, 400) + u('poupou', 110, 320, 180) + chapeauFete(262, 340, .8, '#4CAF50') +
+        u('hamid', 560, 190, 160, { flip: true }) + u('caramel', 320, 390, 150) + chapeauFete(435, 405, .7, '#B36BD9') + u('coincoin', 480, 430, 90, { flip: true }) + confettis(20),
+      texte: "Le calendrier dit de nouveau <b>27</b>. « Attendre, c’est long, dit Papi. Sauf quand on prépare la fête ! » Alors on fabrique des <b>chapeaux</b> et des <b>confettis</b>… et les quatre jours filent, <b>zioum</b> !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

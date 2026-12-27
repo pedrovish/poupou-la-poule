@@ -1717,5 +1717,15 @@
     "couleur": "#D6ECFF",
     "objet": "telephonejouet",
     "planche": "/assets/enfants/yazan.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 58,
+    "titre": "Poupou et le calendrier tout nu",
+    "resume": "CRRRAC ! Pour que la nouvelle année arrive plus vite, Poupou arrache toutes les pages… et voilà Marguerite en bouée dans la neige !",
+    "date": "2026-12-27",
+    "fichier": "/histoires/58-le-calendrier-arrache.html",
+    "couleur": "#FFE0D6",
+    "objet": "poupou"
   }
 ]

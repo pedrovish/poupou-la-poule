@@ -30,6 +30,7 @@ Le quotidien (bain, repas, dodo, bisou, chaussures, habillage, se cacher / couco
 - Les dents : `brosseadents` (brosse à dents turquoise avec son dentifrice, ratio 90/260), `gobeletbrosse` (gobelet jaune à pois roses avec la brosse dedans, ratio 170/120), `nonoaaah` (Nono ouvre grand la bouche « Aaah », on voit ses deux petites dents, ratio 1), `nonobrosse` (Nono se brosse les dents, yeux plissés, mousse autour de la bouche, ratio 1), `nonosourire` (Nono bras en l’air, grand sourire plein de petites dents blanches, ratio 1).
 - Amis de la ferme (planche `personnages.svg`, utilisables tels quels) : la vache `marguerite`, le cochon `caramel`, le canard `coincoin`, la poule `poupou`, le mouton `mouton`…
 - Le téléphone : `telephonejouet` (téléphone jouet rouge à combiné bleu et cadran de couleurs, ratio 200/240), `nonoallo` (Nono, le combiné bleu à l’oreille, ratio 1).
+- La fête : `chapeaufete` (chapeau pointu violet à pompon, ratio 200/160), `chapeaunono` (le même chapeau sur la tête de Nono : calque à superposer exactement sur Nono, ratio 1). Sur `personnages.svg` : `ballonrouge`, `ballonbleu`, `gateau`.
 
 ## Histoires déjà racontées
 - n°1 « Coucou Nono ! » : Nono joue à coucou ; la vache, le cochon, le canard et la poule sortent du buisson.
@@ -52,3 +53,4 @@ Le quotidien (bain, repas, dodo, bisou, chaussures, habillage, se cacher / couco
 - n°18 « Un paquet pour Nono ! » : Oh, un paquet (paquetrouge de la ferme) ! secoue, secoue (tchik tchik), le papier (crrrr, boutspapier), oh, un camion ! vroum vroum, merci ; puis bonne nuit, le camion dans le lit de Nono.
 - n°19 « Allô, Nono ! » : dring dring, le téléphone jouet ; allô ? c’est Nono ; au bout du fil, le canard (coin coin), la vache (meuh), puis doudou (bisou) ; bonne nuit, le téléphone au pied du lit.
 - n°20 « Plaf, les pattes de Nono ! » : oh ! de la peinture ; une patte rouge (plaf), bleue (plaf), jaune (plaf) sur la grande feuille ; des pattes partout, ha ha ! ; au bain, frotte frotte ; puis bonne nuit, le dessin au mur. (Pas de nouveau dessin ; fonctions `patte()`, `feuille()`, `nonoPeint()`.)
+- n°21 « Youpi, Nono ! » : la petite fête ; oh ! un chapeau ; hop, sur la tête ; un ballon, boing ! ; des confettis, youpi ! ; le gâteau, miam ; un gros câlin à doudou ; puis bonne nuit, le chapeau près du lit.

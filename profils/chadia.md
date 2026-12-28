@@ -34,6 +34,7 @@ Dessins du n°56 (Poupou et la bûche qui roulait, Noël) : `buche` (bûche de N
 
 Histoire n°57 (Paillette et les couleurs envolées, magique) : en se secouant, Paillette perd les couleurs de sa crinière (`paillettesans`, `paillettesanstriste`, `paillettesansrit`, toute blanche) ; taches de couleur partout, Doudou pleut, les couleurs reviennent grâce à l’arc-en-ciel. Fonctions `tache()`, `envol()`, `bol()`.
 Histoire n°58 (Poupou et le calendrier tout nu, veille de nouvel an) : pour faire venir le nouvel an, elle arrache les pages du calendrier ; chacun croit que c’est le jour dessiné sur sa feuille ; pas de nouveau dessin ; fonctions `calendrier()`, `page()`, `ete()` (lunettes + bouée de Marguerite), `chapeauFete()`.
+Histoire n°59 (Perle et la couronne qui gigote, magique, avant le nouvel an) : Perle prend cinq **petites étoiles de mer** endormies pour des décorations et s’en fait une couronne ; elles se réveillent et se promènent sur ses amis ; elle demande pardon et les invite à la fête. Nouveaux amis récurrents : les cinq petites étoiles de mer (`etoilejaune…`, `etoilerose…`, `etoileorange…`, `etoileviolette…`, `etoilebleue…` + `dort`, `rit` ou `baille`), très dormeuses, qui adorent danser.
 
 ## Monde de Poupou
 ## Personnages (garder leur caractère d'une histoire à l'autre)

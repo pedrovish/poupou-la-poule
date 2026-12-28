@@ -1787,5 +1787,6 @@
     "objet": "potrouge",
     "planche": "/assets/enfants/yazan.svg",
     "planche_objet": "/assets/personnages.svg"
-  }
+  },
+  {"enfant": "chadia", "numero": 59, "titre": "Perle et la couronne qui gigote", "resume": "GUILI GUILI ! Perle se fait une couronne avec cinq jolies étoiles… qui ronflent, bâillent et partent se promener sur le nez de Pompon !", "date": "2026-12-28", "fichier": "/histoires/59-la-couronne-qui-gigote.html", "couleur": "#D8F2FF", "objet": "etoileroserit", "planche": "/assets/enfants/chadia.svg", "mer": true, "heros": "perlerit"}
 ]

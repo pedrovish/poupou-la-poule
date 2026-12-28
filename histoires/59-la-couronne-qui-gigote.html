@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perle et la couronne qui gigote</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/chadia.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const mer = (nuit = false) => {
+  const c = nuit ? ['#2C4F94', '#132A5C'] : ['#8EDCF5', '#3C9AD6'];
+  return `<defs><linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+    `<rect width="800" height="560" fill="url(#eau)"/>` +
+    `<g fill="#fff" opacity="${nuit ? .07 : .14}"><path d="M110 0 h70 L130 440 h-50Z"/><path d="M390 0 h60 L430 440 h-50Z"/><path d="M640 0 h70 L740 440 h-50Z"/></g>` +
+    `<path d="M0 0 h800 v14 q-50 12 -100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0 t-100 0Z" fill="#CFF3FF" opacity="${nuit ? .3 : .7}"/>` +
+    `<path d="M0 448 C180 420 380 458 560 436 C660 424 740 434 800 426 L800 560 L0 560Z" fill="${nuit ? '#C9B27E' : '#F4D99B'}" stroke="${nuit ? '#A8925F' : '#D9B86E'}" stroke-width="3"/>` +
+    `<g fill="${nuit ? '#B39C6A' : '#E3C27F'}"><circle cx="90" cy="500" r="5"/><circle cx="260" cy="520" r="4"/><circle cx="430" cy="505" r="5"/><circle cx="610" cy="525" r="4"/><circle cx="720" cy="490" r="5"/></g>`;
+};
+const bulles = pts => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#E8FAFF" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${Math.max(1.5, r * .22)}" fill="#fff"/>`).join('');
+const bullesFond = () => bulles([[60, 120, 8], [80, 80, 5], [520, 90, 9], [540, 50, 5], [760, 230, 7], [700, 120, 5]]);
+// un mot qui s’échappe dans une bulle, centrée en (x, y)
+const motBulle = (txt, x, y, r = 62, couleur = '#8E5BD0') =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="#E8FAFF" fill-opacity=".55" stroke="#fff" stroke-width="4"/>` +
+  `<path d="M${x - r * .7} ${y - r * .25} A${r * .75} ${r * .75} 0 0 1 ${x - r * .2} ${y - r * .72}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>` +
+  `<text x="${x}" y="${y + r * .16}" text-anchor="middle" fill="${couleur}" font-family="Fredoka, sans-serif" font-weight="700" font-size="${r * .42}">${txt}</text>`;
+// les cinq petites étoiles de mer : couleurs et places sur les cheveux de Perle
+const C = ['jaune', 'rose', 'orange', 'violette', 'bleue'];
+const et = (c, etat, x, y, w, rot = 0) => u('etoile' + c + etat, x, y, w, { rot });
+const couronne = (x, y, w, etat, n = 5) => {
+  const s = w / 220;
+  return [[82, 58, -30], [96, 34, -15], [123, 23, 0], [150, 34, 15], [166, 58, 30]].slice(0, n)
+    .map(([a, b, r], i) => et(C[i], etat, x + (a - 20) * s, y + (b - 20) * s, 40 * s, r)).join('');
+};
+const perle = (id, x, y, w) => u(id, x, y, w);
+const decorFond = () => u('algues', 20, 210, 90) + u('corail', 690, 300, 110) + u('rocher', 560, 400, 150);
+const zzz = (x, y) => titre('z', x, y, 30, '#8E5BD0') + titre('z', x + 24, y - 20, 38, '#8E5BD0') + titre('Z', x + 54, y - 44, 48, '#8E5BD0');
+const sable = (x, y) => `<g fill="#F4D99B" stroke="#D9B86E" stroke-width="2"><circle cx="${x}" cy="${y}" r="22"/><circle cx="${x + 30}" cy="${y - 10}" r="28"/><circle cx="${x + 62}" cy="${y + 2}" r="20"/><circle cx="${x + 20}" cy="${y - 36}" r="12"/></g>`;
+const notes = pts => pts.map(([x, y]) => u('note', x, y, 36)).join('');
+const tas = etat => C.map((c, i) => et(c, etat, 150 + i * 112, 440 + (i % 2) * 34, 78, [-12, 8, -4, 14, -8][i])).join('');
+
+lancerHistoire({
+  numero: 59,
+  titre: "Perle et la couronne qui gigote",
+  sous: 'Une histoire magique pour Chadia',
+  morale: "Avant de prendre quelque chose de vivant, on regarde bien et on demande. Et les amis invités dansent mieux que les décorations !",
+  couverture: () => mer() + bullesFond() + decorFond() + perle('perlesurprise', 210, 130, 330) + couronne(210, 130, 330, 'baille') +
+    u('pompon', 540, 310, 170, { flip: true }) + titre('GUILI GUILI !', 400, 80, 62, '#E8553E', -4),
+  fin: () => mer(true) + bulles([[60, 120, 8], [520, 90, 9], [760, 230, 7]]) + decorFond() + u('maisoncoquillage', 430, 210, 250) +
+    perle('perlerit', 110, 190, 250) + couronne(110, 190, 250, 'dort') + zzz(330, 180) + bulle(380, 90, 'Bonne nuit, Chadia !', 290) + coeurs(340, 280),
+  pages: [
+    {
+      scene: () => mer() + bullesFond() + decorFond() + perle('perlerit', 150, 180, 270) + u('pompon', 470, 310, 170, { flip: true }) +
+        bulle(320, 80, 'Je serai la plus belle !', 300),
+      texte: "Au fond de la mer, <b>Perle</b> la petite sirène est tout excitée. Dans <b>trois jours</b>, c’est la fête de la <b>nouvelle année</b> ! « Je veux être la plus belle ! » dit-elle à <b>Pompon</b> la pieuvre."
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() + perle('perlesurprise', 250, 130, 280) + tas('dort') + zzz(640, 400) + titre('OH !', 160, 170, 68, '#E8553E', -8),
+      texte: "Sur le sable, elle voit <b>cinq jolies étoiles</b> : une jaune, une rose, une orange, une violette et une bleue. « Oh ! Des <b>décorations</b> ! » Perle ne regarde pas très bien… et n’entend pas un tout petit <b>rrron</b>."
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() + perle('perlerit', 230, 140, 320) + couronne(230, 140, 320, 'dort') + u('pompon', 60, 320, 160) +
+        zzz(520, 170) + bulle(20, 140, 'Elle ronfle !', 190),
+      texte: "<b>Un, deux, trois, quatre, cinq</b> ! Elle les pose sur ses cheveux. Quelle belle couronne ! Pompon tend l’oreille : « Perle… ta couronne fait <b>rrron</b>. » « Mais non ! C’est ton ventre ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() + perle('perlesurprise', 230, 140, 320) + couronne(230, 140, 320, 'baille') +
+        titre('AAAAH !', 170, 130, 62, '#8E5BD0', -8) + titre('GIGOTE, GIGOTE !', 620, 250, 36, '#E8553E', 6),
+      texte: "Mais tout à coup, <b>guili guili</b> sur sa tête ! Les étoiles bâillent : <b>AAAAH !</b> Elles s’étirent, elles gigotent… « Au secours ! Ma couronne s’est <b>réveillée</b> ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() + u('pompon', 240, 170, 300) + et('rose', 'rit', 351, 297, 76, -10) +
+        perle('perlesurprise', 40, 230, 220) + et('jaune', 'rit', 560, 160, 70, 20) + bulle(470, 90, 'Je louche !', 190),
+      texte: "Et les voilà parties en promenade ! La <b>rose</b> nage, nage, et <b>paf</b>, elle s’installe juste sur le <b>nez</b> de Pompon. Il la regarde, il louche, il louche… « Je ne vois plus que du <b>rose</b> ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() + u('algues', 20, 210, 90) + u('pinco', 190, 250, 290) + et('jaune', 'rit', 279, 275, 82, -8) + et('orange', 'rit', 334, 275, 82, 8) +
+        u('rocher', 500, 350, 260) + titre('BONG !', 600, 290, 58, '#E8553E', 8) + bulle(100, 110, 'Qui a éteint la mer ?', 300),
+      texte: "La <b>jaune</b> et l’<b>orange</b> grimpent sur les yeux de <b>Pinço</b> le crabe. On dirait des lunettes ! « Qui a éteint la mer ? » Pinço marche de côté, de côté… et <b>bong</b> dans le rocher !"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() + u('zou', 310, 130, 200) + et('violette', 'rit', 386, 98, 74, 12) + et('bleue', 'rit', 338, 282, 74, -16) +
+        `<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M270 180 q-44 50 0 110 M236 150 q-66 80 0 172 M550 180 q44 50 0 110 M584 150 q66 80 0 172"/></g>` +
+        titre('YOUPIII !', 650, 110, 54, '#E8553E', 6),
+      texte: "La <b>violette</b> se pose sur la tête de <b>Zou</b> l’hippocampe, et la <b>bleue</b> s’accroche à son ventre. Zou tourne, tourne, tourne. « <b>Youpiii !</b> crient les étoiles. Encore un tour de <b>manège</b> ! »"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() + perle('perleoups', 110, 200, 260) + et('rose', 'rit', 430, 180, 72, 20) + et('jaune', 'rit', 540, 280, 68, -25) +
+        et('bleue', 'rit', 640, 160, 64, 35) + et('orange', 'rit', 400, 350, 66, -10) + et('violette', 'rit', 660, 370, 62, 18) + sable(300, 455) +
+        titre('Revenez !', 230, 140, 48, '#E8553E', -6),
+      texte: "Perle court après. Enfin, elle nage après ! « <b>Revenez</b>, ma couronne ! » Les étoiles croient qu’on joue à <b>chat</b>. Elles filent à gauche, à droite, et <b>pouf</b>, un grand nuage de sable !"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() + perle('perleoups', 150, 170, 280) +
+        [['jaune', 450, 420], ['rose', 530, 445], ['orange', 610, 415], ['violette', 500, 350], ['bleue', 590, 335]].map(([c, x, y]) => et(c, 'dort', x, y, 70)).join('') +
+        bulle(360, 130, 'Pardon, les étoiles…', 290),
+      texte: "Perle s’arrête et regarde <b>vraiment</b> les étoiles. Elles ont des yeux, des joues, et elles sont encore fatiguées. « Oh… <b>Pardon !</b> Vous dormiez, et je vous ai prises <b>sans demander</b>. »"
+    },
+    {
+      scene: () => mer() + bullesFond() + decorFond() + perle('perlerit', 110, 180, 270) +
+        [['jaune', 420, 390], ['rose', 505, 340], ['orange', 590, 390], ['violette', 460, 455], ['bleue', 560, 460]].map(([c, x, y], i) => et(c, 'rit', x, y, 80, [-12, 6, 12, -6, 8][i])).join('') +
+        bulle(350, 130, 'OUI ! On adore danser !', 330),
+      texte: "Puis elle demande tout doucement : « Voulez-vous venir à ma fête ? » Les cinq petites étoiles se regardent. « <b>OUI !</b> Mais pas pour rester sages. Nous, on veut <b>danser</b> ! »"
+    },
+    {
+      scene: () => mer() + bulles([[60, 120, 8], [300, 80, 6], [760, 230, 7]]) + u('guirlande', 190, 20, 420) + u('algues', 20, 210, 90) +
+        perle('perlerit', 250, 150, 300) + couronne(250, 150, 300, 'rit') + u('pompon', 530, 320, 170, { flip: true }) + u('pinco', 70, 380, 160) + u('zou', 160, 160, 90) +
+        notes([[150, 90], [590, 110], [680, 220], [230, 290]]) + confettis(16),
+      texte: "Le soir de la fête, les étoiles remontent sur la tête de Perle, <b>toutes seules</b>. Et la couronne tourne, saute et <b>gigote</b> en musique ! Jamais on n’a vu une aussi belle couronne… surtout une qui <b>danse</b>."
+    }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La maison de la petite voiture</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// un dessin posé sur le sol g (pied = bas du dessin dans son viewBox)
+const loup = (id, x, g, w, o = {}) => u(id, x, g - .96 * w, w, o);
+const auto = (x, g, w, neige = false) => { const y = g - .95 * w * 150 / 240; return u('voiture', x, y, w) + (neige ? u('neigevoiture', x, y, w) : ''); };
+// le jardin : neige dehors
+const hiver = (m = 'jour') => decor(m) +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>`;
+const flocons = () => [[60, 60], [180, 150], [300, 50], [430, 130], [560, 60], [640, 200], [750, 110], [100, 250], [480, 260], [350, 210]]
+  .map(([x, y], i) => u('flocon', x, y, i % 2 ? 22 : 32)).join('');
+// le carton-garage : d’abord le fond (derrière la voiture), puis la façade (devant). x = bord gauche, g = sol, w = largeur, h = hauteur
+const fond = (x, g, w, h) => `<rect x="${x + 16}" y="${g - h + 16}" width="${w - 32}" height="${h - 16}" fill="#8A5A2B" stroke="#6B3A1E" stroke-width="5"/>`;
+const facade = (x, g, w, h, deco = false) => `<g stroke="#6B3A1E" stroke-width="6" stroke-linejoin="round">` +
+  `<path d="M${x} ${g} V${g - h} H${x + 34} V${g} Z M${x + w - 34} ${g} V${g - h} H${x + w} V${g}Z" fill="#D9A766"/>` +
+  `<path d="M${x - 24} ${g - h + 12} L${x + w / 2} ${g - h - 90} L${x + w + 24} ${g - h + 12} V${g - h + 34} H${x - 24}Z" fill="${deco ? '#E8553E' : '#C99355'}"/></g>` +
+  (deco ? `<g transform="translate(${x + w / 2} ${g - h - 28})"><path d="M0 22 C-44 -6 -22 -40 0 -16 C22 -40 44 -6 0 22Z" fill="#FFD43B" stroke="#6B3A1E" stroke-width="5"/></g>` : '');
+const garage = (x, g, w, h, deco, dedans = '') => fond(x, g, w, h) + dedans + facade(x, g, w, h, deco);
+// une petite boîte, beaucoup trop petite
+const petiteBoite = (x, g) => `<g stroke="#6B3A1E" stroke-width="6" stroke-linejoin="round"><rect x="${x}" y="${g - 70}" width="90" height="70" rx="6" fill="#D9A766"/><path d="M${x} ${g - 70} l-22 -26 h50 l17 26 M${x + 90} ${g - 70} l22 -26 h-50 l-17 26" fill="#C99355"/></g>`;
+// un grand carton plié
+const carton = (x, y, w, h) => `<g stroke="#6B3A1E" stroke-width="6" stroke-linejoin="round"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#D9A766"/><path d="M${x} ${y + 30} H${x + w} M${x + w / 2} ${y} V${y + 30}" fill="none"/></g>`;
+
+lancerHistoire({
+  numero: 21,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "La maison de la petite voiture",
+  morale: "Avec un grand carton et un câlin, la <b>tomobil</b> a sa <b>dar</b>. <b>Tsbah ala khir</b>, Axel&nbsp;!",
+  couverture: () => hiver() + garage(330, 500, 360, 220, true, auto(390, 496, 250)) + loup('loulourit', 80, 520, 250) + titre('VROUM !', 220, 130, 72, '#E8483F', -6),
+  fin: () => hiver('nuit') + u('pleinelune', 60, 40, 100) + garage(380, 500, 340, 210, true, auto(430, 496, 240)) + loup('loulourit', 90, 520, 220) + u('babaloup', 180, 190, 260, { flip: true }) +
+    bulle(70, 70 + 80, 'Tsbah ala khir !', 250) + coeurs(330, 270),
+  pages: [
+    {
+      scene: () => hiver() + u('maison', 40, 160, 260) + auto(400, 510, 300, true) + flocons() + loup('louloutriste', 210, 520, 200) +
+        titre('Ana hzin…', 560, 190, 66, '#7A5BC0', 4),
+      texte: "Il neige. La petite <b>tomobil</b>, la voiture, dort dehors. «&nbsp;Ana <b>hzin</b>…&nbsp;»"
+    },
+    {
+      scene: () => hiver() + auto(430, 510, 300, true) + flocons() + loup('louloutriste', 250, 520, 190) + u('babaloup', 20, 225, 300) +
+        titre('Brrr !', 580, 230, 72, '#3F8EDB', 6) + bulle(160, 100, 'Yallah, une dar !', 260),
+      texte: "Brrr, <b>l-bard</b>&nbsp;! Baba Loup dit&nbsp;: «&nbsp;<b>Yallah</b>&nbsp;! Une <b>dar</b>, une maison, pour la tomobil&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => hiver() + auto(310, 510, 340) + petiteBoite(690, 505) + loup('loulou', 60, 520, 250) +
+        titre('Lla !', 640, 180, 84, '#E8483F', 6) + titre('Sghira !', 220, 190, 60, '#7A5BC0', -5),
+      texte: "Loulou pose une boîte. Oh&nbsp;! <b>Lla</b>&nbsp;! La boîte est trop <b>sghira</b>, trop petite."
+    },
+    {
+      scene: () => hiver() + u('depanneuse', 330, 270, 380, { flip: true }) + carton(555, 238, 180, 170) + loup('loulourit', 80, 520, 250) +
+        titre('BIP BIP !', 300, 120, 76, '#E8483F', -5) + bulle(480, 90, 'Chouf, kbir !', 220),
+      texte: "<b>BIP BIP&nbsp;!</b> Dédé la dépanneuse apporte un carton. «&nbsp;<b>Chouf</b>, il est <b>kbir</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => hiver() + garage(350, 500, 370, 230, true) + loup('loulourit', 130, 520, 230) + u('babaloup', 540, 235, 280, { flip: true }) +
+        titre('TAP TAP TAP !', 250, 110, 62, '#FF9F1C', -5),
+      texte: "<b>TAP, TAP, TAP</b>&nbsp;! Un toit rouge, un joli cœur. La <b>dar</b> est prête."
+    },
+    {
+      scene: () => hiver() + garage(350, 505, 380, 240, true, auto(400, 500, 280)) + loup('loulourit', 60, 520, 270) +
+        titre('VROUM !', 190, 210, 80, '#E8483F', -6) + bulle(100, 40, 'Safi ! Zwin !', 220),
+      texte: "<b>VROUM&nbsp;!</b> La voiture entre dans son garage. «&nbsp;<b>Safi</b>&nbsp;! <b>Zwin</b>&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => hiver('coucher') + garage(380, 500, 350, 220, true, auto(430, 496, 250)) + loup('loulourit', 190, 520, 220) + u('babaloup', 10, 215, 300) + coeurs(250, 230) +
+        titre('Choukran !', 280, 120, 70, '#FF9F1C', -4),
+      texte: "Gros câlin. «&nbsp;<b>Choukran</b>, Baba&nbsp;!&nbsp;» La tomobil n’a plus froid."
+    }
+  ]
+});
+</script>
+</body>
+</html>

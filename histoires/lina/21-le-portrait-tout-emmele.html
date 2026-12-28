@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et le portrait tout emmêlé</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le salon de Mamie : mur, fenêtre sur la neige, plancher
+const salon = () => `<rect width="800" height="560" fill="#F6E7D2"/>` +
+  `<g stroke="#EBD3B2" stroke-width="12">${[70, 170, 270, 370, 470, 570, 670, 770].map(x => `<path d="M${x} 0V400"/>`).join('')}</g>` +
+  `<rect y="400" width="800" height="160" fill="#C98F57" stroke="#A86F3C" stroke-width="5"/><path d="M0 478H800" stroke="#A86F3C" stroke-width="5"/>` +
+  `<g stroke="#6B3A1E" stroke-width="6" fill="#BFE0F7"><rect x="610" y="50" width="150" height="150" rx="12"/><path d="M685 50V200 M610 125H760" fill="none"/></g>` +
+  `<g fill="#fff">${[[635, 75], [715, 95], [660, 160], [735, 180], [700, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>`;
+// le cadre du portrait
+const toile = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#C98F57" stroke="#6B3A1E" stroke-width="5"/><rect x="${x + 16}" y="${y + 16}" width="${w - 32}" height="${h - 32}" rx="6" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="3"/>`;
+// le portrait de groupe bien rangé : d’abord ceux de derrière, puis ceux de devant qui les cachent un peu
+const groupe = (mamie) => toile(130, 40, 540, 470) +
+  u('mila', 185, 110, 140) + u('renardrit', 465, 130, 135) + (mamie ? u('mamie', 320, 85, 160) : '') +
+  u('tilou', 180, 300, 125) + u('pirouetterit', 500, 300, 125, { flip: true }) + u('lapinneigeecharpe', 275, 295, 125) + u('zelie', 385, 385, 125);
+// la silhouette d’une tête de lapin, pour le conseil (plein : true = elle cache ce qui est derrière)
+const tete = (x, y, k, plein, c = '#6B3A1E') => `<g transform="translate(${x} ${y}) scale(${k})" fill="${plein ? '#FFFDF5' : 'none'}" stroke="${c}" stroke-width="${5 / k}" stroke-linejoin="round">` +
+  `<ellipse cx="-20" cy="-62" rx="13" ry="40" transform="rotate(-12 -20 -62)"/><ellipse cx="20" cy="-62" rx="13" ry="40" transform="rotate(12 20 -62)"/><circle cx="0" cy="0" r="46"/>` +
+  `<circle cx="-15" cy="-6" r="5" fill="#6B3A1E" stroke="none"/><circle cx="15" cy="-6" r="5" fill="#6B3A1E" stroke="none"/><path d="M-10 16 q10 9 20 0" fill="none"/></g>`;
+// l’énigme : trois ronds qui se cachent ; on les dessine de l’arrière vers l’avant
+const rond = (l, x, y, c, tx, ty) => `<circle cx="${x}" cy="${y}" r="100" fill="${c}" stroke="#6B3A1E" stroke-width="5"/>` + petit(l, tx, ty, 48);
+const ronds = () => rond('A', 290, 250, '#FF9FA8', 235, 245) + rond('C', 510, 250, '#9FD8FF', 565, 245) + rond('B', 400, 310, '#FFE066', 400, 345);
+
+lancerHistoire({
+  numero: 21,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et le portrait tout emmêlé",
+  morale: "Quand on dessine plusieurs choses, celle qui est <b>devant cache</b> celle qui est derrière : c’est la <b>superposition</b>. Commence par celui de devant, puis ne dessine des autres que ce qu’on voit.<br><b>🎨 Défi dessin pour Lina :</b> pose trois objets l’un devant l’autre (une tasse, une pomme, une boîte) et dessine-les en commençant par celui de devant. Aucun trait ne doit traverser un autre !",
+  couverture: () => salon() + u('chevalet', 310, 190, 180) + u('mila', 120, 260, 170) + u('tilououps', 520, 340, 120, { flip: true }) + u('crayons', 40, 450, 130) +
+    titre('Mila et', 340, 80, 52, '#8E5BD0', -3) + titre('le portrait tout emmêlé', 340, 148, 46, '#3F7FDB', -3),
+  fin: () => salon() + groupe(true) + etincelles([[90, 120, 1.2], [720, 300, 1], [90, 420, 1]]) + titre('Bonne nuit, Lina !', 400, 92, 34, '#8E5BD0'),
+  pages: [
+    {
+      scene: () => salon() + toile(90, 70, 220, 200) + quoi(190, 185, 1.1) + u('mila', 330, 250, 170) + u('tilou', 520, 320, 130, { flip: true }) +
+        bulle(350, 120, 'Une surprise pour Mamie !', 320),
+      texte: "Sur la cheminée de Mamie Lavande, il y a un grand cadre… vide. « L’année se termine, et je n’ai même pas un portrait de tous nos amis », a-t-elle soupiré avant d’aller préparer la soupe. Mila a aussitôt une idée. Elle ouvrira la boîte magique, pour faire du bien, et dessinera la surprise. « Tous ensemble, sur une seule feuille ! » dit-elle."
+    },
+    {
+      scene: () => salon() + toile(60, 90, 420, 320) + u('tilou', 90, 240, 100) + u('lapinneige', 215, 250, 100) + u('mila', 340, 200, 110) +
+        u('renard', 500, 280, 130) + u('pirouette', 610, 300, 120) + u('zelie', 650, 440, 95) + bulle(470, 190, 'Et moi, alors ?', 220),
+      texte: "Flocon, Paprika, Pirouette et Zélie accourent pour poser. Mila les range bien sagement, l’un à côté de l’autre, comme des quilles. Après Tilou, Flocon et elle-même, la feuille est pleine. Paprika reste dehors avec sa queue, Pirouette aussi. « Et moi, alors ? » proteste le renard. « Ta feuille est trop petite ou nous sommes trop larges », constate Zélie."
+    },
+    {
+      scene: () => salon() + toile(170, 60, 460, 380) +
+        `<g opacity=".5">${u('tilou', 270, 170, 170) + u('lapinneige', 310, 180, 170) + u('renard', 340, 140, 180) + u('pirouette', 290, 150, 180)}</g>` +
+        u('tilou', 40, 340, 130) + u('crayonnoir', 100, 360, 120, { rot: -30 }) + bulle(30, 250, 'Facile !', 150),
+      texte: "Tilou a une solution. « Facile ! On les met tous au milieu ! » Il prend le crayon noir et trace Flocon, puis Paprika par-dessus, puis Pirouette par-dessus Paprika. Il dessine chaque ami en entier, avec toutes ses pattes et toutes ses oreilles. Les traits se croisent dans tous les sens. « On ne voit plus rien », s’inquiète Mila. Trop tard : la feuille frissonne."
+    },
+    {
+      scene: () => salon() + u('lapinneigetimide', 220, 260, 170) + `<g opacity=".55">${u('renard', 290, 230, 180) + u('pirouettetriste', 330, 270, 170)}</g>` +
+        u('milasurprise', 30, 280, 150) + u('tilououps', 640, 340, 120, { flip: true }) + titre('POUF !', 400, 100, 80, '#E8553E', -6) +
+        bulle(280, 150, 'Une queue dans mon ventre !', 340) + etincelles([[190, 230, 1.3], [580, 250, 1], [600, 130, 1.2]]),
+      texte: "<b>POUF !</b> Les amis du dessin se mélangent aux vrais, transparents comme des bulles de savon. Flocon se retrouve avec la queue de Paprika en travers du ventre. Pirouette a les oreilles de Flocon qui lui sortent du museau. « Atchoum ! » fait quelqu’un, mais personne ne sait qui. « Rendez-moi mes pattes ! » crie Paprika, qui en compte onze."
+    },
+    {
+      scene: () => salon() + u('zelie', 270, 310, 250) + u('tilou', 215, 275, 180) + u('mila', 50, 270, 160) + bulle(380, 190, 'Observons !', 200),
+      texte: "Zélie rajuste ses lunettes. « Observons au lieu de crier. » Elle demande à Tilou de se placer devant elle. « Voyez-vous encore tout mon dos ? » « Non, répond Mila, Tilou en cache un morceau. » « Et pourtant, je ne l’ai pas perdu ! Dans la vraie vie, on ne voit <b>jamais à travers</b> les amis. »"
+    },
+    {
+      scene: () => cadre(40, 30, 720, 430) + petit('Conseil de Zélie : celui de devant cache', 400, 80, 30, '#8E5BD0') +
+        tete(190, 290, 1.2, false) + tete(265, 320, 1.2, false, '#E8553E') + petit('Traits mélangés…', 225, 425, 26, '#E8553E') +
+        tete(560, 290, 1.2, false) + tete(625, 320, 1.2, true) + petit('Devant cache !', 590, 425, 26, '#2F8A4A') +
+        `<path d="M400 120 V430" stroke="#C9A6F2" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round"/>`,
+      texte: "Elle dessine deux têtes de lapin avec un crayon ordinaire. À gauche, les traits de l’une traversent l’autre : on ne sait plus qui est où. À droite, elle trace d’abord <b>celle de devant</b>, en entier. Puis elle dessine l’autre, et son crayon <b>s’arrête</b> dès qu’il touche la première. « Aussitôt, on comprend : il y en a une devant et une derrière. »"
+    },
+    {
+      scene: () => cadre(40, 30, 720, 430) + petit('L’énigme de Zélie : quel rond est tout devant ?', 400, 90, 30, '#8E5BD0') + ronds(),
+      texte: "« Voyons si vous avez compris », dit Zélie avec un sourire en coin. Elle découpe trois ronds de papier et les pose les uns sur les autres. A est rose, B est jaune, C est bleu. « Un seul est posé tout devant. Lequel est-ce, et à quoi le reconnaissez-vous ? » Regarde bien leurs bords avant de tourner la page !"
+    },
+    {
+      scene: () => cadre(40, 30, 720, 430) + petit('C’est le B !', 400, 90, 36, '#B98A00') + ronds() +
+        `<circle cx="400" cy="310" r="108" fill="none" stroke="#E39A1C" stroke-width="7" stroke-dasharray="14 12" stroke-linecap="round"/>` + u('zelie', 620, 380, 130, { flip: true }),
+      texte: "C’était le <b>B</b> ! C’est le seul dont le bord fait un tour complet, sans être interrompu. Les deux autres ont un morceau qui disparaît derrière lui. « Celui qui est entier est devant », récite Tilou, très fier. Puis il regarde sa feuille et ses oreilles tombent. « Dans mon dessin, <b>tout le monde</b> était entier… »"
+    },
+    {
+      scene: () => salon() + u('chevalet', 60, 220, 180) + u('miladessine', 230, 260, 170) + u('lapinneige', 430, 330, 120) + u('renard', 540, 280, 140) + u('pirouette', 665, 300, 120) +
+        bulle(390, 130, 'D’accord, mais devant !', 310) + etincelles([[470, 290, 1], [640, 250, 1.2]]),
+      texte: "Mila demande à chacun s’il veut bien être redessiné. « D’accord, dit Paprika, mais je veux voir mon museau. » Elle commence par les petits, tout devant : Zélie, puis Flocon. Ensuite seulement viennent les grands, derrière, et son crayon saute par-dessus tout ce qui est déjà pris. À chaque contour, un ami se démêle : hop, une queue, hop, deux pattes !"
+    },
+    {
+      scene: () => salon() + groupe(false) + titre('?', 400, 250, 110, '#E8553E', -6),
+      texte: "Le portrait est presque fini. Tout le monde tient sur la feuille, serré, les épaules derrière les oreilles, comme dans une vraie photo. Mais au milieu, derrière Flocon, il reste un grand blanc. « Tu as oublié quelqu’un », dit Mila à son frère, qui avait gardé le crayon. Tilou secoue la tête, les joues roses. « Je n’ai pas oublié. J’ai <b>gardé la place</b>. » Devines-tu pour qui ?"
+    },
+    {
+      scene: () => salon() + groupe(true) + coeurs(95, 200) + coeurs(700, 270),
+      texte: "Pour <b>Mamie</b>, bien sûr ! Elle arrive avec sa louche, et Tilou lui demande de ne plus bouger. Mila la dessine juste dans le vide, derrière Flocon, avec ses lunettes et sa fleur. Mamie regarde longtemps le portrait, puis essuie ses lunettes. « Personne n’est caché tout à fait, et tout le monde est ensemble », murmure-t-elle. La soupe, elle, a un peu débordé."
+    }
+  ]
+});
+</script>
+</body>
+</html>

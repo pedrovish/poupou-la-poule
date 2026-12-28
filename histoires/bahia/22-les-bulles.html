@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et les bulles</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#3F8EDB') + titre('z', x + 24 * k, y - 26 * k, 24 * k, '#3F8EDB') + titre('z', x + 44 * k, y - 48 * k, 18 * k, '#3F8EDB');
+// un dessin posé sur le sol g (ratio = hauteur/largeur, pied = bas du dessin dans son viewBox)
+const pose = (id, x, g, w, ratio, pied = 0.97, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+// Mimi avec ses calques (écharpe, neige…) : { avec: ['mimiecharpe'] }
+const mimi = (id, x, g, w, o = {}) => {
+  const y = g - 0.975 * w;
+  return u(id, x, y, w, o) + (o.avec || []).map(e => u(e, x, y, w, o)).join('');
+};
+const bobo = (id, x, g, w, o = {}) => pose(id, x, g, w, 0.9, 0.96, o);
+const piou = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.95, o);
+const doudou = (x, g, w, o = {}) => pose('doudou', x, g, w, 1.2, 0.97, o);
+// le jardin tout blanc de neige
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>` +
+  `<g fill="#C9DDEE"><ellipse cx="120" cy="490" rx="40" ry="5"/><ellipse cx="420" cy="530" rx="56" ry="6"/><ellipse cx="680" cy="480" rx="44" ry="5"/></g>`;
+const hiver = (m = 'jour', derriere = '') => decor(m, derriere) + neige();
+// le salon tout chaud : mur pêche, fenêtre ronde avec la neige dehors, plancher et tapis
+const salon = (o = {}) => {
+  const nuit = o.nuit, [fx, fy, r] = o.fenetre || [650, 135, 88];
+  let sol = '', motifs = '';
+  for (let y = 446; y < 560; y += 38) sol += `<path d="M0 ${y} H800"/>`;
+  for (let i = 0; i < 12; i++) sol += `<path d="M${(i * 137) % 800} ${408 + (i % 4) * 38} v38"/>`;
+  for (let l = 0; l < 4; l++) for (let x = l % 2 ? 100 : 40; x < 800; x += 120)
+    motifs += `<circle cx="${x}" cy="${50 + l * 96}" r="8"/>`;
+  const dehors = [[-0.6, -0.4], [-0.2, -0.65], [0.3, -0.5], [0.6, -0.15], [-0.45, 0.05], [0.1, -0.1]]
+    .map(([a, b]) => `<circle cx="${fx + a * r}" cy="${fy + b * r}" r="5" fill="#fff"/>`).join('');
+  return `<rect width="800" height="560" fill="${nuit ? '#E9B99A' : '#FFE3CF'}"/><g fill="${nuit ? '#E0A986' : '#FFD2B4'}">${motifs}</g>` +
+    `<defs><linearGradient id="cielneige" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nuit ? '#1E2A5A' : '#9CCBEB'}"/><stop offset="1" stop-color="${nuit ? '#4A5AA0' : '#E2F1FB'}"/></linearGradient>` +
+    `<clipPath id="vitre"><circle cx="${fx}" cy="${fy}" r="${r}"/></clipPath></defs>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="url(#cielneige)"/><g clip-path="url(#vitre)">` +
+    (nuit ? u('lunedodo', fx - r * 0.1, fy - r * 0.85, r * 0.9) : '') + dehors +
+    `<path d="M${fx - r} ${fy + r * 0.45} C${fx - r * 0.3} ${fy + r * 0.25} ${fx + r * 0.3} ${fy + r * 0.5} ${fx + r} ${fy + r * 0.3} L${fx + r} ${fy + r} L${fx - r} ${fy + r}Z" fill="#F4FAFF"/></g>` +
+    `<circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#6B3A1E" stroke-width="20"/><circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="#8FD3B6" stroke-width="12"/>` +
+    `<rect x="-5" y="394" width="810" height="14" fill="#fff" stroke="#6B3A1E" stroke-width="3"/>` +
+    `<rect x="0" y="408" width="800" height="152" fill="${nuit ? '#C99A66' : '#E8B983'}"/>` +
+    `<g stroke="#A8743F" stroke-width="3" stroke-linecap="round" opacity=".45">${sol}</g>` +
+    `<ellipse cx="400" cy="500" rx="384" ry="54" fill="${nuit ? '#7FB7D9' : '#A9D8F2'}" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<ellipse cx="400" cy="500" rx="350" ry="42" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 18" stroke-linecap="round" opacity=".8"/>`;
+};
+// des étoiles dans le ciel
+const etoiles = () => [[80, 60], [220, 140], [330, 50], [470, 120], [600, 40], [740, 150], [140, 230], [690, 260]]
+  .map(([x, y], i) => u('etoile', x, y, i % 2 ? 22 : 30, { op: .9 })).join('');
+const nuitNeige = () => hiver('nuit') + `<rect width="800" height="560" fill="#1B2A5E" opacity=".28"/>` + etoiles();
+// la lune au bonnet de nuit, posée dans le ciel
+const lune = (x, y, w = 150) => u('lunedodo', x, y, w);
+const zouzou = (id, x, g, w, o = {}) => pose(id, x, g, w, 240 / 280, 0.97, o);
+
+const vite = (x, y, k = 1) => `<g fill="none" stroke="#9FC3E0" stroke-width="${6 * k}" stroke-linecap="round"><path d="M${x} ${y} h-${90 * k}"/><path d="M${x - 20 * k} ${y + 26 * k} h-${70 * k}"/><path d="M${x + 6 * k} ${y - 26 * k} h-${60 * k}"/></g>`;
+// le petit sapin sur le sol g ; avec = boules déjà accrochées
+const sapin = (x, g, w, avec = ['sapinboule2', 'sapinboule3']) => {
+  const y = g - 1.5 * w * 0.97;
+  return u('sapinpot', x, y, w) + avec.map(e => u(e, x, y, w)).join('');
+};
+// la boule rouge posée sur le sol g, centrée en cx
+const boule = (cx, g, w, o = {}) => u('boulerouge', cx - w / 2, g - w * 80 / 60, w, o);
+
+// le jardin d’hiver doux, sans neige : herbe et ciel
+const jardin = () => decor('jour') + u('buisson', 620, 330, 170) + u('fleur', 50, 400, 44) + u('fleur', 730, 440, 40);
+const M = (x, w = 230, id = 'mimi', g = 510, o = {}) => mimi(id, x, g, w, o);
+
+// une bulle de savon centrée en (x, y)
+const savon = (x, y, r, c = '#8FC8FF') =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="#EAF9FF" fill-opacity=".55" stroke="${c}" stroke-width="5"/>` +
+  `<path d="M${x - r * .62} ${y - r * .12} A${r * .64} ${r * .64} 0 0 1 ${x - r * .1} ${y - r * .63}" fill="none" stroke="#fff" stroke-width="${Math.max(3, r * .12)}" stroke-linecap="round"/>` +
+  `<circle cx="${x + r * .45}" cy="${y + r * .42}" r="${r * .09}" fill="#fff"/>`;
+// une bulle qui éclate
+const pop = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" stroke="#3F8EDB" stroke-width="7" stroke-linecap="round"><path d="M0 -26 V-48 M0 26 V48 M-26 0 H-48 M26 0 H48 M-19 -19 L-34 -34 M19 19 L34 34 M-19 19 L-34 34 M19 -19 L34 -34"/></g>`;
+// le petit pot de bulles et son rond, posé sur le sol g
+const pot = (x, g, k = 1) => `<g transform="translate(${x} ${g}) scale(${k})" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">` +
+  `<path d="M8 -84 L40 -138" fill="none" stroke="#6B3A1E" stroke-width="14"/><path d="M8 -84 L40 -138" fill="none" stroke="#FF8FB0" stroke-width="7"/><circle cx="50" cy="-154" r="20" fill="#EAF9FF" fill-opacity=".6" stroke="#FF8FB0" stroke-width="9"/>` +
+  `<path d="M-30 -84 H30 L36 -8 Q36 0 26 0 H-26 Q-36 0 -36 -8Z" fill="#B48CF0"/><rect x="-35" y="-96" width="70" height="16" rx="7" fill="#FFD43B"/><circle cx="0" cy="-42" r="14" fill="#EAF9FF" stroke-width="4"/></g>`;
+
+lancerHistoire({
+  numero: 22,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et les bulles",
+  morale: "Pfff… une bulle ! Et à deux, les bulles sont encore plus belles. Bonne nuit, Bahia !",
+  couverture: () => jardin() + M(70, 300, 'mimirit', 525) + savon(500, 270, 100) + savon(660, 150, 55, '#FF8FB0') + savon(420, 110, 34, '#B48CF0') +
+    savon(670, 370, 42, '#FFC93C') + pot(520, 515, 1.1),
+  fin: () => nuitNeige() + lune(600, 40, 140) + u('couffin', 220, 420, 360) + mimi('mimidort', 310, 480, 190) + doudou(440, 470, 80) + savon(250, 250, 46) + savon(190, 160, 26, '#FF8FB0') + zz(380, 320, 1.3),
+  pages: [
+    {
+      scene: () => jardin() + M(110, 300, 'mimi', 525) + pot(370, 515, 1.2) + savon(510, 250, 80) + titre('Pfff !', 420, 130, 80, '#7A5BC0', -5),
+      texte: "Mimi souffle, <b>pfff</b>… Oh&nbsp;! Une <b>bulle</b>&nbsp;!"
+    },
+    {
+      scene: () => jardin() + bobo('boborit', 100, 505, 340, { rot: -14 }) + pop(505, 240, 1.4) + M(560, 200, 'mimirit', 525, { flip: true }) +
+        titre('Pop !', 580, 140, 90, '#E8483F', 6),
+      texte: "Bobo saute. «&nbsp;Ouaf&nbsp;!&nbsp;» <b>Pop</b>&nbsp;! Plus de bulle."
+    },
+    {
+      scene: () => jardin() + piou('piou', 260, 510, 280) + savon(420, 180, 68, '#FFC93C') + M(30, 210, 'mimisurprise', 525) +
+        titre('Piou ?', 640, 250, 70, '#F2A31B', 6),
+      texte: "Une bulle sur la tête de Piou… <b>Pop</b>&nbsp;! «&nbsp;Piou piou&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => jardin() + M(170, 340, 'mimitriste', 525) + pot(560, 515, 1.3) + titre('Vide…', 590, 220, 66, '#3F8EDB', 5),
+      texte: "Le pot est <b>vide</b>. «&nbsp;Plus de bulles…&nbsp;» Mimi est triste."
+    },
+    {
+      scene: () => jardin() + zouzou('zouzourit', 250, 505, 390) + M(30, 200, 'mimisurprise', 525) + u('seau', 660, 420, 100) + savon(690, 400, 26) + savon(730, 370, 18, '#FF8FB0') +
+        titre('Pouêt !', 210, 140, 76, '#7A5BC0', -5),
+      texte: "«&nbsp;Pouêt&nbsp;!&nbsp;» Zouzou apporte un seau d’eau et de <b>savon</b>."
+    },
+    {
+      scene: () => jardin() + zouzou('zouzourit', 40, 505, 320) + savon(540, 220, 180) + M(470, 160, 'mimirit', 525, { flip: true }) +
+        titre('Ooooh !', 210, 120, 72, '#E8483F', -5),
+      texte: "Zouzou souffle avec sa trompe… Une bulle <b>énorme</b>&nbsp;! «&nbsp;Ooooh&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => jardin() + M(250, 270, 'mimirit', 525) + bobo('boborit', 30, 515, 210) + piou('piou', 530, 520, 110) + zouzou('zouzourit', 580, 495, 200, { flip: true }) +
+        savon(160, 210, 50) + savon(330, 130, 38, '#FF8FB0') + savon(470, 190, 56, '#B48CF0') + savon(640, 120, 44, '#FFC93C') + savon(436, 392, 28) +
+        pop(560, 310, .7) + pop(100, 100, .8),
+      texte: "Des bulles partout&nbsp;! Une sur le nez de Mimi… <b>Pop</b>&nbsp;! Tout le monde rit."
+    }
+  ]
+});
+</script>
+</body>
+</html>

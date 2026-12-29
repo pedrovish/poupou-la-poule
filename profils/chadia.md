@@ -58,3 +58,4 @@ Tous les animaux regardent vers la droite ; `{flip:true}` les retourne.
 - Varier les bêtises d'une histoire à l'autre (ne pas répéter une intrigue de histoires.json) ; saisons, météo et amis de la planche (Caramel, Marguerite, Coin-Coin, Lumi, Papi Hamid…).
 - Mots importants en `<b>`. Apostrophes typographiques (’).
 - Vérifier le rendu de chaque page avant de publier.
+Histoire n°60 (Poupou et les étiquettes mélangées, avant le nouvel an) : Papi Hamid prépare des étiquettes pour placer chacun à table ; Poupou, qui ne sait pas lire, les colle n’importe où (Caramel « VACHE », Marguerite « CANARD » dans la mare, Coin-Coin « PAPI », la table « LIT », le gâteau « CHAPEAU », Poupou « COCHON ») ; pardon, Papi remet tout, dernière étiquette « LES AMIS » ; pas de nouveau dessin, fonction `etiq()`.

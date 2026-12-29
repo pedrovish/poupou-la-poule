@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et les étiquettes mélangées</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// la salle à manger de Papi Hamid, prête pour la fête
+const salle = () =>
+  `<rect width="800" height="560" fill="#FFE7C2"/>` +
+  `<g stroke="#F7D7A3" stroke-width="10">${[60, 160, 260, 360, 460, 560, 660, 760].map(x => `<path d="M${x} 0V400"/>`).join('')}</g>` +
+  `<rect y="400" width="800" height="160" fill="#C98F57"/><path d="M0 400H800 M0 480H800" stroke="#A86F3C" stroke-width="5"/>`;
+const cour = () => decor('jour') +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>`;
+// une étiquette autocollante centrée en (x, y)
+const etiq = (x, y, mot, rot = -6, k = 1, fond = '#fff') => {
+  const w = mot.length * 22 + 34;
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><rect x="${-w / 2}" y="-24" width="${w}" height="48" rx="9" fill="${fond}" stroke="#E8553E" stroke-width="5"/>` +
+    `<text y="11" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#6B3A1E">${mot}</text></g>`;
+};
+const zzz = (x, y) => titre('z', x, y, 30, '#8E5BD0') + titre('z', x + 24, y - 20, 38, '#8E5BD0') + titre('Z', x + 54, y - 44, 48, '#8E5BD0');
+
+lancerHistoire({
+  numero: 60,
+  titre: "Poupou et les étiquettes mélangées",
+  morale: "Une étiquette ne change pas qui tu es. Un cochon reste un cochon, et Poupou reste Poupou !",
+  couverture: () => salle() + u('poupou', 270, 250, 260) + etiq(400, 420, 'VACHE', -8, 1.1) + etiq(130, 200, 'PAPI', -14) + etiq(660, 190, 'LIT', 12) +
+    etiq(150, 420, 'GÂTEAU', 9) + etiq(660, 420, 'CANARD', -10) + titre('SPLOC ! SPLOC !', 400, 100, 68, '#E8553E', -3),
+  pages: [
+    {
+      scene: () => salle() + u('table', 250, 330, 300) + etiq(315, 325, 'PAPI', -5, .8) + etiq(470, 325, 'POUPOU', 6, .8) + u('hamid', 570, 190, 170, { flip: true }) +
+        u('poupou', 70, 300, 190) + bulle(470, 90, 'Chacun sa place !', 260),
+      texte: "Pour le dîner de la <b>nouvelle année</b>, Papi Hamid prépare des <b>étiquettes</b>. « Sur chacune, j’écris un nom. Comme ça, chacun trouve sa place ! » Puis il va faire une petite sieste."
+    },
+    {
+      scene: () => salle() + u('poupou', 260, 260, 260) + etiq(140, 130, 'VACHE', -12) + etiq(650, 120, 'LIT', 10) + etiq(150, 380, 'CANARD', 8) +
+        etiq(660, 340, 'GÂTEAU', -9) + etiq(420, 90, 'POULE', 4) + titre('SPLOC !', 660, 250, 52, '#8E5BD0', 8),
+      texte: "Poupou adore les étiquettes. Elle ne sait pas lire, mais ça ne fait <b>rien du tout</b> ! <b>Sploc</b> par-ci, <b>sploc</b> par-là… Elle en colle <b>partout</b> !"
+    },
+    {
+      scene: () => salle() + u('caramel', 130, 240, 340) + etiq(265, 385, 'VACHE', -8, 1.1) + u('seau', 560, 390, 110) + u('hamidsurpris', 570, 160, 140, { flip: true }) +
+        titre('MEUH !', 330, 160, 72, '#E8553E', -6),
+      texte: "Caramel se réveille. Sur son ventre : <b>VACHE</b>. « Alors je suis une vache ! <b>MEUH !</b> » Il pousse un seau vers Papi Hamid : « Allez, il faut me traire ! »"
+    },
+    {
+      scene: () => cour() + u('mare', 210, 390, 460) + u('marguerite', 270, 220, 280) + etiq(390, 350, 'CANARD', 7) +
+        u('eclabousse', 210, 370, 130) + u('eclabousse', 540, 370, 130, { flip: true }) + titre('SPLOUF !', 400, 130, 76, '#3F8EDB', -5) + bulle(500, 180, 'Coin… meuh !', 210),
+      texte: "Marguerite lit son étiquette : <b>CANARD</b>. « Un canard, ça va dans la mare ! » <b>SPLOUF !</b> Toute la mare saute en l’air. « Coin coin… <b>meuh</b> ? »"
+    },
+    {
+      scene: () => salle() + u('fauteuil', 260, 190, 290) + u('coincoin', 320, 230, 170) + u('chapeau', 320, 215, 170) + etiq(405, 420, 'PAPI', -6) +
+        u('lunettes', 345, 290, 100) + bulle(520, 130, 'Ah, mon dos !', 220),
+      texte: "Coin-Coin a l’étiquette <b>PAPI</b>. Il met le grand chapeau, monte dans le fauteuil et soupire : « Ah, mon pauvre dos ! Apportez-moi mes <b>pantoufles</b> ! »"
+    },
+    {
+      scene: () => salle() + u('table', 200, 290, 400) + u('coincoin', 325, 215, 140) + u('coincoindort', 325, 215, 140) + u('caramel', 530, 390, 170, { flip: true }) + etiq(400, 420, 'LIT', 5, 1.3) + zzz(470, 210) +
+        u('poupou', 40, 340, 170) + titre('?', 130, 300, 70, '#3F8EDB', -10),
+      texte: "Sur la table, il y a écrit <b>LIT</b>. Alors Coin-Coin monte dessus, ferme les yeux et <b>ronfle</b> au milieu des assiettes. « C’est un très bon lit, mais un peu <b>dur</b>. »"
+    },
+    {
+      scene: () => salle() + u('marguerite', 200, 240, 340) + u('gateau', 390, 188, 130, { rot: 8 }) + etiq(455, 160, 'CHAPEAU', 8, .8) +
+        u('hamidsurpris', 560, 250, 150, { flip: true }) + titre('OH !', 160, 190, 80, '#E8553E', -8) + bulle(110, 60, 'Joli chapeau !', 230),
+      texte: "Et le beau gâteau de fête ? Poupou a collé <b>CHAPEAU</b> dessus. Marguerite, toute mouillée, le pose sur sa tête. « Il me va bien ? » Papi Hamid ouvre de <b>grands yeux</b>."
+    },
+    {
+      scene: () => salle() + u('poupououps', 280, 250, 260) + etiq(410, 420, 'COCHON', -5, 1.1) + u('gamelle', 560, 450, 160) + u('caramel', 40, 340, 190) + etiq(130, 450, 'VACHE', 6, .8) +
+        bulle(100, 120, 'Ta soupe, Cochon !', 290),
+      texte: "Mais Poupou aussi a une étiquette, collée sur son ventre : <b>COCHON</b> ! Caramel lui apporte une gamelle d’épluchures. « Bon appétit, Cochon ! » « Mais non ! Je suis <b>POUPOU</b> ! »"
+    },
+    {
+      scene: () => salle() + u('poupououps', 170, 290, 220) + u('hamid', 520, 170, 180, { flip: true }) + bulle(130, 140, 'C’est moi… Pardon !', 300),
+      texte: "Poupou baisse le bec. « C’est <b>moi</b> qui ai tout mélangé. Je croyais que les étiquettes, c’était juste pour faire joli. <b>Pardon !</b> »"
+    },
+    {
+      scene: () => salle() + u('hamid', 580, 180, 170, { flip: true }) + u('caramel', 30, 310, 240) + etiq(130, 430, 'CARAMEL', -6, .8) + u('coincoin', 290, 370, 120) + etiq(350, 500, 'COIN-COIN', 5, .75) +
+        u('poupou', 420, 330, 160) + etiq(500, 500, 'POUPOU', -5, .75) + bulle(470, 90, 'C-O-C-H-O-N…', 260),
+      texte: "Papi Hamid rit dans sa moustache. Il lit chaque lettre et remet chaque nom au bon endroit. <b>Caramel</b> redevient Caramel, <b>Coin-Coin</b> redevient Coin-Coin. Ouf !"
+    },
+    {
+      scene: () => salle() + u('guirlande', 200, 0, 400) + u('table', 240, 330, 320) + u('gateau', 320, 255, 160) + u('marguerite', 10, 250, 250) + u('poupou', 250, 420, 130) +
+        u('caramel', 530, 350, 180, { flip: true }) + u('hamid', 610, 130, 150, { flip: true }) + u('coincoin', 430, 430, 100, { flip: true }) + etiq(400, 130, 'LES AMIS', -4, 1.3, '#FFF6C8') + confettis(20),
+      texte: "Au dîner, on mange le gâteau, un peu <b>aplati</b> mais très bon. Et Poupou colle une dernière étiquette, que Papi a écrite pour elle : <b>LES AMIS</b>. Celle-là, elle va à <b>tout le monde</b> !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

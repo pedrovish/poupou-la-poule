@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La grande course</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// un dessin posé sur le sol g (pied = bas du dessin dans son viewBox)
+const loup = (id, x, g, w, o = {}) => u(id, x, g - .96 * w, w, o);
+const auto = (x, g, w, neige = false) => { const y = g - .95 * w * 150 / 240; return u('voiture', x, y, w) + (neige ? u('neigevoiture', x, y, w) : ''); };
+// le jardin : neige dehors
+const hiver = (m = 'jour') => decor(m) +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>`;
+const flocons = () => [[60, 60], [180, 150], [300, 50], [430, 130], [560, 60], [640, 200], [750, 110], [100, 250], [480, 260], [350, 210]]
+  .map(([x, y], i) => u('flocon', x, y, i % 2 ? 22 : 32)).join('');
+// la route de la course (devant la neige)
+const route = () => `<path d="M0 462 H800 V540 H0Z" fill="#8D99A8" stroke="#6B3A1E" stroke-width="4"/><path d="M10 501 H800" stroke="#fff" stroke-width="7" stroke-dasharray="40 34" stroke-linecap="round"/>`;
+// un dessin posé sur la route (ratio hauteur/largeur, pied = bas du dessin)
+const roule = (id, x, g, w, r, o = {}) => u(id, x, g - .95 * w * r, w, o);
+const pimpon = (x, g, w) => roule('pompier', x, g, w, 2 / 3);
+const boubou = (x, g, w) => roule('bus', x, g, w, 230 / 478);
+const crabe = (x, g, w) => roule('crabe', x, g, w, .75);
+const tata = (id, x, g, w) => roule(id, x, g, w, 180 / 260);
+// Loulou dans sa petite voiture, x = bord gauche, g = sol ; amis = dessins assis derrière lui
+const course = (x, g, w, id = 'loulou', ami = false) => {
+  const y = g - .95 * w * 150 / 240;
+  return (ami ? u('crabe', x + w * .02, y - w * .1, w * .34) : '') + u(id, x + w * .22, y - w * .16, w * .54) + u('voiture', x, y, w);
+};
+// traits de vitesse derrière un véhicule
+const vite = (x, y) => `<g stroke="#6FA8DC" stroke-width="8" stroke-linecap="round"><path d="M${x} ${y} h-70 M${x + 10} ${y + 36} h-100 M${x} ${y + 72} h-60"/></g>`;
+// la banderole d’arrivée
+const arrivee = () => {
+  let d = '';
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) d += `<rect x="${220 + i * 30}" y="${40 + j * 30}" width="30" height="30" fill="${(i + j) % 2 ? '#3A3F4A' : '#fff'}"/>`;
+  return `<path d="M214 40 V440 M586 40 V440" stroke="#A86F3C" stroke-width="14" stroke-linecap="round"/>` + d + `<rect x="220" y="40" width="360" height="60" fill="none" stroke="#6B3A1E" stroke-width="4"/>`;
+};
+const medaille = (x, y) => `<path d="M${x - 24} ${y - 52} L${x} ${y} L${x + 24} ${y - 52}" fill="none" stroke="#E8553E" stroke-width="12" stroke-linejoin="round"/>` + u('etoile', x - 36, y - 16, 72);
+
+lancerHistoire({
+  numero: 22,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "La grande course",
+  morale: "Arriver le dernier avec un ami, c’est <b>mezyan</b> ! <b>Tsbah ala khir</b>, Axel&nbsp;!",
+  couverture: () => hiver() + route() + pimpon(500, 470, 260) + course(120, 525, 340, 'loulourit') + titre('VROUM !', 320, 130, 100, '#E8483F', -6),
+  fin: () => hiver('nuit') + u('pleinelune', 60, 40, 100) + u('maison', 520, 200, 250) + course(150, 510, 340, 'loulourit') + medaille(560, 440) +
+    bulle(250, 100, 'Tsbah ala khir !', 250),
+  pages: [
+    {
+      scene: () => hiver() + route() + boubou(400, 420, 390) + course(30, 525, 280, 'louloutriste') + titre('Ana hzin…', 240, 160, 66, '#7A5BC0', -4),
+      texte: "Aujourd’hui, c’est la grande course ! «&nbsp;Ma <b>tomobil</b> est <b>sghira</b>… Ana <b>hzin</b>.&nbsp;»"
+    },
+    {
+      scene: () => hiver() + route() + vite(110, 250) + pimpon(120, 440, 290) + vite(470, 360) + boubou(430, 530, 360) +
+        titre('DGHYA !', 580, 190, 90, '#E8483F', 6),
+      texte: "<b>Yallah</b> ! Pimpon et Boubou partent <b>dghya</b>, très vite. ZOUM !"
+    },
+    {
+      scene: () => hiver() + route() + course(200, 525, 370, 'louloutriste') + titre('vroum… vroum…', 400, 160, 60, '#3F8EDB'),
+      texte: "La petite voiture roule <b>chwiya, chwiya</b>, tout doucement."
+    },
+    {
+      scene: () => hiver() + route() + course(30, 525, 330, 'loulou') + crabe(520, 510, 190) + titre('Chouf !', 250, 150, 80, '#FF9F1C', -5) + bulle(500, 270, 'Ana bouhdi…', 210),
+      texte: "<b>Chouf</b> ! Un petit crabe tout seul sur la route. «&nbsp;<b>Tlaâ</b>, monte !&nbsp;»"
+    },
+    {
+      scene: () => hiver() + route() + course(300, 525, 350, 'loulourit', true) + tata('tortue', 30, 500, 250) + titre('Zid ! Zid !', 400, 160, 80, '#2F8A4A', -4),
+      texte: "Voilà Tata la tortue. «&nbsp;<b>Zid</b>, Tata !&nbsp;» On roule ensemble."
+    },
+    {
+      scene: () => hiver() + arrivee() + route() + course(250, 525, 340, 'loulourit', true) + tata('tortuerit', 20, 520, 230) + u('babaloup', 600, 230, 200, { flip: true }) +
+        confettis(20) + titre('MEZYAN !', 400, 190, 80, '#E8483F', -5),
+      texte: "Les derniers ! Mais tout le monde crie : «&nbsp;<b>Mezyan</b>, Loulou !&nbsp;»"
+    },
+    {
+      scene: () => hiver('coucher') + u('loulourit', 210, 190, 320) + medaille(370, 420) + u('crabe', 80, 420, 150) + u('babaloup', 520, 210, 250, { flip: true }) + coeurs(520, 180) +
+        titre('Choukran !', 260, 120, 76, '#FF9F1C', -4),
+      texte: "Une médaille pour le gentil <b>Loulou</b> ! «&nbsp;<b>Choukran</b> !&nbsp;»"
+    }
+  ]
+});
+</script>
+</body>
+</html>

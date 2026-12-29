@@ -55,6 +55,7 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Lbhar** — la mer (n°20 : « Zwin, lbhar ! » La mer, c’est beau)
 - **Tomobil** — la voiture (n°21)
 - **Dar** — la maison (n°21 : « Une dar pour la tomobil ! »)
+- **Dghya** — vite (n°22 : Pimpon et Boubou partent dghya, très vite ; le contraire de chwiya)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -119,3 +120,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 19. Lolo la pelleteuse et le château de sable — à la plage avec Baba, une vague (SPLASH !) démolit le château de Loulou (hzin) ; tout seul c’est trop de travail ; Lolo la pelleteuse (« Mat-khafch ! ») creuse le rmel plus loin, Loulou tape, un nouveau château et un fossé plein d’eau où nage Requinou : mezyan !
 20. La petite voiture sur la baleine — Loulou veut montrer sa voiture à Requinou sur la petite île, mais elle ne sait pas nager (hzin) ; PLOUF ! Baleinette la porte sur son dos, Loulou met son gilet (« Tlaâ ! »), zou zou zou sur lbhar, BIP BIP ! Fonctions `ile()`, `voyage()`, `vagues()`, `enVoiture()`.
 21. La maison de la petite voiture — il neige, la voiture dort dehors (hzin) ; la boîte de Loulou est trop sghira ; Dédé apporte un grand carton (kbir), Baba Loup et Loulou font un garage à toit rouge : la tomobil a sa dar. Fonctions `garage()`, `fond()`, `facade()`, `auto()`.
+22. La grande course — Loulou est hzin : sa tomobil est sghira ; Pimpon et Boubou partent dghya, lui roule chwiya, chwiya ; il s’arrête pour un petit crabe tout seul (« Tlaâ ! ») puis roule avec Tata la tortue (« Zid ! ») ; ils arrivent derniers et tout le monde crie « Mezyan, Loulou ! », médaille du gentil. Fonctions `route()`, `course()`, `arrivee()`, `medaille()`.

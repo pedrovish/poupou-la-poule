@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et la tasse grande comme une baignoire</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le salon de Mamie : mur, fenêtre sur la neige, plancher
+const salon = () => `<rect width="800" height="560" fill="#F6E7D2"/>` +
+  `<g stroke="#EBD3B2" stroke-width="12">${[70, 170, 270, 370, 470, 570, 670, 770].map(x => `<path d="M${x} 0V400"/>`).join('')}</g>` +
+  `<rect y="400" width="800" height="160" fill="#C98F57" stroke="#A86F3C" stroke-width="5"/><path d="M0 478H800" stroke="#A86F3C" stroke-width="5"/>` +
+  `<g stroke="#6B3A1E" stroke-width="6" fill="#BFE0F7"><rect x="610" y="50" width="150" height="150" rx="12"/><path d="M685 50V200 M610 125H760" fill="none"/></g>` +
+  `<g fill="#fff">${[[635, 75], [715, 95], [660, 160], [735, 180], [700, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>`;
+// une tasse : centrée en cx, posée sur base, haute de h (large de 1,1 × h)
+const tasse = (cx, base, h, c = '#FF9FA8', visage = false) => {
+  const l = h * 1.1, e = Math.max(2, Math.min(6, h * .05));
+  return `<g stroke="#6B3A1E" stroke-width="${e}" stroke-linejoin="round" stroke-linecap="round">` +
+    `<path d="M${cx + l * .46} ${base - h * .78} q${h * .42} ${h * .02} ${h * .28} ${h * .28} q${-h * .1} ${h * .2} ${-h * .36} ${h * .18}" fill="none" stroke="#6B3A1E" stroke-width="${h * .14 + e}"/>` +
+    `<path d="M${cx + l * .46} ${base - h * .78} q${h * .42} ${h * .02} ${h * .28} ${h * .28} q${-h * .1} ${h * .2} ${-h * .36} ${h * .18}" fill="none" stroke="${c}" stroke-width="${h * .14 - e}"/>` +
+    `<path d="M${cx - l / 2} ${base - h} H${cx + l / 2} C${cx + l / 2} ${base - h * .2} ${cx + l * .3} ${base} ${cx} ${base} C${cx - l * .3} ${base} ${cx - l / 2} ${base - h * .2} ${cx - l / 2} ${base - h}Z" fill="${c}"/>` +
+    `<ellipse cx="${cx}" cy="${base - h}" rx="${l / 2}" ry="${h * .1}" fill="#fff"/>` +
+    (visage ? `<g fill="#6B3A1E" stroke="none"><circle cx="${cx - h * .18}" cy="${base - h * .52}" r="${h * .055}"/><circle cx="${cx + h * .18}" cy="${base - h * .52}" r="${h * .055}"/></g><path d="M${cx - h * .12} ${base - h * .34} q${h * .12} ${h * .12} ${h * .24} 0" fill="none"/>` : '') +
+    `</g>`;
+};
+// la théière de Mamie : x = bord gauche, base = dessous, w = largeur
+const theiere = (x, base, w) => u('theiere', x, base - w * 130 / 170 * .96, w);
+const table = y => `<g stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"><path d="M110 ${y + 20}V540 M690 ${y + 20}V540" stroke="#8A5A2B" stroke-width="22" stroke-linecap="round"/><rect x="60" y="${y}" width="680" height="32" rx="10" fill="#D9A766"/></g>`;
+// le crayon tenu à bout de bras : de la pointe (haut) au pouce (bas)
+const mesure = (x, haut, bas) => `<g stroke="#6B3A1E" stroke-width="3" stroke-linejoin="round"><path d="M${x - 8} ${haut + 22} L${x} ${haut} L${x + 8} ${haut + 22} V${bas + 70} H${x - 8}Z" fill="#FFD43B"/><path d="M${x - 8} ${haut + 22} L${x} ${haut} L${x + 8} ${haut + 22}Z" fill="#F2D3A8"/>` +
+  `<ellipse cx="${x}" cy="${bas + 46}" rx="26" ry="22" fill="#F7E3C4"/><ellipse cx="${x - 12}" cy="${bas + 8}" rx="24" ry="11" fill="#F7E3C4"/></g>` +
+  `<path d="M${x - 70} ${haut}H${x + 24} M${x - 70} ${bas}H${x + 24}" stroke="#E8553E" stroke-width="4" stroke-dasharray="10 8" fill="none"/>`;
+// une case de l’énigme : théière et tasse de différentes tailles
+const choix = (l, x, y, h) => cadre(x, y, 340, 185) + theiere(x + 50, y + 170, 150) + tasse(x + 265, y + 170, h, '#9FD8FF') + petit(l, x + 30, y + 46, 40, '#8E5BD0');
+const enigme = () => choix('A', 50, 90, 140) + choix('B', 410, 90, 26) + choix('C', 50, 295, 55) + choix('D', 410, 295, 108);
+
+lancerHistoire({
+  numero: 22,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et la tasse grande comme une baignoire",
+  morale: "Pour dessiner à la bonne taille, on <b>mesure avec son crayon</b> : bras tendu, un œil fermé, le pouce sur le crayon. Puis on compare : « la théière est haute comme <b>deux tasses</b> ».<br><b>🎨 Défi dessin pour Lina :</b> pose une bouteille et un verre côte à côte, mesure combien de verres il faut pour faire la hauteur de la bouteille, puis dessine-les en gardant ce compte.",
+  couverture: () => salon() + tasse(520, 500, 260, '#FF9FA8') + u('lapinneige', 455, 140, 130) + u('mila', 90, 270, 180) + u('tilououps', 260, 350, 130) +
+    titre('La tasse grande', 290, 80, 50, '#8E5BD0', -3) + titre('comme une baignoire', 320, 145, 44, '#3F7FDB', -3),
+  fin: () => salon() + table(380) + theiere(130, 383, 170) + tasse(350, 383, 66, '#9FD8FF') + tasse(460, 383, 66) + tasse(570, 383, 66, '#FFE066') + tasse(670, 383, 26, '#C9A6F2') +
+    etincelles([[90, 140, 1.2], [520, 180, 1], [380, 240, .8]]) + titre('Bonne nuit, Lina !', 370, 110, 40, '#8E5BD0'),
+  pages: [
+    {
+      scene: () => salon() + table(380) + theiere(150, 383, 190) + tasse(430, 383, 72, '#9FD8FF') + tasse(550, 383, 72, '#FFE066') + u('mamie', 620, 250, 140, { flip: true }) + u('mila', 30, 370, 130) +
+        bulle(300, 130, 'Il manque une tasse !', 280),
+      texte: "Dans deux jours, ce sera la nouvelle année. Mamie Lavande prépare sa table pour tous les amis, avec la théière bleue au milieu. Elle compte ses tasses, recompte, et soupire : « Il m’en manque <b>une</b> pour Paprika. » Tilou a déjà attrapé le crayon rouge magique. « Je vais la dessiner ! C’est pour faire du bien, non ? » Mamie hoche la tête."
+    },
+    {
+      scene: () => salon() + tasse(450, 520, 300, '#FF9FA8') + u('renard', 370, 110, 160) + u('tilououps', 70, 340, 150) + titre('POUF !', 190, 140, 82, '#E8553E', -6) +
+        etincelles([[280, 250, 1.3], [700, 140, 1.2], [620, 90, 1]]),
+      texte: "Il dessine avec tant d’enthousiasme que sa tasse remplit toute la feuille. <b>POUF !</b> La voilà dans le salon, plus grande que le fauteuil. Paprika grimpe dedans et fait semblant de nager. « Merci, Tilou, quelle belle <b>baignoire</b> ! » Pour boire du chocolat, en revanche, il faudrait une échelle."
+    },
+    {
+      scene: () => salon() + table(380) + theiere(150, 383, 230) + tasse(510, 383, 18, '#FF9FA8') + u('gribouillecouleurs', 560, 280, 100, { flip: true }) + u('tilou', 640, 360, 120, { flip: true }) +
+        `<circle cx="510" cy="375" r="34" fill="none" stroke="#E8553E" stroke-width="5" stroke-dasharray="10 8"/>` + bulle(320, 150, 'Elle est où ?', 190),
+      texte: "« Trop grande ? Alors je fais petit ! » Cette fois, Tilou serre son crayon et dessine tout serré, dans un coin. La deuxième tasse est à peine plus haute qu’un dé à coudre. Paprika la cherche avec son museau. Seul Gribouille est ravi : une tasse exactement à sa taille !"
+    },
+    {
+      scene: () => salon() + tasse(330, 500, 180, '#FF9FA8') + tasse(520, 500, 26, '#FF9FA8') + u('tilououps', 80, 310, 170) + u('zelie', 620, 390, 130, { flip: true }) + quoi(190, 280, 1.2),
+      texte: "Tilou regarde l’énorme, puis la minuscule. Ses oreilles retombent. « J’avais pourtant bien regardé la tasse de Mamie… Mes yeux racontent des mensonges ! » Zélie rajuste ses lunettes. « Tes yeux vont très bien. Tu as regardé la tasse toute seule. Tu ne l’as <b>comparée</b> à rien. »"
+    },
+    {
+      scene: () => salon() + table(400) + theiere(430, 403, 200) + tasse(690, 403, 76, '#9FD8FF') + u('mamie', 30, 250, 160) + u('miladessine', 230, 270, 150) +
+        bulle(60, 130, 'Demande à ton crayon.', 290),
+      texte: "Mamie pose sa louche. « Quand j’étais petite, je faisais des tasses grosses comme des marmites. Demande à ton crayon : il sait <b>mesurer</b>. » Elle montre comment faire. On s’assoit, on tend le bras bien droit, on ferme un œil. Mila essaie la première, très concentrée."
+    },
+    {
+      scene: () => cadre(40, 30, 720, 450) + petit('Le secret de Mamie : mesurer avec son crayon', 400, 80, 30, '#8E5BD0') + tasse(230, 390, 140, '#9FD8FF') + mesure(400, 250, 390) +
+        petit('1. Bras tendu', 620, 220, 26) + petit('2. Un œil fermé', 620, 275, 26) + petit('3. La pointe en haut', 620, 330, 26) + petit('4. Le pouce en bas', 620, 385, 26),
+      texte: "La pointe du crayon se place tout en haut de la tasse. Puis le pouce glisse le long du bois jusqu’à tout en bas. Ce petit bout de crayon, c’est « <b>une tasse</b> ». Surtout, on ne plie pas le coude, sinon la mesure change. « Et on ne bouge plus le pouce », ajoute Mamie."
+    },
+    {
+      scene: () => cadre(40, 30, 720, 450) + petit('Je compare : une tasse… deux tasses !', 400, 80, 30, '#8E5BD0') + theiere(110, 420, 270) +
+        tasse(520, 420, 100, '#9FD8FF') + tasse(520, 310, 100, '#9FD8FF') + `<path d="M90 214H640 M90 420H640" stroke="#E8553E" stroke-width="4" stroke-dasharray="12 10" fill="none"/>` +
+        petit('2', 660, 330, 60, '#E8553E'),
+      texte: "Sans bouger le pouce, Mila porte son crayon devant la théière. Une mesure depuis le bas… puis encore une… et elle arrive au couvercle. « La théière est haute comme <b>deux tasses</b> ! » s’écrie-t-elle. Voilà le vrai truc : on ne devine pas la taille, on la <b>compte</b>."
+    },
+    {
+      scene: () => petit('L’énigme de Zélie : quel dessin a la bonne tasse ?', 400, 55, 30, '#8E5BD0') + enigme(),
+      texte: "Zélie dessine vite quatre petits dessins au crayon ordinaire. Sur chacun, il y a la même théière, mais pas la même tasse. « Un seul dit la vérité, annonce-t-elle. A, B, C ou D ? » Souviens-toi : la théière doit être haute comme deux tasses. Cherche bien avant de tourner la page !"
+    },
+    {
+      scene: () => petit('C’est le C !', 400, 55, 40, '#2F8A4A') + enigme() + `<rect x="42" y="287" width="356" height="201" rx="28" fill="none" stroke="#2F8A4A" stroke-width="8" stroke-dasharray="16 12"/>`,
+      texte: "C’était le <b>C</b> ! En empilant deux fois sa tasse, on arrive juste en haut de la théière. En A, la tasse est presque aussi grosse qu’une marmite. En B, c’est un dé à coudre. En D, elle est encore trop haute. « Deux erreurs sur quatre, c’est moi qui les ai faites ce matin », avoue Tilou."
+    },
+    {
+      scene: () => salon() + table(400) + theiere(90, 403, 210) + tasse(390, 403, 78, '#9FD8FF') + cadre(470, 160, 190, 170) + tasse(555, 300, 90, '#FFFDF5') + u('tilou', 610, 270, 150, { flip: true }) + u('crayonnoir', 520, 350, 110, { rot: -20 }),
+      texte: "Tilou veut recommencer, mais d’abord sur une feuille ordinaire. Il tend le bras, ferme un œil, et tire un peu la langue. Il trace deux petits traits pour la hauteur, puis deux pour la largeur. Ensuite seulement, il dessine la tasse entre les traits. « Elle ressemble à une <b>vraie</b> ! » souffle-t-il."
+    },
+    {
+      scene: () => salon() + table(400) + theiere(90, 403, 210) + tasse(400, 403, 80, '#FF9FA8') + u('renardrit', 500, 250, 160, { flip: true }) + u('tilou', 650, 350, 130, { flip: true }) +
+        titre('Juste bien !', 400, 130, 68, '#2F8A4A', -5) + etincelles([[350, 300, 1.2], [460, 280, 1], [320, 370, .9]]),
+      texte: "Avec la permission de Mamie, Tilou reprend le crayon rouge magique. Il mesure, il trace, il vérifie. <b>Pof !</b> Une tasse rose arrive sur la table, ni géante ni minuscule. Paprika la prend entre ses pattes et goûte le chocolat tiède. « Juste à ma taille », dit-il, ravi."
+    },
+    {
+      scene: () => salon() + tasse(250, 510, 220, '#FF9FA8') + u('lapinneige', 180, 200, 135) + tasse(490, 505, 40, '#C9A6F2') + u('gribouillecouleurs', 525, 385, 110, { flip: true }) + u('mila', 640, 310, 140, { flip: true }) + coeurs(400, 250),
+      texte: "Et les deux tasses ratées ? Personne ne les jette. Flocon remplit la grande de coussins : voilà un lit d’invité douillet. Gribouille garde la toute petite pour boire des gouttes de couleur. « Tu vois, dit Mila à son frère, tes essais aussi ont trouvé leur place. »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

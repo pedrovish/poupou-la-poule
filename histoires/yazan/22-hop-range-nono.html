@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hop, rangé, Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// une petite étoile qui brille (« ding ! »)
+const brille = (x, y, r = 20, c = '#FFD43B') =>
+  `<path transform="translate(${x} ${y})" d="M0 ${-r} Q${r * .18} ${-r * .18} ${r} 0 Q${r * .18} ${r * .18} 0 ${r} Q${-r * .18} ${r * .18} ${-r} 0 Q${-r * .18} ${-r * .18} 0 ${-r}Z" fill="${c}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
+// le salon : mur crème à petits flocons, plancher, petit tapis rond
+const salon = () => {
+  let flocons = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80) flocons += `<circle cx="${x}" cy="${y}" r="5"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#FFE9D6"/><g fill="#FFD2B0">${flocons}</g>` +
+    `<rect y="372" width="800" height="16" fill="#fff" stroke="#C9A98A" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#D9A56B"/><g stroke="#B98550" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="340" ry="46" fill="#E8553E" opacity=".35"/>`;
+};
+// la chambre de Nono, la nuit (pour la fin)
+const chambreNuit = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#4E8A5E" stroke="#6BA87A" stroke-width="5"/>`;
+};
+const coffre = (x, y, w) => u('coffre', x, y, w);
+
+lancerHistoire({
+  numero: 22,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Hop, rangé, Nono !',
+  morale: 'La balle, hop ! Le cube, hop ! Tout est rangé, bravo ! Bonne nuit, petit ourson. 💛',
+  couverture: () => salon() + u('nonorit', 60, 210, 330) + coffre(420, 240, 320) + u('ballerouge', 370, 440, 90) + u('cubeetoile', 680, 450, 90) + titre('Hop, rangé !', 400, 125, 90, '#E8553E', -3),
+  fin: () => chambreNuit() + u('lit', 40, 210, 500) + u('nonolit', 40, 210, 500) + coffre(560, 310, 200) +
+    titre('z', 270, 310, 40, '#FFF6C8') + titre('z', 300, 275, 30, '#FFF6C8') + titre('Bonne nuit !', 300, 110, 66, '#FFD43B'),
+  pages: [
+    {
+      scene: () => salon() + u('nonooh', 30, 210, 310) + u('ballerouge', 420, 380, 120) + u('cubecoeur', 560, 340, 140) + u('voiture', 470, 260, 200) + u('tambour', 630, 420, 130) + titre('Oh !', 250, 150, 110, '#E8553E', -4),
+      texte: "Oh ! Des <b>jouets</b> partout !"
+    },
+    {
+      scene: () => salon() + u('nonorit', 30, 220, 300) + coffre(420, 230, 340) + u('ballerouge', 525, 140, 120) + titre('Hop !', 300, 140, 120, '#E8553E', -6),
+      texte: "La balle, <b>hop</b> !"
+    },
+    {
+      scene: () => salon() + u('nonorit', 30, 220, 300) + coffre(420, 230, 340) + u('cubecoeur', 520, 130, 140, { rot: 14 }) + titre('Hop !', 300, 140, 120, '#3F8EDB', 6),
+      texte: "Le cube, <b>hop</b> !"
+    },
+    {
+      scene: () => salon() + u('nonotend', 30, 220, 300) + coffre(440, 240, 320) + u('voiture', 470, 140, 240, { rot: 8 }) + titre('Vroum !', 260, 140, 110, '#8E6BD8', -5),
+      texte: "La voiture, <b>vroum</b> ! Hop !"
+    },
+    {
+      scene: () => salon() + u('nonocalin', 200, 140, 410) + titre('Doudou ?', 230, 120, 76, '#3F8EDB', -5) + titre('Non !', 660, 210, 90, '#E8553E', 6),
+      texte: "Et doudou ? <b>Non</b> ! Câlin !"
+    },
+    {
+      scene: () => salon() + u('nonorit', 70, 210, 340) + coffre(440, 260, 300) + u('coeur', 420, 150, 80) + u('coeur', 660, 190, 60) + titre('Bravo !', 400, 120, 120, '#F2A31B', -3),
+      texte: "Tout est rangé. <b>Bravo</b> !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

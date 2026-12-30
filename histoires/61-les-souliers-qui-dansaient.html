@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Princesse Rose et les souliers qui dansaient</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/chadia.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const brille = (x, y, r = 10, c = '#FFD43B') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+const etincelles = pts => pts.map(([x, y, r]) => brille(x, y, r || 12)).join('');
+const jardin = (moment = 'jour') => decor(moment) + u('chateau', 560, 135, 220);
+// la salle de bal du château
+const bal = () =>
+  `<rect width="800" height="560" fill="#FFE1F0"/>` +
+  `<g fill="#BFE3FF" stroke="#6B3A1E" stroke-width="5">${[60, 640].map(x => `<path d="M${x} 280 V160 Q${x + 50} 90 ${x + 100} 160 V280Z"/>`).join('')}</g>` +
+  `<g stroke="#6B3A1E" stroke-width="3">${[110, 690].map(x => `<path d="M${x} 126 V280"/>`).join('')}</g>` +
+  u('guirlande', 200, 10, 400) +
+  `<rect y="390" width="800" height="170" fill="#FFF3F8"/><path d="M0 390 H800" stroke="#6B3A1E" stroke-width="4"/>` +
+  `<g stroke="#F6C9DE" stroke-width="3">${Array.from({ length: 12 }, (_, i) => `<path d="M${i * 80 - 120} 560 L${i * 80 - 10} 390 M${i * 80} 390 L${i * 80 + 110} 560"/>`).join('')}</g>`;
+const notes = pts => pts.map(([x, y, w]) => u('note', x, y, w || 40)).join('');
+const paire = (x, y, w = 70, r1 = 0, r2 = 0, id = 'soulier') => u(id, x, y, w, { rot: r1 }) + u(id, x + w + 6, y, w, { rot: r2 });
+const trace = (x, y) => `<path d="M${x} ${y} q-30 -6 -55 4 M${x + 4} ${y + 14} q-26 0 -44 10" fill="none" stroke="#B06A8E" stroke-width="4" stroke-linecap="round"/>`;
+const creme = (x, y, w) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * .2}" fill="#fff" stroke="#E8CFE0" stroke-width="3"/>` +
+  [[-.6, -8, .09], [-.2, -14, .13], [.25, -10, .11], [.65, -6, .08]].map(([a, dy, r]) => `<path d="M${x + a * w - r * w} ${y + 4} q${r * w} ${-r * w * 1.6 + dy} ${2 * r * w} 0" fill="#fff" stroke="#E8CFE0" stroke-width="3" stroke-linecap="round"/>`).join('');
+const zzz = (x, y) => titre('z', x, y, 30, '#8E5BD0') + titre('z', x + 24, y - 20, 38, '#8E5BD0') + titre('Z', x + 54, y - 44, 48, '#8E5BD0');
+
+lancerHistoire({
+  numero: 61,
+  titre: "Princesse Rose et les souliers qui dansaient",
+  sous: 'Une histoire magique pour Chadia',
+  morale: "Danser vite, c’est rigolo. Danser doucement avec ses amis, c’est magique !",
+  couverture: () => bal() + u('princessesurprise', 260, 190, 200, { rot: -12 }) + paire(270, 440, 80, -20, 18) +
+    u('pistachesurpris', 560, 380, 140, { flip: true }) + notes([[120, 330, 46], [500, 240, 40], [650, 310, 36]]) +
+    titre('TIC ! TAC ! TOC !', 400, 110, 58, '#E8553E', -4),
+  pages: [
+    {
+      scene: () => jardin() + u('princesserit', 130, 225, 200) + u('pistache', 360, 385, 130, { flip: true }) +
+        paire(400, 300, 70, -6, 6) + etincelles([[390, 280, 12], [570, 290, 10], [480, 250, 9]]) +
+        bulle(60, 80, 'Des souliers neufs !', 270),
+      texte: "Demain soir, c’est le grand <b>bal de la nouvelle année</b> au château rose. <b>Princesse Rose</b> a des souliers tout neufs, avec une étoile dorée. Et ces souliers-là… ont des <b>yeux</b> !"
+    },
+    {
+      scene: () => bal() + u('princesse', 140, 215, 200) + u('pistache', 600, 390, 120, { flip: true }) + paire(380, 430, 80, -8, 8) +
+        u('baguettemagique', 330, 250, 50, { rot: 40 }) + etincelles([[420, 330, 14], [470, 380, 10], [540, 400, 12], [390, 390, 9]]) +
+        bulle(280, 90, 'Dansez vite, vite, vite !', 320),
+      texte: "Rose est pressée. Elle veut savoir danser <b>tout de suite</b> ! Elle enfile ses souliers, agite sa baguette et crie : « Dansez <b>vite, vite, vite</b> ! » <b>TING !</b>"
+    },
+    {
+      scene: () => bal() + u('princessesurprise', 280, 195, 190, { rot: 18 }) + paire(280, 432, 68, -15, 20) + trace(270, 450) +
+        u('pistachesurpris', 600, 395, 120, { flip: true }) + notes([[180, 180, 46], [530, 220, 40]]) +
+        titre('TIC ! TAC ! TOC !', 400, 110, 54, '#E8553E', 3) + bulle(30, 200, 'Ouh là là !', 170),
+      texte: "Les souliers partent comme des fusées ! <b>TIC, TAC, TOC !</b> Rose tourne à gauche, Rose tourne à droite. « Ouh là là ! Mes pieds dansent <b>sans moi</b> ! »"
+    },
+    {
+      scene: () => bal() + u('table', 430, 330, 310) + u('gateau', 520, 250, 130, { rot: -14 }) + u('part', 700, 250, 60, { rot: 30 }) +
+        u('princesseoups', 190, 200, 190, { rot: 22 }) + paire(170, 440, 68, -20, 10) + trace(160, 455) +
+        u('pistachesurpris', 20, 390, 120) + titre('BADABOUM !', 400, 110, 64, '#8E5BD0', -5),
+      texte: "Elle fonce sur la table. <b>BADABOUM !</b> Le gâteau fait un saut, les assiettes font cling. <b>Pistache</b> court se mettre à l’abri. « Pardon, la table ! » dit Rose en passant."
+    },
+    {
+      scene: () => bal() + u('princesseoups', 300, 270, 160) + u('soulier', 70, 330, 110, { rot: -18, flip: true }) + u('soulier', 610, 300, 110, { rot: 20 }) +
+        trace(260, 370) + notes([[210, 220, 46], [540, 190, 42], [700, 220, 34]]) + titre('HOP ! HOP !', 400, 110, 60, '#E8553E', -3) +
+        bulle(280, 180, 'Revenez !', 170),
+      texte: "Rose tire, tire… <b>POP !</b> Elle enlève ses souliers. Ouf ? Pas du tout ! Les souliers continuent à danser <b>tout seuls</b>. Un part par ici, l’autre file par là !"
+    },
+    {
+      scene: () => bal() + u('pistachesurpris', 270, 240, 250) + paire(300, 438, 84, -12, 14) + trace(290, 455) +
+        u('princesserit', 40, 230, 180) + notes([[560, 260, 48], [650, 350, 38], [240, 180, 36]]) +
+        titre('OUAF-CHA-CHA !', 500, 130, 56, '#E8553E', 5),
+      texte: "Hop ! Les souliers se glissent sous les pattes de <b>Pistache</b>. Et voilà un chien qui danse le <b>ouaf-cha-cha</b> ! Rose rit si fort qu’elle en a le hoquet."
+    },
+    {
+      scene: () => bal() + creme(400, 470, 250) + u('berlingotsouffle', 60, 250, 190) + u('tourbillon', 250, 320, 110, { rot: 70 }) +
+        u('soulier', 390, 400, 100, { rot: -25 }) + u('soulier', 570, 420, 100, { rot: 25 }) + u('princessesurprise', 610, 190, 170) +
+        titre('PFFFLOUTCH !', 420, 110, 64, '#3F8EDB', -4),
+      texte: "<b>Berlingot</b> le petit dragon arrive. « Je vais les coller au sol ! » <b>PFFFLOUTCH !</b> De la chantilly partout… Mais les souliers adorent ça : maintenant, ils font du <b>patin</b> !"
+    },
+    {
+      scene: () => bal() + creme(400, 505, 330) + u('paillettebabouches', 250, 290, 220) + u('berlingotsurpris', 40, 320, 170) +
+        u('nuagedoudou', 320, 100, 190, { rot: -12 }) + u('princesseoups', 610, 250, 170) + u('soulier', 470, 440, 90, { rot: -20 }) + u('soulier', 150, 470, 80, { rot: 18, flip: true }) +
+        notes([[190, 210, 42], [540, 230, 46], [260, 90, 36]]) + titre('Plus vite !', 640, 100, 48, '#E8553E', 6),
+      texte: "Voilà <b>Paillette</b> en babouches, et <b>Doudou</b> le nuage. Ils veulent aider, mais ils se mettent à danser aussi ! Tout le monde tourne, glisse et fait <b>youpi-aïe-oups</b> !"
+    },
+    {
+      scene: () => bal() + u('princessecalme', 300, 215, 200) + paire(520, 440, 80, -8, 8) +
+        etincelles([[250, 250, 14], [540, 220, 10], [600, 300, 9]]) + titre('Chuuut…', 640, 130, 48, '#8E5BD0', -4) +
+        bulle(30, 70, 'Tout… dou… ce… ment…', 310),
+      texte: "Rose réfléchit : « J’ai dit <b>vite, vite, vite</b>. Les souliers m’écoutent très bien ! » Elle respire, ferme les yeux et chante tout bas : « Dansez… <b>tout doucement</b>… »"
+    },
+    {
+      scene: () => bal() + `<rect x="260" y="420" width="280" height="90" rx="20" fill="#C9A3F5" stroke="#6B3A1E" stroke-width="5"/><ellipse cx="400" cy="424" rx="130" ry="20" fill="#FFF6C8" stroke="#6B3A1E" stroke-width="4"/>` +
+        paire(292, 345, 105, -6, 6, 'soulierdort') + zzz(500, 340) +
+        u('princesse', 40, 230, 180) + u('pistache', 600, 390, 130, { flip: true }) + bulle(230, 110, 'Bonne nuit, les souliers.', 320),
+      texte: "Les souliers ralentissent. Un petit pas… un tout petit pas… puis un gros <b>bâillement</b>. Rose les couche sur un coussin. <b>Rrr… pschiii…</b> Ils ronflent !"
+    },
+    {
+      scene: () => bal() + u('princesserit', 60, 215, 190) + paire(94, 455, 55) + u('paillettebabouches', 280, 300, 210) +
+        u('berlingotrit', 510, 320, 160, { flip: true }) + u('pistacherit', 660, 410, 110, { flip: true }) +
+        notes([[260, 190, 40], [480, 210, 46]]) + confettis(14) + titre('Un… deux… trois…', 400, 105, 48, '#8E5BD0') + coeurs(250, 290),
+      texte: "Au réveil, Rose ne dit plus « vite ». Elle dit : « Un… deux… trois… » Et tous les amis <b>répètent</b> la danse du bal, doucement, ensemble. Cette fois, c’est <b>très joli</b> !"
+    }
+  ],
+  fin: () => decor('nuit', u('lune', 660, 40, 80)) + u('chateau', 560, 135, 220) + u('princessecalme', 110, 230, 190) +
+    paire(330, 440, 70, -5, 5, 'soulierdort') + u('pistache', 480, 390, 120) + zzz(400, 400) +
+    etincelles([[300, 150, 12], [480, 200, 10], [420, 110, 9]]) + bulle(150, 100, 'Bonne nuit, Chadia !', 280)
+});
+</script>
+</body>
+</html>

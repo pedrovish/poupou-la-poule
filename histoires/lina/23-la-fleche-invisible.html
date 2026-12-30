@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et la flèche que personne ne voyait</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors (le calque écharpe a le même cadre que le personnage)
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// une bulle de parole sur mesure
+const parole = (x, y, w, txt, queue = 'g', taille = 25) => {
+  const qx = queue === 'g' ? x + 40 : x + w - 60;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="60" rx="30" fill="#fff" stroke="#6B3A1E" stroke-width="4"/>` +
+    `<path d="M${qx} ${y + 58} l${queue === 'g' ? -12 : 12} 28 l${queue === 'g' ? 36 : -6} -28Z" fill="#fff" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/><rect x="${qx - 14}" y="${y + 50}" width="50" height="10" fill="#fff"/>` +
+    petit(txt, x + w / 2, y + 39, taille) + `</g>`;
+};
+// un encadré « conseil » ou « énigme »
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+
+// le jardin de Mamie en hiver, avec la grande haie de sapins verts
+const neige = (m = 'jour') => decor(m) +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 450 C200 420 400 460 800 430 L800 560 L0 560Z" fill="#E6F1FA"/>`;
+const haie = (x0 = 0, x1 = 800) => {
+  let s = '';
+  for (let x = x0; x < x1; x += 70) s += `<path d="M${x + 45} 110 L${x + 92} 230 H${x + 70} L${x + 104} 330 H${x + 78} L${x + 112} 440 H${x - 22} L${x + 12} 330 H${x - 14} L${x + 20} 230 H${x - 2}Z" fill="#4CAF50" stroke="#2E7D32" stroke-width="4" stroke-linejoin="round"/>`;
+  return s;
+};
+const fleche = (id, x, sol, w) => u(id, x, sol - w * 180 / 200 * .96, w);
+// la roue des couleurs : les couleurs qui se font face sont complémentaires
+const roue = (cx, cy, r) => {
+  const c = ['#FFD43B', '#FF8A1F', '#E8453C', '#8E5BD0', '#3F7FDB', '#4CAF50'];
+  const pt = (a, k = r) => `${(cx + k * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy + k * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
+  return c.map((col, i) => `<path d="M${cx} ${cy} L${pt(i * 60 - 120)} A${r} ${r} 0 0 1 ${pt(i * 60 - 60)}Z" fill="${col}" stroke="#6B3A1E" stroke-width="4" stroke-linejoin="round"/>`).join('') +
+    `<circle cx="${cx}" cy="${cy}" r="${r * .16}" fill="#FFFDF5" stroke="#6B3A1E" stroke-width="4"/>`;
+};
+const double = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#6B3A1E" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>`;
+// un panneau de l’énigme : une étoile d’une couleur sur un fond d’une autre
+const panneau = (l, x, y, fond, couleur) => cadre(x, y, 340, 190) + `<rect x="${x + 80}" y="${y + 18}" width="235" height="154" rx="14" fill="${fond}" stroke="#6B3A1E" stroke-width="3"/>` +
+  `<path transform="translate(${x + 197} ${y + 100})" d="M0 -62 L18 -20 L63 -16 L28 14 L39 58 L0 34 L-39 58 L-28 14 L-63 -16 L-18 -20Z" fill="${couleur}"/>` + petit(l, x + 40, y + 110, 48, '#8E5BD0');
+const enigme = () => panneau('A', 50, 60, '#FFFFFF', '#FFF0A0') + panneau('B', 410, 60, '#3E9B48', '#55B559') + panneau('C', 50, 280, '#2F6FD0', '#FF9A2E') + panneau('D', 410, 280, '#3F5FC0', '#7A55C0');
+
+lancerHistoire({
+  numero: 23,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et la flèche que personne ne voyait",
+  morale: "Pour qu’un dessin se voie bien, on peut poser côte à côte des <b>couleurs complémentaires</b>, celles qui se font face sur la roue : <b>rouge et vert</b>, <b>bleu et orange</b>, <b>jaune et violet</b>.<br><b>🎨 Défi dessin pour Lina :</b> dessine deux fois la même flèche, une fois rouge sur un fond vert, une fois rouge sur un fond orange. Pose les deux dessins loin de toi : laquelle vois-tu en premier ?",
+  couverture: () => neige() + haie(330, 800) + fleche('virgulerouge', 450, 500, 250) + mila('milasurprise', 40, 260, 190) + tilou('tilou', 250, 340, 140) +
+    titre('La flèche que', 280, 70, 50, '#8E5BD0', -3) + titre('personne ne voyait', 340, 135, 46, '#E8453C', -2),
+  fin: () => neige('nuit') + u('guirlande', 200, 40, 400) + fleche('virgulerouge', 80, 500, 200) + u('lapinneigeecharpe', 330, 330, 150) + mila('milarit', 500, 270, 180) + tilou('tilou', 650, 340, 130, { flip: true }) +
+    confettis(20) + titre('Bonne année, Lina !', 400, 160, 48, '#FFD43B'),
+  pages: [
+    {
+      scene: () => neige() + mila('mila', 80, 260, 190) + tilou('tilou', 320, 340, 150) + u('mamie', 560, 260, 180, { flip: true }) + u('crayonvert', 435, 360, 45, { rot: 30 }) +
+        bulle(400, 110, 'Il faudrait un signe.', 280),
+      texte: "Demain soir, c’est le réveillon, et Mamie Lavande a invité tout le hameau au jardin. Seulement, la petite entrée est cachée derrière la grande haie de sapins. « Les invités vont tourner en rond dans la neige, s’inquiète-t-elle. Il nous faudrait un <b>signe</b>. » Tilou brandit le crayon vert magique. « Une flèche ! Verte, parce que le vert, c’est ma couleur préférée ! »"
+    },
+    {
+      scene: () => neige() + haie(380, 800) + fleche('virgule', 430, 500, 240) + tilou('tilou', 90, 320, 180) + etincelles([[380, 250, 1.3], [700, 190, 1.2], [330, 340, 1]]) + titre('POP !', 220, 150, 80, '#3E9B48', -6),
+      texte: "Trois traits, une pointe, et <b>POP !</b> La flèche saute de la page sur deux petites pattes. Elle s’appelle Virgule, parce qu’elle se tortille quand elle est contente. « Montrer le chemin ? J’adore ! » dit-elle. Et elle court se poster devant l’entrée, juste devant la haie de sapins."
+    },
+    {
+      scene: () => neige() + haie(380, 800) + fleche('virguletriste', 470, 480, 190) + u('lapinneigetimide', 190, 310, 160, { flip: true }) + u('pirouette', 30, 340, 140, { flip: true }) + quoi(220, 260) +
+        bulle(400, 50, 'Ohé ! Par ici…', 230),
+      texte: "Une heure plus tard, voilà Flocon et Pirouette qui viennent repérer le chemin. Ils passent devant Virgule… et continuent tout droit ! « Je ne vois aucune flèche », dit Flocon en plissant les yeux. Virgule agite sa pointe, saute, appelle. Puis une grosse larme roule sur sa joue : « Je dois être la plus mauvaise flèche du monde. »"
+    },
+    {
+      scene: () => neige() + haie(280, 800) + fleche('virguletriste', 360, 510, 330) + mila('mila', 40, 270, 180) + tilou('tilououps', 185, 370, 120) + quoi(120, 230),
+      texte: "Tilou a une idée : « On la dessine plus grande ! » Il rallonge la queue, élargit la pointe, et Virgule devient énorme. Pourtant, de l’autre bout du jardin, on la devine à peine. Mila recule, encore et encore, et ferme un œil. « Ce n’est pas sa taille, le problème, murmure-t-elle. C’est qu’elle se <b>mélange</b> avec ce qu’il y a derrière. »"
+    },
+    {
+      scene: () => cadre(30, 20, 740, 510) + petit('La roue des couleurs de Mamie', 400, 70, 32, '#8E5BD0') + roue(350, 300, 180) + double(195, 210, 505, 390) +
+        petit('en face', 620, 220, 28) + petit('=', 620, 260, 28) + petit('complémentaires', 645, 300, 26, '#E8453C') + u('mamie', 45, 290, 145),
+      texte: "Mamie dessine un grand rond coupé en six parts. « Voilà la <b>roue des couleurs</b>. Deux couleurs qui se font face s’appellent des <b>couleurs complémentaires</b> : jaune et violet, orange et bleu, rouge et vert. Côte à côte, elles se font briller l’une l’autre. Deux couleurs voisines, ou pareilles, se fondent ensemble. »"
+    },
+    {
+      scene: () => enigme(),
+      texte: "Zélie, ravie, sort quatre petits panneaux de sa sacoche. « Énigme ! dit-elle. Sur chacun, il y a une étoile. Lequel verrait-on <b>de plus loin</b> ? » Regarde bien A, B, C et D avant de tourner la page. Un indice : cherche les couleurs qui se font face sur la roue."
+    },
+    {
+      scene: () => panneau('C', 230, 40, '#2F6FD0', '#FF9A2E') + `<g>${roue(150, 390, 95)}</g>` + double(232, 342, 68, 438) + u('zelie', 570, 300, 190, { flip: true }) + mila('milarit', 310, 280, 180) + etincelles([[180, 90, 1.3], [630, 120, 1.2]]),
+      texte: "C’est le <b>C</b> ! L’orange et le bleu se font face sur la roue : l’étoile saute aux yeux. En A, le jaune très pâle disparaît sur le blanc. En B, du vert sur du vert, on ne distingue presque rien… « Du vert sur du vert, répète Mila. Comme Virgule devant les sapins ! » Et toi, sais-tu maintenant de quelle couleur il la faudrait ?"
+    },
+    {
+      scene: () => neige() + haie(380, 800) + fleche('virgule', 430, 500, 230) + mila('mila', 100, 270, 190) + u('crayonrouge', 285, 340, 55, { rot: 35 }) + bulle(90, 100, 'Tu veux bien ?', 220) + bulle(480, 50, 'Je resterai moi ?', 240),
+      texte: "Du <b>rouge</b> ! Mais un dessin vivant, on ne le recolorie pas sans son accord. Mila s’agenouille dans la neige et explique son idée. « Je resterai Virgule, si je change de couleur ? » demande la flèche, un peu inquiète. « Toujours, promet Mila. Ton sourire, tes pattes et tes tortillements ne bougeront pas. » Virgule réfléchit, puis tend sa pointe."
+    },
+    {
+      scene: () => neige() + haie(380, 800) + fleche('virgulerouge', 420, 505, 260) + tilou('tilou', 250, 350, 140) + u('crayonrouge', 370, 370, 50, { rot: 40 }) + etincelles([[370, 220, 1.3], [720, 150, 1.4], [660, 480, 1]]) + titre('Waouh !', 180, 170, 76, '#E8453C', -5),
+      texte: "Tilou colorie sans dépasser, la langue au coin des lèvres. Cette fois, il demande à chaque coin : « Ça chatouille ? » Quand il a fini, tout le monde recule jusqu’au fond du jardin. Devant les sapins verts, la flèche rouge éclate comme une cerise. « On ne voit qu’elle ! » s’écrie Zélie."
+    },
+    {
+      scene: () => neige('coucher') + haie(430, 800) + fleche('virgulerouge', 450, 505, 210) + u('renardrit', 20, 340, 150) + u('lapinneigeecharpe', 170, 345, 140) + u('pirouetterit', 300, 345, 135) + bulle(80, 130, 'C’est par ici !', 220),
+      texte: "Le lendemain soir, Paprika, Flocon et Pirouette arrivent en file. Ils voient Virgule de tout en bas du chemin et filent droit vers l’entrée. Virgule se tortille de fierté. « Par ici, bonsoir ! Attention à la marche de neige ! » Jamais une flèche n’a eu autant de compliments."
+    },
+    {
+      scene: () => neige('nuit') + u('guirlande', 200, 40, 400) + fleche('virgulerouge', 40, 510, 180) + u('mamie', 220, 260, 170) + mila('milarit', 390, 270, 180) + tilou('tilou', 550, 350, 140) + u('gribouillecouleurs', 680, 370, 90, { flip: true }) + confettis(18),
+      texte: "Quand tout le monde est là, Virgule vient se réchauffer auprès des amis. Tilou regarde sa flèche, puis son crayon vert. « J’aime toujours le vert, dit-il. Mais le vert aime bien avoir du rouge à côté de lui. » Mamie rit et lève sa tasse de chocolat. « Bonne nouvelle année, mes artistes ! »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

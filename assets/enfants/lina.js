@@ -40,5 +40,6 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°17 : la pomme de pin du jardin de Mamie, Pignon la pomme de pin de travers (content, qui rit)
   // n°19 : Entredeux, la forme du vide (content, qui rit, triste)
   entredeux: 1, entredeuxrit: 1, entredeuxtriste: 1,
-  pommedepin: 1.4, pignon: 200 / 160, pignonrit: 200 / 160
+  pommedepin: 1.4, pignon: 200 / 160, pignonrit: 200 / 160,
+  virgule: 180 / 200, virguletriste: 180 / 200, virgulerouge: 180 / 200
 });

@@ -1827,5 +1827,17 @@
     "couleur": "#FFE3CF",
     "objet": "mimirit",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "axel",
+    "numero": 24,
+    "titre": "Sana saïda, Loulou !",
+    "resume": "Pas de feu d’artifice… « Ana hzin ! » PLOUF, HOP… Et voilà Baleinette : wahed, jouj, tlata, PSCHHHH !",
+    "date": "2026-12-31",
+    "fichier": "/histoires/axel/24-sana-saida-loulou.html",
+    "couleur": "#C9D4FF",
+    "objet": "baleinerit",
+    "planche": "/assets/enfants/axel.svg",
+    "mer": true
   }
 ]

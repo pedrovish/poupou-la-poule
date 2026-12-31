@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sana saïda, Loulou !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// la mer vue du bord : le ciel, la grande mer bleue (soir = coucher de soleil)
+const plage = (derriere = '', soir = false) => {
+  const c = soir ? ['#FFB88A', '#FFE3B8', '#6FA8D8', '#3F6FB0'] : ['#8FD3FF', '#E4F6FF', '#5CC3EE', '#2F8FCF'];
+  return `<defs><linearGradient id="cielp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>` +
+    `<linearGradient id="merp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient></defs>` +
+    `<rect width="800" height="300" fill="url(#cielp)"/>${derriere}<rect y="250" width="800" height="310" fill="url(#merp)"/><path d="M0 250 H800" stroke="#fff" stroke-width="3" opacity=".6"/>`;
+};
+// une vague devant le bateau (il flotte), puis le sable
+const vague = (y, c = '#4DB4E4') => {
+  let d = `M0 ${y}`; for (let i = 0; i < 10; i++) d += ` q20 -16 40 0 t40 0`;
+  return `<path d="${d} V560 H0Z" fill="${c}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+};
+const sable = () => `<path d="M0 452 C160 426 360 446 520 428 C640 416 740 424 820 414 L820 580 L-20 580 L-20 454Z" fill="#F4D99B" stroke="#fff" stroke-width="7"/>` +
+  `<g fill="#E3C27F"><circle cx="60" cy="530" r="5"/><circle cx="300" cy="540" r="4"/><circle cx="470" cy="520" r="5"/><circle cx="730" cy="535" r="4"/></g>`;
+// le petit bateau de Loulou, avec Baba Loup et Loulou assis dedans (gilets de sauvetage).
+// o.mou = voile toute molle (plus de vent) ; baba / loulou = variantes (babalouprit, louloutriste…)
+const enBateau = (x, y, w, o = {}) => {
+  const k = w / 340, baba = o.baba || 'babaloup', loulou = o.loulou || 'loulou';
+  return u(o.mou ? 'bateaumou' : 'bateau', x, y, w) +
+    u(baba, x - 2 * k, y + 56 * k, 150 * k) + u('gilet', x - 2 * k, y + 56 * k, 150 * k) +
+    u(loulou, x + 100 * k, y + 86 * k, 112 * k) + u('gilet', x + 100 * k, y + 86 * k, 112 * k) +
+    u('coque', x, y, w);
+};
+// des traits de vitesse derrière
+const vitesse = (x, y) => `<g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".95"><path d="M${x} ${y} h-40 M${x - 10} ${y + 26} h-50 M${x} ${y + 52} h-36"/></g>`;
+// des éclaboussures (PLOUF !)
+const plouf = (x, y, k = 1) => `<g fill="#E8F9FF" stroke="#fff" stroke-width="3" stroke-linejoin="round">` +
+  `<path d="M${x - 50 * k} ${y} q${-10 * k} ${-40 * k} ${4 * k} ${-58 * k} q${6 * k} ${30 * k} ${16 * k} ${46 * k}Z"/>` +
+  `<path d="M${x - 12 * k} ${y} q${-4 * k} ${-56 * k} ${12 * k} ${-76 * k} q${10 * k} ${36 * k} ${8 * k} ${70 * k}Z"/>` +
+  `<path d="M${x + 30 * k} ${y} q${10 * k} ${-38 * k} ${30 * k} ${-50 * k} q${-2 * k} ${30 * k} ${-10 * k} ${48 * k}Z"/></g>` +
+  `<g fill="#E8F9FF"><circle cx="${x - 70 * k}" cy="${y - 70 * k}" r="${7 * k}"/><circle cx="${x + 68 * k}" cy="${y - 74 * k}" r="${6 * k}"/><circle cx="${x + 2 * k}" cy="${y - 100 * k}" r="${6 * k}"/></g>`;
+// un petit souffle qui sort de la bouche
+const souffle = (x, y) => `<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".95"><path d="M${x} ${y} q14 -6 26 0 M${x + 4} ${y + 14} q12 -4 20 0"/></g>`;
+
+// la mer la nuit, avec la lune et les étoiles
+const merNuit = () => `<defs><linearGradient id="cieln" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2554"/><stop offset="1" stop-color="#4A5AA0"/></linearGradient>` +
+  `<linearGradient id="mern" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F6FA8"/><stop offset="1" stop-color="#16385F"/></linearGradient></defs>` +
+  `<rect width="800" height="300" fill="url(#cieln)"/><rect y="250" width="800" height="310" fill="url(#mern)"/><path d="M0 250 H800" stroke="#BFD6FF" stroke-width="3" opacity=".6"/>` +
+  [[80, 60], [210, 130], [330, 45], [470, 110], [580, 55], [740, 170], [130, 200], [420, 190]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3 : 4}" fill="#FFF6C8"/>`).join('') +
+  u('pleinelune', 660, 25, 100);
+const loup = (id, x, g, w, o = {}) => u(id, x, g - .96 * w, w, o);
+const auto = (x, g, w, o = {}) => u('voiture', x, g - .93 * w * 150 / 240, w, o);
+// le sable un peu plus bas, pour bien voir Baleinette
+const sableBas = () => `<g transform="translate(0 48)">${sable()}</g>`;
+// un grand jet d’eau plein d’étoiles, qui part du point (x, y)
+const fusee = (x, y, k = 1) => {
+  const cols = ['#FFD43B', '#FF8FB8', '#8EF0C8', '#FF9F1C', '#C9A6FF', '#fff'];
+  let s = `<g transform="translate(${x} ${y}) scale(${k})"><g fill="none" stroke-linecap="round" stroke="#BFEAFF" stroke-width="14">` +
+    `<path d="M0 0 C-6 -90 -20 -150 -110 -170"/><path d="M0 0 C6 -90 20 -150 110 -170"/><path d="M0 0 V-200"/></g>`;
+  [[-130, -180], [-75, -215], [-20, -240], [30, -235], [85, -210], [135, -175], [-150, -125], [155, -120], [-50, -175], [55, -170], [0, -200]].forEach(([a, b], i) => {
+    s += u('etoile', a - 20, b - 20, i % 2 ? 36 : 46).replace('<use', `<use style="filter:drop-shadow(0 0 6px ${cols[i % 6]})"`);
+    s += `<circle cx="${a * 1.2}" cy="${b * .9 + 24}" r="9" fill="${cols[i % 6]}"/>`;
+  });
+  return s + '</g>';
+};
+
+lancerHistoire({
+  numero: 24,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Sana saïda, Loulou !",
+  mer: true,
+  morale: "Avec les amis, la fête brille très fort. <b>Sana saïda</b>, Axel&nbsp;!",
+  couverture: () => merNuit() + u('baleine', 250, 270, 380) + fusee(440, 275, .8) + vague(440, '#2F6FA8') + titre('Sana saïda !', 210, 100, 66, '#E8553E', -5),
+  fin: () => merNuit() + vague(420, '#2F6FA8') + sable() + loup('babalouprit', 190, 520, 260) + loup('loulourit', 420, 520, 190, { flip: true }) + coeurs(400, 240) + bulle(250, 100, 'Tsbah ala khir !', 250),
+  pages: [
+    {
+      scene: () => merNuit() + vague(430, '#2F6FA8') + sable() + auto(430, 515, 300) + loup('louloutriste', 90, 525, 300) + bulle(170, 110, 'Ana hzin…', 180),
+      texte: "Ce soir, c’est la fête. Mais pas de feu d’artifice… «&nbsp;<b>Ana hzin</b>…&nbsp;»"
+    },
+    {
+      scene: () => merNuit() + u('requinousurpris', 370, 270, 260, { flip: true }) + plouf(500, 420, 1) + vague(410, '#2F6FA8') + sable() + loup('louloutriste', 60, 525, 220) + titre('PLOUF !', 420, 180, 90, '#3F8EDB', -5),
+      texte: "Requinou saute&nbsp;: <b>PLOUF&nbsp;!</b> C’est trop <b>sghir</b>, trop petit."
+    },
+    {
+      scene: () => merNuit() + u('dauphinrit', 300, 100, 330, { rot: -16 }) + plouf(520, 390, 1.2) + vague(400, '#2F6FA8') + sable() + loup('loulou', 60, 525, 220) + titre('HOP !', 190, 150, 100, '#FF9F1C', -6),
+      texte: "Didi le dauphin saute très haut&nbsp;: <b>HOP&nbsp;!</b> «&nbsp;<b>Zid&nbsp;!</b> Encore&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => merNuit() + u('baleinerit', 300, 180, 440, { flip: true }) + vague(430, '#2F6FA8') + sableBas() + loup('loulou', 40, 525, 230) + bulle(130, 150, 'Chouf !', 150),
+      texte: "Voilà Baleinette&nbsp;! «&nbsp;<b>Chouf</b>, Loulou&nbsp;! Regarde&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => merNuit() + u('baleine', 300, 215, 420, { flip: true }) + vague(440, '#2F6FA8') + sableBas() + loup('loulourit', 40, 525, 230) +
+        titre('Wahed !', 170, 90, 56, '#E8553E', -6) + titre('Jouj !', 370, 140, 64, '#2F8A4A', 4) + titre('Tlata !', 570, 200, 76, '#7A5BC0', -4),
+      texte: "On compte&nbsp;: <b>wahed, jouj, tlata</b>&nbsp;! Un, deux, trois&nbsp;!"
+    },
+    {
+      scene: () => merNuit() + u('baleinerit', 210, 250, 420) + fusee(430, 260, 1) + vague(440, '#2F6FA8') + titre('PSCHHHH !', 200, 515, 70, '#3F8EDB', -4),
+      texte: "<b>PSCHHHH&nbsp;!</b> Des étoiles partout&nbsp;! «&nbsp;<b>Zwina</b> bzaf&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => merNuit() + u('baleinerit', 450, 240, 340, { flip: true }) + fusee(596, 248, .7) + u('dauphin', 20, 140, 220, { rot: -20 }) + u('requinourit', 220, 240, 190) + vague(430, '#2F6FA8') + sableBas() +
+        loup('babalouprit', 150, 540, 180) + loup('loulourit', 330, 542, 140) + titre('Sana saïda !', 330, 90, 64, '#E8553E', -3),
+      texte: "«&nbsp;<b>Sana saïda</b>&nbsp;!&nbsp;» Bonne année&nbsp;! Loulou rit, rit, rit."
+    }
+  ]
+});
+</script>
+</body>
+</html>

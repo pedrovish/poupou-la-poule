@@ -1816,5 +1816,16 @@
     "couleur": "#D9D3FF",
     "objet": "parapluie",
     "neige": true
+  },
+  {
+    "enfant": "bahia",
+    "numero": 25,
+    "titre": "Mimi et les chapeaux de fête",
+    "resume": "C’est la fête ! Un chapeau pour Bobo, un pour Zouzou, un pour Piou… Oh ! Où est passé Piou ?",
+    "date": "2026-12-31",
+    "fichier": "/histoires/bahia/25-les-chapeaux-de-fete.html",
+    "couleur": "#FFE3CF",
+    "objet": "mimirit",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

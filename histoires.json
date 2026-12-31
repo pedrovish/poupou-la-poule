@@ -1839,5 +1839,17 @@
     "objet": "baleinerit",
     "planche": "/assets/enfants/axel.svg",
     "mer": true
+  },
+  {
+    "enfant": "neil",
+    "numero": 24,
+    "titre": "Pablo et le ballon de minuit",
+    "resume": "Match du réveillon… et le nuage cache la lune ! Pom tape dans le ventre de Gustave, BOING ! Comment jouer au foot sans rien voir ? DRELIN !",
+    "date": "2026-12-31",
+    "fichier": "/histoires/neil/24-le-ballon-de-minuit.html",
+    "couleur": "#CFD8F5",
+    "objet": "ballonfoot",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

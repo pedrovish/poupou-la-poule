@@ -19,5 +19,6 @@ ajouterPlanche('/assets/enfants/yazan.svg', {
   chaussures: 90 / 230, chaussuregnono: 1, chaussurednono: 1, chaussuresnono: 1,
   telephonejouet: 200 / 240, nonoallo: 1,
   chapeaufete: 200 / 160, chapeaunono: 1,
-  portenono: 300 / 200
+  portenono: 300 / 200,
+  lunerit: 1, lunedodo: 1
 });

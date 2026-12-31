@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coucou, la lune !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// une petite étoile qui brille (« ding ! »)
+const brille = (x, y, r = 20, c = '#FFD43B') =>
+  `<path transform="translate(${x} ${y})" d="M0 ${-r} Q${r * .18} ${-r * .18} ${r} 0 Q${r * .18} ${r * .18} 0 ${r} Q${-r * .18} ${r * .18} ${-r} 0 Q${-r * .18} ${-r * .18} 0 ${-r}Z" fill="${c}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
+// le jardin la nuit
+const nuit = () => decor('nuit');
+const nuage = (x, y, w) => u('nuage', x, y, w);
+
+// la chambre de Nono, la nuit (pour la fin)
+const chambreNuit = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#4E8A5E" stroke="#6BA87A" stroke-width="5"/>`;
+};
+
+lancerHistoire({
+  numero: 24,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Coucou, la lune !',
+  morale: 'Coucou, la lune ! Un gros bisou, smack ! Bonne année et bonne nuit, petit ourson. 💛',
+  couverture: () => nuit() + u('lunerit', 430, 130, 290) + u('nonorit', 70, 200, 340) + titre('Coucou, la lune !', 400, 100, 72, '#F2A31B', -3),
+  fin: () => chambreNuit() + u('lit', 40, 210, 500) + u('nonolit', 40, 210, 500) + u('lunedodo', 570, 130, 180) +
+    titre('z', 270, 310, 40, '#FFF6C8') + titre('z', 300, 275, 30, '#FFF6C8') + titre('Bonne nuit !', 300, 110, 66, '#FFD43B'),
+  pages: [
+    {
+      scene: () => nuit() + u('lunerit', 410, 60, 340) + u('nonohaut', 60, 220, 320) + titre('Oh !', 230, 150, 120, '#F2A31B', -4),
+      texte: "Oh ! La <b>lune</b> !"
+    },
+    {
+      scene: () => nuit() + u('lunerit', 430, 90, 300) + u('nonorit', 60, 220, 320) + titre('Coucou !', 250, 140, 100, '#3F8EDB', -5),
+      texte: "<b>Coucou</b>, la lune !"
+    },
+    {
+      scene: () => nuit() + nuage(360, 90, 420) + u('nonocache', 60, 220, 320) + titre('Où ?', 220, 140, 120, '#8E6BD8', -5),
+      texte: "Où est la <b>lune</b> ?"
+    },
+    {
+      scene: () => nuit() + u('lunerit', 370, 70, 320) + nuage(590, 250, 210) + u('nonorit', 60, 220, 320) + titre('Coucou !', 230, 140, 100, '#E8553E', 5),
+      texte: "<b>Coucou</b> ! La revoilà !"
+    },
+    {
+      scene: () => nuit() + u('lunerit', 440, 70, 290) + u('nonobisou', 50, 190, 350) + u('coeur', 350, 190, 70, { rot: -10 }) + u('coeur', 420, 340, 50, { rot: 10 }) + titre('Smack !', 260, 130, 100, '#FF5C7A', -5),
+      texte: "Un bisou, <b>smack</b> !"
+    },
+    {
+      scene: () => nuit() + u('lunedodo', 420, 80, 310) + u('nonodort', 70, 210, 330) + titre('Chut…', 250, 140, 100, '#8E6BD8', -3),
+      texte: "Chut… <b>Dodo</b>, la lune."
+    }
+  ]
+});
+</script>
+</body>
+</html>

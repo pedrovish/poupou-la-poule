@@ -1862,5 +1862,17 @@
     "couleur": "#FFE0CF",
     "objet": "patapon",
     "planche": "/assets/enfants/lina.svg"
+  },
+  {
+    "enfant": "yazan",
+    "numero": 24,
+    "titre": "Coucou, la lune !",
+    "resume": "Oh ! La lune ! Elle se cache, elle revient… coucou ! Un gros bisou, smack, et dodo.",
+    "date": "2026-12-31",
+    "fichier": "/histoires/yazan/24-coucou-la-lune.html",
+    "couleur": "#D5DBFF",
+    "objet": "lunerit",
+    "planche": "/assets/enfants/yazan.svg",
+    "nuit": true
   }
 ]

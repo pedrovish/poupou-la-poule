@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et le tambour de minuit</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+// le salon de Mamie, le soir du réveillon
+const salon = () => `<rect width="800" height="560" fill="#FFE9D2"/><g stroke="#F8D6B4" stroke-width="12">${[60, 160, 260, 360, 460, 560, 660, 760].map(x => `<path d="M${x} 0V420"/>`).join('')}</g>` +
+  `<rect y="420" width="800" height="140" fill="#C98F57"/><path d="M0 420H800 M0 490H800" stroke="#A86F3C" stroke-width="5"/>` +
+  `<g stroke="#6B3A1E" stroke-width="6"><rect x="40" y="50" width="170" height="150" rx="12" fill="#22326A"/><path d="M125 50V200 M40 125H210" fill="none"/></g>` +
+  `<g fill="#FFF6C8">${[[70, 80], [180, 95], [95, 165], [160, 180], [155, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>`;
+const table = (y = 390) => `<g stroke="#6B3A1E" stroke-width="5"><rect x="140" y="${y + 20}" width="20" height="120" fill="#A86F3C"/><rect x="640" y="${y + 20}" width="20" height="120" fill="#A86F3C"/><rect x="110" y="${y}" width="580" height="28" rx="12" fill="#D99A5B"/></g>`;
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="24" fill="#FFFDF6" stroke="#8E5BD0" stroke-width="7"/>`;
+const fondCahier = () => `<rect width="800" height="560" fill="#EADCF7"/>`;
+const trait = (d, c = '#3F4A66', ep = 6, extra = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${ep}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const ell = (cx, cy, rx, ry, c = '#3F4A66', ep = 6, fill = 'none', extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${c}" stroke-width="${ep}" ${extra}/>`;
+// un verre dont le bord a la hauteur d’ovale ry
+const verre = (cx, y, ry, h = 150) => trait(`M${cx - 70} ${y} L${cx - 55} ${y + h} A55 ${Math.max(ry * .9, 1) + 2} 0 0 0 ${cx + 55} ${y + h} L${cx + 70} ${y}`, '#3F8EDB') +
+  (ry < 2 ? trait(`M${cx - 70} ${y} H${cx + 70}`, '#E8453C', 8) : ell(cx, y, 70, ry, '#E8453C', 8, '#E2F4FF'));
+const oeil = (x, y) => `<g>${ell(x, y, 22, 14, '#6B3A1E', 4, '#fff')}<circle cx="${x + 6}" cy="${y}" r="7" fill="#2B1B10"/></g>`;
+// les quatre tambours de l’énigme (dessinés au crayon)
+const dessinTambour = (cx, cy, l) => {
+  const haut = l === 'A' ? ell(cx, cy - 45, 62, 58) : l === 'B' ? trait(`M${cx - 70} ${cy - 45} Q${cx} ${cy - 92} ${cx + 70} ${cy - 45} Q${cx} ${cy + 2} ${cx - 70} ${cy - 45}Z`) : ell(cx, cy - 45, 70, 22);
+  const x = l === 'A' ? 62 : 70;
+  const bas = l === 'C' || l === 'A' ? `M${cx - x} ${cy + 45} H${cx + x}` : l === 'B' ? `M${cx - x} ${cy + 45} Q${cx} ${cy + 92} ${cx + x} ${cy + 45}` : `M${cx - x} ${cy + 45} A70 30 0 0 0 ${cx + x} ${cy + 45}`;
+  return haut + trait(`M${cx - x} ${cy - 45} V${cy + 45} M${cx + x} ${cy - 45} V${cy + 45}`) + trait(bas);
+};
+const enigme = () => fondCahier() + [['A', 30, 20], ['B', 410, 20], ['C', 30, 290], ['D', 410, 290]].map(([l, x, y]) =>
+  cadre(x, y, 360, 250) + dessinTambour(x + 200, y + 125, l) + titre(l, x + 45, y + 65, 52, '#E8453C')).join('');
+// le vieux tambour à la peau fendue
+const vieux = (cx, y) => trait(`M${cx - 70} ${y} V${y + 70} A70 24 0 0 0 ${cx + 70} ${y + 70} V${y}`, '#6B3A1E', 6, 'style="fill:#B98A62"') + ell(cx, y, 70, 24, '#6B3A1E', 6, '#FFF3DA') + trait(`M${cx - 45} ${y - 8} L${cx - 15} ${y + 6} L${cx - 2} ${y - 7} L${cx + 20} ${y + 9} L${cx + 48} ${y - 2}`, '#3A2A1E', 6);
+const boum = (x, y, k = 1, rot = -6) => titre('BOUM !', x, y, 70 * k, '#E8453C', rot);
+const baguette = (x1, y1, x2, y2) => trait(`M${x1} ${y1} L${x2} ${y2}`, '#A86F3C', 10) + `<circle cx="${x2}" cy="${y2}" r="14" fill="#FFF3DA" stroke="#6B3A1E" stroke-width="4"/>`;
+const jardinNuit = () => decor('nuit') + `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#C3D3EE"/><path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#B2C5E4"/>` + u('guirlande', 200, 20, 400);
+
+lancerHistoire({
+  numero: 24,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et le tambour de minuit",
+  morale: "Un rond que l’on regarde de côté devient un <b>ovale sans coins</b>. Plus il est loin sous tes yeux, plus l’ovale s’ouvre : le bas d’un verre est donc un peu plus arrondi que le haut.<br><b>🎨 Défi dessin pour Lina :</b> pose un verre vide sur la table et dessine-le trois fois : assise, debout, puis les yeux à la hauteur du bord. Que devient l’ovale ?",
+  couverture: () => jardinNuit() + u('pataponrit', 260, 230, 280) + mila('milarit', 40, 270, 180) + tilou('tilou', 620, 350, 140, { flip: true }) + etincelles([[230, 250, 1.3], [590, 230, 1.2]]) +
+    titre('Le tambour', 400, 110, 64, '#FFD43B', -3) + titre('de minuit', 400, 180, 64, '#E8453C', 2),
+  fin: () => jardinNuit() + u('patapon', 300, 290, 190) + u('croissantdort', 360, 110, 100) + mila('milarit', 90, 270, 180) + tilou('tilou', 580, 340, 140, { flip: true }) + confettis(20) + titre('Bonne année, Lina !', 400, 90, 48, '#FFD43B'),
+  pages: [
+    {
+      scene: () => salon() + u('mamie', 80, 240, 200) + vieux(345, 420) + mila('mila', 610, 250, 180, { flip: true }) + tilou('tilou', 470, 320, 150, { flip: true }) + bulle(290, 110, 'Qui sonnera minuit ?', 320),
+      texte: "C’est le 31 décembre. Au hameau, à minuit, on a une tradition : <b>douze coups de tambour</b> pour saluer la nouvelle année. Mais en sortant le vieux tambour du grenier, Mamie Lavande découvre que sa peau est toute fendue. « Pas de tambour, pas de douze coups », soupire-t-elle. Tilou lève la patte, très sûr de lui : « Je sais dessiner les tambours ! »"
+    },
+    {
+      scene: () => salon() + u('carnet', 150, 250, 500) + ell(330, 330, 52, 50, '#E8453C') + trait('M278 330 V405 H382 V330', '#E8453C') + tilou('tilou', 560, 290, 190, { flip: true }) + u('crayonrouge', 420, 360, 140, { rot: -35 }) + bulle(420, 130, 'Un rond bien rond !', 290),
+      texte: "Il saisit le crayon rouge magique avant que Mila ait pu dire un mot. « Le dessus d’un tambour, c’est <b>rond</b>. Donc je fais un rond bien rond ! » Il trace un cercle parfait, deux traits qui descendent, puis un trait tout droit en bas. La langue au coin des lèvres, il ajoute deux yeux. « Fini ! »"
+    },
+    {
+      scene: () => salon() + u('patapontravers', 250, 170, 280) + tilou('tilououps', 570, 320, 170, { flip: true }) + baguette(590, 420, 480, 250) + titre('POP !', 130, 290, 80, '#E8453C', -8) + titre('flop…', 650, 230, 50, '#8E5BD0', 8),
+      texte: "<b>POP !</b> Le tambour saute de la page et atterrit sur ses deux petits pieds. « Bonsoir, je m’appelle Patapon ! » Mais quelque chose cloche : sa peau se dresse <b>tout debout</b>, comme une assiette collée sur son front. Tilou tape avec sa baguette… qui glisse et tombe. « On dirait que je porte un grand chapeau devant les yeux », gémit Patapon."
+    },
+    {
+      scene: () => salon() + table(400) + verre(400, 224, 30, 178) + mila('miladessine', 40, 250, 190) + u('patapontravers', 600, 330, 150) + quoi(550, 260) + bulle(440, 70, 'Le bord est rond…', 290),
+      texte: "Mila ne rit pas : elle réfléchit. Elle pose un verre sur la table et le regarde longuement. « Ce verre a un bord <b>rond</b>, je le sais. Et pourtant, d’ici, je ne vois pas un rond. » Elle se met debout, puis s’accroupit, sans le quitter des yeux. Et toi, à ton avis, quelle forme voit-elle ?"
+    },
+    {
+      scene: () => cadre(20, 20, 760, 520) + titre('Le secret de l’ovale', 400, 80, 46) +
+        verre(150, 230, 55) + verre(400, 230, 24) + verre(650, 230, 0) +
+        oeil(150, 130) + trait('M150 146 V165', '#6B3A1E', 4, 'stroke-dasharray="4 10"') + petit('vu d’en haut', 150, 460, 26) + petit('presque un rond', 150, 495, 24, '#E8453C') +
+        oeil(300, 165) + petit('assise', 400, 460, 26) + petit('un ovale', 400, 495, 24, '#E8453C') +
+        oeil(545, 230) + petit('au niveau des yeux', 650, 460, 26) + petit('un trait !', 650, 495, 24, '#E8453C'),
+      texte: "« J’ai trouvé ! dit Mila. Vu d’en haut, le bord est presque rond. Quand je m’assois, il s’aplatit : c’est un <b>ovale</b>. Et quand mes yeux arrivent juste à sa hauteur, il devient un simple <b>trait</b>. » Mamie hoche la tête : les peintres appellent cet ovale une <b>ellipse</b>. C’est un rond que l’on regarde de côté."
+    },
+    {
+      scene: () => cadre(20, 20, 760, 520) + titre('L’essai de Tilou', 220, 90, 40, '#E8453C', -3) + trait('M70 280 Q200 190 330 280 Q200 370 70 280Z') + titre('✗', 200, 450, 80, '#E8453C') + petit('des coins pointus', 200, 505, 26) +
+        titre('Celui de Mamie', 580, 90, 40, '#3E9B48', 3) + trait('M580 190 V370 M445 280 H715', '#B9C7D6', 4, 'stroke-dasharray="10 10"') + ell(580, 280, 130, 65, '#3F4A66', 6) + titre('✓', 580, 450, 80, '#3E9B48') + petit('arrondi partout', 580, 505, 26),
+      texte: "Tilou essaie à son tour, au crayon gris. Son ovale ressemble à un citron, avec deux pointes sur les côtés. « Un ovale n’a <b>jamais de coins</b>, explique Mamie. Trace d’abord une croix toute légère, puis tourne autour sans appuyer, plusieurs fois, comme si tu patinais. » Les deux moitiés doivent se ressembler. Au troisième tour, le bord de Tilou devient tout doux."
+    },
+    {
+      scene: () => enigme(),
+      texte: "Zélie ajuste ses lunettes et dessine quatre tambours sur une feuille. « Énigme ! Un seul tambour est bien posé sur la table, vu par quelqu’un d’assis. <b>Lequel ?</b> » Observe le dessus de chacun. Puis observe bien le <b>dessous</b> : c’est là que se cache le piège. Choisis A, B, C ou D avant de tourner la page."
+    },
+    {
+      scene: () => cadre(30, 20, 740, 520) + titre('La bonne réponse : D !', 400, 80, 46, '#3E9B48') + `<g transform="translate(250 300) scale(1.5)">${dessinTambour(0, 0, 'D')}</g>` +
+        u('zelie', 590, 110, 160, { flip: true }) + trait('M470 232 H385', '#E8453C', 5) + petit('ovale', 525, 240, 28, '#E8453C') + trait('M480 390 L385 390', '#E8453C', 5) + petit('plus arrondi', 565, 398, 28, '#E8453C'),
+      texte: "C’est le <b>D</b> ! En A, le dessus est resté rond, comme Patapon. En B, il a des pointes. En C, le dessus est juste, mais le bas est plat comme une règle : le tambour a l’air coupé au couteau. Or le bas du tambour est rond lui aussi, et comme il est <b>plus loin sous tes yeux</b>, son arrondi est même un peu plus ouvert. Avais-tu vu le piège ?"
+    },
+    {
+      scene: () => salon() + u('patapon', 320, 230, 230) + mila('mila', 80, 250, 190) + u('crayonrouge', 260, 350, 70, { rot: -20 }) + etincelles([[350, 220, 1.3], [580, 260, 1.4], [520, 180, 1]]) + bulle(60, 90, 'Tu veux bien ?', 230) + bulle(470, 80, 'Oh oui, vite !', 230),
+      texte: "Mila s’agenouille près de Patapon. « Je peux redessiner ton dessus et ton dessous ? Tes yeux et ton sourire resteront les tiens. » « Oh oui, je t’en prie ! » Elle efface le grand rond avec soin, trace un bel ovale, puis arrondit le bas. Patapon se secoue et soupire de bonheur : « Ahh ! Je me sens enfin à plat ! »"
+    },
+    {
+      scene: () => salon() + table(400) + [[230, 405], [400, 405], [570, 405]].map(([x, y]) => ell(x, y, 62, 17, '#3F8EDB', 6, '#fff') + ell(x, y, 36, 9, '#9FD8FF', 4)).join('') + tilou('tilou', 160, 275, 190) + u('crayonbleu', 320, 355, 70, { rot: -30 }) + mila('milarit', 640, 270, 180, { flip: true }) + u('patapon', 0, 370, 135),
+      texte: "Tilou veut s’entraîner tout de suite. Sur la carte du réveillon, il dessine la table avec les trois assiettes. Cette fois, pas de ronds qui se tiennent debout : trois jolis ovales bien couchés. « On a vraiment l’impression qu’on peut poser la soupe dedans ! » s’étonne-t-il. Mila sourit : il a regardé avant de dessiner."
+    },
+    {
+      scene: () => jardinNuit() + u('patapon', 290, 280, 220) + baguette(230, 260, 340, 310) + baguette(580, 260, 460, 310) + u('lapinneigeecharpe', 30, 340, 140) + u('pirouetterit', 160, 360, 120) + u('mamie', 590, 250, 180, { flip: true }) + boum(400, 160, 1.3) + titre('12 !', 680, 180, 66, '#FFD43B', 8),
+      texte: "Minuit ! Tout le hameau se serre dans le jardin, sous les lampions. Tilou tient une baguette, Mamie l’autre, et Patapon bombe sa peau bien tendue. <b>BOUM !</b> Un. <b>BOUM !</b> Deux. Tout le monde compte avec eux, Flocon le plus fort de tous. Au douzième coup, un grand cri monte vers les étoiles : « <b>Bonne année !</b> »"
+    },
+    {
+      scene: () => salon() + u('carnet', 160, 260, 480) + u('patapon', 260, 270, 150) + u('croissantdort', 440, 200, 110) + mila('milarit', 600, 260, 170, { flip: true }) + u('gribouillecouleurs', 70, 370, 120) + bulle(90, 130, 'Boum… dodo…', 240),
+      texte: "De retour au chaud, Patapon bâille si fort que sa peau vibre. Mila lui ouvre une page du carnet bleu, juste à côté de Croissant. « Est-ce que je sonnerai encore l’an prochain ? » demande-t-il. « Les douze coups sont à toi », promet Mila. Et Patapon s’endort en murmurant un tout petit <b>boum</b>."
+    }
+  ]
+});
+</script>
+</body>
+</html>

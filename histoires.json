@@ -1851,5 +1851,16 @@
     "objet": "ballonfoot",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 24,
+    "titre": "Mila et le tambour de minuit",
+    "resume": "POP ! Le tambour dessiné par Tilou a la peau toute debout… et minuit approche ! Le secret des ovales, et une énigme de Zélie.",
+    "date": "2026-12-31",
+    "fichier": "/histoires/lina/24-le-tambour-de-minuit.html",
+    "couleur": "#FFE0CF",
+    "objet": "patapon",
+    "planche": "/assets/enfants/lina.svg"
   }
 ]

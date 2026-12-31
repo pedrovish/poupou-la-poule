@@ -41,5 +41,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°19 : Entredeux, la forme du vide (content, qui rit, triste)
   entredeux: 1, entredeuxrit: 1, entredeuxtriste: 1,
   pommedepin: 1.4, pignon: 200 / 160, pignonrit: 200 / 160,
-  virgule: 180 / 200, virguletriste: 180 / 200, virgulerouge: 180 / 200
+  virgule: 180 / 200, virguletriste: 180 / 200, virgulerouge: 180 / 200,
+  // n°24 : Patapon le tambour de minuit (juste, qui rit, et sa première version de travers)
+  patapon: 1, pataponrit: 1, patapontravers: 1.1
 });

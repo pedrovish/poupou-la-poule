@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et le parapluie feu d’artifice</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const sol = () => `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/><path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>`;
+const jour = () => decor('jour') + sol() + u('grange', 20, 150, 200);
+const soir = () => decor('nuit') + `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#B9CBEA"/><path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#A5BADF"/>`;
+const flocons = () => [[60,60],[180,150],[300,40],[430,130],[540,60],[660,170],[760,90],[100,260],[720,270],[250,230],[590,240]].map(([x,y],i)=>u('flocon',x,y,i%2?26:36)).join('');
+// parapluie fermé et bien rempli, pointe en bas à (x, y)
+const ferme = (x, y, k = 1, gros = 1) => `<g transform="translate(${x} ${y}) scale(${k})" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">` +
+  `<path d="M0 -190 V-240 q0 -30 28 -30 q26 0 26 26" fill="none" stroke="#B5793E" stroke-width="13"/>` +
+  `<path d="M0 0 C${-30*gros} -40 ${-70*gros} -110 ${-44*gros} -190 q${22*gros} 18 ${44*gros} 0 q${22*gros} 18 ${44*gros} 0 C${70*gros} -110 ${30*gros} -40 0 0Z" fill="#E8453C"/>` +
+  `<path d="M0 -188 Q-14 -90 0 0 M0 -188 Q14 -90 0 0" fill="none" stroke-width="3"/>` +
+  `<g fill="#fff" stroke="none"><circle cx="${-28*gros}" cy="-140" r="8"/><circle cx="${24*gros}" cy="-110" r="8"/><circle cx="${-14*gros}" cy="-70" r="6"/><circle cx="${30*gros}" cy="-160" r="6"/></g></g>`;
+// les rayons d’un « POUF ! »
+const pouf = (x, y, r = 130) => `<g stroke="#FFD43B" stroke-width="10" stroke-linecap="round">` + [...Array(12)].map((_, i) => { const a = i * Math.PI / 6; return `<path d="M${x + Math.cos(a) * r * .7} ${y + Math.sin(a) * r * .7}L${x + Math.cos(a) * r} ${y + Math.sin(a) * r}"/>`; }).join('') + `</g>`;
+const bouts = (cx, cy, rx, ry, n = 40) => [...Array(n)].map((_, i) => { const a = i * 2.4, d = .35 + ((i * 37) % 65) / 100; const x = cx + Math.cos(a) * rx * d, y = cy + Math.sin(a) * ry * d; return `<rect x="${x}" y="${y}" width="15" height="9" rx="2" transform="rotate(${(i * 47) % 180} ${x} ${y})" fill="${['#FF5C7A','#FFD43B','#3F8EDB','#4CAF50','#FF9F1C','#B36BD9'][i % 6]}"/>`; }).join('');
+const nuageF = (cx, cy, k = 1) => `<g transform="translate(${cx} ${cy}) scale(${k})" fill="#fff" stroke="#D9CFBD" stroke-width="4"><circle cx="-60" cy="10" r="42"/><circle cy="-22" r="54"/><circle cx="62" cy="6" r="46"/><circle cx="4" cy="26" r="46"/></g>`;
+const taches = pts => pts.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .7}" fill="#fff" stroke="#D9CFBD" stroke-width="3"/>`).join('');
+
+lancerHistoire({
+  numero: 62,
+  titre: "Poupou et le parapluie feu d’artifice",
+  morale: "Une surprise, c’est encore plus joli quand on la prépare avec ses amis. Bonne année, Chadia !",
+  couverture: () => soir() + pouf(400, 270, 210) + bouts(400, 250, 330, 200, 60) + u('parapluie', 300, 150, 200) + u('poupou', 290, 300, 220) + titre('POUF !', 400, 100, 80, '#E8553E', -4),
+  pages: [
+    {
+      scene: () => jour() + u('poupou', 250, 280, 230) + ferme(570, 450, 1, .55) + u('sacfarine', 90, 420, 100) + bulle(230, 150, 'J’ai une idée !', 230),
+      texte: "C’est le soir du <b>réveillon</b> ! Poupou veut faire un <b>feu d’artifice</b> pour ses amis. Sans bruit et sans feu… avec le grand <b>parapluie</b> de Papi Hamid !"
+    },
+    {
+      scene: () => jour() + u('parapluie', 310, 90, 190) + bouts(405, 190, 210, 150, 34) + u('poupou', 290, 300, 210) + titre('pouf.', 620, 190, 54, '#8E5BD0', 6),
+      texte: "Elle glisse des <b>confettis</b> dedans, puis elle l’ouvre d’un coup. <b>Pouf !</b> C’est joli… mais c’est tout petit. « Il m’en faut beaucoup, <b>beaucoup</b> plus ! »"
+    },
+    {
+      scene: () => jour() + nuageF(430, 210, 1.5) + u('caramel', 320, 320, 240) + u('caramelfarine', 320, 320, 240) + taches([[370,350,22],[480,340,18],[430,400,26]]) +
+        u('parapluie', 120, 180, 160, { rot: -14 }) + u('poupou', 90, 350, 170) + titre('PFOUUU !', 440, 100, 70, '#E8553E', -5) + titre('ATCHOUM !', 660, 310, 44, '#3F8EDB', 8),
+      texte: "Alors Poupou verse de la <b>farine</b>. <b>PFOUUU !</b> Un gros nuage blanc ! Caramel passait par là. « <b>Atchoum !</b> Je suis un cochon de neige ! »"
+    },
+    {
+      scene: () => jour() + u('parapluie', 290, 40, 220) + [[250,180],[330,230],[430,190],[520,240],[570,170]].map(([x,y],i)=>u('mandarine',x,y,54,{rot:i*25-40})).join('') +
+        u('marguerite', 310, 250, 280) + u('poupou', 80, 340, 180) + titre('PLOC ! PLOC !', 600, 60, 46, '#FF9F1C', 7) + bulle(520, 190, 'Meuh ?!', 140),
+      texte: "Ensuite, elle met des <b>mandarines</b>. <b>PLOC ! PLOC ! PLOC !</b> Il pleut des mandarines sur Marguerite. « Meuh ?! C’est la saison ? »"
+    },
+    {
+      scene: () => jour() + u('coincoin', 330, 300, 200) + u('salade', 340, 250, 180) + u('mandarine', 520, 440, 50) +
+        u('chaussette', 180, 100, 60, { rot: -30 }) + u('calecon', 560, 90, 110, { rot: 20 }) + u('chaussette', 660, 220, 60, { rot: 40 }) +
+        u('parapluie', 90, 170, 150, { rot: -18 }) + u('poupou', 70, 340, 170) + titre('SPLAF !', 440, 160, 66, '#4CAF50', -6),
+      texte: "Et une <b>salade</b> ! Et trois <b>chaussettes</b> ! Et un <b>caleçon à pois</b> ! <b>SPLAF !</b> Coin-Coin se retrouve avec un très grand chapeau vert."
+    },
+    {
+      scene: () => soir() + u('grange', 30, 140, 230) + ferme(540, 455, 1.15, 1.35) + u('poupou', 250, 320, 200) + u('poupoudort', 250, 320, 200) + titre('z z Z', 420, 310, 44, '#FFF6C8') + u('lune', 650, 40, 80),
+      texte: "Pour <b>minuit</b>, Poupou remplit le parapluie jusqu’en haut. Il est <b>gros</b> comme un ventre de cochon ! Elle le pose près de la porte… et s’endort."
+    },
+    {
+      scene: () => soir() + flocons() + u('grange', 30, 140, 230) + u('hamid', 320, 185, 180) + ferme(590, 455, 1, 1.35) + bulle(300, 80, 'Oh ! Il neige !', 240),
+      texte: "Papi Hamid sort de la maison. « Oh, il <b>neige</b> ! Vite, mon parapluie. » Il l’attrape par la poignée, le lève bien haut et…"
+    },
+    {
+      scene: () => soir() + u('parapluie', 300, 20, 200) + pouf(400, 250, 200) + bouts(400, 240, 320, 190, 40) + nuageF(230, 260, .8) + u('hamidsurpris', 310, 190, 190) +
+        u('salade', 350, 175, 110) + u('calecon', 312, 290, 70, { rot: -25 }) + u('chaussette', 470, 270, 45, { rot: 35 }) + u('mandarine', 180, 420, 56) + u('mandarine', 600, 380, 56) + taches([[375,330,18],[440,380,20]]) +
+        titre('SPLATCH !', 630, 160, 62, '#FF9F1C', 8) + titre('PATATRA !', 140, 140, 56, '#FF5C7A', -8),
+      texte: "<b>SPLATCH ! PATATRA !</b> De la farine, des mandarines, des confettis… Papi Hamid a une <b>salade</b> sur la tête et un caleçon sur la salopette !"
+    },
+    {
+      scene: () => soir() + u('poupououps', 150, 300, 210) + u('hamid', 460, 185, 180, { flip: true }) + u('salade', 495, 165, 110) + bulle(100, 170, 'Pardon, Papi…', 240),
+      texte: "Poupou se réveille, les plumes toutes droites. « C’est <b>moi</b>… Je voulais un feu d’artifice pour tout le monde. <b>Pardon</b>, Papi ! »"
+    },
+    {
+      scene: () => soir() + u('hamid', 560, 190, 170, { flip: true }) + u('salade', 593, 172, 104) + u('poupou', 90, 340, 180) + u('caramel', 270, 370, 190) + u('coincoin', 455, 410, 110) +
+        u('parapluie', 310, 130, 130) + bulle(360, 60, 'Ha ha ha !', 190),
+      texte: "Papi Hamid regarde son caleçon… et il <b>éclate de rire</b> ! « Ton idée est très jolie. Mais cette fois, chacun prend une <b>poignée de confettis</b>. Rien que des confettis ! »"
+    },
+    {
+      scene: () => soir() + u('pleinelune', 640, 20, 110) + pouf(250, 150, 100) + pouf(520, 190, 80) + bouts(400, 220, 380, 200, 90) + u('marguerite', 10, 260, 250) + u('poupou', 260, 360, 160) +
+        u('caramel', 420, 380, 170, { flip: true }) + u('coincoin', 370, 450, 90) + u('hamid', 600, 210, 160, { flip: true }) + titre('BONNE ANNÉE !', 400, 90, 64, '#E8553E', -3),
+      texte: "Trois, deux, un… <b>minuit</b> ! Tout le monde lance ses confettis en même temps. <b>POUF !</b> C’est le plus beau feu d’artifice de la ferme. « <b>Bonne année !</b> »"
+    }
+  ],
+  fin: () => soir() + bouts(400, 220, 370, 200, 70) + u('coeur', 120, 100, 80, { rot: -12 }) + u('coeur', 610, 90, 70, { rot: 12 }) + u('poupou', 290, 280, 230)
+});
+</script>
+</body>
+</html>

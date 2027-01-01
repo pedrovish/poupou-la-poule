@@ -1886,5 +1886,16 @@
     "objet": "pailletterit",
     "planche": "/assets/enfants/chadia.svg",
     "neige": true
+  },
+  {
+    "enfant": "bahia",
+    "numero": 26,
+    "titre": "Mimi dit bonjour",
+    "resume": "Bonjour Bobo ! Ouaf ! Bonjour Piou ! Bonjour Zouzou ! POUÊT ! Bonjour Lili… Lili ?",
+    "date": "2027-01-01",
+    "fichier": "/histoires/bahia/26-mimi-dit-bonjour.html",
+    "couleur": "#FFF0B8",
+    "objet": "mimirit",
+    "planche": "/assets/enfants/bahia.svg"
   }
 ]

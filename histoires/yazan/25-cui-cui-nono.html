@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cui cui, Nono !</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/yazan.js"></script>
+<script>
+// un mot écrit dans la scène, gros et bien lisible
+const titre = (txt, x, y, taille = 60, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+// une petite étoile qui brille (« ding ! »)
+const brille = (x, y, r = 20, c = '#FFD43B') =>
+  `<path transform="translate(${x} ${y})" d="M0 ${-r} Q${r * .18} ${-r * .18} ${r} 0 Q${r * .18} ${r * .18} 0 ${r} Q${-r * .18} ${r * .18} ${-r} 0 Q${-r * .18} ${-r * .18} 0 ${-r}Z" fill="${c}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
+// la chambre de Nono, la nuit (pour la fin)
+const chambreNuit = () => {
+  let etoiles = '', lattes = '';
+  for (let y = 40; y < 370; y += 70) for (let x = (y / 70) % 2 ? 80 : 40; x < 800; x += 80)
+    etoiles += `<path transform="translate(${x} ${y})" d="M0 -9 L3 -3 L9 -2 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-9 -2 L-3 -3Z"/>`;
+  for (let y = 420; y < 560; y += 46) lattes += `<path d="M0 ${y} H800"/>`;
+  return `<rect width="800" height="560" fill="#2E3A6B"/>` +
+    `<g fill="#FFF6C8" opacity=".8">${etoiles}</g>` +
+    `<rect y="372" width="800" height="16" fill="#4A5A8C" stroke="#8C7B70" stroke-width="4"/>` +
+    `<rect y="388" width="800" height="172" fill="#8A6A55"/>` +
+    `<g stroke="#6E5444" stroke-width="4">${lattes}</g>` +
+    `<ellipse cx="400" cy="492" rx="370" ry="50" fill="#4E8A5E" stroke="#6BA87A" stroke-width="5"/>`;
+};
+
+const jardin = () => decor('jour') + u('fleur', 30, 330, 40) + u('fleur', 735, 340, 40);
+// un oiseau posé : ses pattes touchent la ligne g
+const oiseau = (id, x, g, w, o = {}) => u(id, x, g - w * 110 / 120 * .95, w, o);
+// un tas de graines par terre
+const graines = (x, y, w) => u('graines', x, y, w);
+
+lancerHistoire({
+  numero: 25,
+  enfant: 'yazan',
+  prenom: 'Yazan',
+  sous: 'Une petite histoire de Nono',
+  titre: 'Cui cui, Nono !',
+  morale: 'Cui cui, petit oiseau ! Au revoir, et à demain. Bonne nuit, petit ourson. 💛',
+  couverture: () => jardin() + u('nonorit', 70, 190, 340) + oiseau('rougegorgechante', 450, 500, 270, { flip: true }) + titre('Cui cui, Nono !', 400, 100, 76, '#E8553E', -3),
+  fin: () => chambreNuit() + u('lit', 40, 210, 500) + u('nonolit', 40, 210, 500) + u('lunedodo', 570, 130, 180) +
+    titre('z', 270, 310, 40, '#FFF6C8') + titre('z', 300, 275, 30, '#FFF6C8') + titre('Bonne nuit !', 300, 110, 66, '#FFD43B'),
+  pages: [
+    {
+      scene: () => jardin() + u('nonooh', 40, 200, 330) + oiseau('rougegorge', 440, 500, 260, { flip: true }) + titre('Oh !', 260, 140, 120, '#F2A31B', -4),
+      texte: "Oh ! Un <b>oiseau</b> !"
+    },
+    {
+      scene: () => jardin() + oiseau('rougegorgechante', 230, 500, 380) + u('note', 600, 150, 80) + u('note', 660, 260, 55) + titre('Cui cui !', 240, 130, 100, '#E8553E', -5),
+      texte: "<b>Cui cui</b> ! Il chante."
+    },
+    {
+      scene: () => jardin() + u('nonorit', 60, 190, 340) + oiseau('rougegorgechante', 450, 500, 250, { flip: true }) + titre('Cui cui !', 240, 120, 100, '#3F8EDB', 5),
+      texte: "Nono dit : <b>cui cui</b> !"
+    },
+    {
+      scene: () => jardin() + oiseau('rougegorge', 190, 500, 300) + graines(370, 455, 220) + titre('Miam !', 540, 220, 110, '#F2A31B', 5),
+      texte: "Des graines… <b>miam</b> !"
+    },
+    {
+      scene: () => jardin() + u('nonorit', 250, 210, 300) + oiseau('rougegorge', 30, 500, 220) + oiseau('mesange', 560, 500, 220, { flip: true }) + titre('1, 2 !', 400, 130, 120, '#8E6BD8', -3),
+      texte: "Un, <b>deux</b> oiseaux !"
+    },
+    {
+      scene: () => jardin() + u('nonobisou', 50, 190, 350) + u('rougegorge', 500, 100, 150) + u('mesange', 620, 230, 120) + titre('Bye bye !', 260, 120, 96, '#E8553E', -5),
+      texte: "<b>Au revoir</b>, les oiseaux !"
+    }
+  ]
+});
+</script>
+</body>
+</html>

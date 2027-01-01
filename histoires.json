@@ -1883,9 +1883,10 @@
     "date": "2027-01-01",
     "fichier": "/histoires/63-le-reveil-impossible.html",
     "couleur": "#E6DBFF",
-    "objet": "pailletterit",
+    "objet": "nuagedoudoudort",
     "planche": "/assets/enfants/chadia.svg",
-    "neige": true
+    "neige": true,
+    "heros": "paillette"
   },
   {
     "enfant": "bahia",
@@ -1932,5 +1933,17 @@
     "couleur": "#FFE7B0",
     "objet": "aubin",
     "planche": "/assets/enfants/lina.svg"
+  },
+  {
+    "enfant": "yazan",
+    "numero": 25,
+    "titre": "Cui cui, Nono !",
+    "resume": "Oh ! Un oiseau ! Cui cui… Nono aussi dit cui cui. Un, deux oiseaux !",
+    "date": "2027-01-01",
+    "fichier": "/histoires/yazan/25-cui-cui-nono.html",
+    "couleur": "#CDEFD6",
+    "objet": "rougegorgechante",
+    "planche": "/assets/enfants/yazan.svg",
+    "planche_objet": "/assets/personnages.svg"
   }
 ]

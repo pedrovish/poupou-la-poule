@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paillette et le réveil impossible</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/chadia.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const zz = (x, y, k = 1) => titre('z', x, y, 30 * k, '#8E5BD0') + titre('z', x + 24 * k, y - 24 * k, 38 * k, '#8E5BD0') + titre('Z', x + 56 * k, y - 50 * k, 48 * k, '#8E5BD0');
+// le pays des Nuages-Doux sous la neige
+const neige = () =>
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330" fill="none" stroke="#D6E8F5" stroke-width="4"/>` +
+  `<path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>`;
+const pays = (m = 'jour', derriere = '') => decor(m, derriere) + neige() + u('chateau', 580, 150, 200);
+// la chambre rose du château
+const chambre = () =>
+  `<rect width="800" height="560" fill="#FFE1F0"/>` +
+  `<g fill="#F9C4DD">${[[90, 70], [210, 160], [330, 60], [470, 150], [90, 260], [330, 250], [740, 280]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9"/>`).join('')}</g>` +
+  `<g stroke="#6B3A1E" stroke-width="6"><path d="M590 250 V110 Q660 30 730 110 V250Z" fill="#BFE3FF"/><path d="M660 72 V250 M590 170 H730" fill="none"/></g>` +
+  u('soleil', 668, 96, 52) +
+  `<rect y="400" width="800" height="160" fill="#E8B983"/><path d="M0 400 H800 M0 460 H800 M0 520 H800" stroke="#B98452" stroke-width="4"/>`;
+// le lit de Princesse Rose ; tete = le dessin de la dormeuse
+const lit = (dormeuse, plus = '') =>
+  `<g stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"><rect x="150" y="200" width="44" height="280" rx="18" fill="#C9A6F2"/><rect x="180" y="330" width="440" height="130" rx="20" fill="#fff"/><rect x="196" y="300" width="200" height="70" rx="34" fill="#FFF6FB"/></g>` +
+  dormeuse +
+  `<g stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"><path d="M180 390 Q300 360 420 388 Q520 410 620 380 V462 Q620 478 600 478 H200 Q180 478 180 462Z" fill="#FF9FC0"/><rect x="606" y="300" width="36" height="180" rx="16" fill="#C9A6F2"/></g>` +
+  `<g fill="#fff">${[[240, 430], [320, 450], [400, 430], [480, 455], [560, 428]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join('')}</g>` + plus;
+const rose = (id = 'princessecalme') => u(id, 215, 175, 165);
+// un coussin
+const coussin = (x, y, w = 260, c = '#8FC8FF') => `<g stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"><path d="M${x} ${y} Q${x + w / 2} ${y - 26} ${x + w} ${y} Q${x + w + 22} ${y + 34} ${x + w} ${y + 62} Q${x + w / 2} ${y + 80} ${x} ${y + 62} Q${x - 22} ${y + 34} ${x} ${y}Z" fill="${c}"/></g>`;
+// de la chantilly
+const creme = pts => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 3.5}" fill="#6B3A1E"/>`).join('') +
+  pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('');
+const tas = (x, y, s = 1) => creme([[-58, 0, 18], [-30, -6, 24], [4, -8, 26], [36, -5, 23], [62, 1, 17], [-18, -30, 20], [16, -34, 22], [0, -56, 16]].map(([a, b, r]) => [x + a * s, y + b * s, r * s]));
+
+lancerHistoire({
+  numero: 63,
+  titre: "Paillette et le réveil impossible",
+  sous: 'Une histoire magique pour Chadia',
+  morale: "Chacun se réveille à son heure. Et un « bonne année » est encore meilleur quand tout le monde a les yeux ouverts !",
+  couverture: () => pays('jour', u('soleil', 60, 30, 130)) + u('nuagedoudoudort', 340, 300, 260) + u('paillette', 80, 270, 260) + zz(590, 300) +
+    titre('DEBOUT !', 400, 110, 74, '#E8553E', -4),
+  fin: () => pays('coucher') + u('princesserit', 50, 250, 165) + u('pailletterit', 215, 280, 240) + u('berlingotrit', 450, 300, 160) + u('pistacherit', 620, 390, 130, { flip: true }) + coeurs(380, 240) + confettis(18) + bulle(200, 70, 'Bonne année, Chadia !', 330),
+  pages: [
+    {
+      scene: () => pays('jour', u('soleil', 60, 30, 130)) + u('pailletterit', 210, 250, 290) + confettis(14) + bulle(330, 100, 'Bonne année !', 230),
+      texte: "C’est le <b>premier matin</b> de la nouvelle année ! <b>Paillette</b> la petite licorne ouvre les yeux. Elle veut être la toute première à dire « <b>Bonne année !</b> » Mais au château rose, pas un bruit…"
+    },
+    {
+      scene: () => chambre() + lit(rose(), u('paillette', 530, 260, 220, { flip: true })) + zz(400, 240) + bulle(420, 100, 'Rose, debout !', 220),
+      texte: "<b>Princesse Rose</b> dort. Elle a encore sa couronne sur la tête ! « Rose, debout ! C’est la nouvelle année ! » Rose marmonne : « Mmm… réveille-moi… <b>l’année prochaine</b>… »"
+    },
+    {
+      scene: () => chambre() + coussin(270, 430, 270) + u('pistachedort', 300, 300, 220) + u('paillette', 20, 260, 240) + u('brioche', 190, 300, 90) + zz(500, 300) + bulle(60, 90, 'Une brioche !', 220),
+      texte: "Paillette va voir <b>Pistache</b>. Elle a une idée : « Pistache ! Une <b>brioche</b> ! » Le nez du petit chien remue, sniff, sniff… mais ses yeux restent fermés. Il croit qu’il <b>rêve</b> !"
+    },
+    {
+      scene: () => pays() + u('nuagedoudoudort', 130, 250, 440) + u('pailletteatchoum', 300, 60, 200, { rot: 22 }) + titre('BOING !', 180, 150, 66, '#FF8A1F', -8) + zz(560, 260) + titre('PFFFOU !', 620, 450, 44, '#8E5BD0', 5),
+      texte: "Et <b>Doudou le nuage</b> ? Paillette saute sur son ventre : <b>BOING</b> ! Doudou ronfle si fort, <b>PFFFOU</b>, que la petite licorne s’envole cul par-dessus tête !"
+    },
+    {
+      scene: () => pays() + u('berlingotdort', 110, 240, 260) + tas(500, 475, 1.5) + tas(660, 440, 1) + creme([[380, 340, 14], [420, 360, 20], [455, 390, 26]]) + u('paillettetriste', 560, 220, 190, { flip: true }) + titre('RRRON… FLOUTCH !', 350, 120, 54, '#3F8EDB', -3),
+      texte: "Dans la cuisine, <b>Berlingot</b> le petit dragon dort aussi. Et à chaque ronflement, <b>RRRON… FLOUTCH !</b> il sort de la <b>chantilly</b> ! Il y en a partout. Paillette en a jusqu’aux genoux."
+    },
+    {
+      scene: () => chambre() + lit(rose('princesse'), u('paillette', 470, 250, 220, { flip: true })) + titre('ATCHOUM !', 380, 130, 76, '#E8553E', -5) +
+        `<g fill="none" stroke-width="7" stroke-linecap="round"><path stroke="#FF8FB8" d="M500 340 q-70 -6 -140 -60"/><path stroke="#FFD43B" d="M505 352 q-80 4 -150 -34"/><path stroke="#8FC8FF" d="M505 364 q-70 14 -140 -8"/></g>` + u('pistachedort', 20, 440, 120),
+      texte: "Paillette chatouille le nez de Rose avec sa crinière arc-en-ciel. <b>A… A… ATCHOUM !</b> Rose ouvre les yeux, dit : « <b>À tes souhaits</b>, Rose. Merci, Rose. » Et elle se rendort !"
+    },
+    {
+      scene: () => chambre() + coussin(440, 440, 240) + u('pistachedort', 470, 320, 200) + u('paillette', 100, 250, 260) + u('casserole', 270, 390, 190) + u('cuillerebois', 330, 270, 34, { rot: 35 }) + titre('BOUM ! BOUM !', 380, 130, 70, '#E8553E', -4) + zz(660, 310),
+      texte: "Cette fois, les grands moyens ! Elle prend une casserole et une cuillère en bois. <b>BOUM ! BOUM ! BOUM !</b> Pistache se retourne sur son coussin et ronfle encore <b>plus fort</b>."
+    },
+    {
+      scene: () => pays() + u('paillettetriste', 220, 240, 300) + bulle(90, 90, 'Personne ne m’entend…', 320) + titre('Aaaah…', 610, 150, 60, '#8E5BD0', 6),
+      texte: "Paillette est toute déçue. « Personne ne veut entendre mon « Bonne année » ! » Tant de travail, ça fatigue. Sa bouche s’ouvre grand, grand, grand : <b>Aaaah…</b>"
+    },
+    {
+      scene: () => pays('jour') + u('nuagedoudoudort', 150, 285, 440) + u('paillettedort', 230, 220, 280) + zz(500, 250, 1.2) + titre('Chut…', 160, 150, 60, '#8E5BD0', -4),
+      texte: "Elle se couche sur Doudou, juste pour <b>une minute</b>. Une toute petite minute. Et… <b>RRRON</b>. Voilà Paillette endormie !"
+    },
+    {
+      scene: () => pays() + u('nuagedoudou', 170, 300, 420) + u('paillettedort', 240, 250, 280) + u('princesserit', 30, 240, 170) + u('berlingot', 620, 270, 160, { flip: true }) + u('pistache', 550, 420, 130, { flip: true }) + bulle(40, 90, 'Paillette ! Debout !', 270) + bulle(440, 100, '…l’année prochaine…', 280),
+      texte: "Pile à ce moment, tout le monde se réveille, bien reposé ! « Paillette ! <b>Bonne année !</b> Debout ! » Et la licorne, les yeux fermés, marmonne : « Mmm… réveillez-moi… <b>l’année prochaine</b>… »"
+    },
+    {
+      scene: () => pays() + u('princesserit', 40, 240, 170) + u('pailletterit', 230, 250, 280) + tas(430, 322, .42) + u('berlingotrit', 540, 280, 180, { flip: true }) + u('pistacherit', 440, 420, 130, { flip: true }) + confettis(20) + titre('BONNE ANNÉE !', 400, 110, 66, '#E8553E', -3),
+      texte: "Alors Berlingot pose un petit chapeau de chantilly sur son nez. <b>Hi hi, c’est froid !</b> Paillette se lève d’un bond, et tous crient ensemble, bien réveillés : « <b>BONNE ANNÉE !</b> »"
+    }
+  ]
+});
+</script>
+</body>
+</html>

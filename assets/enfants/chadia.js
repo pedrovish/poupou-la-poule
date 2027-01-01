@@ -19,5 +19,6 @@ ajouterPlanche('/assets/enfants/chadia.svg', {
   paillettegamelle: 220 / 240, paillettecacheoreilles: 220 / 240, pistachebonnet: 140 / 160, bonnetgeant: 250 / 240,
   paillettesans: 220 / 240, paillettesanstriste: 220 / 240, paillettesansrit: 220 / 240,
   etoilejaunedort: 1, etoilejaunerit: 1, etoilejaunebaille: 1, etoilerosedort: 1, etoileroserit: 1, etoilerosebaille: 1, etoileorangedort: 1, etoileorangerit: 1, etoileorangebaille: 1, etoileviolettedort: 1, etoilevioletterit: 1, etoileviolettebaille: 1, etoilebleuedort: 1, etoilebleuerit: 1, etoilebleuebaille: 1,
-  soulier: 0.7, soulierdort: 0.7
+  soulier: 0.7, soulierdort: 0.7,
+  pistachedort: 140 / 160, berlingotdort: 210 / 200
 });

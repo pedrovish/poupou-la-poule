@@ -1874,5 +1874,17 @@
     "objet": "lunerit",
     "planche": "/assets/enfants/yazan.svg",
     "nuit": true
+  },
+  {
+    "enfant": "chadia",
+    "numero": 63,
+    "titre": "Paillette et le réveil impossible",
+    "resume": "Premier matin de l’année : Paillette veut dire « Bonne année ! »… mais Rose dort, Pistache ronfle et Berlingot fait FLOUTCH !",
+    "date": "2027-01-01",
+    "fichier": "/histoires/63-le-reveil-impossible.html",
+    "couleur": "#E6DBFF",
+    "objet": "pailletterit",
+    "planche": "/assets/enfants/chadia.svg",
+    "neige": true
   }
 ]

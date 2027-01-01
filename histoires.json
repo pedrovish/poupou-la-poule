@@ -1921,5 +1921,16 @@
     "objet": "ballonfoot",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 25,
+    "titre": "Mila et le soleil en pyjama",
+    "resume": "Premier matin de l’année : Tilou dessine le soleil en grosses rayures… POP ! Le secret du dégradé, et une énigme de Zélie.",
+    "date": "2027-01-01",
+    "fichier": "/histoires/lina/25-le-soleil-en-pyjama.html",
+    "couleur": "#FFE7B0",
+    "objet": "aubin",
+    "planche": "/assets/enfants/lina.svg"
   }
 ]

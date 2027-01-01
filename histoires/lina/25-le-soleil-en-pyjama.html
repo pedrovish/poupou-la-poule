@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et le soleil en pyjama</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="24" fill="#FFFDF6" stroke="#8E5BD0" stroke-width="7"/>`;
+const fondCahier = () => `<rect width="800" height="560" fill="#EADCF7"/>`;
+// un dégradé vertical : stops = [[position, couleur]] de haut en bas
+const deg = (id, stops) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const AUBE = [[0, '#4B5CB8'], [.4, '#B58AD6'], [.68, '#FF9E8A'], [1, '#FFE08A']];
+// le salon de Mamie au petit matin : la grande fenêtre montre le ciel (clair = 0 nuit, 1 aube)
+const salon = (aube = false) => `<rect width="800" height="560" fill="#FFE9D2"/><g stroke="#F8D6B4" stroke-width="12">${[60, 160, 260, 360, 460, 560, 660, 760].map(x => `<path d="M${x} 0V420"/>`).join('')}</g>` +
+  `<rect y="420" width="800" height="140" fill="#C98F57"/><path d="M0 420H800 M0 490H800" stroke="#A86F3C" stroke-width="5"/>` +
+  `<defs>${deg('ciel-salon', aube ? AUBE : [[0, '#1E2A5A'], [1, '#6C78B8']])}</defs>` +
+  `<g stroke="#6B3A1E" stroke-width="6"><rect x="40" y="40" width="240" height="190" rx="12" fill="url(#ciel-salon)"/><path d="M160 40V230 M40 135H280" fill="none"/></g>` +
+  (aube ? '' : `<g fill="#FFF6C8">${[[70, 70], [250, 90], [200, 180], [90, 190], [215, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>`);
+const table = (y = 400) => `<g stroke="#6B3A1E" stroke-width="5"><rect x="140" y="${y + 20}" width="20" height="120" fill="#A86F3C"/><rect x="640" y="${y + 20}" width="20" height="120" fill="#A86F3C"/><rect x="110" y="${y}" width="580" height="28" rx="12" fill="#D99A5B"/></g>`;
+// le dessin de Tilou : des bandes séparées par du blanc
+const bandes = (x, y, w, h, cols = ['#4B5CB8', '#B58AD6', '#FF9E8A', '#FFE08A']) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#6B3A1E" stroke-width="5"/>` +
+  cols.map((c, i) => `<rect x="${x + 4}" y="${y + 6 + i * h / cols.length}" width="${w - 8}" height="${h / cols.length - 12}" fill="${c}"/>`).join('');
+const fondu = (x, y, w, h, id, stops) => `<defs>${deg(id, stops)}</defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})" stroke="#6B3A1E" stroke-width="5"/>`;
+const enigme = () => fondCahier() + [['A', 40], ['B', 230], ['C', 420], ['D', 610]].map(([l, x]) => {
+  const y = 110, w = 150, h = 390;
+  const d = l === 'A' ? bandes(x, y, w, h) :
+    l === 'B' ? fondu(x, y, w, h, 'eb', [[0, '#FFE08A'], [.32, '#FF9E8A'], [.6, '#B58AD6'], [1, '#4B5CB8']]) :
+    l === 'C' ? fondu(x, y, w, h, 'ec', [[0, '#4B5CB8'], [.38, '#B58AD6'], [.45, '#ffffff'], [.55, '#ffffff'], [.62, '#FF9E8A'], [1, '#FFE08A']]) :
+    fondu(x, y, w, h, 'ed', AUBE);
+  return d + titre(l, x + w / 2, 80, 58, '#E8453C');
+}).join('');
+// le pré au lever du jour (niveau = de la nuit à l’aube)
+const dehors = () => `<defs>${deg('ciel-pre', AUBE)}</defs><rect width="800" height="560" fill="url(#ciel-pre)"/>` +
+  `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4F1FF"/><path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E3DEF6"/>` +
+  u('arbrenu', 590, 240, 200);
+
+lancerHistoire({
+  numero: 25,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et le soleil en pyjama",
+  morale: "Un <b>dégradé</b>, c’est une couleur qui devient doucement une autre : on appuie fort, puis de plus en plus léger, et les couleurs se chevauchent là où elles se rencontrent. Pas de ligne blanche entre elles !<br><b>🎨 Défi dessin pour Lina :</b> dessine le ciel d’un lever de soleil avec trois ou quatre crayons, sans aucune frontière, puis colle dessus une silhouette noire : un arbre, une maison ou un lapin.",
+  couverture: () => dehors() + u('aubinraye', 280, 170, 240) + mila('milasurprise', 50, 260, 190) + tilou('tilououps', 590, 350, 150, { flip: true }) + titre('Le soleil', 400, 90, 64, '#FFD43B', -3) + titre('en pyjama', 400, 155, 60, '#E8453C', 2),
+  fin: () => dehors() + u('aubin', 300, 180, 220) + mila('milarit', 70, 260, 190) + tilou('tilou', 580, 345, 140, { flip: true }) + u('mamie', 180, 270, 150) + confettis(20) + titre('Belle année, Lina !', 400, 100, 58, '#E8453C'),
+  pages: [
+    {
+      scene: () => salon() + u('mamie', 310, 230, 210) + mila('mila', 560, 260, 180, { flip: true }) + tilou('tilou', 90, 330, 150) + bulle(360, 90, 'Le premier soleil !', 300),
+      texte: "Le 1er janvier, Tilou se réveille quand il fait encore nuit. Mamie Lavande est déjà debout, son bol chaud entre les pattes. « Chez nous, dit-elle, on salue le <b>premier soleil de l’année</b>. » Mila ouvre son carnet bleu, tout excitée. « Et moi, je vais le dessiner, pour te faire une carte ! » Dehors, le ciel est encore bleu foncé."
+    },
+    {
+      scene: () => salon() + table() + u('carnet', 240, 250, 320) + bandes(280, 285, 130, 120) + u('aubinraye', 305, 305, 80) + tilou('tilou', 560, 280, 180, { flip: true }) + u('crayonjaune', 420, 380, 130, { rot: -28 }) + bulle(420, 100, 'Moi d’abord !', 240),
+      texte: "Tilou, lui, n’a aucune envie d’attendre. « Je connais l’aube : c’est bleu, puis violet, puis rose, puis jaune ! » Il attrape les crayons magiques et trace quatre grosses <b>bandes</b>, bien séparées, avec du blanc entre chacune. Au milieu, il ajoute un rond, deux yeux et des rayons. « Voilà ! Un soleil tout neuf ! »"
+    },
+    {
+      scene: () => salon() + table() + u('aubinraye', 280, 170, 240) + mila('milasurprise', 50, 260, 190) + tilou('tilououps', 590, 340, 150, { flip: true }) + u('gribouillecouleurs', 400, 370, 110) + titre('POP !', 660, 150, 76, '#E8453C', 8),
+      texte: "<b>POP !</b> Le petit soleil saute de la page. Il est rayé du haut en bas, comme un vieux pyjama. « Bonjour, je m’appelle Aubin, dit-il d’une voix inquiète. C’est moi qui me lève ? » Gribouille sort la tête du carnet et éclate de rire. Aubin, lui, ne rit pas du tout : « On dirait un <b>bonbon rayé</b>, pas un matin ! »"
+    },
+    {
+      scene: () => dehors() + u('aubinraye', 390, 150, 200) + mila('mila', 80, 260, 190) + u('zelie', 220, 360, 130) + bulle(380, 80, 'Regarde le vrai ciel…', 300),
+      texte: "Zélie, qui a dormi chez Mamie, arrive avec sa loupe. Tous sortent dans la neige. « Observons avant de corriger », dit-elle très sérieusement. Mila lève le nez : là-haut, le ciel est bleu ; plus bas, il devient mauve, puis rose, puis doré. « Je ne vois <b>aucune ligne</b> entre les couleurs, murmure-t-elle. Où finit le rose ? Où commence le jaune ? »"
+    },
+    {
+      scene: () => cadre(20, 20, 760, 520) + titre('Le secret du dégradé', 400, 85, 46) +
+        fondu(90, 150, 620, 90, 'press', [[0, '#3F8EDB'], [1, '#3F8EDB']]) +
+        `<defs><linearGradient id="force" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3F8EDB"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><rect x="90" y="150" width="620" height="90" fill="url(#force)" stroke="#6B3A1E" stroke-width="5"/>` +
+        petit('j’appuie fort', 170, 280, 26) + petit('un peu moins', 400, 280, 26) + petit('tout léger', 620, 280, 26) +
+        `<defs><linearGradient id="deux" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE08A"/><stop offset=".35" stop-color="#FFE08A"/><stop offset=".65" stop-color="#FF7F9E"/><stop offset="1" stop-color="#FF7F9E"/></linearGradient></defs><rect x="90" y="340" width="620" height="90" fill="url(#deux)" stroke="#6B3A1E" stroke-width="5"/>` +
+        petit('jaune', 170, 475, 26) + petit('les deux se mélangent', 400, 475, 26, '#E8453C') + petit('rose', 620, 475, 26),
+      texte: "Mamie pose une feuille ordinaire sur ses genoux. « Avec un seul crayon, appuie <b>fort</b>, puis de moins en moins, jusqu’à effleurer le papier. Fais de tout petits ronds, sans te presser. » Mila essaie : le bleu s’éteint tout doucement. « Et avec deux couleurs, ajoute Mamie, elles doivent se <b>chevaucher</b>. Au milieu, elles font connaissance. »"
+    },
+    {
+      scene: () => enigme(),
+      texte: "Zélie dessine quatre bandes sur son cahier. « Énigme ! Une seule ressemble au ciel d’un <b>lever de soleil</b>. <b>Laquelle ?</b> » Cherche d’abord les lignes blanches. Puis regarde bien : quelle couleur doit se trouver en bas, près de l’horizon ? Choisis A, B, C ou D avant de tourner la page."
+    },
+    {
+      scene: () => cadre(20, 20, 760, 520) + titre('La bonne réponse : D !', 400, 80, 46, '#3E9B48') + fondu(90, 130, 250, 370, 'rep', AUBE) + u('zelie', 570, 300, 160, { flip: true }) +
+        petit('bleu foncé, tout en haut', 500, 160, 26) + petit('mauve, puis rose', 500, 230, 26) + petit('doré, près de la terre', 500, 300, 26, '#E8453C'),
+      texte: "C’est le <b>D</b> ! En A, le blanc découpe le ciel en tranches. En B, le fondu est très doux, mais le ciel est <b>à l’envers</b> : la lumière est tout en haut. En C, un trou blanc coupe le mauve du rose. En D, les couleurs glissent l’une dans l’autre, et le plus clair est en bas, là où le soleil va sortir. Avais-tu repéré le piège du B ?"
+    },
+    {
+      scene: () => dehors() + u('aubinraye', 360, 200, 220) + mila('miladessine', 60, 260, 200) + u('crayonjaune', 250, 380, 80, { rot: -30 }) + etincelles([[380, 220, 1.3], [590, 260, 1.4], [520, 150, 1]]) + bulle(60, 80, 'Tu veux bien ?', 230) + bulle(470, 70, 'Oh oui !', 170),
+      texte: "Mila s’accroupit devant Aubin. « Je peux fondre tes rayures ensemble ? Tes yeux et tes petits pieds resteront les tiens. » Aubin hoche la tête si fort que ses rayons tremblent. Alors elle passe le crayon en petits ronds, du clair au centre vers l’orange sur le bord. Elle ne se presse pas. Les bandes disparaissent l’une après l’autre."
+    },
+    {
+      scene: () => dehors() + u('aubin', 260, 110, 300) + mila('milarit', 40, 260, 190) + tilou('tilou', 600, 340, 150, { flip: true }) + coeurs(580, 230),
+      texte: "Quel changement ! Aubin est maintenant tout <b>rond et lumineux</b> : on dirait qu’il est chaud comme un petit pain. « Je me sens comme un vrai matin ! » s’écrie-t-il en riant. Au même instant, derrière le pré, le grand soleil pointe son nez. Mamie ferme les yeux et sourit : « Bonjour, nouvelle année. »"
+    },
+    {
+      scene: () => salon(true) + table() + u('carnet', 240, 270, 320) + fondu(285, 300, 100, 70, 'carte', AUBE) + tilou('tilou', 620, 280, 180, { flip: true }) + mila('mila', 40, 260, 170) + bulle(380, 90, 'Fort… moins fort…', 300),
+      texte: "Tilou a beaucoup regardé. Sans qu’on le lui demande, il prend une feuille et recommence son ciel. « Fort… moins fort… tout doux », chuchote-t-il, la langue au coin des lèvres. Il reste une petite trace blanche à gauche, et il la comble tout seul. « Cette carte-là, c’est pour Mamie », annonce-t-il fièrement."
+    },
+    {
+      scene: () => salon(true) + u('mamie', 300, 220, 210) + mila('mila', 70, 260, 180) + tilou('tilou', 590, 330, 150, { flip: true }) + u('aubin', 500, 110, 130) + coeurs(340, 180),
+      texte: "Mamie tient la carte contre la vitre : le ciel de Tilou et le vrai ciel se ressemblent presque. « Le plus beau premier soleil de ma vie, dit-elle, et j’en ai vu beaucoup. » Aubin se perche sur le haut de la fenêtre pour jouer les veilleuses du matin. Le soir, il dormira dans le carnet bleu, juste à côté de Croissant : l’un se couche quand l’autre se lève."
+    }
+  ]
+});
+</script>
+</body>
+</html>

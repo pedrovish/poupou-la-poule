@@ -43,5 +43,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   pommedepin: 1.4, pignon: 200 / 160, pignonrit: 200 / 160,
   virgule: 180 / 200, virguletriste: 180 / 200, virgulerouge: 180 / 200,
   // n°24 : Patapon le tambour de minuit (juste, qui rit, et sa première version de travers)
-  patapon: 1, pataponrit: 1, patapontravers: 1.1
+  patapon: 1, pataponrit: 1, patapontravers: 1.1,
+  // n°25 : Aubin le petit soleil du matin (en rayures / en dégradé)
+  aubin: 1, aubinraye: 1
 });

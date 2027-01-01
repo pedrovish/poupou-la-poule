@@ -1909,5 +1909,17 @@
     "objet": "requinou",
     "planche": "/assets/enfants/axel.svg",
     "mer": true
+  },
+  {
+    "enfant": "neil",
+    "numero": 25,
+    "titre": "Pablo et le premier but de l’année",
+    "resume": "Pablo, Pim et Pom veulent tous le premier but de l’année… BOUM ! Et c’est Boubou qui marque. Que faire ?",
+    "date": "2027-01-01",
+    "fichier": "/histoires/neil/25-le-premier-but-de-l-annee.html",
+    "couleur": "#CDEBFF",
+    "objet": "ballonfoot",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

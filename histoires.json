@@ -1897,5 +1897,17 @@
     "couleur": "#FFF0B8",
     "objet": "mimirit",
     "planche": "/assets/enfants/bahia.svg"
+  },
+  {
+    "enfant": "axel",
+    "numero": 25,
+    "titre": "Fin howa, le foulard rouge ?",
+    "resume": "Loulou a perdu son foulard hmer… PIN-PON ? Lla ! Le crabe ? Lla ! Chouf, qui a un drôle de chapeau ?",
+    "date": "2027-01-01",
+    "fichier": "/histoires/axel/25-fin-howa-le-foulard.html",
+    "couleur": "#BFE6FF",
+    "objet": "requinou",
+    "planche": "/assets/enfants/axel.svg",
+    "mer": true
   }
 ]

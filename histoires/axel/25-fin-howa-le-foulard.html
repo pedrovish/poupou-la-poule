@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fin howa, le foulard rouge ?</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// la mer vue du bord : le ciel, la grande mer bleue (soir = coucher de soleil)
+const plage = (derriere = '', soir = false) => {
+  const c = soir ? ['#FFB88A', '#FFE3B8', '#6FA8D8', '#3F6FB0'] : ['#8FD3FF', '#E4F6FF', '#5CC3EE', '#2F8FCF'];
+  return `<defs><linearGradient id="cielp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>` +
+    `<linearGradient id="merp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient></defs>` +
+    `<rect width="800" height="300" fill="url(#cielp)"/>${derriere}<rect y="250" width="800" height="310" fill="url(#merp)"/><path d="M0 250 H800" stroke="#fff" stroke-width="3" opacity=".6"/>`;
+};
+// une vague devant le bateau (il flotte), puis le sable
+const vague = (y, c = '#4DB4E4') => {
+  let d = `M0 ${y}`; for (let i = 0; i < 10; i++) d += ` q20 -16 40 0 t40 0`;
+  return `<path d="${d} V560 H0Z" fill="${c}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+};
+const sable = () => `<path d="M0 452 C160 426 360 446 520 428 C640 416 740 424 820 414 L820 580 L-20 580 L-20 454Z" fill="#F4D99B" stroke="#fff" stroke-width="7"/>` +
+  `<g fill="#E3C27F"><circle cx="60" cy="530" r="5"/><circle cx="300" cy="540" r="4"/><circle cx="470" cy="520" r="5"/><circle cx="730" cy="535" r="4"/></g>`;
+// le petit bateau de Loulou, avec Baba Loup et Loulou assis dedans (gilets de sauvetage).
+// o.mou = voile toute molle (plus de vent) ; baba / loulou = variantes (babalouprit, louloutriste…)
+const enBateau = (x, y, w, o = {}) => {
+  const k = w / 340, baba = o.baba || 'babaloup', loulou = o.loulou || 'loulou';
+  return u(o.mou ? 'bateaumou' : 'bateau', x, y, w) +
+    u(baba, x - 2 * k, y + 56 * k, 150 * k) + u('gilet', x - 2 * k, y + 56 * k, 150 * k) +
+    u(loulou, x + 100 * k, y + 86 * k, 112 * k) + u('gilet', x + 100 * k, y + 86 * k, 112 * k) +
+    u('coque', x, y, w);
+};
+// des traits de vitesse derrière
+const vitesse = (x, y) => `<g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".95"><path d="M${x} ${y} h-40 M${x - 10} ${y + 26} h-50 M${x} ${y + 52} h-36"/></g>`;
+// des éclaboussures (PLOUF !)
+const plouf = (x, y, k = 1) => `<g fill="#E8F9FF" stroke="#fff" stroke-width="3" stroke-linejoin="round">` +
+  `<path d="M${x - 50 * k} ${y} q${-10 * k} ${-40 * k} ${4 * k} ${-58 * k} q${6 * k} ${30 * k} ${16 * k} ${46 * k}Z"/>` +
+  `<path d="M${x - 12 * k} ${y} q${-4 * k} ${-56 * k} ${12 * k} ${-76 * k} q${10 * k} ${36 * k} ${8 * k} ${70 * k}Z"/>` +
+  `<path d="M${x + 30 * k} ${y} q${10 * k} ${-38 * k} ${30 * k} ${-50 * k} q${-2 * k} ${30 * k} ${-10 * k} ${48 * k}Z"/></g>` +
+  `<g fill="#E8F9FF"><circle cx="${x - 70 * k}" cy="${y - 70 * k}" r="${7 * k}"/><circle cx="${x + 68 * k}" cy="${y - 74 * k}" r="${6 * k}"/><circle cx="${x + 2 * k}" cy="${y - 100 * k}" r="${6 * k}"/></g>`;
+// un petit souffle qui sort de la bouche
+const souffle = (x, y) => `<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".95"><path d="M${x} ${y} q14 -6 26 0 M${x + 4} ${y + 14} q12 -4 20 0"/></g>`;
+
+const loup = (id, x, g, w, o = {}) => u(id, x, g - .96 * w, w, o);
+const auto = (x, g, w, o = {}) => u('voiture', x, g - .93 * w * 150 / 240, w, o);
+const jour = () => plage(u('soleil', 40, 30, 100)) + vague(360) + sable();
+const pimpon = (x, g, w, o = {}) => u('pompier', x, g - .95 * w * 200 / 300, w, o);
+// Requinou dans l’eau avec le foulard sur la tête, comme un chapeau (x, y = coin du requin)
+const chapeauRequin = (x, y, w, id = 'requinou') => u(id, x, y, w, { flip: true }) + u('foulard', x + w * .2, y + w * .02, w * .36, { rot: -10 });
+const coquille = (x, y, w, id = 'requinourit') => u(id, x, y, w, { flip: true }) + u('coquillage', x + w * .26, y + w * .02, w * .24, { rot: -10 });
+
+lancerHistoire({
+  numero: 25,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Fin howa, le foulard rouge ?",
+  mer: true,
+  morale: "On a perdu quelque chose ? On cherche, on regarde bien… <b>Chouf</b>, Axel&nbsp;!",
+  couverture: () => plage(u('soleil', 40, 30, 100)) + chapeauRequin(450, 215, 300, 'requinourit') + vague(370) + sable() + loup('loulounutriste', 90, 525, 300) + titre('Fin howa ?', 440, 120, 76, '#E8553E', -4),
+  fin: () => plage(u('soleil', 300, 200, 190), true) + coquille(520, 250, 240) + vague(390, '#3F6FB0') + sable() + loup('babalouprit', 60, 525, 270) + loup('loulourit', 290, 525, 220) + coeurs(420, 260) + bulle(220, 90, 'Bslama, Requinou !', 310),
+  pages: [
+    {
+      scene: () => jour() + loup('loulounutriste', 230, 525, 340) + titre('Brrr…', 650, 180, 80, '#3F8EDB', 6),
+      texte: "Oh non&nbsp;! Loulou a perdu son foulard <b>hmer</b>, son foulard rouge. «&nbsp;<b>Ana hzin</b>…&nbsp;»"
+    },
+    {
+      scene: () => jour() + pimpon(360, 520, 400) + loup('loulounu', 40, 525, 260) + titre('PIN-PON !', 520, 150, 76, '#E8483F', -5),
+      texte: "Là&nbsp;! Du rouge&nbsp;! <b>Lla</b>, c’est Pimpon. <b>PIN-PON&nbsp;!</b>"
+    },
+    {
+      scene: () => jour() + u('crabe', 430, 340, 260) + loup('loulounu', 60, 525, 270) + titre('Guili !', 570, 280, 76, '#E8483F', 5),
+      texte: "Là&nbsp;! Du rouge&nbsp;! <b>Lla</b>, c’est le crabe. Guili guili&nbsp;!"
+    },
+    {
+      scene: () => jour() + auto(370, 520, 390) + loup('loulounutriste', 60, 525, 270) + titre('BIP BIP !', 560, 220, 76, '#E8483F', -4),
+      texte: "Là&nbsp;! Du rouge&nbsp;! <b>Lla</b>, c’est la tomobil. <b>Fin howa&nbsp;?</b> Où il est&nbsp;?"
+    },
+    {
+      scene: () => plage(u('soleil', 40, 30, 100)) + chapeauRequin(380, 190, 360, 'requinourit') + vague(380) + sable() + loup('loulounu', 60, 525, 250) + bulle(150, 130, 'Chouf !', 150),
+      texte: "«&nbsp;<b>Chouf&nbsp;!</b>&nbsp;» Requinou a un chapeau rouge… C’est le foulard&nbsp;!"
+    },
+    {
+      scene: () => jour() + u('requinourit', 450, 240, 300, { flip: true }) + vague(390) + sable() + loup('loulourit', 120, 525, 320) + coeurs(420, 250) + titre('Hna !', 250, 150, 100, '#E8483F', -6),
+      texte: "«&nbsp;<b>Hna&nbsp;!</b> Le voilà&nbsp;!&nbsp;» Requinou rend le foulard. <b>Choukran bzaf&nbsp;!</b>"
+    },
+    {
+      scene: () => jour() + coquille(400, 215, 340) + vague(390) + sable() + loup('loulourit', 80, 525, 270) + bulle(300, 100, 'Zwin, ton chapeau !', 310),
+      texte: "Et Requinou&nbsp;? Loulou lui donne un coquillage. Un chapeau tout neuf, <b>zwin</b>&nbsp;!"
+    }
+  ]
+});
+</script>
+</body>
+</html>

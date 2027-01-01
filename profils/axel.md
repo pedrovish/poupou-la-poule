@@ -59,6 +59,7 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Tsenna** — attends (n°23 : « Tsenna, attends un peu ! » dit Tata)
 - **Sana saïda !** — bonne année ! (n°24)
 - **Wahed, jouj, tlata** — un, deux, trois (n°24 : on compte avant le grand jet d’eau)
+- **Hmer** — rouge (n°25 : « son foulard hmer, son foulard rouge »)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -126,3 +127,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 22. La grande course — Loulou est hzin : sa tomobil est sghira ; Pimpon et Boubou partent dghya, lui roule chwiya, chwiya ; il s’arrête pour un petit crabe tout seul (« Tlaâ ! ») puis roule avec Tata la tortue (« Zid ! ») ; ils arrivent derniers et tout le monde crie « Mezyan, Loulou ! », médaille du gentil. Fonctions `route()`, `course()`, `arrivee()`, `medaille()`.
 23. Fin howa, Baba ? — Baba Loup prend Tchoutchou pour aller au travail, Loulou attend (hzin) ; Tata : « Tsenna ! » ; avec sa tomobil, Loulou dessine un grand cœur dans la neige ; TCHOU TCHOU, Baba revient : « Salam, hbibi ! », « Zwin ! ». (Pas de nouveau dessin ; fonctions `rails()`, `tchou()`, `coeurNeige()`.)
 24. Sana saïda, Loulou ! — le soir de la fête, pas de feu d’artifice (« Ana hzin… ») ; Requinou saute (PLOUF, trop sghir), Didi saute (HOP ! « Zid ! ») ; « Chouf ! » Baleinette : wahed, jouj, tlata, PSCHHHH, un grand jet d’eau plein d’étoiles, « Sana saïda ! ». (Pas de nouveau dessin ; fonctions `merNuit()`, `fusee()`, `sableBas()`.)
+25. Fin howa, le foulard rouge ? — à la plage, Loulou a perdu son foulard hmer (hzin, brrr) ; du rouge ? Pimpon (« Lla ! »), le crabe, la tomobil… « Chouf ! » : Requinou le porte en chapeau ; il le rend (« Choukran bzaf »), et Loulou lui offre un coquillage pour chapeau. Nouveaux dessins : `loulounu`, `loulounutriste` (Loulou sans foulard), `foulard` ; fonctions `chapeauRequin()`, `coquille()`.

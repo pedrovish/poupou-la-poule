@@ -2001,5 +2001,16 @@
     "couleur": "#FBE4D8",
     "objet": "bouclette",
     "planche": "/assets/enfants/lina.svg"
+  },
+  {
+    "enfant": "yazan",
+    "numero": 26,
+    "titre": "Coucou, miroir !",
+    "resume": "Oh ! Un ourson dans le miroir ! Coucou ! Caché ! Un bisou, smack !… Mais qui est-ce ?",
+    "date": "2027-01-02",
+    "fichier": "/histoires/yazan/26-coucou-miroir.html",
+    "couleur": "#FFE8C4",
+    "objet": "doudoulapin",
+    "planche": "/assets/enfants/yazan.svg"
   }
 ]

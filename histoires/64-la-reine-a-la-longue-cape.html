@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poupou et la cape qui n’en finit pas</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script>
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const cuisine = () =>
+  `<rect width="800" height="560" fill="#FFF0CF"/>` +
+  `<g stroke="#F7DDA8" stroke-width="10">${[60, 160, 260, 360, 460, 560, 660, 760].map(x => `<path d="M${x} 0V400"/>`).join('')}</g>` +
+  `<rect y="400" width="800" height="160" fill="#C98F57"/><path d="M0 400H800 M0 480H800" stroke="#A86F3C" stroke-width="5"/>`;
+const cour = () => decor('jour') + u('grange', 15, 165, 180);
+// la galette des rois, centrée en (x, y)
+const galette = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" stroke="#8A4B1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">` +
+  `<ellipse cy="10" rx="84" ry="30" fill="#C9813A"/><ellipse rx="84" ry="30" fill="#F2B45A"/>` +
+  `<path d="M-60 -4 L-20 18 M-36 -16 L26 20 M-6 -22 L52 12 M60 -4 L20 18 M36 -16 L-26 20 M6 -22 L-52 12" fill="none" stroke-width="3"/></g>`;
+// une couronne en papier doré, posée (bas au centre) en (x, y)
+const couronne = (x, y, w = 60, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${w / 60})" stroke="#A9741A" stroke-width="4" stroke-linejoin="round">` +
+  `<path d="M-30 0 L-32 -34 L-15 -18 L0 -42 L15 -18 L32 -34 L30 0Z" fill="#FFD43B"/><circle cx="-14" cy="-8" r="5" fill="#FF5C7A" stroke="none"/><circle cx="2" cy="-9" r="5" fill="#3F8EDB" stroke="none"/><circle cx="18" cy="-8" r="5" fill="#4CAF50" stroke="none"/></g>`;
+// la cape : part du cou (x, y) et traîne vers la gauche jusqu’à (bx, by). « pans » change les couleurs
+const cape = (x, y, bx, by, pans = 1) => {
+  const L = x - bx, cols = ['#E8453C', '#8E5BD0', '#3F8EDB'];
+  const haut = t => [x - L * t, y + (by - 62 - y) * Math.min(1, t * 1.6) - (t > .6 ? Math.sin(t * 14) * 8 : 0)];
+  const bas = t => [x - L * t, y + 40 + (by - y - 40) * Math.min(1, t * 2.2) + Math.sin(t * 17) * 7];
+  let s = '';
+  for (let p = 0; p < pans; p++) {
+    const ts = [...Array(9)].map((_, i) => p / pans + i / 8 / pans);
+    s += `<path d="M${ts.map(t => haut(t).join(' ')).join(' L')} L${ts.slice().reverse().map(t => bas(t).join(' ')).join(' L')}Z" fill="${cols[p % 3]}" stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round"/>`;
+    [.3, .7].forEach((f, i) => { const t = (p + f) / pans; const a = haut(t), b = bas(t); s += `<circle cx="${a[0]}" cy="${(a[1] + b[1]) / 2 + (i ? 12 : -8)}" r="9" fill="#fff"/>`; });
+  }
+  return s;
+};
+const reine = (x, y, w, id = 'poupou') => u(id, x, y, w) + couronne(x + w * .7, y + w * .17, w * .28, 8);
+const passoireT = (x, y, w) => u('passoire', x + w * .5, y + w * .11, w * .47, { rot: 14 });
+
+lancerHistoire({
+  numero: 64,
+  titre: "Poupou et la cape qui n’en finit pas",
+  morale: "Pas besoin de commander tout le monde pour être une reine. Une vraie reine partage, et elle aide ses amis !",
+  couverture: () => cour() + cape(452, 400, 60, 515, 3) + reine(270, 270, 270) + u('coincoin', 130, 405, 100) + u('mandarine', 70, 470, 46) + u('chaussette', 250, 455, 38, { rot: 60 }) + titre('VIVE LA REINE !', 400, 100, 60, '#E8553E', -3),
+  pages: [
+    {
+      scene: () => cuisine() + u('table', 250, 330, 320) + galette(405, 325, 1.2) + u('hamid', 590, 190, 170, { flip: true }) + u('poupou', 60, 320, 200) + bulle(450, 80, 'Qui sera le roi ?', 240),
+      texte: "C’est bientôt la <b>fête des rois</b> ! Papi Hamid sort une belle <b>galette</b> dorée. « Dedans, il y a une petite fève. Celui qui la trouve sera le roi ou la reine ! » Poupou ne veut pas attendre."
+    },
+    {
+      scene: () => cuisine() + u('poupou', 240, 250, 270) + passoireT(240, 250, 270) + u('seau', 560, 410, 110, { rot: 18 }) + titre('BONG !', 640, 340, 60, '#E8553E', 8) + bulle(110, 110, 'Je suis la reine !', 250),
+      texte: "« La reine, c’est <b>moi</b> ! » Elle met la <b>passoire</b> sur sa tête. Quelle belle couronne ! Mais la couronne lui tombe sur les yeux… <b>BONG !</b> dans le seau."
+    },
+    {
+      scene: () => cuisine() + u('table', 40, 340, 260) + cape(418, 390, 170, 505, 1) + reine(250, 270, 240) + u('mandarine', 90, 440, 55) + u('mandarine', 170, 480, 55) + u('mandarine', 590, 465, 55) + u('mandarine', 680, 430, 48) + titre('ZIIIP !', 180, 240, 60, '#FF9F1C', -8),
+      texte: "Une reine a aussi une <b>cape</b>. Poupou tire la <b>nappe</b> et l’attache autour de son cou. <b>ZIIIP !</b> Les mandarines roulent partout. « C’est très joli ! Mais c’est trop court. »"
+    },
+    {
+      scene: () => cuisine() + cape(508, 390, 70, 505, 2) + reine(340, 270, 240) + u('coincoin', 90, 355, 130) + titre('YOUPIII !', 170, 250, 60, '#3F8EDB', -8) + u('chaussette', 270, 462, 38, { rot: 55 }),
+      texte: "Alors elle ajoute la <b>couette</b>. La cape fait toute la cuisine ! Coin-Coin grimpe dessus et glisse comme sur un toboggan. « <b>Youpiii !</b> Encore, Majesté ! »"
+    },
+    {
+      scene: () => cour() + cape(608, 390, 60, 520, 3) + reine(440, 270, 240) + u('caramel', 190, 330, 200) + couronne(325, 345, 50, 10) + u('coincoin', 80, 420, 95) + bulle(190, 190, 'Mon carrosse !', 220),
+      texte: "Et encore un <b>drap</b> ! La cape sort de la maison. Caramel s’installe au bout. « Quel beau <b>carrosse</b> ! Moi, je suis le prince des tartines ! »"
+    },
+    {
+      scene: () => cour() + cape(450, 400, 30, 520, 3) + u('marguerite', 500, 245, 250) + reine(280, 285, 220) + u('caramel', 70, 365, 170) + bulle(300, 120, 'Au galop, Marguerite !', 320),
+      texte: "La reine Poupou donne des <b>ordres</b>. « Marguerite, tu es mon cheval ! Au <b>galop</b> ! » Marguerite répond « <b>Meuh</b> » et elle part au galop. Très, très vite."
+    },
+    {
+      scene: () => cour() + cape(678, 380, 20, 520, 3) + reine(520, 270, 220) + u('seau', 420, 430, 85, { rot: -30 }) + u('salade', 300, 420, 120) + u('chaussette', 220, 430, 44, { rot: 50 }) + u('calecon', 120, 440, 100, { rot: -15 }) + u('chapeau', 400, 390, 100) + u('mandarine', 40, 470, 50) + u('balai', 190, 375, 44, { rot: 72 }) + titre('SCRATCH ! SCROTCH !', 330, 130, 52, '#8E5BD0', -4),
+      texte: "La cape ramasse <b>tout</b> sur son passage : le seau, la salade, les chaussettes, le balai, un caleçon… et même le <b>chapeau</b> de Papi Hamid !"
+    },
+    {
+      scene: () => cour() + cape(668, 390, 130, 520, 3) + u('fauteuil', 110, 300, 220) + u('hamidsurpris', 158, 272, 124) + reine(510, 280, 220) + titre('HÉ ! HOOOO !', 260, 130, 62, '#E8553E', -6),
+      texte: "Papi Hamid faisait une petite pause dans son <b>fauteuil</b>. La cape passe dessous… et hop ! Voilà Papi qui part en voyage. « <b>Hé ! Hoooo !</b> Où va mon fauteuil ? »"
+    },
+    {
+      scene: () => cour() + u('arbre', 450, 130, 260) + cape(430, 420, 40, 520, 3) + u('margueritesurprise', 500, 290, 220) + u('caramelsurpris', 290, 390, 160) + u('coincoin', 180, 420, 100) + u('poupououps', 340, 300, 170) + u('passoire', 100, 450, 90, { rot: 160 }) + u('mandarine', 40, 440, 50) + u('chapeau', 590, 275, 90, { rot: 20 }) + titre('PATATRAS !', 260, 150, 78, '#E8553E', -5),
+      texte: "La cape s’accroche au gros arbre. Tout le monde s’arrête d’un coup. <b>PATATRAS !</b> La vache, le cochon, le canard et la reine font un grand <b>tas</b>."
+    },
+    {
+      scene: () => cour() + u('hamid', 520, 190, 180, { flip: true }) + u('chapeau', 558, 180, 110) + u('poupououps', 190, 310, 220) + u('nappe', 60, 470, 150) + bulle(120, 160, 'Pardon, Papi…', 240),
+      texte: "Poupou baisse la tête. « <b>Pardon</b> ! J’ai commandé tout le monde et j’ai tout mélangé. » Puis elle plie la nappe, la couette et le drap, et elle rend le <b>chapeau</b>."
+    },
+    {
+      scene: () => cuisine() + u('table', 240, 340, 320) + galette(455, 335, 1) + u('coincoin', 270, 228, 125) + couronne(350, 245, 62, 8) + u('poupou', 40, 340, 200) + couronne(180, 374, 44, 8) + u('caramel', 520, 400, 150, { flip: true }) + couronne(560, 418, 42, -8) + u('hamid', 630, 195, 150, { flip: true }) + couronne(705, 213, 55) + titre('VIVE LE ROI !', 360, 110, 62, '#E8553E', -3),
+      texte: "On croque la galette, <b>tout doucement</b>. Qui trouve la fève ? <b>Coin-Coin</b> ! Papi fait une couronne en papier pour chacun. Et la reine Poupou sert le roi."
+    }
+  ],
+  fin: () => cuisine() + u('coeur', 120, 100, 80, { rot: -12 }) + u('coeur', 610, 90, 70, { rot: 12 }) + u('poupou', 260, 240, 280) + couronne(455, 288, 80, 8) + galette(400, 510, 1)
+});
+</script>
+</body>
+</html>

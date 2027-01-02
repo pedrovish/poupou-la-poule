@@ -1945,5 +1945,15 @@
     "objet": "rougegorgechante",
     "planche": "/assets/enfants/yazan.svg",
     "planche_objet": "/assets/personnages.svg"
+  },
+  {
+    "enfant": "chadia",
+    "numero": 64,
+    "titre": "Poupou et la cape qui n’en finit pas",
+    "resume": "VIVE LA REINE ! Poupou se fait une couronne en passoire et une cape si longue qu’elle embarque Caramel, un caleçon… et le fauteuil de Papi Hamid avec Papi dedans !",
+    "date": "2027-01-02",
+    "fichier": "/histoires/64-la-reine-a-la-longue-cape.html",
+    "couleur": "#FFEBB0",
+    "objet": "passoire"
   }
 ]

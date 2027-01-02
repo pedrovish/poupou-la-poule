@@ -1990,5 +1990,16 @@
     "objet": "ballonfoot",
     "planche": "/assets/enfants/neil.svg",
     "neige": true
+  },
+  {
+    "enfant": "lina",
+    "numero": 26,
+    "titre": "Mila et le mouton qui glissait",
+    "resume": "Tilou dessine un mouton pour donner de la laine à Mamie… mais la bête sort toute lisse et grelotte ! Comment dessiner le doux et le bouclé ?",
+    "date": "2027-01-02",
+    "fichier": "/histoires/lina/26-le-mouton-qui-glissait.html",
+    "couleur": "#FBE4D8",
+    "objet": "bouclette",
+    "planche": "/assets/enfants/lina.svg"
   }
 ]

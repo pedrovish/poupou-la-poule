@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila et le mouton qui glissait</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* histoire pour 9 ans : plus de texte, un peu plus petit et aligné à gauche */
+  .texte p { font-size: .8em; line-height: 1.55; text-align: left; }
+  .texte p.morale { text-align: center; font-size: .85em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/lina.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#8E5BD0', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const petit = (txt, x, y, taille = 20, couleur = '#6B3A1E') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${taille}" fill="${couleur}">${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const quoi = (x, y, k = 1) => titre('?', x, y, 44 * k, '#3F8EDB', -10) + titre('?', x + 30 * k, y - 22 * k, 34 * k, '#E8553E', 12);
+// des étincelles magiques : [x, y, taille]
+const etincelles = pts => pts.map(([x, y, k], i) =>
+  `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5Z" fill="${['#FFD43B', '#FF9FC0', '#9FD8FF', '#C9A6F2'][i % 4]}" stroke="#E39A1C" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+// Mila et Tilou en tenue d'hiver, dehors
+const mila = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('milaecharpe', x, y, w, o);
+const tilou = (id, x, y, w, o = {}) => u(id, x, y, w, o) + u('tiloucharpe', x, y, w, o);
+const cadre = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="24" fill="#FFFDF6" stroke="#8E5BD0" stroke-width="7"/>`;
+const fondCahier = () => `<rect width="800" height="560" fill="#EADCF7"/>`;
+// le salon de Mamie, avec la neige à la fenêtre
+const salon = () => `<rect width="800" height="560" fill="#FFE9D2"/><g stroke="#F8D6B4" stroke-width="12">${[60, 160, 260, 360, 460, 560, 660, 760].map(x => `<path d="M${x} 0V420"/>`).join('')}</g>` +
+  `<rect y="420" width="800" height="140" fill="#C98F57"/><path d="M0 420H800 M0 490H800" stroke="#A86F3C" stroke-width="5"/>` +
+  `<g stroke="#6B3A1E" stroke-width="6"><rect x="40" y="40" width="220" height="180" rx="12" fill="#BFE0F8"/><path d="M150 40V220 M40 130H260" fill="none"/></g>` +
+  `<g fill="#fff">${[[70, 70], [230, 90], [190, 180], [90, 190], [120, 60], [210, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>`;
+const table = (y = 400) => `<g stroke="#6B3A1E" stroke-width="5"><rect x="140" y="${y + 20}" width="20" height="120" fill="#A86F3C"/><rect x="640" y="${y + 20}" width="20" height="120" fill="#A86F3C"/><rect x="110" y="${y}" width="580" height="28" rx="12" fill="#D99A5B"/></g>`;
+// le dessin de Tilou : une patate, quatre traits, un rond
+const croquis = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="#6B3A1E" stroke-width="4" stroke-linecap="round"><ellipse cx="0" cy="0" rx="45" ry="28"/><circle cx="52" cy="-16" r="18"/><path d="M-28 24 v28 M-10 28 v28 M14 28 v28 M30 22 v28"/></g>`;
+// les matières, dans un carré de coin (x, y) et de côté c
+const matiere = (type, x, y, c = 150) => {
+  const n = c / 150;
+  let s = '';
+  if (type === 'fourrure') for (let r = 0; r < 6; r++) for (let i = 0; i < 7; i++) s += `<path d="M${14 + i * 20 + (r % 2) * 8} ${14 + r * 23} l-7 15" />`;
+  if (type === 'ecailles') for (let r = 0; r < 6; r++) for (let i = 0; i < 5; i++) s += `<path d="M${8 + i * 30 - (r % 2) * 12} ${12 + r * 24} a15 17 0 0 0 30 0"/>`;
+  if (type === 'laine') for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) s += `<path d="M${14 + i * 35 + (r % 2) * 10} ${24 + r * 35} a11 11 0 1 1 14 10 a6 6 0 1 1 -3 -11"/>`;
+  if (type === 'bois') s = [16, 38, 112, 134].map(px => `<path d="M${px} 6 q10 36 0 70 t0 68"/>`).join('') + `<ellipse cx="75" cy="75" rx="24" ry="42"/><ellipse cx="75" cy="75" rx="11" ry="22"/><path d="M75 6 v20 M75 124 v20"/>`;
+  const fond = { fourrure: '#F6E1C4', ecailles: '#CDEBF6', laine: '#FFFBF2', bois: '#E9BE8C' }[type];
+  return `<g transform="translate(${x} ${y}) scale(${n})"><rect width="150" height="150" rx="14" fill="${fond}" stroke="#6B3A1E" stroke-width="5"/><g fill="none" stroke="#7A4A2A" stroke-width="4" stroke-linecap="round">${s}</g></g>`;
+};
+const enigme = (bonne) => fondCahier() + [['A', 'fourrure', 40], ['B', 'ecailles', 230], ['C', 'laine', 420], ['D', 'bois', 610]].map(([l, m, x]) =>
+  (bonne === l ? `<rect x="${x - 14}" y="186" width="178" height="178" rx="22" fill="none" stroke="#3E9B48" stroke-width="10"/>` : '') + matiere(m, x, 200) + titre(l, x + 75, 160, 58, '#E8453C')).join('');
+const dehors = () => decor('jour') + `<path d="M0 380 C150 330 300 362 420 342 C560 316 680 350 800 330 L800 560 L0 560Z" fill="#F4FAFF"/><path d="M0 432 C200 402 400 442 800 412 L800 560 L0 560Z" fill="#E6F1FA"/>` + u('arbrenu', 590, 240, 200);
+const mouton = (id, x, y, w, o = {}) => u(id, x, y, w, o);
+const touffe = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#FFFBF2" stroke="#6B3A1E" stroke-width="4"><circle cx="-12" cy="4" r="12"/><circle cx="12" cy="4" r="12"/><circle cy="-8" r="14"/></g>`;
+
+lancerHistoire({
+  numero: 26,
+  enfant: 'lina',
+  prenom: 'Lina',
+  sous: 'Mila et les crayons magiques',
+  titre: "Mila et le mouton qui glissait",
+  morale: "La <b>texture</b>, c’est ce qu’on sentirait sous les doigts. Pour la dessiner, on répète un petit signe : des <b>traits courts</b> pour la fourrure, des <b>boucles</b> pour la laine, des <b>U</b> pour les écailles, des <b>lignes et des nœuds</b> pour le bois.<br><b>🎨 Défi dessin pour Lina :</b> dessine quatre fois le même rond, puis transforme-le en chaton, en mouton, en poisson et en tronc coupé, seulement avec la texture.",
+  couverture: () => salon() + mouton('bouclette', 250, 260, 330) + mila('milarit', 40, 260, 190) + tilou('tilou', 600, 345, 150, { flip: true }) + titre('Le mouton', 520, 100, 70, '#8E5BD0', -3) + titre('qui glissait', 530, 170, 58, '#E8453C', 2),
+  fin: () => salon() + mouton('bouclette', 300, 300, 260) + mila('milarit', 60, 260, 190) + tilou('tilou', 590, 345, 140, { flip: true }) + u('mamie', 180, 250, 150) + confettis(20) + titre('Tout doux, Lina !', 520, 100, 58, '#E8453C'),
+  pages: [
+    {
+      scene: () => salon() + u('mamie', 300, 220, 220) + mila('mila', 560, 260, 180, { flip: true }) + tilou('tilou', 90, 330, 150) + bulle(390, 80, 'Oh ! Un trou !', 260),
+      texte: "Ce samedi, le froid pique. Mamie Lavande secoue son vieux châle violet et passe une patte à travers : un <b>trou</b> ! « Il me faudrait un peu de laine bien chaude », soupire-t-elle. Tilou dresse son oreille qui tient droit. De la laine, ça pousse sur les moutons. Et un mouton, ça se dessine !"
+    },
+    {
+      scene: () => salon() + table() + u('carnet', 220, 250, 340) + croquis(340, 320, 1.1) + tilou('tilou', 560, 280, 180, { flip: true }) + u('crayonnoir', 400, 390, 130, { rot: -28 }) + bulle(390, 90, 'Fastoche !', 200),
+      texte: "Il attrape le crayon noir magique avant que Mila ait pu dire « attends ». Une patate pour le corps, un rond pour la tête, quatre bâtons pour les pattes. « Voilà un <b>mouton</b> ! » Mila penche la tête : « Tu crois ? Ça pourrait aussi être une vache, un chien… ou une pomme de terre sur des allumettes. »"
+    },
+    {
+      scene: () => salon() + mouton('bouclettelisse', 250, 250, 330) + mila('milasurprise', 40, 260, 190) + tilou('tilououps', 600, 340, 150, { flip: true }) + titre('POP !', 640, 150, 76, '#E8453C', 8),
+      texte: "<b>POP !</b> La bête saute de la page. Elle est lisse, rose pâle, brillante comme un savon neuf. « Bonjour… je suis quoi, au juste ? demande-t-elle en grelottant. Un galet ? Un bonbon ? » Tilou rougit jusqu’au bout des oreilles. « Un mouton », murmure-t-il. « Un mouton sans laine ? Brrr ! »"
+    },
+    {
+      scene: () => salon() + mouton('bouclettelisse', 390, 300, 250) + u('gribouillecouleurs', 450, 250, 130, { rot: 16 }) + u('zelie', 210, 370, 150) + mila('mila', 40, 260, 180) + titre('ZIOUP !', 640, 210, 60, '#3F8EDB', 8),
+      texte: "Gribouille prend le pauvre mouton pour un toboggan : <b>zioup</b> sur le dos, plouf sur le tapis ! Zélie arrive, ajuste ses lunettes et sort sa loupe. « Il a la bonne <b>forme</b>, dit-elle lentement. Deux oreilles, quatre pattes, une petite queue. Mais il lui manque sa <b>matière</b>. »"
+    },
+    {
+      scene: () => cadre(20, 20, 760, 520) + titre('Dessiner la matière', 400, 85, 46) + matiere('fourrure', 60, 140, 160) + matiere('laine', 235, 140, 160) + matiere('ecailles', 410, 140, 160) + matiere('bois', 585, 140, 160) +
+        petit('fourrure', 140, 345, 26) + petit('laine', 315, 345, 26) + petit('écailles', 490, 345, 26) + petit('bois', 665, 345, 26) + u('mamie', 320, 365, 120) + petit('Un petit signe,', 170, 450, 28, '#E8453C') + petit('répété plein de fois !', 610, 450, 28, '#E8453C'),
+      texte: "Mamie pose le châle sur la table. « Ferme les yeux et touche. Qu’est-ce que tu sens ? » Tilou hésite : « Des petites bosses rondes. » « C’est la <b>texture</b> ! Pour la dessiner, choisis un petit signe qui lui ressemble, et répète-le. Des traits courts, et ça devient poilu. Des boucles, et ça devient laineux. »"
+    },
+    {
+      scene: () => enigme(),
+      texte: "Zélie remplit quatre carrés sur son cahier. « Énigme ! Nous voulons rendre sa laine à notre ami. <b>Quel carré faut-il copier ?</b> » Imagine que tu poses le doigt sur chacun. Est-ce que ça pique, est-ce que ça glisse, est-ce que c’est moelleux ? Choisis A, B, C ou D avant de tourner la page."
+    },
+    {
+      scene: () => enigme('C') + titre('C, la laine !', 400, 90, 52, '#3E9B48') + u('zelie', 330, 390, 140),
+      texte: "C’est le <b>C</b>, avec ses petites boucles serrées ! En A, les traits courts donneraient un mouton poilu comme un chaton. En B, des écailles : il se prendrait pour un poisson et réclamerait un bocal. En D, des lignes et des nœuds : un mouton en bois, bon pour un manège. « Bêêê, non merci ! » dit l’intéressé."
+    },
+    {
+      scene: () => salon() + mouton('bouclettelisse', 320, 250, 320) + [[390, 380], [430, 360], [475, 378]].map(([x, y]) => `<path d="M${x} ${y} a13 13 0 1 1 17 12 a7 7 0 1 1 -4 -13" fill="none" stroke="#7A4A2A" stroke-width="5" stroke-linecap="round"/>`).join('') + mila('miladessine', 80, 260, 200) + u('crayonnoir', 255, 400, 90, { rot: -18 }) + bulle(60, 80, 'Je peux ?', 190) + bulle(470, 70, 'Oh oui !', 170),
+      texte: "Mila s’accroupit. « Je peux te dessiner des boucles ? » « Oh oui, vite ! » Elle commence par le bord du dos, pour que le contour devienne tout <b>bosselé</b>. Puis viennent les boucles : serrées en bas, dans l’ombre, plus espacées en haut, dans la lumière. Elle laisse le museau et les pattes bien lisses. À côté, la laine paraît encore plus douce."
+    },
+    {
+      scene: () => salon() + mouton('bouclette', 230, 220, 370) + mila('milarit', 30, 260, 190) + tilou('tilou', 620, 340, 150, { flip: true }) + coeurs(580, 230) + titre('BÊÊÊ !', 520, 140, 70, '#8E5BD0', 6),
+      texte: "Quelle merveille ! Le voilà rond, moelleux, coiffé d’un petit toupet. « Bêêê ! Je suis un <b>mouton</b>, ça se voit ! » Il se secoue de joie et réclame un nom. « <b>Bouclette</b> », propose Tilou. Il tend la patte : c’est tiède et doux comme le fond d’un lit. Puis il attrape les ciseaux de la boîte à couture."
+    },
+    {
+      scene: () => salon() + mouton('bouclette', 340, 270, 290, { flip: true }) + tilou('tilououps', 100, 300, 180) + `<g transform="translate(300 490) rotate(6)" fill="none" stroke="#6B3A1E" stroke-width="7" stroke-linecap="round"><path d="M0 -14 L62 16 M0 14 L62 -16" stroke="#8795A3" stroke-width="9"/><circle cx="-12" cy="-20" r="14" stroke="#E8453C"/><circle cx="-12" cy="20" r="14" stroke="#E8453C"/></g>` + u('mamie', 620, 250, 150, { flip: true }) + bulle(250, 90, 'Demande d’abord !', 290),
+      texte: "« Maintenant, je coupe ! » Bouclette fait trois pas en arrière : « Ma laine ? Je viens à peine de l’avoir ! » Mamie lève un sourcil au-dessus de ses lunettes. Tilou repose les ciseaux, tout gêné. « Pardon. Est-ce que tu voudrais bien m’en donner un peu ? » Bouclette réfléchit. « Brosse-moi. Ce qui reste dans la brosse est pour Mamie. »"
+    },
+    {
+      scene: () => salon() + mouton('bouclette', 300, 250, 320) + tilou('tilou', 80, 300, 200) + u('brosse', 240, 330, 80, { rot: 70 }) + touffe(610, 470, 1.4) + touffe(680, 450, 1.1) + touffe(650, 500, 1) + titre('Frr, frr…', 600, 150, 60, '#E8453C', 5),
+      texte: "Frr, frr… Tilou brosse tout doucement, dans le sens des boucles. Bouclette ferme les yeux et ronronne presque, ce qui est très rare chez un mouton. Les petites touffes s’entassent sur le tapis. Il y en a juste assez pour boucher le trou, et même pour faire un pompon. Mila en profite pour croquer la scène dans son carnet bleu."
+    },
+    {
+      scene: () => salon() + u('mamie', 290, 220, 220) + touffe(395, 395, 1.2) + mila('mila', 60, 260, 180) + tilou('tilou', 620, 330, 150, { flip: true }) + mouton('bouclette', 480, 400, 150, { flip: true }) + coeurs(380, 180),
+      texte: "Le soir, Mamie porte son châle avec une belle pièce moelleuse en plein milieu. « C’est le plus chaud que j’aie jamais eu. » Tilou dessine encore : un chat à petits traits, une bûche à longs nœuds, un poisson à écailles, sur des feuilles ordinaires. Aucun ne saute de la page. Bouclette, lui, rentre dormir dans le carnet, en boule, bouclé jusqu’au museau."
+    }
+  ]
+});
+</script>
+</body>
+</html>

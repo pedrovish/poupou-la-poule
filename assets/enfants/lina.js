@@ -45,5 +45,7 @@ ajouterPlanche('/assets/enfants/lina.svg', {
   // n°24 : Patapon le tambour de minuit (juste, qui rit, et sa première version de travers)
   patapon: 1, pataponrit: 1, patapontravers: 1.1,
   // n°25 : Aubin le petit soleil du matin (en rayures / en dégradé)
-  aubin: 1, aubinraye: 1
+  aubin: 1, aubinraye: 1,
+  // n°26 : Bouclette, le mouton du carnet (tout lisse / tout bouclé)
+  bouclette: 160 / 200, bouclettelisse: 160 / 200
 });

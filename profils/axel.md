@@ -60,6 +60,7 @@ Lexique déjà utilisé (le réutiliser et l’enrichir petit à petit ; ajouter
 - **Sana saïda !** — bonne année ! (n°24)
 - **Wahed, jouj, tlata** — un, deux, trois (n°24 : on compte avant le grand jet d’eau)
 - **Hmer** — rouge (n°25 : « son foulard hmer, son foulard rouge »)
+- **Chta** — la pluie (n°26 : « Plic, ploc, la chta ! »)
 - *(à venir : Nmout b-dahk (je meurs de rire)…)*
 
 ## Longueur et ton (2 ans)
@@ -128,3 +129,4 @@ Planche : `assets/enfants/axel.svg`, déclarée dans `assets/enfants/axel.js` (i
 23. Fin howa, Baba ? — Baba Loup prend Tchoutchou pour aller au travail, Loulou attend (hzin) ; Tata : « Tsenna ! » ; avec sa tomobil, Loulou dessine un grand cœur dans la neige ; TCHOU TCHOU, Baba revient : « Salam, hbibi ! », « Zwin ! ». (Pas de nouveau dessin ; fonctions `rails()`, `tchou()`, `coeurNeige()`.)
 24. Sana saïda, Loulou ! — le soir de la fête, pas de feu d’artifice (« Ana hzin… ») ; Requinou saute (PLOUF, trop sghir), Didi saute (HOP ! « Zid ! ») ; « Chouf ! » Baleinette : wahed, jouj, tlata, PSCHHHH, un grand jet d’eau plein d’étoiles, « Sana saïda ! ». (Pas de nouveau dessin ; fonctions `merNuit()`, `fusee()`, `sableBas()`.)
 25. Fin howa, le foulard rouge ? — à la plage, Loulou a perdu son foulard hmer (hzin, brrr) ; du rouge ? Pimpon (« Lla ! »), le crabe, la tomobil… « Chouf ! » : Requinou le porte en chapeau ; il le rend (« Choukran bzaf »), et Loulou lui offre un coquillage pour chapeau. Nouveaux dessins : `loulounu`, `loulounutriste` (Loulou sans foulard), `foulard` ; fonctions `chapeauRequin()`, `coquille()`.
+26. Chta ! La tomobil piscine — sous la pluie, la tomobil décapotable se remplit d’eau (hzin) ; Loulou s’assoit dedans (sploutch !), Requinou croit que c’est une piscine ; Dédé la soulève et l’eau s’en va (SPLAAASH), Loulou met un grand parapluie (Safi !), Requinou a sa bassine. (Pas de nouveau dessin ; fonctions `eau()`, `requinDedans()`, `leve()`, `autoParapluie()`.)

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chta ! La tomobil piscine</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/axel.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+// l’herbe et la route, avec ou sans pluie
+const route = () => `<path d="M0 440 C200 420 500 450 800 428 L800 560 L0 560Z" fill="#B9BEC6"/><path d="M20 500 h80 M180 502 h80 M340 500 h80 M500 502 h80 M660 500 h80" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`;
+const gouttes = () => `<g stroke="#5AAEE8" stroke-width="5" stroke-linecap="round" opacity=".85">` +
+  [...Array(44)].map((_, i) => { const x = (i * 137) % 780 + 10, y = (i * 71) % 360 + 14; return `<path d="M${x} ${y} l-6 18"/>`; }).join('') + `</g>`;
+const pluie = () => decor('pluie') + route();
+const beau = () => decor('jour', u('soleil', 40, 30, 100) + u('arcenciel', 260, 90, 420)) + route();
+const loup = (id, x, g, w, o = {}) => u(id, x, g - .96 * w, w, o);
+const H = w => w * 150 / 240;
+const auto = (x, g, w, o = {}) => u('voiture', x, g - .93 * H(w), w, o);
+// l’eau qui remplit la voiture (x, g, w : les mêmes que auto)
+const eau = (x, g, w) => {
+  const k = w / 240, y = g - .93 * H(w) + 66 * k;
+  return `<path d="M${x + 22 * k} ${y} q${15 * k} ${-22 * k} ${31 * k} ${-8 * k} q${15 * k} ${-18 * k} ${31 * k} ${-2 * k} q${16 * k} ${-18 * k} ${32 * k} 0 q${15 * k} ${-14 * k} ${30 * k} ${10 * k} q${-62 * k} ${16 * k} ${-124 * k} 0Z" fill="#7FCBF5" stroke="#2F8FCF" stroke-width="${3 * k}" stroke-linejoin="round"/>`;
+};
+const flaque = (x, y, w) => u('flaque', x, y, w);
+const plouf = (x, y, k = 1) => `<g fill="#BFE9FF" stroke="#2F8FCF" stroke-width="3" stroke-linejoin="round">` +
+  `<path d="M${x - 60 * k} ${y} q${-18 * k} ${-36 * k} ${-8 * k} ${-62 * k} q${12 * k} ${30 * k} ${26 * k} ${50 * k}Z"/>` +
+  `<path d="M${x - 10 * k} ${y - 10} q${-6 * k} ${-52 * k} ${10 * k} ${-74 * k} q${12 * k} ${36 * k} ${8 * k} ${70 * k}Z"/>` +
+  `<path d="M${x + 44 * k} ${y} q${10 * k} ${-36 * k} ${34 * k} ${-52 * k} q${-2 * k} ${34 * k} ${-14 * k} ${52 * k}Z"/></g>`;
+// le requin dans la voiture-piscine
+const requinDedans = (x, g, w, id = 'requinourit') => {
+  const h = g - .93 * H(w);
+  return u(id, x + w * .1, h - w * .07, w * .68) + auto(x, g, w) + eau(x, g, w);
+};
+// la voiture soulevée par Dédé (penchée, l’eau coule)
+const leve = () => u('depanneuse', 390, 260, 380) +
+  `<path d="M416 336 L300 250" stroke="#4A3A30" stroke-width="6" stroke-linecap="round"/>` +
+  u('voiture', 90, 190, 270, { rot: -28 }) +
+  `<path d="M108 342 C80 380 70 440 80 485 L150 485 C135 440 140 390 135 340Z" fill="#7FCBF5" stroke="#2F8FCF" stroke-width="4" stroke-linejoin="round"/>` + flaque(20, 462, 220);
+// le grand parapluie accroché sur la voiture
+const autoParapluie = (x, g, w) => u('parapluie', x + w * .16, g - .93 * H(w) - w * .42, w * .62) + auto(x, g, w);
+
+lancerHistoire({
+  numero: 26,
+  enfant: 'axel',
+  prenom: 'Axel',
+  sous: 'Une histoire de Loulou le petit loup',
+  titre: "Chta ! La tomobil piscine",
+  morale: "Un petit souci ? Un ami arrive, on vide l’eau, et on rigole. <b>Safi</b>, Axel&nbsp;!",
+  couverture: () => pluie() + requinDedans(230, 520, 440) + gouttes() + titre('PLOUF !', 400, 130, 96, '#E8553E', -4),
+  fin: () => beau() + autoParapluie(270, 515, 330) + loup('loulourit', 40, 525, 230) + u('seau', 610, 420, 100) + u('requinourit', 585, 385, 150, { flip: true }) + coeurs(520, 220) + bulle(200, 70, 'Bslama, la chta !', 280),
+  pages: [
+    {
+      scene: () => pluie() + auto(380, 520, 390) + eau(380, 520, 390) + loup('louloutriste', 60, 525, 300) + gouttes() + titre('PLIC PLOC !', 400, 130, 78, '#3F8EDB', -4),
+      texte: "Plic, ploc, la <b>chta</b>, la pluie&nbsp;! La tomobil de Loulou est pleine d’eau. «&nbsp;<b>Ana hzin</b>…&nbsp;»"
+    },
+    {
+      scene: () => pluie() + auto(300, 520, 430) + loup('louloutriste', 370, 425, 200) + eau(300, 520, 430) + plouf(360, 340, 1.2) + gouttes() + titre('SPLOUTCH !', 290, 170, 80, '#E8483F', -6),
+      texte: "Loulou monte dedans… <b>Sploutch&nbsp;!</b> Les fesses toutes mouillées&nbsp;! <b>Lma bzaf&nbsp;!</b>"
+    },
+    {
+      scene: () => pluie() + requinDedans(300, 520, 430) + loup('louloutriste', 30, 525, 260) + gouttes() + titre('Une piscine !', 470, 150, 80, '#3F8EDB', 4),
+      texte: "Et voilà Requinou. «&nbsp;Une piscine&nbsp;!&nbsp;» Lla, lla, c’est la tomobil&nbsp;!"
+    },
+    {
+      scene: () => pluie() + u('depanneuse', 380, 270, 390) + loup('loulou', 50, 525, 290) + gouttes() + titre('BIP BIP !', 500, 180, 84, '#E8553E', -5),
+      texte: "<b>BIP BIP&nbsp;!</b> C’est Dédé. «&nbsp;<b>Chouf</b>, Dédé&nbsp;! De l’eau partout&nbsp;!&nbsp;»"
+    },
+    {
+      scene: () => pluie() + leve() + loup('loulourit', 560, 545, 210, { flip: true }) + gouttes() + titre('SPLAAASH !', 420, 130, 88, '#2F8FCF', -4),
+      texte: "Dédé lève la tomobil, <b>haut, haut, haut</b>… <b>SPLAAASH&nbsp;!</b> Toute l’eau s’en va."
+    },
+    {
+      scene: () => pluie() + autoParapluie(290, 520, 400) + loup('loulourit', 40, 525, 270) + gouttes() + titre('HOP !', 170, 160, 96, '#E8483F', -6),
+      texte: "Loulou met un grand parapluie. <b>Hop&nbsp;!</b> La tomobil reste au sec. <b>Safi&nbsp;!</b>"
+    },
+    {
+      scene: () => beau() + autoParapluie(240, 520, 340) + loup('loulourit', 20, 525, 220) + u('requinourit', 610, 395, 170, { flip: true }) + u('bassine', 600, 440, 180) + plouf(700, 420, .7) + titre('VROUM !', 220, 150, 80, '#E8483F', -4),
+      texte: "Et Requinou&nbsp;? Il a sa piscine à lui. «&nbsp;<b>Choukran bzaf</b>, Loulou&nbsp;!&nbsp;»"
+    }
+  ]
+});
+</script>
+</body>
+</html>

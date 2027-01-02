@@ -1967,5 +1967,16 @@
     "objet": "fleur",
     "planche": "/assets/enfants/bahia.svg",
     "planche_objet": "/assets/personnages.svg"
+  },
+  {
+    "enfant": "axel",
+    "numero": 26,
+    "titre": "Chta ! La tomobil piscine",
+    "resume": "Plic, ploc ! La petite voiture rouge de Loulou est pleine d’eau… et Requinou croit que c’est une piscine ! SPLAAASH, Dédé arrive !",
+    "date": "2027-01-02",
+    "fichier": "/histoires/axel/26-la-tomobil-piscine.html",
+    "couleur": "#D6E4F2",
+    "objet": "voiture",
+    "planche": "/assets/enfants/axel.svg"
   }
 ]

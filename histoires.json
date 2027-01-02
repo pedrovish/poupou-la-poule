@@ -1978,5 +1978,17 @@
     "couleur": "#D6E4F2",
     "objet": "voiture",
     "planche": "/assets/enfants/axel.svg"
+  },
+  {
+    "enfant": "neil",
+    "numero": 26,
+    "titre": "Pablo et le plan dans la neige",
+    "resume": "Pablo a dessiné le « Plan Banquise » avec des ronds, des croix et des flèches… mais Pom court après un poisson et SPLAAASH, une vague efface tout !",
+    "date": "2027-01-02",
+    "fichier": "/histoires/neil/26-le-plan-dans-la-neige.html",
+    "couleur": "#D8EEFF",
+    "objet": "ballonfoot",
+    "planche": "/assets/enfants/neil.svg",
+    "neige": true
   }
 ]

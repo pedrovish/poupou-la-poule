@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi et la petite fleur</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/livre.js"></script>
+<script src="/assets/enfants/bahia.js"></script>
+<script>
+// un mot écrit dans la scène, bien lisible
+const titre = (txt, x, y, taille = 40, couleur = '#3F8EDB', rot = 0) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="${couleur}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka, sans-serif" font-weight="700" font-size="${taille}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+const pose = (id, x, g, w, ratio, pied = 0.97, o = {}) => u(id, x, g - pied * ratio * w, w, o);
+const mimi = (id, x, g, w, o = {}) => u(id, x, g - 0.975 * w, w, o);
+const bobo = (id, x, g, w, o = {}) => pose(id, x, g, w, 0.9, 0.96, o);
+const piou = (id, x, g, w, o = {}) => pose(id, x, g, w, 1, 0.95, o);
+const zouzou = (id, x, g, w, o = {}) => pose(id, x, g, w, 240 / 280, 0.97, o);
+const coeurs = (x, y) => u('coeur', x, y, 34, { rot: -12 }) + u('coeur', x + 40, y - 26, 26, { rot: 10 });
+const maison = () => decor('jour', u('soleil', 706, 18, 78)) + u('buisson', 640, 330, 160);
+// la fleur dans son pot, base du pot en (x, g). etat : 'triste' | 'mieux' | 'joie'
+const fleur = (x, g, k, etat = 'triste') => {
+  const trait = 'stroke="#6B3A1E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+  const tige = etat === 'triste' ? 'M0 -80 C-6 -170 30 -200 70 -160' : etat === 'mieux' ? 'M0 -80 C-8 -160 0 -200 30 -205' : 'M0 -80 C-10 -140 10 -180 0 -225';
+  const [fx, fy, r] = etat === 'triste' ? [76, -146, 125] : etat === 'mieux' ? [40, -212, 20] : [0, -235, 0];
+  const petales = [0, 60, 120, 180, 240, 300].map(a => `<ellipse cy="-36" rx="21" ry="30" transform="rotate(${a})" fill="#FF8FB8" ${trait}/>`).join('');
+  const visage = etat === 'triste'
+    ? `<path d="M-13 -4 q6 -6 11 0 M3 -4 q6 -6 11 0 M-8 16 q8 -9 16 0" fill="none" ${trait}/><path d="M16 4 q8 12 0 16 q-8 -4 0 -16Z" fill="#7EC8F5"/>`
+    : `<circle cx="-9" cy="-4" r="5" fill="#3A2415"/><circle cx="10" cy="-4" r="5" fill="#3A2415"/><circle cx="-7" cy="-6" r="2" fill="#fff"/><circle cx="12" cy="-6" r="2" fill="#fff"/><path d="M-10 9 q10 ${etat === 'joie' ? 16 : 7} 20 0" fill="none" ${trait}/>`;
+  return `<g transform="translate(${x} ${g}) scale(${k})"><path d="${tige}" fill="none" stroke="#4E9A3B" stroke-width="12" stroke-linecap="round"/>` +
+    `<path d="M-2 -110 q-60 ${etat === 'triste' ? 10 : -50} -75 ${etat === 'triste' ? 30 : -10} q40 30 75 -20Z M0 -125 q50 ${etat === 'triste' ? 20 : -50} 72 ${etat === 'triste' ? 45 : -12} q-40 25 -72 -33Z" fill="#7CC24F" ${trait}/>` +
+    `<g transform="translate(${fx} ${fy}) rotate(${r})">${petales}<circle r="30" fill="#FFD43B" ${trait}/>${visage}</g>` +
+    `<path d="M-55 -76 L-40 0 L40 0 L55 -76Z" fill="#E07A4A" ${trait}/><rect x="-66" y="-90" width="132" height="24" rx="8" fill="#F08E5C" ${trait}/></g>`;
+};
+const gouttes = pts => pts.map(([x, y, w]) => u('goutte', x, y, w || 30)).join('');
+
+lancerHistoire({
+  numero: 27,
+  enfant: 'bahia',
+  prenom: 'Bahia',
+  sous: 'Une histoire de Mimi la petite chatte',
+  titre: "Mimi et la petite fleur",
+  fin: () => decor('coucher', u('soleil', 320, 260, 160)) + confettis(18) + fleur(400, 510, 1.3, 'joie') + mimi('mimirit', 40, 520, 260) + bobo('boborit', 520, 517, 240, { flip: true }) + coeurs(180, 130) + coeurs(580, 130),
+  morale: "Un peu d’eau, un peu de soleil, beaucoup de douceur… et la fleur sourit. Bonne journée, Bahia !",
+  couverture: () => maison() + fleur(400, 505, 1.35, 'joie') + mimi('mimirit', 30, 515, 280) + bobo('boborit', 510, 512, 260, { flip: true }) + titre('Coucou, fleur !', 380, 70, 68, '#E8483F', -4),
+  pages: [
+    {
+      scene: () => maison() + mimi('mimisurprise', 60, 510, 330) + fleur(560, 505, 1.35) + titre('Oh !', 470, 140, 100, '#3F8EDB', -5),
+      texte: "<b>Oh !</b> La petite fleur est toute triste."
+    },
+    {
+      scene: () => maison() + bobo('boborit', 40, 510, 330) + u('biscuitcoeurdore', 340, 420, 90) + fleur(590, 505, 1.3) + titre('Ouaf !', 220, 150, 90, '#F2A31B', -5) + titre('Non…', 600, 150, 60, '#7A5BC0', 5),
+      texte: "Bobo donne un <b>biscuit</b>. « Ouaf ? » La fleur dit non."
+    },
+    {
+      scene: () => maison() + fleur(510, 505, 1.35) + u('couverture', 425, 425, 190) + piou('piou', 150, 510, 220) + titre('Piou piou !', 230, 160, 70, '#F2A31B', -5) + titre('Non…', 600, 150, 60, '#7A5BC0', 5),
+      texte: "Piou met une <b>couverture</b>. « Dodo ? » La fleur dit non."
+    },
+    {
+      scene: () => maison() + zouzou('zouzourit', 20, 512, 390) + fleur(600, 505, 1.3) + u('arrosoir', 400, 390, 140) + titre('POUÊT ! De l’eau !', 390, 110, 66, '#7A5BC0', -4),
+      texte: "Zouzou sait ! « <b>Pouêt !</b> La fleur a soif. »"
+    },
+    {
+      scene: () => maison() + fleur(560, 505, 1.35, 'mieux') + mimi('mimi', 40, 510, 290) + u('arrosoir', 290, 210, 210, { rot: 25 }) + gouttes([[505, 250, 34], [540, 300, 30], [565, 235, 26]]) + titre('Glou, glou !', 420, 110, 76, '#3F8EDB', -4),
+      texte: "Mimi arrose. <b>Glou, glou, glou !</b>"
+    },
+    {
+      scene: () => maison() + bobo('boborit', 210, 510, 380) + u('arrosoir', 70, 235, 200, { rot: 38 }) + gouttes([[240, 250, 40], [310, 215, 34], [370, 265, 44], [450, 240, 32], [300, 300, 30]]) + mimi('mimisurprise', 10, 520, 210) + fleur(690, 505, .95, 'mieux') + titre('PLOUF !', 450, 130, 100, '#E8483F', 5),
+      texte: "<b>Plouf !</b> De l’eau sur Bobo ! Bobo rit."
+    },
+    {
+      scene: () => maison() + fleur(400, 505, 1.45, 'joie') + mimi('mimirit', 40, 515, 250) + bobo('boborit', 520, 512, 250, { flip: true }) + piou('piou', 205, 525, 110) + zouzou('zouzourit', 500, 330, 220, { flip: true }) + coeurs(240, 200) + titre('Coucou !', 205, 110, 82, '#E8483F', -4),
+      texte: "La fleur se lève. « <b>Coucou !</b> » Bravo, Mimi ! Gros câlin."
+    }
+  ]
+});
+</script>
+</body>
+</html>

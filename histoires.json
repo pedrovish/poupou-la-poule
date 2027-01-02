@@ -1955,5 +1955,17 @@
     "fichier": "/histoires/64-la-reine-a-la-longue-cape.html",
     "couleur": "#FFEBB0",
     "objet": "passoire"
+  },
+  {
+    "enfant": "bahia",
+    "numero": 27,
+    "titre": "Mimi et la petite fleur",
+    "resume": "Oh, la petite fleur est triste ! Un biscuit ? Non. Une couverture ? Non. Et si Mimi essayait… glou glou glou… PLOUF sur Bobo !",
+    "date": "2027-01-02",
+    "fichier": "/histoires/bahia/27-la-petite-fleur.html",
+    "couleur": "#FFDDEB",
+    "objet": "fleur",
+    "planche": "/assets/enfants/bahia.svg",
+    "planche_objet": "/assets/personnages.svg"
   }
 ]
